@@ -214,16 +214,16 @@ export default function UeberUnsPage() {
         <ul className="mt-4 space-y-3 text-base text-black/70 leading-relaxed max-w-4xl list-disc pl-5 marker:text-black/30">
           <li>
             <a
-              href="https://iphoneduowallpaper.com/"
+              href="https://iphonewallpapersduo.com/"
               target="_blank"
               rel="noopener"
               hrefLang="en"
               className="font-semibold text-[#E60A1C] underline underline-offset-2 hover:text-[#B8081A]"
             >
-              iPhone Duo Wallpapers
+              iPhone Wallpapers Duo
             </a>{" "}
-            — eine Sammlung hochauflösender Hintergrundbilder für das iPhone Duo und das
-            iPhone 18 Pro.
+            — Hintergrundbilder in der nativen Auflösung des jeweiligen Displays, für das
+            faltbare iPhone Duo (Außen- und Innenbildschirm) sowie iPhone 18 Pro und Pro Max.
           </li>
           <li>
             <a
