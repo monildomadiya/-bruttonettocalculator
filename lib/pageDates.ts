@@ -18,18 +18,18 @@
 import { siteConfig } from "@/lib/authors";
 
 export const PAGE_LAST_UPDATED: Record<string, string> = {
-  "/": "2026-11-15",
-  "/brutto-netto-rechner-2027": "2026-11-15",
+  "/": "2026-12-07",
+  "/brutto-netto-rechner-2027": "2026-12-07",
   "/weihnachtsgeld-rechner": "2026-10-25",
   "/bonus-steuerrechner": "2026-10-05",
-  "/brutto-netto-rechner-krankenkasse": "2026-11-15",
-  "/sozialabgaben-rechner-2027": "2026-11-15",
+  "/brutto-netto-rechner-krankenkasse": "2026-12-07",
+  "/sozialabgaben-rechner-2027": "2026-12-07",
   "/mindestlohn": "2026-10-23",
   "/abfindungsrechner": "2026-10-06",
   "/firmenwagenrechner": "2026-10-05",
   "/steuerklassenwechsel-rechner": "2026-10-05",
-  "/beitragsbemessungsgrenze-2027": "2026-10-23",
-  "/zusatzbeitrag-2027": "2026-11-15",
+  "/beitragsbemessungsgrenze-2027": "2026-12-07",
+  "/zusatzbeitrag-2027": "2026-12-07",
   "/pfaendungstabelle": "2026-10-25",
   "/steuerklassen": "2026-10-25",
   "/bafoeg-rechner": "2026-10-25",
@@ -47,7 +47,8 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/kindergeld-rechner": "2026-11-15",
   "/lohnsteuerrechner": "2026-10-25",
   "/brutto-netto-rechner-vergleich": "2026-11-15",
-  "/einkommensteuer-rechner-2027": "2026-11-15",
+  "/einkommensteuer-rechner-2027": "2026-12-07",
+  "/tvoed-rechner": "2026-12-07",
 };
 
 /**
@@ -55,7 +56,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
  * „Zusatzbeitrag 2027“). Der Datenstand der Kassensätze bleibt davon getrennt
  * (ZUSATZBEITRAG_STAND in data/krankenkassen.ts).
  */
-export const KRANKENKASSE_SEITEN_STAND = "2026-10-23";
+export const KRANKENKASSE_SEITEN_STAND = "2026-12-07";
 
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 

@@ -240,9 +240,11 @@ export const BBG_2026 = {
 /**
  * Rechengrößen der Sozialversicherung 2027 — Sozialversicherungsrechengrößen-
  * Verordnung 2027: Referentenentwurf des BMAS vom 21.09.2026, vom
- * Bundeskabinett am 07.10.2026 mit denselben Werten beschlossen. Die
- * Zustimmung des Bundesrats steht noch aus (Status: `BBG_2027_STATUS` in
- * lib/config2027.ts).
+ * Bundeskabinett am 07.10.2026 und vom Bundesrat am 20.11.2026 (BR-Drs. 576/26)
+ * jeweils mit denselben Werten beschlossen. Sie gelten ab 1.1.2027; der Name
+ * dieser Konstante ("…_ENTWURF") stammt noch aus der Entwurfsphase und bleibt
+ * nur, um die Aufrufer nicht anzufassen. Status: `BBG_2027_STATUS` in
+ * lib/config2027.ts.
  *
  * Zugrunde liegt die Lohnentwicklung 2025 von 4,38 %. Die Grenzen für Kranken-
  * und Pflegeversicherung steigen zusätzlich um 300 € monatlich über die

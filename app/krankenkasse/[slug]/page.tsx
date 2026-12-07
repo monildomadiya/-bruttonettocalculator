@@ -94,22 +94,43 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   // ranked on page 1–2 without the word "Rechner" in the title. Add it where the
   // title still fits; the long AOK names fall back to the original pattern.
   const kurz = KURZNAME[kasse.slug] ?? kasse.name;
-  // GSC 16.–22.10.2026: "tk zusatzbeitrag 2027" (554 Impr.), "barmer/hkk
-  // zusatzbeitrag 2027" usw. landeten auf /zusatzbeitrag-2027 mit 1–2 % CTR,
-  // die Kassenseiten mit "2026"-Titel bei 0,2 %. Die Suche fragt jetzt nach
-  // 2027; bis die Kasse im Dezember beschließt, beantwortet der Titel genau
-  // das ("Erhöhung?") und nennt den geltenden Satz 2026.
+  // GSC 8.11.–5.12.2026: Die Kassenseiten sammeln zusammen rund 75.000
+  // Impressionen im Monat ("tk zusatzbeitrag 2027" 5.272, "bkk firmus …" 4.221,
+  // "hkk …" 2.885) und holen daraus 0,3–0,9 % CTR. Der Grund steht in den
+  // konkurrierenden Snippets: Die ranken mit "TK Zusatzbeitrag 2027: 2,69 %
+  // geplant", unseres fragte "Erhöhung?" zurück. Wer im Dezember sucht, will
+  // die Zahl, nicht die Frage.
+  //
+  // Drei Zustände, in dieser Reihenfolge, nie geraten:
+  //   1. beschlossen  → Satz ohne Zusatz (Feld `zusatzbeitrag2027`)
+  //   2. angekündigt  → Satz + "geplant" (Feld `zusatzbeitrag2027Plan.satz`)
+  //   3. nichts davon → die alte Frage-Variante mit dem geltenden Satz 2026
   const satz2027 = kasse.zusatzbeitrag2027 !== undefined ? fmtPct(kasse.zusatzbeitrag2027) : null;
+  const plan = kasse.zusatzbeitrag2027Plan;
+  const planSatz = plan?.satz !== undefined ? fmtPct(plan.satz) : null;
+  // Ohne Zahl (BKK24: "wir senken, Höhe offen") trägt die Richtung das Snippet.
+  const planRichtung = plan?.richtung === "sinkt" ? "Senkung" : plan?.richtung === "steigt" ? "Erhöhung" : null;
   const title = satz2027
     ? [
         `${kurz} Zusatzbeitrag 2027: ${satz2027} – Brutto Netto Rechner`,
         `${kurz} Zusatzbeitrag 2027: ${satz2027} – Netto-Rechner`,
       ].find((t) => t.length <= 60) ?? `${kasse.name} Zusatzbeitrag 2027: ${satz2027}`
-    : [
-        `${kurz} Zusatzbeitrag 2027: Erhöhung? 2026: ${satz} – Rechner`,
-        `${kurz} Zusatzbeitrag 2027: Erhöhung? 2026: ${satz}`,
-        `${kurz} Zusatzbeitrag 2027 (2026: ${satz})`,
-      ].find((t) => t.length <= 60) ?? `${kasse.name} Zusatzbeitrag 2027`;
+    : planSatz
+      ? [
+          `${kurz} Zusatzbeitrag 2027: ${planSatz} geplant – Netto-Rechner`,
+          `${kurz} Zusatzbeitrag 2027: ${planSatz} geplant – Rechner`,
+          `${kurz} Zusatzbeitrag 2027: ${planSatz} geplant`,
+        ].find((t) => t.length <= 60) ?? `${kasse.name} Zusatzbeitrag 2027: ${planSatz} geplant`
+      : planRichtung
+        ? [
+            `${kurz} Zusatzbeitrag 2027: ${planRichtung} geplant – Rechner`,
+            `${kurz} Zusatzbeitrag 2027: ${planRichtung} geplant`,
+          ].find((t) => t.length <= 60) ?? `${kasse.name} Zusatzbeitrag 2027`
+        : [
+            `${kurz} Zusatzbeitrag 2027: Erhöhung? 2026: ${satz} – Rechner`,
+            `${kurz} Zusatzbeitrag 2027: Erhöhung? 2026: ${satz}`,
+            `${kurz} Zusatzbeitrag 2027 (2026: ${satz})`,
+          ].find((t) => t.length <= 60) ?? `${kasse.name} Zusatzbeitrag 2027`;
   // Google kürzt Beschreibungen ab ~160 Zeichen; lange Kassennamen sprengten
   // das (bis 189). Wie beim Titel: die längste Fassung nehmen, die passt.
   const prognose = fmtPct(ZUSATZBEITRAG_2027_SCHAETZERKREIS.wert);
@@ -118,7 +139,15 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
         `${kasse.name}: Zusatzbeitrag 2027 ${satz2027} (2026: ${satz}). Was der neue Satz netto kostet — mit Rechner und Vergleich zu anderen Kassen.`,
         `${kasse.name}: Zusatzbeitrag 2027 ${satz2027} (2026: ${satz}). Was der neue Satz netto kostet — mit Rechner.`,
       ].find((d) => d.length <= 160) ?? `${kasse.name}: Zusatzbeitrag 2027 ${satz2027} (2026: ${satz}).`
-    : [
+    : planSatz && plan
+      ? // Der Beschlusstermin im Snippet ist der Unterschied zur Konkurrenz:
+        // Die nennt nur "geplant", wir sagen, wann es feststeht.
+        [
+          `${kasse.name}: Für 2027 sind ${planSatz} geplant (2026: ${satz}).${plan.beschlussAm ? ` Beschluss am ${plan.beschlussAm}.` : ""} Was der Satz netto kostet — mit Rechner und Kassenvergleich.`,
+          `${kasse.name}: Für 2027 sind ${planSatz} geplant (2026: ${satz}).${plan.beschlussAm ? ` Beschluss am ${plan.beschlussAm}.` : ""} Was das netto kostet — mit Rechner.`,
+          `${kasse.name}: Für 2027 sind ${planSatz} geplant (2026: ${satz}). Mit Netto-Rechner.`,
+        ].find((d) => d.length <= 160) ?? `${kasse.name}: Zusatzbeitrag 2027 ${planSatz} geplant (2026: ${satz}).`
+      : [
         `${kasse.name}: Zusatzbeitrag 2026 ${satz}, Gesamtbeitrag ${gesamt}. Den Satz 2027 beschließt die Kasse im Dezember; der Schätzerkreis rechnet mit Ø ${prognose}. Mit Netto-Rechner.`,
         `${kasse.name}: Zusatzbeitrag 2026 ${satz}, Gesamtbeitrag ${gesamt}. Satz 2027 kommt im Dezember, Prognose Ø ${prognose}. Mit Netto-Rechner.`,
         `${kasse.name}: Zusatzbeitrag 2026 ${satz}. Satz 2027 kommt im Dezember, Prognose Ø ${prognose}. Mit Netto-Rechner.`,
@@ -161,6 +190,8 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
   const canonical = `${BASE}/krankenkasse/${kasse.slug}`;
   const gesamt = gesamtbeitragssatz(kasse.zusatzbeitrag);
   const anAnteil = arbeitnehmeranteilProzent(kasse.zusatzbeitrag);
+  /** Angekündigter Satz 2027, solange der Verwaltungsrat noch nicht beschlossen hat. */
+  const plan = kasse.zusatzbeitrag2027Plan;
 
   const vsDurchschnitt = kasse.zusatzbeitrag - DURCHSCHNITT_ZUSATZBEITRAG_2026;
   const istGuenstiger = vsDurchschnitt < 0;
@@ -199,11 +230,23 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
       a:
         kasse.zusatzbeitrag2027 !== undefined
           ? `Ab dem 1. Januar 2027 erhebt die ${kasse.name} einen Zusatzbeitrag von ${fmtPct(kasse.zusatzbeitrag2027)} ` +
-            `(2026: ${fmtPct(kasse.zusatzbeitrag)}). Bei einer Erhöhung können Sie bis Ende Januar 2027 kündigen.`
-          : `Das steht noch nicht fest. Die ${kasse.name} beschließt ihren Satz für 2027 in der Regel im Dezember 2026; ` +
-            `der durchschnittliche Zusatzbeitrag 2027 steht seit dem 30. Oktober 2026 amtlich bei 2,9 %. ` +
-            `2026 liegt der Satz der ${kasse.name} bei ${fmtPct(kasse.zusatzbeitrag)}. Erhöht die Kasse zum 1. Januar, ` +
-            `können Sie bis Ende Januar 2027 kündigen und wechseln.`,
+            `(2026: ${fmtPct(kasse.zusatzbeitrag)}).` +
+            (kasse.zusatzbeitrag2027Vorbehalt ? ` Der Beschluss ist gefasst und ${kasse.zusatzbeitrag2027Vorbehalt}.` : "") +
+            ` Bei einer Erhöhung können Sie bis Ende Januar 2027 kündigen.`
+          : plan
+            ? `Beschlossen ist er noch nicht, angekündigt schon: ${plan.gremium} hat am ${plan.bekanntgabe} ` +
+              (plan.satz !== undefined
+                ? `${fmtPct(plan.satz)} für 2027 vorgeschlagen (2026: ${fmtPct(kasse.zusatzbeitrag)}). `
+                : `eine Senkung für 2027 angekündigt, ohne eine Zahl zu nennen (2026: ${fmtPct(kasse.zusatzbeitrag)}). `) +
+              (plan.beschlussAm
+                ? `Verbindlich entscheidet der Verwaltungsrat am ${plan.beschlussAm}. `
+                : `Verbindlich entscheidet der Verwaltungsrat im Dezember 2026. `) +
+              `Bis dahin gilt der Satz für 2026 weiter. Der durchschnittliche Zusatzbeitrag 2027 steht seit dem ` +
+              `30. Oktober 2026 amtlich bei 2,9 %. Fällt der neue Satz höher aus, können Sie bis Ende Januar 2027 kündigen.`
+            : `Das steht noch nicht fest. Die ${kasse.name} beschließt ihren Satz für 2027 in der Regel im Dezember 2026; ` +
+              `der durchschnittliche Zusatzbeitrag 2027 steht seit dem 30. Oktober 2026 amtlich bei 2,9 %. ` +
+              `2026 liegt der Satz der ${kasse.name} bei ${fmtPct(kasse.zusatzbeitrag)}. Erhöht die Kasse zum 1. Januar, ` +
+              `können Sie bis Ende Januar 2027 kündigen und wechseln.`,
     },
     {
       q: `Was kostet der Zusatzbeitrag der ${kasse.name} im Vergleich zum Durchschnitt?`,

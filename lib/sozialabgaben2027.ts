@@ -9,7 +9,7 @@
  *
  * Stand der 2027-Werte:
  *  - Beitragsbemessungsgrenzen: Rechengrößen-Verordnung 2027, vom Kabinett am
- *    07.10.2026 beschlossen, Bundesrat steht aus
+ *    vom Bundesrat am 20.11.2026 beschlossen (BR-Drs. 576/26)
  *    (`SV_RECHENGROESSEN_2027_ENTWURF`, Status in `BBG_2027_STATUS`).
  *  - Rentenbeitragssatz: bleibt laut Rentenversicherungsbericht 2025 der
  *    Bundesregierung (19.11.2025) bis einschließlich 2027 bei 18,6 %; erst 2028

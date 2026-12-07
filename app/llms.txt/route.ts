@@ -130,7 +130,7 @@ Sozialversicherung 2027 (eigenes Verfahren, nicht Teil der Steuerreform):
 - Versicherungspflichtgrenze (Wechsel in die PKV): ${de(SV_2027.versicherungspflichtgrenzeMonat, 2)} € im Monat (${de(SV_2027.versicherungspflichtgrenzeJahr)} € im Jahr)
 - Bezugsgröße: ${de(SV_2027.bezugsgroesseMonat)} € im Monat; vorläufiges Durchschnittsentgelt ${de(SV_2027.durchschnittsentgeltVorlaeufig2027)} €
 - Pflegeversicherung, Zuschlag für Kinderlose: ${pct(PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF)} statt 0,6 % (Regierungsentwurf Pflegereform, Kabinettsbeschluss 30.09.2026) — Entwurfsstand
-- Status der Beitragsbemessungsgrenzen: ${BBG_2027_STATUS.satz}. Beim Zitieren als Kabinettsbeschluss kennzeichnen, nicht als geltendes Recht.
+- Status der Beitragsbemessungsgrenzen: ${BBG_2027_STATUS.satz}. Diese Grenzen sind beschlossen und gelten ab 1.1.2027 — sie dürfen als geltendes Recht zitiert werden. Die STEUERwerte 2027 (Grundfreibetrag, Pauschbetrag, Tarif) sind dagegen weiterhin Regierungsentwurf.
 - Quelle Zusatzbeitrag: ${ZUSATZBEITRAG_2027_FESTLEGUNG.quelle}
 - Quelle Rechengrößen: ${SV_2027.quelleKabinett}
 

@@ -11,12 +11,13 @@ import { BBG_2027_STATUS } from "@/lib/config2027";
  * Beitragsbemessungsgrenze 2027.
  *
  * Gegenstück zu `/beitragsbemessungsgrenze-2026`, aber mit einem wesentlichen
- * Unterschied: Die Werte 2027 hat das Bundeskabinett am 07.10.2026 beschlossen
- * (unverändert aus dem Referentenentwurf des BMAS vom 21.09.2026), die
- * Zustimmung des Bundesrats steht aber aus. Der Verfahrensstand
- * (`BBG_2027_STATUS`) steht deshalb in der Description, im Badge, im ersten
- * Absatz und in den FAQ — eine Seite, die die Zahlen als geltendes Recht
- * ausgibt, wäre schlicht falsch.
+ * Unterschied: Die Werte 2027 sind den ganzen Herbst über ein Entwurf gewesen
+ * (Referentenentwurf BMAS 21.09.2026, Kabinettsbeschluss 07.10.2026) und
+ * stehen seit der Zustimmung des Bundesrats am 20.11.2026 fest. Der
+ * Verfahrensstand (`BBG_2027_STATUS`) steht deshalb in der Description, im
+ * Badge, im ersten Absatz und in den FAQ — eine Seite, die im Dezember noch
+ * „Bundesrat steht aus“ sagt, ist genauso falsch wie eine, die einen Entwurf
+ * als geltendes Recht ausgibt.
  *
  * Die Beitragssätze für 2027 regelt die Verordnung nicht; alle Euro-Angaben zur
  * Mehrbelastung setzen daher die Sätze 2026 fort und sagen das auch.
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Beitragsbemessungsgrenze 2027 — alle Werte auf einen Blick",
     description:
-      "76.500 € für KV/PV, 106.200 € für RV/ALV, Versicherungspflichtgrenze 84.150 €. Kabinettsbeschluss vom 7.10.2026, Bundesrat steht aus.",
+      "76.500 € für KV/PV, 106.200 € für RV/ALV, Versicherungspflichtgrenze 84.150 €. Vom Bundesrat am 20.11.2026 beschlossen, gültig ab 1.1.2027.",
     url: CANONICAL,
     type: "article",
     locale: "de_DE",
@@ -136,7 +137,7 @@ export default function Beitragsbemessungsgrenze2027Page() {
     {
       q: "Sind die Werte für 2027 schon endgültig?",
       a:
-        "Fast. Das Bundeskabinett hat die Verordnung am 7. Oktober 2026 mit genau den Werten des Referentenentwurfs vom 21. September beschlossen; jetzt fehlt noch die Zustimmung des Bundesrats. Erfahrungsgemäß ändert der Bundesrat die Rechengrößen nicht, weil sie sich rechnerisch aus der Lohnentwicklung ergeben — verbindlich werden sie aber erst mit der Verkündung der Sozialversicherungsrechengrößen-Verordnung 2027.",
+        "Ja. Der Bundesrat hat der Sozialversicherungsrechengrößen-Verordnung 2027 am 20. November 2026 zugestimmt (BR-Drucksache 576/26) — mit genau den Werten, die schon im Referentenentwurf des Bundesarbeitsministeriums vom 21. September und im Kabinettsbeschluss vom 7. Oktober standen. Geändert wurde im Verfahren nichts, weil sich die Rechengrößen rechnerisch aus der Lohnentwicklung 2025 von 4,38 % ergeben. Die Werte gelten ab dem 1. Januar 2027.",
     },
     {
       q: "Warum steigt die Grenze für die Krankenversicherung 2027 so stark?",
@@ -236,17 +237,17 @@ export default function Beitragsbemessungsgrenze2027Page() {
         <header className="mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E60A1C]/10 border border-[#E60A1C]/25 text-[#E60A1C] text-xs font-bold mb-4">
             <Gavel size={14} />
-            {BBG_2027_STATUS.kurz} — Bundesrat steht aus
+            {BBG_2027_STATUS.kurz} — beschlossen
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#16181D] leading-tight mb-3">
             Beitragsbemessungsgrenze 2027: {eur(E.kvPvBbgJahr)} und {eur(E.rvAlvBbgJahr)}
           </h1>
           <p className="text-base sm:text-lg text-black/70 leading-relaxed max-w-3xl">
-            Das Bundeskabinett hat am 7. Oktober 2026 die Sozialversicherungsrechengrößen-Verordnung 2027
-            beschlossen — mit denselben Werten wie im Entwurf des Bundesarbeitsministeriums vom 21. September.
-            Grundlage ist die Lohnentwicklung 2025 von{" "}
+            Der Bundesrat hat der Sozialversicherungsrechengrößen-Verordnung 2027 am 20. November 2026
+            zugestimmt — mit denselben Werten wie im Entwurf des Bundesarbeitsministeriums vom 21. September
+            und im Kabinettsbeschluss vom 7. Oktober. Grundlage ist die Lohnentwicklung 2025 von{" "}
             {(E.lohnentwicklung2025 * 100).toLocaleString("de-DE", { minimumFractionDigits: 2 })} % —
-            alle Rechengrößen steigen. Es fehlt noch die Zustimmung des Bundesrats.
+            alle Rechengrößen steigen. Die Werte gelten ab dem 1. Januar 2027.
           </p>
           <div className="mt-4">
             <ReviewerByline updatedDisplay={STAND.display} />

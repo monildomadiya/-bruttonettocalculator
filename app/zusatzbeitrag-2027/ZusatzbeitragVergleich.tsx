@@ -154,7 +154,7 @@ export default function ZusatzbeitragVergleich({
           </div>
         </div>
         <p className="text-xs text-black/50 mt-4">
-          Beitragsbemessungsgrenze 2026: {eur(bbgMonat2026)} im Monat; 2027 laut Kabinettsbeschluss {eur(bbgMonat2027)} (Bundesrat steht aus). Ihr
+          Beitragsbemessungsgrenze 2026: {eur(bbgMonat2026)} im Monat; 2027 {eur(bbgMonat2027)} (vom Bundesrat am 20.11.2026 beschlossen). Ihr
           vollständiges Netto mit dem Satz Ihrer Kasse rechnet der{" "}
           <Link href="/brutto-netto-rechner-krankenkasse" className="text-[#E60A1C] font-semibold hover:underline">Brutto-Netto-Rechner mit Krankenkasse</Link>.
         </p>
@@ -196,7 +196,13 @@ export default function ZusatzbeitragVergleich({
           </thead>
           <tbody className="divide-y divide-black/10">
             {zeilen.map((k) => {
+              // Drei Zustände je Zeile: beschlossener Satz, angekündigter Satz
+              // (Vorschlag eines Gremiums, Beschluss steht aus) oder nichts.
+              // Der Vergleich rechnet nur mit beschlossenen Sätzen; der
+              // angekündigte steht als solcher gekennzeichnet daneben.
+              const plan = k.zusatzbeitrag2027Plan;
               const diff = k.zusatzbeitrag2027 !== undefined ? k.zusatzbeitrag2027 - k.zusatzbeitrag : null;
+              const planDiff = k.zusatzbeitrag2027 === undefined && plan?.satz !== undefined ? plan.satz - k.zusatzbeitrag : null;
               const top = k.slug === highlight.slug;
               return (
                 <tr key={k.slug} className={top ? "bg-emerald-50/70" : undefined}>
@@ -212,10 +218,34 @@ export default function ZusatzbeitragVergleich({
                   <td className="py-3 px-4 text-black/70">{k.art}</td>
                   <td className="py-3 px-4 text-right font-mono font-bold">{pct(k.zusatzbeitrag)}</td>
                   <td className="py-3 px-4 text-right font-mono">
-                    {k.zusatzbeitrag2027 !== undefined ? <strong>{pct(k.zusatzbeitrag2027)}</strong> : <span className="text-black/45 text-xs sm:text-sm">noch nicht bekannt</span>}
+                    {k.zusatzbeitrag2027 !== undefined ? (
+                      <>
+                        <strong>{pct(k.zusatzbeitrag2027)}</strong>
+                        <span className="block text-[11px] font-sans font-semibold text-emerald-700">beschlossen</span>
+                      </>
+                    ) : plan?.satz !== undefined ? (
+                      <>
+                        <strong className="text-black/80">{pct(plan.satz)}</strong>
+                        <span className="block text-[11px] font-sans text-black/55">
+                          geplant{plan.beschlussAm ? `, Beschluss ${plan.beschlussAm.replace(" 2026", ".")}` : ""}
+                        </span>
+                      </>
+                    ) : plan?.richtung === "sinkt" ? (
+                      <span className="text-xs sm:text-sm font-sans text-black/60">Senkung angekündigt</span>
+                    ) : (
+                      <span className="text-black/45 text-xs sm:text-sm font-sans">noch nicht bekannt</span>
+                    )}
                   </td>
                   <td className="py-3 px-4 text-right font-mono">
-                    {diff === null ? (
+                    {diff === null && planDiff !== null ? (
+                      <span className="text-black/55 text-xs sm:text-sm font-sans">
+                        {planDiff > 0.0001
+                          ? `+${planDiff.toLocaleString("de-DE", { maximumFractionDigits: 2 })} Pp. geplant`
+                          : planDiff < -0.0001
+                            ? `${planDiff.toLocaleString("de-DE", { maximumFractionDigits: 2 })} Pp. geplant`
+                            : "stabil geplant"}
+                      </span>
+                    ) : diff === null ? (
                       <span className="text-black/35">–</span>
                     ) : diff > 0.0001 ? (
                       <span className="inline-flex items-center gap-1 text-rose-700 font-bold"><ArrowUp size={13} />+{diff.toLocaleString("de-DE", { maximumFractionDigits: 2 })} Pp.</span>

@@ -34,6 +34,7 @@ export default function Zusatzbeitrag2027Ausblick({
   aufVergleichsseite?: boolean;
 }) {
   const kasseSatz2027 = kasse?.zusatzbeitrag2027;
+  const plan = kasse?.zusatzbeitrag2027Plan;
   const durchschnitt2027 = ZUSATZBEITRAG_DURCHSCHNITT_2027;
   const bbgMonat2027 = SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgJahr / 12;
   // Nominativ — "die Kasse" ist feminin, auch "die TK", "die hkk", "die Audi BKK".
@@ -54,8 +55,13 @@ export default function Zusatzbeitrag2027Ausblick({
       erledigt: durchschnitt2027 !== null,
     },
     {
-      datum: "bis Ende Dezember 2026",
-      text: `Jede Kasse beschließt ihren eigenen Satz für 2027. Erhöht ${subjekt} ihn, muss sie Sie vorher schriftlich informieren und auf Ihr Sonderkündigungsrecht hinweisen.`,
+      datum: plan?.beschlussAm ?? "bis Ende Dezember 2026",
+      text:
+        kasseSatz2027 !== undefined
+          ? `${kasse ? `Die ${kasse.name}` : "Die Kasse"} hat ihren Satz für 2027 beschlossen: ${pct(kasseSatz2027)}.`
+          : plan
+            ? `Der Verwaltungsrat ${kasse ? `der ${kasse.name}` : "der Kasse"} entscheidet über den Vorschlag${plan.satz !== undefined ? ` von ${pct(plan.satz)}` : ""}. Fällt der Satz höher aus als 2026, muss die Kasse Sie vorher schriftlich informieren und auf Ihr Sonderkündigungsrecht hinweisen.`
+            : `Jede Kasse beschließt ihren eigenen Satz für 2027. Erhöht ${subjekt} ihn, muss sie Sie vorher schriftlich informieren und auf Ihr Sonderkündigungsrecht hinweisen.`,
       erledigt: kasseSatz2027 !== undefined,
     },
     {
@@ -81,7 +87,39 @@ export default function Zusatzbeitrag2027Ausblick({
         {kasse ? (
           kasseSatz2027 !== undefined ? (
             <p className="text-[#16181D]">
-              <strong>Ab 1. Januar 2027: {pct(kasseSatz2027)}</strong> (2026: {pct(kasse.zusatzbeitrag)}).
+              <strong>Ab 1. Januar 2027: {pct(kasseSatz2027)}</strong> (2026: {pct(kasse.zusatzbeitrag)}).{" "}
+              {kasseSatz2027 < kasse.zusatzbeitrag
+                ? `Das sind ${pct(kasse.zusatzbeitrag - kasseSatz2027).replace(" %", " Prozentpunkte")} weniger.`
+                : kasseSatz2027 > kasse.zusatzbeitrag
+                  ? `Das sind ${pct(kasseSatz2027 - kasse.zusatzbeitrag).replace(" %", " Prozentpunkte")} mehr — eine Erhöhung löst Ihr Sonderkündigungsrecht aus.`
+                  : "Der Satz bleibt unverändert."}
+              {kasse.zusatzbeitrag2027Vorbehalt ? ` Der Satz ist beschlossen und ${kasse.zusatzbeitrag2027Vorbehalt}.` : null}
+            </p>
+          ) : plan ? (
+            // Angekündigt, aber noch nicht beschlossen. Der Vorschlag steht hier
+            // mit Gremium und Beschlusstermin — als Tatsache über eine
+            // Ankündigung, nicht als geltender Satz.
+            <p className="text-[#16181D]">
+              {plan.satz !== undefined ? (
+                <>
+                  <strong>Für 2027 geplant: {pct(plan.satz)}</strong> (2026: {pct(kasse.zusatzbeitrag)}).{" "}
+                </>
+              ) : (
+                <>
+                  <strong>
+                    Für 2027 ist eine {plan.richtung === "sinkt" ? "Senkung" : "Änderung"} angekündigt, die Höhe
+                    ist noch offen
+                  </strong>{" "}
+                  (2026: {pct(kasse.zusatzbeitrag)}).{" "}
+                </>
+              )}
+              {plan.gremium} hat das am {plan.bekanntgabe} mitgeteilt.{" "}
+              {plan.beschlussAm
+                ? `Verbindlich wird es erst mit dem Beschluss am ${plan.beschlussAm} — bis dahin gilt der Satz für 2026 weiter.`
+                : "Verbindlich wird es erst mit dem Beschluss des Verwaltungsrats im Dezember — bis dahin gilt der Satz für 2026 weiter."}{" "}
+              <a href={plan.quelle} rel="noopener nofollow" target="_blank" className="text-[#E60A1C] font-semibold hover:underline">
+                Quelle: {plan.quelleName}
+              </a>
             </p>
           ) : (
             <p className="text-[#16181D]">
@@ -161,7 +199,7 @@ export default function Zusatzbeitrag2027Ausblick({
         </div>
         <p className="text-xs text-black/50 mt-2">
           Arbeitnehmeranteil = Brutto × Erhöhung ÷ 2, höchstens bis zur Beitragsbemessungsgrenze 2027 von{" "}
-          {formatEUR(bbgMonat2027)} im Monat (Rechengrößen-Verordnung 2027, Kabinettsbeschluss vom 7.10.2026).
+          {formatEUR(bbgMonat2027)} im Monat (Rechengrößen-Verordnung 2027, vom Bundesrat am 20.11.2026 beschlossen).
         </p>
       </div>
 

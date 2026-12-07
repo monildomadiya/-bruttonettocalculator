@@ -10,6 +10,7 @@ import {
   TEUERSTE_KASSE,
   ZUSATZBEITRAG_STAND,
   ZUSATZBEITRAG_2027_SCHAETZERKREIS,
+  ZUSATZBEITRAG_2027_STAND,
 } from "@/data/krankenkassen";
 import { BBG_2026, SV_RECHENGROESSEN_2027_ENTWURF, formatEUR } from "@/lib/taxCalculator";
 import ZusatzbeitragVergleich from "./ZusatzbeitragVergleich";
@@ -37,9 +38,33 @@ const CANONICAL = "https://bruttonettocalculator.com/zusatzbeitrag-2027";
 // GSC 16.–22.10.2026: 6.353 Impressionen bei 1,9 % CTR auf Pos. 6,6. Die
 // Suchenden fragen, ob ihre Kasse erhöht ("welche krankenkasse erhöht die
 // beiträge 2027" klickt mit 20 %); der alte Titel versprach nur einen Vergleich.
-const TITLE = "Zusatzbeitrag 2027: Welche Krankenkasse erhöht? Alle Kassen";
-const DESCRIPTION =
-  "Zusatzbeitrag 2027: Schätzerkreis 2,9 %, die Kassen entscheiden im Dezember. TK, AOK, Barmer, DAK, hkk und alle weiteren Kassen im Vergleich – mit Netto-Rechner.";
+const TITLE = "Zusatzbeitrag 2027: Welche Krankenkasse erhöht? Alle Sätze";
+/*
+ * GSC 8.11.–5.12.2026: 52.108 Impressionen, 478 Klicks — 0,9 % CTR auf Pos. 7,7.
+ * Die größte einzelne Suche ("welche krankenkassen erhöhen im dezember die
+ * zusatzbeiträge für das nächste jahr") steht sogar auf Pos. 3,8 und klickt mit
+ * 0,7 %. Das ist kein Ranking-, sondern ein Snippet-Problem: Die Frage lautet
+ * "wer erhöht?", und die alte Description antwortete "die Kassen entscheiden im
+ * Dezember". Jetzt steht die Antwort drin — und zwar aus den Daten gerechnet,
+ * damit sie nicht veraltet, sobald die nächste Kasse beschließt.
+ */
+const BESCHLOSSEN_2027 = KRANKENKASSEN_2026.filter((k) => k.zusatzbeitrag2027 !== undefined);
+const GEPLANT_2027 = KRANKENKASSEN_2026.filter((k) => k.zusatzbeitrag2027 === undefined && k.zusatzbeitrag2027Plan);
+const BEKANNT_2027 = [...BESCHLOSSEN_2027, ...GEPLANT_2027];
+/** Satz 2027, egal ob beschlossen oder angekündigt; undefined, wenn nur die Richtung bekannt ist. */
+const satz2027Von = (k: (typeof BEKANNT_2027)[number]) => k.zusatzbeitrag2027 ?? k.zusatzbeitrag2027Plan?.satz;
+const SENKER_2027 = BEKANNT_2027.filter((k) => {
+  const s = satz2027Von(k);
+  return s !== undefined ? s < k.zusatzbeitrag - 0.0001 : k.zusatzbeitrag2027Plan?.richtung === "sinkt";
+});
+const ERHOEHER_2027 = BEKANNT_2027.filter((k) => {
+  const s = satz2027Von(k);
+  return s !== undefined ? s > k.zusatzbeitrag + 0.0001 : k.zusatzbeitrag2027Plan?.richtung === "steigt";
+});
+const DESCRIPTION = [
+  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassen haben ihren Satz genannt, ${ERHOEHER_2027.length === 0 ? "keine einzige erhöht" : `${ERHOEHER_2027.length} erhöhen`} — ${SENKER_2027.length} senken. Durchschnitt amtlich 2,9 %. Alle Sätze, Termine und Netto-Rechner.`,
+  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassen haben ihren Satz genannt, ${ERHOEHER_2027.length === 0 ? "keine erhöht" : `${ERHOEHER_2027.length} erhöhen`}, ${SENKER_2027.length} senken. Durchschnitt 2,9 %. Alle Sätze und Termine.`,
+].find((d) => d.length <= 160)!;
 
 /** Stand der Seite; der Datenstand der Sätze steht in ZUSATZBEITRAG_STAND. */
 const SEITE = pageStand("/zusatzbeitrag-2027");
@@ -78,7 +103,7 @@ const bbgMonat2027 = SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat;
 // Antwort-Beispiel: Unterschied günstigste vs. teuerste Kasse beim AN-Anteil.
 const BEISPIEL = 4000;
 const spanneMonat = (BEISPIEL * (TEUERSTE_KASSE.zusatzbeitrag - GUENSTIGSTE_KASSE.zusatzbeitrag)) / 100 / 2;
-const anzahl2027 = KRANKENKASSEN_2026.filter((k) => k.zusatzbeitrag2027 !== undefined).length;
+const anzahl2027 = BEKANNT_2027.length;
 
 const faqs = [
   {
@@ -91,8 +116,8 @@ const faqs = [
   {
     q: "Welche Krankenkassen erhöhen den Zusatzbeitrag 2027?",
     a:
-      anzahl2027 > 0
-        ? `${anzahl2027} von ${KRANKENKASSEN_2026.length} Kassen unserer Auswahl haben ihren Satz für 2027 veröffentlicht. Ob er steigt oder sinkt, zeigt die Tabelle. Die übrigen Kassen tragen wir ein, sobald sie beschlossen haben.`
+      BEKANNT_2027.length > 0
+        ? `Stand ${ZUSATZBEITRAG_2027_STAND}: ${ERHOEHER_2027.length === 0 ? "keine einzige" : String(ERHOEHER_2027.length)}. ${BEKANNT_2027.length} von ${KRANKENKASSEN_2026.length} Kassen unserer Auswahl haben sich zu 2027 geäußert — ${SENKER_2027.length} senken ihren Satz (${SENKER_2027.map((k) => k.name).join(", ")}), die übrigen planen ihn unverändert. Verbindlich ist bisher nur, was in der Tabelle als „beschlossen“ steht: Die meisten Verwaltungsräte tagen zwischen dem 15. und 18. Dezember 2026. Ein Vorschlag von Vorstand oder Ausschuss ist noch kein Beschluss — wir kennzeichnen beides getrennt und schätzen nichts.`
         : `Stand ${SEITEN_STAND} hat noch keine Kasse unserer Auswahl ihren Satz für 2027 beschlossen. Die Verwaltungsräte tagen meist im Dezember. Der Schätzerkreis hält rechnerisch einen Durchschnitt von ${pct(ZUSATZBEITRAG_2027_SCHAETZERKREIS.wert)} für ausreichend, jede Kasse kann aber darüber oder darunter liegen. Prognosen einzelner Kassen tragen wir nicht ein, nur beschlossene Sätze.`,
   },
   {
@@ -194,7 +219,7 @@ export default function Zusatzbeitrag2027Page() {
             </>
           )}{" "}
           {anzahl2027 > 0
-            ? `${anzahl2027} von ${KRANKENKASSEN_2026.length} Kassen dieser Auswahl haben ihren Satz für 2027 schon veröffentlicht.`
+            ? `${anzahl2027} von ${KRANKENKASSEN_2026.length} Kassen dieser Auswahl haben sich zu 2027 schon geäußert — ${BESCHLOSSEN_2027.length} mit Beschluss, ${GEPLANT_2027.length} als Vorschlag mit Beschlusstermin im Dezember.`
             : "Die Kassen beschließen ihre eigenen Sätze meist im Dezember; bis dahin gelten die Sätze 2026:"}{" "}
           Die günstigste Kasse unserer Auswahl ist die {GUENSTIGSTE_KASSE.name} mit {pct(GUENSTIGSTE_KASSE.zusatzbeitrag)}, die
           teuerste die {TEUERSTE_KASSE.name} mit {pct(TEUERSTE_KASSE.zusatzbeitrag)}. Bei {formatEUR(BEISPIEL)} brutto zahlen Sie bei

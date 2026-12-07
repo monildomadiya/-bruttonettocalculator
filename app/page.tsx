@@ -125,7 +125,7 @@ const faqs = [
   },
   {
     q: "Warum sind die Werte für 2027 vorläufig?",
-    a: "Weil die maßgeblichen Regeln noch nicht verkündet sind. Steuertarif, Grundfreibetrag und Arbeitnehmer-Pauschbetrag stammen aus dem Regierungsentwurf, den Bundestag und Bundesrat noch beschließen müssen. Die Beitragsbemessungsgrenzen 2027 hat das Bundeskabinett am 7. Oktober 2026 beschlossen, die Zustimmung des Bundesrats steht noch aus. Beim durchschnittlichen Zusatzbeitrag ist das anders: Den hat das Bundesgesundheitsministerium am 30. Oktober 2026 amtlich auf unveränderte 2,9 % festgelegt. Endgültig sind schon der Mindestlohn von 14,60 € und die Minijob-Grenze von 633 €.",
+    a: "Teils, teils — und der Unterschied ist wichtig. Noch offen ist nur die Steuerseite: Steuertarif, Grundfreibetrag (12.564 €), Arbeitnehmer-Pauschbetrag (1.430 €) und Kindergeld (267 €) stammen aus dem Regierungsentwurf, über den der Bundestag noch abstimmt. Die Sozialabgaben 2027 stehen dagegen fest: Der Bundesrat hat die Beitragsbemessungsgrenzen am 20. November 2026 beschlossen (6.375 € im Monat für Kranken- und Pflegeversicherung, 8.850 € für Renten- und Arbeitslosenversicherung), und das Bundesgesundheitsministerium hat den durchschnittlichen Zusatzbeitrag am 30. Oktober 2026 auf unveränderte 2,9 % festgelegt. Endgültig sind außerdem der Mindestlohn von 14,60 € und die Minijob-Grenze von 633 €.",
   },
   {
     q: "Gilt das Tool auch als Gehaltsrechner mit Auto (Firmenwagenrechner & 1%-Regelung)?",
@@ -513,7 +513,7 @@ export default function HomePage() {
           <p className="text-xs text-black/50 mt-3 leading-relaxed">
             Beträge in Euro pro Monat, Steuerklasse I, kinderlos, ohne Kirchensteuer; darunter die Differenz zu 2026.
             Lohnsteuer 2027 jeweils nach dem Gesetzentwurf. ¹ Nur die Steuerreform: Sozialabgaben mit den amtlichen Werten 2026.
-            ² So rechnet der Rechner 2027: Sozialabgaben wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf des BMF) — Beitragsbemessungsgrenzen 2027 (Kabinettsbeschluss vom 7.10.2026, Bundesrat steht aus), Pflegezuschlag für Kinderlose 0,9 % (Regierungsentwurf), Ø-Zusatzbeitrag 2,9 %.
+            ² So rechnet der Rechner 2027: Sozialabgaben wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf des BMF) — Beitragsbemessungsgrenzen 2027 (vom Bundesrat am 20.11.2026 beschlossen), Pflegezuschlag für Kinderlose 0,9 % (Regierungsentwurf), Ø-Zusatzbeitrag 2,9 %.
             Wie viel mehr Netto die Reform über alle Gehälter bringt und wie weit das Verfahren ist, zeigt der{" "}
             <Link href="/brutto-netto-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">
               Steuerreform-Rechner 2027

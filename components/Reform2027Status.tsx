@@ -136,7 +136,7 @@ const bereitsBeschlossen = [
     status: "offen" as Status,
     datum: "Kabinettsbeschluss vom 7. Oktober 2026",
     detail:
-      "Das Bundeskabinett hat die Sozialversicherungsrechengrößen-Verordnung 2027 beschlossen, mit denselben Werten wie im Referentenentwurf vom 21. September: Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung 8.850 € im Monat (106.200 € im Jahr), Kranken- und Pflegeversicherung 6.375 € im Monat (76.500 € im Jahr), Versicherungspflichtgrenze 7.012,50 € im Monat. Grundlage ist die Lohnentwicklung 2025 von 4,38 %; bei der Krankenversicherung kommen 300 € monatlich obendrauf. Es fehlt noch die Zustimmung des Bundesrats. Der Rechner verwendet diese Grenzen für 2027 bereits — wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des BMF; unter „Sozialabgaben 2027“ lässt sich zum Vergleich der Stand 2026 wählen.",
+      "Das Bundeskabinett hat die Sozialversicherungsrechengrößen-Verordnung 2027 beschlossen, mit denselben Werten wie im Referentenentwurf vom 21. September: Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung 8.850 € im Monat (106.200 € im Jahr), Kranken- und Pflegeversicherung 6.375 € im Monat (76.500 € im Jahr), Versicherungspflichtgrenze 7.012,50 € im Monat. Grundlage ist die Lohnentwicklung 2025 von 4,38 %; bei der Krankenversicherung kommen 300 € monatlich obendrauf. Der Bundesrat hat der Verordnung am 20. November 2026 zugestimmt (BR-Drs. 576/26), die Grenzen gelten damit ab 1. Januar 2027. Der Rechner verwendet sie für 2027 bereits — wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des BMF; unter „Sozialabgaben 2027“ lässt sich zum Vergleich der Stand 2026 wählen.",
   },
   {
     titel: "Zusatzbeitrag 2027",

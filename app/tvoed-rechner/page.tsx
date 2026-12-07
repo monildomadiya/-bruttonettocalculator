@@ -32,25 +32,36 @@ const BASE = "https://bruttonettocalculator.com";
 const CANONICAL = `${BASE}/tvoed-rechner`;
 
 export const metadata: Metadata = {
-  title: "TVöD-VKA Entgelttabelle 2026/2027: Gruppen, Stufen & Netto",
+  /*
+   * GSC 8.11.–5.12.2026: 13.290 Impressionen, 99 Klicks (0,7 %) auf Pos. 7,6.
+   * Gesucht wird fast nur mit Jahreszahl 2027 und dem Wort Rechner:
+   * "tvöd rechner 2027" (4.280 Impr., 0,6 %), "tvöd gehaltsrechner 2027" (935),
+   * "tvöd vka rechner 2027" (857), "tvöd tabelle 2027 rechner" (501). Der alte
+   * Titel begann mit "Entgelttabelle 2026" und beantwortete die Frage nach 2027
+   * nicht. Sie ist beantwortbar: Es gibt für 2027 keine neue Tabelle (die
+   * Tarifrunde beginnt erst am 9.4.2027), aber ein anderes Netto — wegen
+   * Steuerreform und neuer Beitragsbemessungsgrenzen.
+   */
+  title: "TVöD Rechner 2027: Entgelttabelle, Stufen & Netto (VKA)",
   description:
-    `TVöD-VKA Entgelttabelle ab ${GUELTIG_AB} (+${TARIFERHOEHUNG_PROZENT.toString().replace(".", ",")} %): alle Entgeltgruppen E 1 bis E 15Ü mit allen Stufen — und was davon netto bleibt.`,
+    `TVöD 2027: Für 2027 gibt es noch keine neue Tabelle — es gilt die vom ${GUELTIG_AB} weiter. Alle Entgeltgruppen E 1–E 15Ü mit Netto 2027 statt 2026.`,
   keywords: [
+    "tvöd rechner 2027",
+    "tvöd gehaltsrechner 2027",
+    "tvöd vka rechner 2027",
+    "tvöd tabelle 2027",
+    "tvöd entgelttabelle 2027",
     "tvöd tabelle 2026",
     "tvöd entgelttabelle 2026",
-    "tvöd vka entgelttabelle 2026",
-    "tvöd vka tabelle 2026",
     "tvöd vka",
-    "tvöd rechner",
     "tvöd netto rechner",
-    "tvöd gehalt 2026",
     "entgeltgruppe tvöd",
   ],
   alternates: { canonical: CANONICAL },
   openGraph: {
-    title: "TVöD-VKA Entgelttabelle 2026 — mit Netto je Entgeltgruppe",
+    title: "TVöD Rechner 2027 — Entgelttabelle mit Netto je Gruppe",
     description:
-      "Alle TVöD-VKA Entgeltgruppen und Stufen ab 1. Mai 2026, jeweils mit dem Netto in Steuerklasse I und III.",
+      "Alle TVöD-VKA Entgeltgruppen und Stufen, jeweils mit dem Netto 2027 in Steuerklasse I und III.",
     url: CANONICAL,
     type: "website",
     locale: "de_DE",
@@ -59,8 +70,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "TVöD Entgelttabelle 2026 mit Netto",
-    description: "Alle Gruppen und Stufen ab 1. Mai 2026 — brutto und netto.",
+    title: "TVöD Rechner 2027 mit Netto",
+    description: "Alle Gruppen und Stufen — brutto und netto 2027.",
   },
 };
 

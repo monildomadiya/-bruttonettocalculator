@@ -6,23 +6,34 @@
  *   Wann                                   Änderung
  *   ─────────────────────────────────────  ──────────────────────────────────────
  *   nach jedem Verfahrensschritt           VERFAHRENSSCHRITT (→ LEGISLATION_STATUS) und
- *   (nächster: 2./3. Lesung im Bundestag)  lastUpdated der betroffenen Seiten in
- *                                          lib/pageDates.ts anheben
+ *   (nächster: 2./3. Lesung im Bundestag,  lastUpdated der betroffenen Seiten in
+ *   erwartet ab 8.12.2026)                 lib/pageDates.ts anheben
  *   [erledigt 30.10.2026]                  ZUSATZBEITRAG_DURCHSCHNITT_2027 in
  *                                          data/krankenkassen.ts = 2,9
- *   1.12.2026                              TABLE_TITLE_2027_FIRST = true
+ *   [erledigt 7.12.2026]                   TABLE_TITLE_2027_FIRST = true
  *   BMF veröffentlicht den PAP 2027        Engine prüfen, dann LST_2027_OFFICIAL = true
- *   Bundesrat stimmt den SV-Rechengrößen   BBG_2027_STATUS anpassen
- *   2027 zu
- *   SV-Rechengrößen 2027 verkündet         BBG_2027_FINAL = true
+ *   [erledigt 7.12.2026: Bundesrat hat     BBG_2027_STATUS, BBG_2027_FINAL
+ *    am 20.11.2026 zugestimmt]
+ *   Dez. 2026: Verwaltungsräte der Kassen  zusatzbeitrag2027 je Kasse in
+ *   beschließen die Sätze 2027             data/krankenkassen.ts (Termine stehen
+ *                                          dort im Kopfkommentar)
  *
  * Die Zahlen selbst stehen weiter in der Engine (`lib/taxCalculator.ts`) —
  * hier stehen nur Status, Wortlaut und Schalter.
  */
 import { ENTWURF, SV_RECHENGROESSEN_2027_ENTWURF } from "@/lib/taxCalculator";
 
-/** Letzter Verfahrensschritt — nach der 2./3. Lesung hier anpassen. */
-const VERFAHRENSSCHRITT = "Anhörung im Finanzausschuss am 4. November 2026, 2./3. Lesung im Bundestag steht aus";
+/**
+ * Letzter Verfahrensschritt — nach der 2./3. Lesung hier anpassen.
+ *
+ * Stand 7.12.2026: Die ursprünglich für November geplante Schlussabstimmung
+ * wurde verschoben, weil Existenzminimumbericht und Steuerprogressionsbericht
+ * noch fehlten. Finanzminister Klingbeil sagte am 5. Dezember 2026, der
+ * Bundestag könne das Gesetz „nächste Woche“ beschließen; der Bundesrat
+ * befasst sich danach in seiner Sitzung vor Weihnachten damit.
+ */
+const VERFAHRENSSCHRITT =
+  "Anhörung im Finanzausschuss am 4. November 2026; die Schlussabstimmung wurde verschoben und wird für die Woche ab dem 8. Dezember 2026 erwartet";
 
 /**
  * Stand des Gesetzgebungsverfahrens zum Einkommensteuerreformgesetz 2027.
@@ -44,24 +55,30 @@ export const LEGISLATION_STATUS = {
  * SV_RECHENGROESSEN_2027_ENTWURF (Referentenentwurf BMAS vom 21.09.2026,
  * Kabinettsbeschluss vom 07.10.2026 mit denselben Werten).
  */
-export const BBG_2027_FINAL = false;
+export const BBG_2027_FINAL = true;
 
 /**
  * Verfahrensstand der Sozialversicherungsrechengrößen-Verordnung 2027 — eine
  * Stelle für jeden Satz, der sagt, wie verbindlich die Grenzen 2027 sind.
- * Nach der Zustimmung des Bundesrats hier anpassen, nach der Verkündung
- * BBG_2027_FINAL = true setzen.
- * Quelle: BMAS-Pressemitteilung vom 07.10.2026.
+ *
+ * Stand 7.12.2026: Der Bundesrat hat der Verordnung am 20. November 2026
+ * zugestimmt (BR-Drs. 576/26); die Werte stehen damit fest und gelten ab dem
+ * 1. Januar 2027. Die Fundstelle im Bundesgesetzblatt war am 7.12.2026 noch
+ * nicht veröffentlicht — deshalb steht hier die Mitteilung der Deutschen
+ * Rentenversicherung vom Tag der Zustimmung und keine erfundene BGBl-Nummer.
+ * Die Zahlen selbst sind gegenüber Referentenentwurf und Kabinettsbeschluss
+ * unverändert geblieben (siehe SV_RECHENGROESSEN_2027_ENTWURF).
  */
 export const BBG_2027_STATUS = {
   /** Für Badges und Tabellenzellen. */
-  kurz: "Kabinettsbeschluss 7.10.2026",
+  kurz: "Bundesrat 20.11.2026",
   /** Für Fließtext: „Die Grenzen sind …“ */
-  satz: "von der Bundesregierung am 7. Oktober 2026 beschlossen; die Zustimmung des Bundesrats steht noch aus",
+  satz: "am 20. November 2026 vom Bundesrat beschlossen und gelten ab 1. Januar 2027",
   /** Für Quellenangaben. */
-  quelleName: "Bundeskabinett beschließt Sozialversicherungsrechengrößen 2027 (BMAS, 7.10.2026)",
-  quelle: SV_RECHENGROESSEN_2027_ENTWURF.quelleKabinett,
-  datum: SV_RECHENGROESSEN_2027_ENTWURF.kabinett,
+  quelleName: "Sozialversicherungsrechengrößen 2027: Bundesrat stimmt zu (DRV, 20.11.2026)",
+  quelle:
+    "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/261120-sv-rechengroessen-vo-2027.html",
+  datum: "2026-11-20",
 } as const;
 
 /**
@@ -75,7 +92,7 @@ export const LST_2027_OFFICIAL = false;
  * Brutto-Netto-Tabelle: 2027 zuerst im Titel (ab Dezember 2026, wenn die
  * Suchen nach 2027 die nach 2026 überholen).
  */
-export const TABLE_TITLE_2027_FIRST = false;
+export const TABLE_TITLE_2027_FIRST = true;
 
 /**
  * Gesetzlicher Mindestlohn je Stunde.
