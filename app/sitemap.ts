@@ -121,6 +121,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/dienstrad-rechner",
     "/rentenrechner",
     "/rente-brutto-netto-rechner",
+  "/feiertage-2027",
+  "/arbeitstage-2027",
+  "/kalenderwochen-2027",
+  "/aktivrente-rechner",
     "/rentenpunkte-rechner",
     "/riester-rechner",
     "/grundsicherung-rechner",
@@ -213,6 +217,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const bl of BUNDESLAENDER) {
     sitemapEntries.push({
       url: `${base}/brutto-netto-rechner/${bl.slug}`,
+      lastModified: engineUpdated,
+    });
+  }
+
+  // Feiertage und Brückentage 2027 je Bundesland — Inhalt kommt aus
+  // lib/feiertage.ts, ändert sich also nur mit dem Engine-Stand.
+  for (const bl of BUNDESLAENDER) {
+    sitemapEntries.push({
+      url: `${base}/feiertage-2027/${bl.slug}`,
+      lastModified: engineUpdated,
+    });
+    sitemapEntries.push({
+      url: `${base}/brueckentage-rechner/${bl.slug}`,
       lastModified: engineUpdated,
     });
   }

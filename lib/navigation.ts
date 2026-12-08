@@ -4,6 +4,8 @@ import {
   Coins, Receipt, Landmark, HandCoins, GraduationCap, HeartHandshake, Timer, Globe,
   Building2, Snowflake, Users, TrendingUp, CalendarRange, HeartPulse, TrendingDown, Route, Gauge, Receipt as ReceiptIcon, Home,
   HelpCircle, BarChart3, Sun, Palmtree, FileText, Bike,
+  BadgeEuro,
+  CalendarDays, CalendarCheck,
 } from "lucide-react";
 
 export interface NavLink {
@@ -86,6 +88,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/rentenrechner", label: "Rentenrechner", icon: PiggyBank, description: "Rentenbeitrag & Prognose" },
       { href: "/rentenpunkte-rechner", label: "Rentenpunkte-Rechner", icon: TrendingUp, description: "Entgeltpunkte & Rente · 42,52 €" },
       { href: "/rente-brutto-netto-rechner", label: "Rente Brutto Netto", icon: PiggyBank, description: "Nettorente 2026/2027" },
+      { href: "/aktivrente-rechner", label: "Aktivrente-Rechner", icon: BadgeEuro, description: "2.000 € steuerfrei weiterarbeiten" },
       { href: "/renteneintrittsalter-rechner", label: "Renteneintrittsalter-Rechner", icon: CalendarRange, description: "Wann kann ich in Rente gehen?" },
       { href: "/altersvorsorgedepot-rechner", label: "Altersvorsorgedepot-Rechner", icon: PiggyBank, description: "Zulagen ab 2027 · bis 540 €" },
       { href: "/riester-rechner", label: "Riester-Rechner", icon: Landmark, description: "Zulagen & Eigenbeitrag" },
@@ -98,6 +101,9 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/urlaubsgeld-rechner", label: "Urlaubsgeld-Rechner", icon: Sun, description: "Netto vom Urlaubsgeld" },
       { href: "/urlaubsanspruch-rechner", label: "Urlaubsanspruch-Rechner", icon: Palmtree, description: "Wie viele Urlaubstage stehen mir zu?" },
       { href: "/brueckentage-rechner", label: "Brückentage-Rechner", icon: CalendarRange, description: "Brückentage & Arbeitstage 2027" },
+      { href: "/feiertage-2027", label: "Feiertage 2027", icon: CalendarDays, description: "Alle Termine je Bundesland" },
+      { href: "/arbeitstage-2027", label: "Arbeitstage 2027", icon: CalendarCheck, description: "Je Bundesland und Monat" },
+      { href: "/kalenderwochen-2027", label: "Kalenderwochen 2027", icon: CalendarRange, description: "52 KW nach ISO 8601" },
       { href: "/ueberstunden-rechner", label: "Überstunden-Rechner", icon: Timer, description: "Netto von ausgezahlten Überstunden" },
       { href: "/bonus-steuerrechner", label: "Bonus-Steuerrechner", icon: Gift, description: "Bonus & Sonderzahlungen" },
       { href: "/stundenlohn-rechner", label: "Stundenlohn-Rechner", icon: Clock3, description: "Netto pro Stunde" },

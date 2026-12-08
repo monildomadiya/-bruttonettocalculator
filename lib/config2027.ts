@@ -7,7 +7,7 @@
  *   ─────────────────────────────────────  ──────────────────────────────────────
  *   nach jedem Verfahrensschritt           VERFAHRENSSCHRITT (→ LEGISLATION_STATUS) und
  *   (nächster: 2./3. Lesung im Bundestag,  lastUpdated der betroffenen Seiten in
- *   erwartet ab 8.12.2026)                 lib/pageDates.ts anheben
+ *   erwartet 14.-18.12.2026)               lib/pageDates.ts anheben
  *   [erledigt 30.10.2026]                  ZUSATZBEITRAG_DURCHSCHNITT_2027 in
  *                                          data/krankenkassen.ts = 2,9
  *   [erledigt 7.12.2026]                   TABLE_TITLE_2027_FIRST = true
@@ -26,14 +26,18 @@ import { ENTWURF, SV_RECHENGROESSEN_2027_ENTWURF } from "@/lib/taxCalculator";
 /**
  * Letzter Verfahrensschritt — nach der 2./3. Lesung hier anpassen.
  *
- * Stand 7.12.2026: Die ursprünglich für November geplante Schlussabstimmung
+ * Stand 8.12.2026: Die ursprünglich für November geplante Schlussabstimmung
  * wurde verschoben, weil Existenzminimumbericht und Steuerprogressionsbericht
  * noch fehlten. Finanzminister Klingbeil sagte am 5. Dezember 2026, der
- * Bundestag könne das Gesetz „nächste Woche“ beschließen; der Bundesrat
- * befasst sich danach in seiner Sitzung vor Weihnachten damit.
+ * Bundestag könne das Gesetz „nächste Woche“ beschließen — auf der amtlichen
+ * Tagesordnung der 114. bis 116. Sitzung (9. bis 11. Dezember 2026, Stand
+ * 7.12.2026, 14.45 Uhr) steht es aber nicht. Damit bleibt nur die letzte
+ * Sitzungswoche des Jahres vom 14. bis 18. Dezember 2026; der Bundesrat tagt
+ * am 18. Dezember 2026 zum letzten Mal in diesem Jahr. Geprüft an
+ * https://www.bundestag.de/parlament/plenum/tagesordnungen
  */
 const VERFAHRENSSCHRITT =
-  "Anhörung im Finanzausschuss am 4. November 2026; die Schlussabstimmung wurde verschoben und wird für die Woche ab dem 8. Dezember 2026 erwartet";
+  "Anhörung im Finanzausschuss am 4. November 2026; in der Sitzungswoche vom 9. bis 11. Dezember 2026 stand das Gesetz nicht auf der Tagesordnung, die 2./3. Lesung wird daher in der letzten Sitzungswoche des Jahres (14. bis 18. Dezember 2026) erwartet, der Bundesrat tagt am 18. Dezember 2026";
 
 /**
  * Stand des Gesetzgebungsverfahrens zum Einkommensteuerreformgesetz 2027.

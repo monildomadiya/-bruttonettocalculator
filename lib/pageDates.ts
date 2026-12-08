@@ -18,8 +18,8 @@
 import { siteConfig } from "@/lib/authors";
 
 export const PAGE_LAST_UPDATED: Record<string, string> = {
-  "/": "2026-12-07",
-  "/brutto-netto-rechner-2027": "2026-12-07",
+  "/": "2026-12-08",
+  "/brutto-netto-rechner-2027": "2026-12-08",
   "/weihnachtsgeld-rechner": "2026-10-25",
   "/bonus-steuerrechner": "2026-10-05",
   "/brutto-netto-rechner-krankenkasse": "2026-12-07",
@@ -36,6 +36,10 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/buergergeld-rechner": "2026-10-25",
   "/schonvermoegen-rechner": "2026-10-25",
   "/welche-steuerklasse-bin-ich": "2026-10-25",
+  "/feiertage-2027": "2026-12-08",
+  "/arbeitstage-2027": "2026-12-08",
+  "/kalenderwochen-2027": "2026-12-08",
+  "/aktivrente-rechner": "2026-12-08",
   "/rente-brutto-netto-rechner": "2026-10-05",
   "/minijob-rechner": "2026-11-15",
   "/pendlerpauschale-rechner": "2026-10-06",
@@ -47,7 +51,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/kindergeld-rechner": "2026-11-15",
   "/lohnsteuerrechner": "2026-10-25",
   "/brutto-netto-rechner-vergleich": "2026-11-15",
-  "/einkommensteuer-rechner-2027": "2026-12-07",
+  "/einkommensteuer-rechner-2027": "2026-12-08",
   "/tvoed-rechner": "2026-12-07",
 };
 

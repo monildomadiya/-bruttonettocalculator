@@ -20,6 +20,7 @@ import { LEGISLATION_STATUS } from "@/lib/config2027";
 import { pageStand } from "@/lib/pageDates";
 import { PFAENDUNG } from "@/lib/pfaendung";
 import Werte2027Tabelle from "@/components/Werte2027Tabelle";
+import RechnerUmfang from "@/components/RechnerUmfang";
 
 // Ein Datum pro Seite: lib/pageDates.ts ("/"). Speist die Zeile „Aktualisiert
 // am“ unter der H1, dateModified und <lastmod> in der Sitemap. Byline und
@@ -557,6 +558,37 @@ export default function HomePage() {
           </p>
         </div>
       </section>
+
+      {/* ── Umfang: eingerechnet / nicht eingerechnet ────────────────── */}
+      <RechnerUmfang
+        intro={
+          <>
+            Ein Nettolohn entsteht aus rund einem Dutzend Größen. Hier steht, welche davon dieser Rechner
+            anwendet und welche Fälle ein eigener Rechner besser abbildet — damit Sie ein Ergebnis einordnen
+            können, statt ihm vertrauen zu müssen.
+          </>
+        }
+        eingerechnet={[
+          { text: "Alle sechs Steuerklassen, Splittingtarif in Klasse III und das Faktorverfahren für Klasse IV" },
+          { text: `Grundfreibetrag (${formatEUR(GRUNDFREIBETRAG.amtlich2026)}), Arbeitnehmer-Pauschbetrag, Vorsorgepauschale und der Entlastungsbetrag für Alleinerziehende` },
+          { text: "Solidaritätszuschlag mit Freigrenze und Milderungszone sowie Kirchensteuer mit 8 % oder 9 %, beide gemindert um die Kinderfreibeträge" },
+          { text: "Sozialabgaben bis zu den Beitragsbemessungsgrenzen, mit kassenindividuellem Zusatzbeitrag", href: "/brutto-netto-rechner-krankenkasse", linkLabel: "Krankenkasse wählen" },
+          { text: "Pflegezuschlag für Kinderlose, die Abschläge für Kinder ab dem zweiten und die Sonderregel in Sachsen" },
+          { text: "Private Krankenversicherung statt GKV, Befreiung von der Rentenversicherung und ein Freibetrag aus dem Lohnsteuerabzug (§ 39a EStG)" },
+          { text: "Für 2027 zusätzlich der höhere Arbeitnehmer-Pauschbetrag von 1.430 € und der Pflegezuschlag von 0,9 % — beides Teil des Lohnsteuer-Programmablaufplans 2027, bei vielen anderen Rechnern noch nicht enthalten" },
+        ]}
+        nicht={[
+          { text: "Weihnachts- und Urlaubsgeld sowie andere Einmalzahlungen, die als sonstiger Bezug versteuert werden:", href: "/weihnachtsgeld-rechner", linkLabel: "Weihnachtsgeld-Rechner" },
+          { text: "Minijob und Übergangsbereich mit ihren eigenen Beitragsregeln:", href: "/midijob-rechner", linkLabel: "Midijob-Rechner" },
+          { text: "Dienstwagen als geldwerter Vorteil:", href: "/firmenwagenrechner", linkLabel: "Firmenwagenrechner" },
+          { text: "Entgeltumwandlung in die betriebliche Altersvorsorge:", href: "/bav-rechner", linkLabel: "bAV-Rechner" },
+          { text: "Werbungskosten über der Pauschale — sie wirken erst in der Steuererklärung:", href: "/pendlerpauschale-rechner", linkLabel: "Pendlerpauschale berechnen" },
+          { text: "Kindergeld und die Günstigerprüfung gegen den Kinderfreibetrag:", href: "/kindergeld-rechner", linkLabel: "Kindergeld-Rechner" },
+          { text: "Beamte und Pensionen, die keine Sozialabgaben zahlen:", href: "/brutto-netto-rechner-beamte", linkLabel: "Beamten-Rechner" },
+          { text: "Renten und Arbeit nach der Regelaltersgrenze:", href: "/rente-brutto-netto-rechner", linkLabel: "Rente brutto netto" },
+        ]}
+        grundlage={`§ 32a und § 39b EStG, Lohnsteuer-Programmablaufplan des BMF, SGB V, VI und XI. Werte 2026 amtlich; Werte 2027: ${LEGISLATION_STATUS.short}.`}
+      />
 
       {/* ── Info Cards (Dark Tech Grid) ─────────────────────────────── */}
       <section data-section="" className="max-w-6xl mx-auto px-5 py-20 border-t border-black/[0.10]">

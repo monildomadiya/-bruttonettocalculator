@@ -256,8 +256,14 @@ export const BBG_2026 = {
  */
 /**
  * Pflege-Zuschlag für Kinderlose ab 1.1.2027: 0,9 statt 0,6 Beitragssatzpunkte
- * (Regierungsentwurf Pflegeneuordnungsgesetz, Kabinett 30.09.2026; ebenso im
- * PAP-2027-Entwurf des BMF). Grundbeitrag unverändert 3,6 %.
+ * (Pflegeneuordnungsgesetz, BT-Drs. 21/8869; ebenso im PAP-2027-Entwurf des
+ * BMF). Grundbeitrag unverändert 3,6 %, im Gesetz festgeschrieben.
+ *
+ * Verfahren: Kabinett 30.09.2026, 1. Lesung 05.11.2026, Anhörung im
+ * Gesundheitsausschuss 25.11.2026, Zweite und dritte Beratung am 11. Dezember
+ * 2026 (Tagesordnung der 116. Sitzung, TOP 22 a, Drs. 21/8869 und 21/9361).
+ * Solange die Abstimmung nicht erfolgt ist, bleibt der Satz ein Entwurfswert —
+ * danach hier und in lib/config2027.ts den Stand nachziehen.
  */
 export const PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF = 0.009;
 

@@ -1,5 +1,6 @@
 import { eur, pct, netto } from "@/data/tool-content-shared";
 import type { ToolContentConfig } from "@/components/ToolContent";
+import { AKTIVRENTE_FREIBETRAG_MONAT, calculateAktivrente } from "@/lib/aktivrente";
 
 /**
  * Long-form content for the calculator pages — fourth batch.
@@ -398,9 +399,86 @@ const mindestlohn: ToolContentConfig = {
   source: "§ 1 MiLoG · Mindestlohnanpassungsverordnung · § 8 SGB IV",
 };
 
+/* ── /aktivrente-rechner ─────────────────────────────────────────────── */
+
+const AR_BASIS = { renteMonat: 1500, rentenbeginn: 2026, jahr: 2026 as const, kinderlos: false };
+const AR_STUFEN = [500, 1000, 1500, 2000, 2500, 3000];
+const AR_2000 = calculateAktivrente({ ...AR_BASIS, lohnMonat: 2000 });
+
+const aktivrente: ToolContentConfig = {
+  heading: "Aktivrente: 2.000 € steuerfrei neben der Rente",
+  answer: `Wer die Regelaltersgrenze erreicht hat und als Arbeitnehmer weiterarbeitet, verdient bis zu ${eur(AKTIVRENTE_FREIBETRAG_MONAT)} im Monat steuerfrei (§ 3 Nr. 21 EStG, seit 1. Januar 2026). Bei 1.500 € Bruttorente und ${eur(2000)} Monatslohn spart das ${eur(AR_2000.ersparnisJahr)} Steuern im Jahr. Sozialabgaben befreit die Aktivrente nicht: Kranken- und Pflegebeiträge fallen auf den gesamten Lohn weiter an, Arbeitnehmerbeiträge zur Renten- und Arbeitslosenversicherung entfallen bei Vollrente ohnehin.`,
+  facts: [
+    { label: "Steuerfrei pro Monat", value: eur(AKTIVRENTE_FREIBETRAG_MONAT) },
+    { label: "Rechtsgrundlage", value: "§ 3 Nr. 21 EStG" },
+    { label: "Gilt seit", value: "1. Januar 2026" },
+    { label: "Krankenversicherung", value: "14,0 % ermäßigt (§ 243 SGB V)" },
+    { label: "Renten-/Arbeitslosenversicherung", value: "kein Arbeitnehmerbeitrag" },
+    { label: "Ausgeschlossen", value: "Selbständige, Beamte, Minijobs" },
+  ],
+  steps: [
+    {
+      title: "Regelaltersgrenze prüfen",
+      text: "Der Freibetrag greift erst ab dem Monat, in dem Sie die Regelaltersgrenze erreichen — nicht schon bei einer vorgezogenen Altersrente. Das Datum liefert der [Renteneintrittsalter-Rechner](/renteneintrittsalter-rechner).",
+    },
+    {
+      title: "Lohn aufteilen",
+      text: "Bis 2.000 € Monatslohn bleiben steuerfrei, der Rest wird normal versteuert. Der Freibetrag ist monatsbezogen: Ein nicht genutzter Rest verfällt und lässt sich nicht in andere Monate verschieben.",
+    },
+    {
+      title: "Rente dazurechnen",
+      text: "Die gesetzliche Rente bleibt steuerpflichtig, mit dem Besteuerungsanteil Ihres Rentenbeginns. Was von ihr netto bleibt, rechnet der [Rente-Brutto-Netto-Rechner](/rente-brutto-netto-rechner).",
+    },
+    {
+      title: "Beiträge abziehen",
+      text: "Kranken- und Pflegeversicherung fallen auf Lohn und Rente an, zusammen nur bis zur Beitragsbemessungsgrenze — die Rente zählt dabei zuerst (§ 238 SGB V).",
+    },
+  ],
+  table: {
+    caption: "Aktivrente 2026: Steuerersparnis nach Monatslohn (bei 1.500 € Bruttorente, Rentenbeginn 2026)",
+    head: ["Lohn / Monat", "davon steuerfrei", "Steuer ohne", "Steuer mit", "Ersparnis / Jahr"],
+    rows: AR_STUFEN.map((lohnMonat) => {
+      const r = calculateAktivrente({ ...AR_BASIS, lohnMonat });
+      return [
+        eur(lohnMonat),
+        eur(r.freibetragGenutztMonat),
+        eur(r.ohne.steuerJahr),
+        eur(r.mit.steuerJahr),
+        eur(r.ersparnisJahr),
+      ];
+    }),
+    note: "Einzelveranlagung, mit Kindern, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. Gerechnet mit dem ermäßigten Krankenversicherungssatz, weil bei Vollrente kein Krankengeldanspruch besteht.",
+  },
+  sections: [
+    {
+      h3: "Warum die Ersparnis größer ist als der Freibetrag",
+      body: [
+        `2.000 € im Monat ergeben bis zu **24.000 € steuerfreien Jahreslohn** — und zwar an der Spitze des Einkommens. Rente und Lohn addieren sich im progressiven Tarif nach § 32a EStG; fällt der Lohn als steuerpflichtiges Einkommen weg, entfällt der am höchsten besteuerte Teil. Deshalb liegt die Ersparnis im Beispiel bei ${eur(AR_2000.ersparnisJahr)} und nicht bei einem festen Prozentsatz. Den Effekt zeigt auch der [Einkommensteuer-Rechner](/einkommensteuer-rechner).`,
+        "Wer wenig verdient, profitiert dagegen kaum: Liegt das Gesamteinkommen schon unter dem Grundfreibetrag, war ohnehin keine Steuer fällig. Die Aktivrente ist damit vor allem für Rentner mit ordentlicher Rente **und** nennenswertem Lohn interessant.",
+      ],
+    },
+    {
+      h3: "Was die Aktivrente nicht leistet",
+      body: [
+        "Sie ist **kein Beitragsfreibetrag**. Auf den gesamten Lohn zahlen Sie weiter Kranken- und Pflegeversicherung, bei Kinderlosigkeit mit Zuschlag. Nur Renten- und Arbeitslosenversicherung entfallen auf der Arbeitnehmerseite, wenn Sie eine Vollrente nach der Regelaltersgrenze beziehen — der Arbeitgeber zahlt seinen Rentenbeitrag weiter, was Ihre Rente geringfügig erhöht.",
+        "Zwei weitere Haken: Die Beiträge auf den steuerfreien Teil des Lohns sind **nicht als Sonderausgaben abziehbar** (§ 10 Abs. 2 EStG), und für das [Wohngeld](/wohngeld-rechner) zählt der steuerfreie Lohn als Einkommen. Im Lohnsteuerabzug gilt der Freibetrag außerdem nur in einem Dienstverhältnis; bei einem zweiten Job in [Steuerklasse VI](/steuerklassen) müssen Sie dem Arbeitgeber schriftlich bestätigen, dass Sie ihn nicht schon anderswo nutzen.",
+      ],
+    },
+    {
+      h3: "Weiterarbeiten oder Rentenbeginn aufschieben?",
+      body: [
+        "Beides ist kombinierbar, wirkt aber unterschiedlich. Wer die Rente sofort nimmt und dazu arbeitet, nutzt den Freibetrag und hat volles Einkommen. Wer den Rentenbeginn **aufschiebt**, bleibt rentenversicherungspflichtig, sammelt weiter [Rentenpunkte](/rentenpunkte-rechner) und erhält pro Monat Aufschub 0,5 % Zuschlag — dafür fehlt die Rente in der Zwischenzeit.",
+        "Welche Variante netto mehr bringt, hängt von Rentenhöhe, Lohn und Lebenserwartung ab. Der Rechner oben zeigt die Steuerseite für beide Fälle: Für den Aufschub tragen Sie als Rente einfach 0 € ein. Den Ratgeber mit allen Fallstricken gibt es unter [Aktivrente: 2.000 € steuerfrei](/blog/aktivrente).",
+      ],
+    },
+  ],
+  source: "§ 3 Nr. 21 EStG · § 243 SGB V · § 238 SGB V · BMF, Fragen und Antworten zur Aktivrente",
+};
+
 /* ── exports ─────────────────────────────────────────────────────────── */
 
 export const TOOL_CONTENT_FINAL: Record<string, ToolContentConfig> = {
+  "/aktivrente-rechner": aktivrente,
   "/brutto-netto-gehaltstabelle": gehaltstabelle,
   "/beitragsbemessungsgrenze-2026": bbg,
   "/brutto-netto-rechner-krankenkasse": krankenkasse,
