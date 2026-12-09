@@ -58,6 +58,14 @@ export interface EinmalzahlungInput {
   kvZusatzbeitrag?: number;
   /** 1–12, Standard 1 (ganzjährig beschäftigt). */
   beschaeftigtAbMonat?: number;
+  /**
+   * 1–12, Standard 12: letzter Beschäftigungsmonat beim Arbeitgeber (Austritt im
+   * Lauf des Jahres, z. B. Urlaubsabgeltung). Der voraussichtliche
+   * Jahresarbeitslohn umfasst dann nur die Monate bis zum Austritt — künftiger
+   * Arbeitslohn aus diesem Dienstverhältnis fällt nicht mehr an; die Auszahlung
+   * wird höchstens diesem Monat zugeordnet (§ 23a Abs. 2 SGB IV).
+   */
+  beschaeftigtBisMonat?: number;
   /** Im selben Kalenderjahr bereits gezahlte Einmalzahlungen (brutto), Standard 0. */
   bisherigeEinmalzahlungen?: number;
   /** Kinderfreibetrags-Zähler (0, 0,5, 1, 1,5 …), nur Klasse I–IV wirksam. */
@@ -102,9 +110,10 @@ function kinderfreibetragFuerSoliKist(zaehler: number, sk: Steuerklasse): number
 }
 
 export function nettoEinmalzahlung(input: EinmalzahlungInput): EinmalzahlungResult {
-  const monat = Math.min(12, Math.max(1, Math.round(input.auszahlungsMonat ?? 11)));
+  const bisMonat = Math.min(12, Math.max(1, Math.round(input.beschaeftigtBisMonat ?? 12)));
+  const monat = Math.min(bisMonat, Math.max(1, Math.round(input.auszahlungsMonat ?? 11)));
   const abMonat = Math.min(monat, Math.max(1, Math.round(input.beschaeftigtAbMonat ?? 1)));
-  const beschaeftigungsMonate = 12 - abMonat + 1;
+  const beschaeftigungsMonate = bisMonat - abMonat + 1;
   const einmal = Math.max(0, input.einmal);
   const vorher = Math.max(0, input.bisherigeEinmalzahlungen ?? 0);
   const sk = input.steuerklasse;

@@ -155,6 +155,14 @@ export default function Page() {
             <Link href="/rente-brutto-netto-rechner" className="text-[#E60A1C] font-semibold hover:underline">Rente-Brutto-Netto-Rechner</Link>.
             Eine geförderte private Ergänzung ab 2027 rechnet der{" "}
             <Link href="/altersvorsorgedepot-rechner" className="text-[#E60A1C] font-semibold hover:underline">Altersvorsorgedepot-Rechner</Link>.
+            Wer die letzten Jahre bis zur Rente verkürzen will, findet im{" "}
+            <Link href="/altersteilzeit-rechner" className="text-[#E60A1C] font-semibold hover:underline">Altersteilzeit-Rechner</Link> das
+            Netto mit Aufstockung; Eltern von vor 1992 geborenen Kindern im{" "}
+            <Link href="/muetterrente-rechner" className="text-[#E60A1C] font-semibold hover:underline">Mütterrente-Rechner</Link> den
+            Zuschlag ab 2027. Wer vorher aus gesundheitlichen Gründen nicht mehr arbeiten kann, schätzt die Rente mit dem{" "}
+            <Link href="/erwerbsminderungsrente-rechner" className="text-[#E60A1C] font-semibold hover:underline">Erwerbsminderungsrente-Rechner</Link>;
+            wie die Rente versteuert wird, zeigt der{" "}
+            <Link href="/rentenbesteuerung-rechner" className="text-[#E60A1C] font-semibold hover:underline">Rentenbesteuerung-Rechner</Link>.
           </p>
         </div>
       </section>

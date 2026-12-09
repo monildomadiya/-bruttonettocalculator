@@ -417,7 +417,7 @@ const krankengeld: ToolContentConfig = {
     {
       h3: "Der Progressionsvorbehalt — die häufigste Überraschung",
       body: [
-        "Krankengeld ist **steuerfrei**, unterliegt aber dem Progressionsvorbehalt. Es erhöht also nicht das zu versteuernde Einkommen selbst, wohl aber den Steuersatz, der auf das übrige Einkommen angewandt wird. Wer im selben Jahr längere Zeit Krankengeld bezogen hat, muss deshalb häufig mit einer Nachzahlung rechnen — und ist zur Abgabe einer Steuererklärung verpflichtet, sobald die Lohnersatzleistungen 410 € im Jahr übersteigen.",
+        "Krankengeld ist **steuerfrei**, unterliegt aber dem Progressionsvorbehalt. Es erhöht also nicht das zu versteuernde Einkommen selbst, wohl aber den Steuersatz, der auf das übrige Einkommen angewandt wird. Wer im selben Jahr längere Zeit Krankengeld bezogen hat, muss deshalb häufig mit einer Nachzahlung rechnen — und ist zur Abgabe einer Steuererklärung verpflichtet, sobald die Lohnersatzleistungen 410 € im Jahr übersteigen. Die Größenordnung der Nachzahlung zeigt der [Grenzsteuersatz-Rechner](/grenzsteuersatz-rechner). Fehlen Sie wegen eines kranken Kindes, gilt das Kinderkrankengeld mit eigenen Regeln — 90 % vom ausgefallenen Netto, siehe [Kinderkrankengeld-Rechner](/kinderkrankengeld-rechner); dauert die eigene Krankheit länger, kann sich eine Erwerbsminderungsrente anschließen ([EM-Rente-Rechner](/erwerbsminderungsrente-rechner)).",
         "Wie stark der Effekt ausfällt, hängt vom übrigen Jahreseinkommen ab; die Jahressteuer darauf rechnet der [Einkommensteuer-Rechner](/einkommensteuer-rechner). Dasselbe gilt für [Arbeitslosengeld](/arbeitslosengeld-rechner), [Kurzarbeitergeld](/kurzarbeitergeld-rechner) und [Elterngeld](/elterngeld-rechner).",
       ],
     },
@@ -486,7 +486,7 @@ const kurzarbeitergeld: ToolContentConfig = {
     {
       h3: "Progressionsvorbehalt und Steuererklärung",
       body: [
-        "Wie [Krankengeld](/krankengeld-rechner) und [Arbeitslosengeld](/arbeitslosengeld-rechner) unterliegt auch das Kurzarbeitergeld dem Progressionsvorbehalt: Es bleibt steuerfrei, erhöht aber den Steuersatz auf das übrige Einkommen. Ab 410 € Lohnersatzleistungen im Jahr besteht Pflicht zur Steuererklärung, und eine Nachzahlung ist der Regelfall.",
+        "Wie [Krankengeld](/krankengeld-rechner) und [Arbeitslosengeld](/arbeitslosengeld-rechner) unterliegt auch das Kurzarbeitergeld dem Progressionsvorbehalt: Es bleibt steuerfrei, erhöht aber den Steuersatz auf das übrige Einkommen. Ab 410 € Lohnersatzleistungen im Jahr besteht Pflicht zur Steuererklärung, und eine Nachzahlung ist der Regelfall — wie hoch, zeigt der [Grenzsteuersatz-Rechner](/grenzsteuersatz-rechner).",
         "Die Größenordnung lässt sich vorab abschätzen: Der [Einkommensteuer-Rechner](/einkommensteuer-rechner) zeigt die Jahressteuer, der [Steuerrückerstattung-Rechner](/steuerrueckerstattung-rechner) die Gegenrichtung. Wer während der Kurzarbeit einen Nebenjob aufnimmt, sollte beachten, dass dieser auf das Kurzarbeitergeld angerechnet werden kann — die Grenzen zeigt der [Minijob-Rechner](/minijob-rechner).",
       ],
     },

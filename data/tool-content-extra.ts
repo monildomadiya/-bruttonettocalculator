@@ -163,7 +163,7 @@ const einkommensteuer: ToolContentConfig = {
       h3: "Grenzsteuersatz und Durchschnittssteuersatz nicht verwechseln",
       body: [
         "Der **Durchschnittssteuersatz** ist die gesamte Steuer im Verhältnis zum gesamten Einkommen — in der Tabelle oben die dritte Spalte. Der **Grenzsteuersatz** gibt an, wie der jeweils nächste verdiente Euro besteuert wird, und liegt immer darüber. Wer 40.000 € zu versteuerndes Einkommen hat, zahlt im Durchschnitt spürbar weniger als die 42 %, die in der Diskussion oft genannt werden.",
-        "Praktisch relevant wird der Grenzsteuersatz überall dort, wo etwas **zusätzlich** hinzukommt: bei einer [Gehaltserhöhung](/gehaltserhoehung-rechner), einem [Bonus](/bonus-steuerrechner) oder Nebeneinkünften. Und umgekehrt bei allem, was abgezogen wird: Eine Werbungskostenposition spart genau den Grenzsteuersatz, nicht den Durchschnittssatz — deshalb wirken [Pendlerpauschale](/pendlerpauschale-rechner) und Co. bei höherem Einkommen stärker.",
+        "Praktisch relevant wird der Grenzsteuersatz überall dort, wo etwas **zusätzlich** hinzukommt: bei einer [Gehaltserhöhung](/gehaltserhoehung-rechner), einem [Bonus](/bonus-steuerrechner) oder Nebeneinkünften. Und umgekehrt bei allem, was abgezogen wird: Eine Werbungskostenposition spart genau den Grenzsteuersatz, nicht den Durchschnittssatz — deshalb wirken [Pendlerpauschale](/pendlerpauschale-rechner) und Co. bei höherem Einkommen stärker. Ihren genauen Satz für 2026 und 2027 — auch mit Splitting und Soli — liefert der [Grenzsteuersatz-Rechner](/grenzsteuersatz-rechner).",
       ],
     },
     {
@@ -468,7 +468,7 @@ const rentenpunkte: ToolContentConfig = {
       h3: "Von der Bruttorente zur Auszahlung",
       body: [
         "Die Punkterechnung liefert eine **Bruttorente**. Davon gehen Beiträge zur Kranken- und Pflegeversicherung der Rentner ab, und oberhalb des Grundfreibetrags fällt Einkommensteuer an — der steuerpflichtige Anteil richtet sich nach dem Jahr des Rentenbeginns.",
-        "Die vollständige Prognose inklusive Beitragsberechnung liefert der [Rentenrechner](/rentenrechner). Hinterbliebenenansprüche leiten sich von derselben Rente ab: 55 % beziehungsweise 25 % — nachzurechnen im [Witwenrente-Rechner](/witwenrente-rechner). Reicht die Rente nicht, greift die [Grundsicherung im Alter](/grundsicherung-rechner).",
+        "Die vollständige Prognose inklusive Beitragsberechnung liefert der [Rentenrechner](/rentenrechner). Hinterbliebenenansprüche leiten sich von derselben Rente ab: 55 % beziehungsweise 25 % — nachzurechnen im [Witwenrente-Rechner](/witwenrente-rechner). Reicht die Rente nicht, greift die [Grundsicherung im Alter](/grundsicherung-rechner). Für jedes vor 1992 geborene Kind kommt ab 2027 ein halber Punkt hinzu — siehe [Mütterrente-Rechner](/muetterrente-rechner).",
       ],
     },
   ],
@@ -536,7 +536,7 @@ const elterngeld: ToolContentConfig = {
     {
       h3: "Progressionsvorbehalt und Einkommensgrenze",
       body: [
-        "Elterngeld ist **steuerfrei**, unterliegt aber dem Progressionsvorbehalt: Es erhöht den Steuersatz auf das übrige Jahreseinkommen. Wer im Bezugsjahr noch anderes Einkommen hatte, muss deshalb häufig mit einer Nachzahlung rechnen — und ist ab 410 € Lohnersatzleistungen zur Steuererklärung verpflichtet. Die Größenordnung liefert der [Einkommensteuer-Rechner](/einkommensteuer-rechner).",
+        "Elterngeld ist **steuerfrei**, unterliegt aber dem Progressionsvorbehalt: Es erhöht den Steuersatz auf das übrige Jahreseinkommen. Wer im Bezugsjahr noch anderes Einkommen hatte, muss deshalb häufig mit einer Nachzahlung rechnen — und ist ab 410 € Lohnersatzleistungen zur Steuererklärung verpflichtet. Wie viel Mehrsteuer das konkret ist, zeigt der [Grenzsteuersatz-Rechner](/grenzsteuersatz-rechner) im Feld „Lohnersatzleistungen“.",
         "Für Geburten ab dem 1. April 2025 entfällt der Anspruch vollständig, wenn das zu versteuernde Einkommen der Eltern im Kalenderjahr vor der Geburt 175.000 € übersteigt (vom 1. April 2024 bis 31. März 2025: 200.000 €). Dieselbe Logik des Progressionsvorbehalts gilt für [Krankengeld](/krankengeld-rechner), [Arbeitslosengeld](/arbeitslosengeld-rechner) und [Kurzarbeitergeld](/kurzarbeitergeld-rechner).",
       ],
     },

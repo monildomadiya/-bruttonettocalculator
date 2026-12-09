@@ -21,6 +21,8 @@
     "test:neue-rechner": "node --experimental-strip-types --no-warnings scripts/neue-rechner.test.mts",
     "check:seo": "node scripts/check-seo-uniqueness.mjs",
     "test:aktivrente": "node --experimental-strip-types --no-warnings scripts/aktivrente.test.mts",
+    "test:tools-2026-12": "node --experimental-strip-types --no-warnings scripts/tools-2026-12.test.mts",
+    "test:schweiz": "node --experimental-strip-types --no-warnings scripts/schweiz.test.mts",
     "test:referenz": "node --experimental-strip-types --no-warnings scripts/lohnsteuer-referenz.test.mts"
   },
   "dependencies": {

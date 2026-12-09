@@ -70,6 +70,10 @@ export default function SiteFooter() {
               <li><Link href="/lehrer-gehalt-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Lehrer-Gehalt Österreich</Link></li>
               <li><Link href="/mindestlohn-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Mindestlohn Österreich</Link></li>
               <li><Link href="/durchschnittsgehalt-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Durchschnittsgehalt Österreich</Link></li>
+              <li><Link href="/brutto-netto-rechner-schweiz" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Brutto Netto Rechner Schweiz</Link></li>
+              <li><Link href="/bvg-abzug-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">BVG-Abzug-Rechner</Link></li>
+              <li><Link href="/ahv-abzug-schweiz" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">AHV-Abzug Schweiz</Link></li>
+              <li><Link href="/13-monatslohn-rechner-schweiz" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">13. Monatslohn Rechner Schweiz</Link></li>
               <li><Link href="/tvoed-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">TVöD-Rechner 2026</Link></li>
               <li><Link href="/jahressonderzahlung-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Jahressonderzahlung-Rechner</Link></li>
               <li><Link href="/tv-l-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">TV-L-Rechner 2026</Link></li>
@@ -107,6 +111,7 @@ export default function SiteFooter() {
               <li><Link href="/brutto-netto-rechner/bayern" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Rechner Bayern</Link></li>
               <li><Link href="/brutto-netto-rechner/nordrhein-westfalen" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Rechner NRW</Link></li>
               <li><Link href="/krankengeld-rechner"        className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Krankengeld-Rechner</Link></li>
+              <li><Link href="/kinderkrankengeld-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Kinderkrankengeld-Rechner</Link></li>
               <li><Link href="/private-krankenversicherung-vs-gesetzlich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">PKV vs GKV Vergleich</Link></li>
               <li><Link href="/pendlerpauschale-rechner"   className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Pendlerpauschale-Rechner</Link></li>
               <li><Link href="/rentenrechner"              className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Rentenrechner</Link></li>
@@ -132,11 +137,17 @@ export default function SiteFooter() {
               <li><Link href="/ueberstunden-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Überstunden-Rechner</Link></li>
               <li><Link href="/urlaubsgeld-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Urlaubsgeld-Rechner</Link></li>
               <li><Link href="/urlaubsanspruch-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Urlaubsanspruch-Rechner</Link></li>
+              <li><Link href="/urlaubsabgeltung-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Urlaubsabgeltung-Rechner</Link></li>
               <li><Link href="/brueckentage-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Brückentage-Rechner 2027</Link></li>
               <li><Link href="/riester-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Riester-Rechner</Link></li>
               <li><Link href="/altersvorsorgedepot-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Altersvorsorgedepot-Rechner</Link></li>
               <li><Link href="/renteneintrittsalter-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Renteneintrittsalter-Rechner</Link></li>
               <li><Link href="/rentenpunkte-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Rentenpunkte-Rechner</Link></li>
+              <li><Link href="/muetterrente-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Mütterrente-Rechner 2027</Link></li>
+              <li><Link href="/altersteilzeit-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Altersteilzeit-Rechner</Link></li>
+              <li><Link href="/rentenbesteuerung-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Rentenbesteuerung-Rechner</Link></li>
+              <li><Link href="/erwerbsminderungsrente-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Erwerbsminderungsrente-Rechner</Link></li>
+              <li><Link href="/grenzsteuersatz-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Grenzsteuersatz-Rechner</Link></li>
               <li><Link href="/grundsicherung-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Grundsicherung-Rechner</Link></li>
               <li><Link href="/schonvermoegen-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Schonvermögen-Rechner</Link></li>
               <li><Link href="/bafoeg-rueckzahlung-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">BAföG-Rückzahlung</Link></li>

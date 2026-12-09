@@ -1,0 +1,134 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import EmRenteRechner from "./EmRenteRechner";
+import CalculatorSchema from "@/components/CalculatorSchema";
+import { Abschnitt, FaqListe, Tabelle, Textblock, linkKlasse } from "@/components/ToolKit";
+import { formatEUR } from "@/lib/taxCalculator";
+import { emRenteRechnen, hinzuverdienstgrenze } from "@/lib/emRente";
+import { pageImageUrl } from "@/lib/pageImage";
+
+const PATH = "/erwerbsminderungsrente-rechner";
+const URL = `https://bruttonettocalculator.com${PATH}`;
+const TITLE = "Erwerbsminderungsrente-Rechner 2026: EM-Rente brutto & netto";
+const DESCRIPTION =
+  "EM-Rente berechnen: Entgeltpunkte plus Zurechnungszeit bis 66 Jahre 3 Monate, Abschlag bis 10,8 %, netto nach Kranken-, Pflegeversicherung und Steuer. Mit Tabelle und Hinzuverdienstgrenzen 2026 & 2027.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  keywords: [
+    "erwerbsminderungsrente rechner", "erwerbsminderungsrente berechnen", "em rente rechner", "erwerbsminderungsrente brutto netto rechner",
+    "erwerbsminderungsrente 2026 tabelle", "wie hoch ist die erwerbsminderungsrente", "erwerbsminderungsrente hinzuverdienst 2027", "em rente netto",
+  ],
+  alternates: { canonical: URL },
+  openGraph: {
+    images: [pageImageUrl(PATH)],
+    title: TITLE,
+    description: DESCRIPTION,
+    url: URL, locale: "de_DE", type: "website", siteName: "BruttoNettoCalculator.com",
+  },
+};
+
+const GEHAELTER = [2000, 2500, 3000, 3500, 4000, 5000];
+const ALTER = [35, 45, 55];
+
+export default function Page() {
+  const h26 = hinzuverdienstgrenze(2026);
+  const h27 = hinzuverdienstgrenze(2027);
+  const bsp = emRenteRechnen({ jahr: 2026, alter: 50, bruttoMonat: 3500, beitragsjahre: 30, art: "voll" });
+  const zeile = (g: number, a: number) =>
+    emRenteRechnen({ jahr: 2026, alter: a, bruttoMonat: g, beitragsjahre: Math.max(0, a - 20), art: "voll" });
+
+  const faqs = [
+    {
+      q: "Wie hoch ist die Erwerbsminderungsrente?",
+      a: `Sie entspricht ungefähr der Altersrente, die Sie mit 66 Jahren und 3 Monaten erreicht hätten, minus bis zu 10,8 % Abschlag. Beispiel: 50 Jahre alt, ${formatEUR(3500)} brutto, 30 Beitragsjahre → rund ${formatEUR(bsp.brutto)} volle EM-Rente brutto, ${formatEUR(bsp.netto)} netto. Eine teilweise EM-Rente ist halb so hoch.`,
+    },
+    {
+      q: "Was ist die Zurechnungszeit?",
+      a: "Die Rentenversicherung tut so, als hätten Sie bis zu einem bestimmten Alter weitergearbeitet — mit dem Durchschnitt Ihrer bisherigen Beiträge. Bei Rentenbeginn 2026 reicht die Zurechnungszeit bis 66 Jahre und 3 Monate, 2027 bis 66 Jahre und 4 Monate; bis 2031 steigt sie auf 67 Jahre. Lücken im Versicherungsverlauf senken den Durchschnitt.",
+    },
+    {
+      q: "Wie hoch ist der Abschlag bei der EM-Rente?",
+      a: "0,3 % für jeden Monat, den die Rente vor dem 65. Geburtstag beginnt, höchstens 10,8 %. Weil die meisten EM-Renten deutlich vor 62 beginnen, gilt fast immer der volle Abschlag von 10,8 %. Er bleibt lebenslang, auch für die spätere Altersrente.",
+    },
+    {
+      q: "Wie viel darf ich zur Erwerbsminderungsrente hinzuverdienen?",
+      a: `Bei voller EM-Rente ${formatEUR(h26.voll)} im Jahr 2026 und ${formatEUR(h27.voll)} 2027 (3/8 der 14-fachen Bezugsgröße). Bei teilweiser EM-Rente mindestens ${formatEUR(h26.teilMindestens)} (2026) bzw. ${formatEUR(h27.teilMindestens)} (2027), oft mehr, weil die Grenze individuell aus dem früheren Verdienst berechnet wird. Mehr Verdienst wird zu 40 % auf die Rente angerechnet.`,
+    },
+    {
+      q: "Wie viel EM-Rente bleibt netto?",
+      a: "Abgezogen werden Kranken- und Pflegeversicherung (rund 11–12 %) und, wenn die Rente über dem Grundfreibetrag liegt, Einkommensteuer. Bei Rentenbeginn 2026 sind 84 % der Rente steuerpflichtig — wie bei einer Altersrente.",
+    },
+    {
+      q: "Wer bekommt eine Erwerbsminderungsrente?",
+      a: "Wer aus gesundheitlichen Gründen weniger als drei Stunden täglich arbeiten kann (volle EM-Rente) oder drei bis unter sechs Stunden (teilweise), mindestens fünf Jahre versichert war und in den letzten fünf Jahren drei Jahre Pflichtbeiträge gezahlt hat. Die Rente ist meist auf drei Jahre befristet.",
+    },
+  ];
+
+  return (
+    <>
+      <CalculatorSchema
+        name="Erwerbsminderungsrente-Rechner 2026"
+        url={URL}
+        breadcrumbLabel="Erwerbsminderungsrente-Rechner"
+        description="Kostenloser EM-Rente-Rechner: Erwerbsminderungsrente brutto und netto mit Zurechnungszeit, Abschlag und Hinzuverdienstgrenze 2026/2027."
+        faqs={faqs}
+      />
+      <EmRenteRechner />
+
+      <Abschnitt
+        titel="Erwerbsminderungsrente 2026: Tabelle"
+        intro="Volle EM-Rente brutto und netto nach Gehalt und Alter bei Rentenbeginn — Beiträge ab 20 ohne Lücken, gesetzlich versichert mit Kind, Rentenwert 42,52 €."
+      >
+        <Tabelle
+          kopf={["Brutto / Monat", ...ALTER.flatMap((a) => [`mit ${a}: brutto`, `mit ${a}: netto`])]}
+          zeilen={GEHAELTER.map((g) => [
+            formatEUR(g),
+            ...ALTER.flatMap((a) => {
+              const r = zeile(g, a);
+              return [formatEUR(r.brutto), formatEUR(r.netto)];
+            }),
+          ])}
+          minBreite={720}
+        />
+      </Abschnitt>
+
+      <Abschnitt titel="Hinzuverdienstgrenzen 2026 und 2027" intro="Jahresgrenzen nach § 96a SGB VI.">
+        <Tabelle
+          kopf={["", "2026", "2027"]}
+          zeilen={[
+            ["volle EM-Rente", formatEUR(h26.voll), formatEUR(h27.voll)],
+            ["teilweise EM-Rente (mindestens)", formatEUR(h26.teilMindestens), formatEUR(h27.teilMindestens)],
+            ["Bezugsgröße / Monat", formatEUR(3955), formatEUR(4130)],
+          ]}
+          minBreite={420}
+        />
+      </Abschnitt>
+
+      <Textblock titel="So rechnet die Rentenversicherung">
+        <p>
+          Ihre Entgeltpunkte — einer pro Jahr mit Durchschnittsverdienst — werden um die Punkte aus der Zurechnungszeit ergänzt, mit
+          dem Zugangsfaktor (1 minus Abschlag) und dem Rentenartfaktor (1,0 voll, 0,5 teilweise) multipliziert und mit dem
+          aktuellen Rentenwert in Euro umgerechnet. Wie viele Punkte ein Jahr bringt, zeigt der{" "}
+          <Link href="/rentenpunkte-rechner" className={linkKlasse}>Rentenpunkte-Rechner</Link>.
+        </p>
+        <p>
+          Vorher zahlt die Krankenkasse oft bis zu 78 Wochen Krankengeld — siehe{" "}
+          <Link href="/krankengeld-rechner" className={linkKlasse}>Krankengeld-Rechner</Link>. Wie die Rente besteuert wird, erklärt der{" "}
+          <Link href="/rentenbesteuerung-rechner" className={linkKlasse}>Rentenbesteuerung-Rechner</Link>; reicht die Rente nicht,
+          prüft der <Link href="/grundsicherung-rechner" className={linkKlasse}>Grundsicherung-Rechner</Link> den Anspruch auf
+          Aufstockung. Für die reguläre Altersrente gibt es den{" "}
+          <Link href="/rente-brutto-netto-rechner" className={linkKlasse}>Rente-Brutto-Netto-Rechner</Link>.
+        </p>
+        <p className="text-xs text-black/55">
+          Rechtsgrundlagen: §§ 43, 59, 77, 96a, 253a SGB VI. Vereinfachungen: Gesamtleistungsbewertung als Durchschnitt ab dem 17.
+          Lebensjahr, keine Anrechnungs- oder Berücksichtigungszeiten, kein abschlagsfreier Beginn mit 63 nach 40 Jahren, kein
+          Zuschlag für Bestandsrenten. Keine Rentenberatung.
+        </p>
+      </Textblock>
+
+      <FaqListe titel="Häufige Fragen zur Erwerbsminderungsrente" faqs={faqs} />
+    </>
+  );
+}

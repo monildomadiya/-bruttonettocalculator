@@ -5,7 +5,7 @@ import {
   Building2, Snowflake, Users, TrendingUp, CalendarRange, HeartPulse, TrendingDown, Route, Gauge, Receipt as ReceiptIcon, Home,
   HelpCircle, BarChart3, Sun, Palmtree, FileText, Bike,
   BadgeEuro,
-  CalendarDays, CalendarCheck,
+  CalendarDays, CalendarCheck, Percent, Hourglass,
 } from "lucide-react";
 
 export interface NavLink {
@@ -32,6 +32,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/lohnsteuerrechner", label: "Lohnsteuerrechner", icon: Receipt, description: "Lohnsteuer & Nettolohn" },
       { href: "/einkommensteuer-rechner", label: "Einkommensteuer-Rechner", icon: Landmark, description: "Jahressteuer § 32a EStG" },
       { href: "/einkommensteuer-rechner-2027", label: "Einkommensteuer-Rechner 2027", icon: Landmark, description: "Steuer 2026 vs. 2027 vs. 2028" },
+      { href: "/grenzsteuersatz-rechner", label: "Grenzsteuersatz-Rechner", icon: Percent, description: "Steuersatz & Progressionsvorbehalt" },
       { href: "/steuerrueckerstattung-rechner", label: "Steuerrückerstattung-Rechner", icon: ReceiptIcon, description: "Wie viel Steuer bekomme ich zurück?" },
       { href: "/gehaltserhoehung-rechner", label: "Gehaltserhöhung-Rechner", icon: TrendingUp, description: "Netto von der Erhöhung" },
       { href: "/jahresgehalt-rechner", label: "Jahresgehalt-Rechner", icon: CalendarRange, description: "Brutto & Netto pro Jahr" },
@@ -77,6 +78,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/arbeitslosengeld-rechner", label: "Arbeitslosengeld-Rechner", icon: Umbrella, description: "ALG I Orientierung" },
       { href: "/kurzarbeitergeld-rechner", label: "Kurzarbeitergeld-Rechner", icon: TrendingDown, description: "KUG 60 % / 67 %" },
       { href: "/krankengeld-rechner", label: "Krankengeld-Rechner", icon: HeartPulse, description: "70 % vom Brutto" },
+      { href: "/kinderkrankengeld-rechner", label: "Kinderkrankengeld-Rechner", icon: HeartPulse, description: "Höhe & Tage 2026/2027" },
       { href: "/pfaendungstabelle", label: "Pfändungstabelle", icon: Scale, description: "Freigrenzen 2026" },
     ],
   },
@@ -88,8 +90,12 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/rentenrechner", label: "Rentenrechner", icon: PiggyBank, description: "Rentenbeitrag & Prognose" },
       { href: "/rentenpunkte-rechner", label: "Rentenpunkte-Rechner", icon: TrendingUp, description: "Entgeltpunkte & Rente · 42,52 €" },
       { href: "/rente-brutto-netto-rechner", label: "Rente Brutto Netto", icon: PiggyBank, description: "Nettorente 2026/2027" },
+      { href: "/muetterrente-rechner", label: "Mütterrente-Rechner", icon: Baby, description: "Mütterrente III ab 2027 · +21,26 €/Kind" },
+      { href: "/rentenbesteuerung-rechner", label: "Rentenbesteuerung-Rechner", icon: Landmark, description: "Wie viel Rente ist steuerfrei?" },
+      { href: "/erwerbsminderungsrente-rechner", label: "Erwerbsminderungsrente-Rechner", icon: HeartPulse, description: "EM-Rente brutto & netto" },
       { href: "/aktivrente-rechner", label: "Aktivrente-Rechner", icon: BadgeEuro, description: "2.000 € steuerfrei weiterarbeiten" },
       { href: "/renteneintrittsalter-rechner", label: "Renteneintrittsalter-Rechner", icon: CalendarRange, description: "Wann kann ich in Rente gehen?" },
+      { href: "/altersteilzeit-rechner", label: "Altersteilzeit-Rechner", icon: Hourglass, description: "Netto mit Aufstockung" },
       { href: "/altersvorsorgedepot-rechner", label: "Altersvorsorgedepot-Rechner", icon: PiggyBank, description: "Zulagen ab 2027 · bis 540 €" },
       { href: "/riester-rechner", label: "Riester-Rechner", icon: Landmark, description: "Zulagen & Eigenbeitrag" },
       { href: "/bav-rechner", label: "bAV-Rechner", icon: PiggyBank, description: "Entgeltumwandlung netto berechnen" },
@@ -100,6 +106,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/weihnachtsgeld-rechner", label: "Weihnachtsgeld-Rechner", icon: Snowflake, description: "Netto vom Weihnachtsgeld" },
       { href: "/urlaubsgeld-rechner", label: "Urlaubsgeld-Rechner", icon: Sun, description: "Netto vom Urlaubsgeld" },
       { href: "/urlaubsanspruch-rechner", label: "Urlaubsanspruch-Rechner", icon: Palmtree, description: "Wie viele Urlaubstage stehen mir zu?" },
+      { href: "/urlaubsabgeltung-rechner", label: "Urlaubsabgeltung-Rechner", icon: Palmtree, description: "Resturlaub netto bei Kündigung" },
       { href: "/brueckentage-rechner", label: "Brückentage-Rechner", icon: CalendarRange, description: "Brückentage & Arbeitstage 2027" },
       { href: "/feiertage-2027", label: "Feiertage 2027", icon: CalendarDays, description: "Alle Termine je Bundesland" },
       { href: "/arbeitstage-2027", label: "Arbeitstage 2027", icon: CalendarCheck, description: "Je Bundesland und Monat" },
@@ -137,6 +144,15 @@ export const regionalGroups: NavGroup[] = [
       { href: "/lehrer-gehalt-oesterreich", label: "Lehrer-Gehalt Österreich", icon: GraduationCap, description: "Schema pd mit Netto" },
       { href: "/mindestlohn-oesterreich", label: "Mindestlohn Österreich", icon: Scale, description: "KV-Mindestgehälter & Netto" },
       { href: "/durchschnittsgehalt-oesterreich", label: "Durchschnittsgehalt Österreich", icon: BarChart3, description: "Median brutto & netto" },
+    ],
+  },
+  {
+    label: "Schweiz",
+    items: [
+      { href: "/brutto-netto-rechner-schweiz", label: "Brutto Netto Rechner Schweiz", icon: Calculator, description: "Nettolohn 2026 & 2027 in CHF" },
+      { href: "/bvg-abzug-rechner", label: "BVG-Abzug-Rechner", icon: PiggyBank, description: "Pensionskasse nach Alter" },
+      { href: "/ahv-abzug-schweiz", label: "AHV-Abzug 2026 & 2027", icon: Receipt, description: "AHV/IV/EO 5,3 % & ALV" },
+      { href: "/13-monatslohn-rechner-schweiz", label: "13. Monatslohn Rechner", icon: Calendar, description: "Pro rata & Stundenlohn" },
     ],
   },
   {

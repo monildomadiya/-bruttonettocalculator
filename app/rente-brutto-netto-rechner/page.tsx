@@ -297,6 +297,14 @@ export default function RenteBruttoNettoPage() {
           <Link href="/blog/rente-netto-berechnen" className="text-[#E60A1C] font-semibold hover:underline">
             Wie viel Rente netto bleibt
           </Link>
+          . Ob und wie viel Steuer auf Ihre Rente anfällt — auch neben einem Gehalt — zeigt der{" "}
+          <Link href="/rentenbesteuerung-rechner" className="text-[#E60A1C] font-semibold hover:underline">
+            Rentenbesteuerung-Rechner
+          </Link>
+          ; wer vor der Altersgrenze aus gesundheitlichen Gründen aufhören muss, schätzt die Rente mit dem{" "}
+          <Link href="/erwerbsminderungsrente-rechner" className="text-[#E60A1C] font-semibold hover:underline">
+            Erwerbsminderungsrente-Rechner
+          </Link>
           .
         </p>
       </Section>

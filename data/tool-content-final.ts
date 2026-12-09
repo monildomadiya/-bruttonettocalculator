@@ -313,7 +313,7 @@ const arbeitslosengeld: ToolContentConfig = {
     {
       h3: "Progressionsvorbehalt und was danach kommt",
       body: [
-        "Arbeitslosengeld ist **steuerfrei**, erhöht aber über den Progressionsvorbehalt den Steuersatz auf das übrige Jahreseinkommen. Ab 410 € Lohnersatzleistungen im Jahr besteht Pflicht zur Steuererklärung, und eine Nachzahlung ist häufig — besonders, wenn im selben Jahr noch Arbeitslohn bezogen wurde. Die Größenordnung liefert der [Einkommensteuer-Rechner](/einkommensteuer-rechner).",
+        "Arbeitslosengeld ist **steuerfrei**, erhöht aber über den Progressionsvorbehalt den Steuersatz auf das übrige Jahreseinkommen. Ab 410 € Lohnersatzleistungen im Jahr besteht Pflicht zur Steuererklärung, und eine Nachzahlung ist häufig — besonders, wenn im selben Jahr noch Arbeitslohn bezogen wurde. Die Mehrsteuer rechnet der [Grenzsteuersatz-Rechner](/grenzsteuersatz-rechner) mit dem Progressionsvorbehalt nach § 32b EStG.",
         "Läuft der Anspruch aus, folgt das bedarfsabhängige [Bürgergeld](/buergergeld-rechner), bei dem zusätzlich Vermögen geprüft wird ([Schonvermögen-Rechner](/schonvermoegen-rechner)). Während des Bezugs von Arbeitslosengeld I werden weiterhin Rentenbeiträge gezahlt, allerdings auf reduzierter Grundlage — die Wirkung zeigt der [Rentenpunkte-Rechner](/rentenpunkte-rechner).",
       ],
     },

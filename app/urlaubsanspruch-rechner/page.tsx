@@ -238,6 +238,11 @@ function Content() {
           <Link href="/brueckentage-rechner" className="text-[#E60A1C] font-semibold hover:underline">
             Brückentage-Rechner 2027
           </Link>
+          . Endet das Arbeitsverhältnis, bevor Sie den Urlaub nehmen konnten, wird er ausgezahlt — wie viel davon netto bleibt,
+          rechnet der{" "}
+          <Link href="/urlaubsabgeltung-rechner" className="text-[#E60A1C] font-semibold hover:underline">
+            Urlaubsabgeltung-Rechner
+          </Link>
           .
         </p>
       </section>
