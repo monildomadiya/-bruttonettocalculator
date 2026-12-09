@@ -70,6 +70,26 @@ const nextConfig = {
         destination: "/blog/werbungskosten-2026",
         statusCode: 301,
       },
+      // Von der Search Console am 9.12.2026 als 404 gemeldet: alte Slugs aus
+      // der Datenbank-Zeit, die beim Neuaufbau ohne Weiterleitung wegfielen.
+      {
+        source: "/blog/gehaltserhoehung-verhandeln-wie-viel-brutto-fuer-200-euro-netto",
+        destination: "/blog/gehaltserhoehung-netto",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/steuerklassenwechsel-ehepaare-2026-lohnsteuer",
+        destination: "/blog/steuerklasse-3-5-oder-4-4",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/steuern-grundfreibetrag-2026-2027-uebersicht",
+        destination: "/steuerfreibetrag-2026",
+        statusCode: 301,
+      },
+      // /embed allein ist keine Seite (nur /embed/brutto-netto für das iframe);
+      // die Einbau-Anleitung liegt unter /widget.
+      { source: "/embed", destination: "/widget", statusCode: 301 },
       // Salary hub moved to the keyword-aligned top-level route.
       {
         source: "/rechner/gehaltstabelle",
