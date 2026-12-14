@@ -43,6 +43,24 @@ export const SONDERAUSGABEN_PAUSCHBETRAG = 36;
 export const AKTUELLER_RENTENWERT_2026 = 42.52;
 
 /**
+ * Prognose der Rentenanpassung zum 1.7.2027 aus dem Rentenversicherungsbericht
+ * 2026 (mittlere Variante, Kabinettsbeschluss 18.11.2026): +4,09 %, aktueller
+ * Rentenwert 42,52 → 44,26 €. KEINE Festsetzung — die kommt im Frühjahr 2027
+ * mit der Lohnentwicklung 2026. Deshalb rechnet die Engine damit nicht, nur die
+ * Seite zeigt die Prognose als solche an. Google Trends DE (7 Tage bis
+ * 14.12.2026): „rentenerhöhung 2027 prognose“ +2.900 %.
+ */
+export const RENTENANPASSUNG_2027_PROGNOSE = {
+  prozent: 4.09,
+  rentenwert: 44.26,
+  quelle: "Rentenversicherungsbericht 2026 der Bundesregierung (Kabinettsbeschluss 18. November 2026)",
+  // Die BMAS-Pressemitteilung nennt den Bericht, die 4,09 % stehen in dessen
+  // Modellrechnung; zitiert u. a. von buerger-geld.org (zweite Quelle).
+  quelleUrl: "https://www.bmas.de/DE/Service/Presse/Pressemitteilungen/2026/bundeskabinett-beschliesst-rentenversicherungsbericht-2026.html",
+  quelle2Url: "https://www.buerger-geld.org/news/rente/neuer-rentenversicherungsbericht-bis-2040-sollen-die-renten-um-462-prozent-zulegen/",
+} as const;
+
+/**
  * Besteuerungsanteil nach Jahr des Rentenbeginns, in Prozent.
  * Bis 2005: 50 %; 2006–2020: +2 Pp. je Jahrgang; 2021–2022: +1 Pp.; ab 2023
  * nach dem Wachstumschancengesetz nur noch +0,5 Pp. je Jahrgang

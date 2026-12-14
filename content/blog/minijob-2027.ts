@@ -10,6 +10,9 @@ import { calculateNetto } from "@/lib/taxCalculator";
  *  - PV-Pauschale 3,6 % (gewerblich) ab 1.1.2028: Regierungsentwurf
  *    Pflegeneuordnungsgesetz (30.09.2026)
  *  - Abschaffung des Sonderstatus: Empfehlung der Alterssicherungskommission (23.06.2026)
+ *  - Rentenreform-Referentenentwurf BMAS 27.11.2026: RV-Befreiung entfällt ab 2028,
+ *    Grenze bei 633 € eingefroren (BdKEP + buerger-geld.org, 14.12.2026 geprüft;
+ *    Trends: „rentenreform minijob“ +3.250 %)
  * Midijob-Netto 2027 rechnet die Engine (Übergangsbereich 633,01–2.000 €).
  */
 
@@ -42,9 +45,9 @@ const midiZeilen = [700, 800, 1000, 1200]
 export const post: BlogPost = {
   slug: "minijob-2027",
   headline: "Minijob 2027: 633-€-Grenze, 5 % Pauschsteuer & alle Änderungen",
-  metaTitle: "Minijob Grenze 2027: 633 € und neue Abgaben",
+  metaTitle: "Minijob Grenze 2027: 633 € – und Rentenpflicht ab 2028?",
   metaDescription:
-    "Minijob 2027: Grenze 633 €, rund 43 Stunden bei Mindestlohn. Was höhere KV-Pauschale, geplante 5 % Pauschsteuer und die Abschaffungsdebatte bedeuten.",
+    "Minijob 2027: Grenze 633 €, rund 43 Stunden bei Mindestlohn. Neue Abgaben, 5 % Pauschsteuer und was der Rentenreform-Entwurf ab 2028 vorsieht.",
   excerpt:
     "Ab Januar 2027 dürfen Minijobber 633 € im Monat verdienen. Für Beschäftigte ändert sich am Netto kaum etwas, für Arbeitgeber wird der Minijob deutlich teurer. Alle Werte, Stunden und Vorhaben im Überblick.",
   focusKeyword: "minijob grenze 2027",
@@ -54,12 +57,14 @@ export const post: BlogPost = {
     "minijob stunden 2027",
     "minijob rentner",
     "minijob abschaffung",
+    "rentenreform minijob",
+    "minijob rentenversicherungspflicht 2028",
     "minijob pauschsteuer 5 prozent",
   ],
   category: "Job & Sonderfälle",
   tags: ["Minijob", "Mindestlohn", "Midijob", "Verdienstgrenze", "2027"],
   publishedISO: "2026-10-05",
-  updatedISO: "2026-10-05",
+  updatedISO: "2026-12-14",
   answer:
     "Die Minijob-Grenze steigt am 1. Januar 2027 von 603 € auf 633 € im Monat, also 7.596 € im Jahr. Grund ist der Mindestlohn von 14,60 €. Damit sind weiterhin rund 43 Arbeitsstunden im Monat möglich. Für Minijobber bleibt das Netto gleich, für Arbeitgeber steigen die Abgaben: Die Krankenversicherungspauschale wächst von 13 % auf voraussichtlich 17,5 %, die Pauschsteuer soll von 2 % auf 5 % steigen.",
   keyFacts: [
@@ -141,13 +146,22 @@ export const post: BlogPost = {
 <h2>Minijob für Rentner</h2>
 <p>Rentnerinnen und Rentner dürfen 2027 genauso 633 € im Monat im Minijob verdienen. Eine Hinzuverdienstgrenze für Altersrenten gibt es seit 2023 nicht mehr, auch nicht bei vorgezogenen Altersrenten. Wer die Regelaltersgrenze erreicht hat und eine volle Altersrente bezieht, zahlt keinen eigenen Rentenbeitrag; der Arbeitgeber zahlt seine Pauschale trotzdem. Wer neben der Rente mehr verdienen möchte, kann seit 2026 die Aktivrente nutzen: bis 2.000 € Arbeitslohn im Monat steuerfrei, allerdings nur in einer sozialversicherungspflichtigen Beschäftigung, nicht im Minijob. Mehr dazu im Beitrag <a href="/blog/aktivrente">Aktivrente</a>.</p>
 
+<h2>Rentenreform: Rentenpflicht im Minijob ab 2028?</h2>
+<p>Das Bundesarbeitsministerium hat am 27. November 2026 einen Referentenentwurf zur Rentenreform vorgelegt. Für Minijobs sieht er drei Änderungen vor, alle erst <strong>ab 2028</strong>:</p>
+<ul>
+  <li><strong>Keine Befreiung mehr von der Rentenversicherung.</strong> Wer sich heute vom Eigenanteil von 3,6 % befreien lässt, soll das ab 2028 nicht mehr können; bestehende Befreiungen sollen Ende 2027 auslaufen. Ausnahmen: Schülerinnen und Schüler unter 21 Jahren und Minijobs im Privathaushalt.</li>
+  <li><strong>Die Grenze wird bei 633 € eingefroren.</strong> Sie soll nicht mehr automatisch mit dem Mindestlohn steigen. Steigt der Mindestlohn weiter, sinken damit die möglichen Stunden im Minijob.</li>
+  <li><strong>Der Minijob bleibt.</strong> Die von der Alterssicherungskommission empfohlene Abschaffung des Sonderstatus übernimmt der Entwurf nicht.</li>
+</ul>
+<p>Was das netto bedeutet: Bei 633 € kostet der Eigenanteil von 3,6 % ${eur(GRENZE_2027 * RV_EIGEN)} im Monat, es bleiben ${eur(minijobNetto)}. Wie hoch der Beitragssatz 2028 ist, steht noch nicht fest. Wichtig: Das ist ein Entwurf aus dem Ministerium, kein Kabinettsbeschluss und kein Gesetz. Union und SPD verhandeln noch über die Rentenreform, der Inhalt kann sich ändern. <strong>Für 2027 ändert sich durch den Entwurf nichts.</strong></p>
+
 <h2>Werden Minijobs abgeschafft?</h2>
-<p>Nicht beschlossen. Die Alterssicherungskommission der Bundesregierung hat am 23. Juni 2026 empfohlen, die Befreiung von der Rentenversicherungspflicht zu beenden und den steuer- und sozialversicherungsrechtlichen Sonderstatus der Minijobs abzuschaffen; Ausnahmen soll es nur für Schülerinnen und Schüler geben. Das ist eine Empfehlung, kein Gesetzentwurf. Für 2027 gibt es keinen Entwurf, der Minijobs abschafft. Die beschlossenen und geplanten Änderungen betreffen die Abgaben, nicht den Minijob selbst.</p>
+<p>Nein, nach heutigem Stand nicht. Die Alterssicherungskommission der Bundesregierung hat am 23. Juni 2026 empfohlen, die Befreiung von der Rentenversicherungspflicht zu beenden und den steuer- und sozialversicherungsrechtlichen Sonderstatus der Minijobs abzuschaffen. Der Referentenentwurf vom 27. November 2026 greift davon nur die Rentenpflicht auf und lässt den Minijob selbst bestehen (siehe oben). Die für 2027 beschlossenen und geplanten Änderungen betreffen die Abgaben, nicht den Minijob selbst.</p>
 
 <h2>Grenze überschritten: Was dann?</h2>
 <p>Maßgeblich ist das regelmäßige Entgelt im Jahr: 2027 höchstens 7.596 €. Ein unvorhersehbares Überschreiten ist in bis zu zwei Kalendermonaten innerhalb eines Zeitjahres erlaubt, solange der Verdienst im jeweiligen Monat höchstens doppelt so hoch ist wie die Grenze, 2027 also 1.266 € (§ 8 Abs. 1b SGB IV). Zugesichertes Weihnachts- oder Urlaubsgeld zählt mit, wie der <a href="/weihnachtsgeld-rechner">Weihnachtsgeld-Rechner</a> erklärt. Neben einer sozialversicherungspflichtigen Hauptbeschäftigung bleibt genau ein Minijob abgabenfrei.</p>
 
-<p><em>Stand: 5. Oktober 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</em></p>
+<p><em>Stand: 14. Dezember 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</em></p>
 `,
   faqs: [
     {
@@ -173,7 +187,12 @@ export const post: BlogPost = {
     {
       question: "Werden Minijobs 2027 abgeschafft?",
       answer:
-        "Nein. Die Alterssicherungskommission hat im Juni 2026 empfohlen, den Sonderstatus abzuschaffen. Einen Gesetzentwurf dazu gibt es nicht. 2027 ändern sich nur Grenze und Abgaben.",
+        "Nein. Die Alterssicherungskommission hat im Juni 2026 empfohlen, den Sonderstatus abzuschaffen, der Referentenentwurf zur Rentenreform vom 27. November 2026 übernimmt das aber nicht. 2027 ändern sich nur Grenze und Abgaben.",
+    },
+    {
+      question: "Was plant die Rentenreform für Minijobs?",
+      answer:
+        "Laut Referentenentwurf des Bundesarbeitsministeriums vom 27. November 2026 sollen Minijobber sich ab 2028 nicht mehr von der Rentenversicherungspflicht befreien können (Ausnahmen: Schüler unter 21, Privathaushalte), und die Verdienstgrenze soll bei 633 € eingefroren werden. Das ist ein Entwurf, kein beschlossenes Gesetz; für 2027 ändert sich dadurch nichts.",
     },
     {
       question: "Dürfen Rentner 2027 einen Minijob haben?",
@@ -185,6 +204,8 @@ export const post: BlogPost = {
   sources: [
     { label: "Minijob-Zentrale — Chronologie der aktuellen Minijob-Vorhaben", url: "https://magazin.minijob-zentrale.de/aktuelle-minijob-vorhaben/" },
     { label: "Minijob-Zentrale — Empfehlung der Rentenkommission", url: "https://magazin.minijob-zentrale.de/empfehlung-der-rentenkommission-minijobs/" },
+    { label: "BdKEP — Minijob-Reform 2027/28: Was der Referentenentwurf vorsieht", url: "https://bdkep.de/bdkep-blog/details/minijob-reform-2027-28-was-der-entwurf-fuer-minijobbern-vorsieht.html" },
+    { label: "Bürger & Geld — Minijob 2028: Entwurf streicht Befreiung von der Rentenpflicht", url: "https://www.buerger-geld.org/news/arbeit/minijob-und-rentenversicherungspflicht-entwurf-will-befreiung-ab-2028-streichen-was-netto-uebrig-bliebe/" },
     { label: "§ 8 SGB IV — Geringfügige Beschäftigung", url: "https://www.gesetze-im-internet.de/sgb_4/__8.html" },
     { label: "§ 20 SGB IV — Übergangsbereich", url: "https://www.gesetze-im-internet.de/sgb_4/__20.html" },
     { label: "BT-Drucksache 21/8235 — Regierungsentwurf EStRefG 2027", url: "https://dserver.bundestag.de/btd/21/082/2108235.pdf" },

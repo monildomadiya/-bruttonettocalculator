@@ -49,4 +49,8 @@ export const MINIJOB_FAQS = [
     q: "Muss ich als Minijobber Rentenversicherungsbeiträge zahlen?",
     a: "Seit 2013 sind Minijobber grundsätzlich rentenversicherungspflichtig und zahlen einen Eigenanteil von 3,6 % ihres Verdienstes. Sie können sich davon auf Antrag befreien lassen — verzichten dann aber auch auf den vollen Rentenanspruch und Vorteile wie Riester-Förderung.",
   },
+  {
+    q: "Was plant die Rentenreform für Minijobs ab 2028?",
+    a: "Laut Referentenentwurf des Bundesarbeitsministeriums vom 27. November 2026 soll die Befreiung von der Rentenversicherungspflicht ab 2028 entfallen; bestehende Befreiungen liefen Ende 2027 aus. Ausgenommen wären Schülerinnen und Schüler unter 21 und Minijobs im Privathaushalt. Außerdem soll die Grenze bei 633 € eingefroren werden, statt weiter mit dem Mindestlohn zu steigen. Der Minijob selbst bleibt. Das ist ein Entwurf, noch kein Gesetz — für 2027 ändert sich dadurch nichts.",
+  },
 ];

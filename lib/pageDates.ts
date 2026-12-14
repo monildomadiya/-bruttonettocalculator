@@ -29,7 +29,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/firmenwagenrechner": "2026-10-05",
   "/steuerklassenwechsel-rechner": "2026-10-05",
   "/beitragsbemessungsgrenze-2027": "2026-12-07",
-  "/zusatzbeitrag-2027": "2026-12-07",
+  "/zusatzbeitrag-2027": "2026-12-14",
   "/pfaendungstabelle": "2026-10-25",
   "/steuerklassen": "2026-10-25",
   "/bafoeg-rechner": "2026-10-25",
@@ -51,15 +51,15 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/bvg-abzug-rechner": "2026-12-09",
   "/ahv-abzug-schweiz": "2026-12-09",
   "/13-monatslohn-rechner-schweiz": "2026-12-09",
-  "/rente-brutto-netto-rechner": "2026-10-05",
-  "/minijob-rechner": "2026-11-15",
+  "/rente-brutto-netto-rechner": "2026-12-14",
+  "/minijob-rechner": "2026-12-14",
   "/pendlerpauschale-rechner": "2026-10-06",
   "/elterngeld-rechner": "2026-10-25",
   "/krankengeld-rechner": "2026-10-06",
   "/steuerrueckerstattung-rechner": "2026-10-06",
   "/arbeitslosengeld-rechner": "2026-10-06",
   "/jahressonderzahlung-rechner": "2026-10-06",
-  "/kindergeld-rechner": "2026-11-15",
+  "/kindergeld-rechner": "2026-12-14",
   "/lohnsteuerrechner": "2026-10-25",
   "/brutto-netto-rechner-vergleich": "2026-11-15",
   "/einkommensteuer-rechner-2027": "2026-12-08",
@@ -71,7 +71,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
  * „Zusatzbeitrag 2027“). Der Datenstand der Kassensätze bleibt davon getrennt
  * (ZUSATZBEITRAG_STAND in data/krankenkassen.ts).
  */
-export const KRANKENKASSE_SEITEN_STAND = "2026-12-07";
+export const KRANKENKASSE_SEITEN_STAND = "2026-12-14";
 
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 

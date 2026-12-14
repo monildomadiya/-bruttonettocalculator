@@ -28,9 +28,10 @@
  * quartalsweise gegen die Kassensatzungen prüfen und ZUSATZBEITRAG_STAND
  * mitziehen — die Seite weist den Datenstand sichtbar aus.
  *
- * SÄTZE 2027 (Stand 7.12.2026): Die Verwaltungsräte tagen zwischen dem 4. und
+ * SÄTZE 2027 (Stand 14.12.2026): Die Verwaltungsräte tagen zwischen dem 4. und
  * dem 18. Dezember 2026. Beschlossen ist bisher nur, was in `zusatzbeitrag2027`
- * steht (Audi BKK am 4.12., KNAPPSCHAFT am 25.11.); alles andere sind
+ * steht (KNAPPSCHAFT am 25.11., Audi BKK am 4.12., SBK und Mobil Krankenkasse
+ * am 8.12. — jeweils aus der Pressemitteilung der Kasse selbst); alles andere sind
  * veröffentlichte Vorschläge von Vorstand oder Ausschuss und steht deshalb in
  * `zusatzbeitrag2027Plan` mit Gremium, Datum und Beschlusstermin.
  * Offene Termine, nach denen hier nachzutragen ist: BIG direkt gesund und
@@ -40,8 +41,10 @@
  * und ZUSATZBEITRAG_2027_STAND anheben.
  */
 
-export const ZUSATZBEITRAG_STAND = "7. Dezember 2026";
-export const ZUSATZBEITRAG_STAND_ISO = "2026-12-07";
+// 14.12.2026: Sätze 2026 von TK bis SBK erneut gegen die Gesamtliste auf
+// krankenkasseninfo.de/krankenkassen/zusatzbeitrag/ geprüft — unverändert.
+export const ZUSATZBEITRAG_STAND = "14. Dezember 2026";
+export const ZUSATZBEITRAG_STAND_ISO = "2026-12-14";
 
 /**
  * Datum, bis zu dem die Sätze 2027 (Feld `zusatzbeitrag2027` bzw.
@@ -49,8 +52,8 @@ export const ZUSATZBEITRAG_STAND_ISO = "2026-12-07";
  * 2026, weil im Dezember fast täglich eine Kasse beschließt — diese Zeile
  * steht sichtbar auf /zusatzbeitrag-2027 und auf jeder Kassenseite.
  */
-export const ZUSATZBEITRAG_2027_STAND = "7. Dezember 2026";
-export const ZUSATZBEITRAG_2027_STAND_ISO = "2026-12-07";
+export const ZUSATZBEITRAG_2027_STAND = "14. Dezember 2026";
+export const ZUSATZBEITRAG_2027_STAND_ISO = "2026-12-14";
 
 /** Amtlicher durchschnittlicher Zusatzbeitrag 2026 (§ 242a SGB V). */
 export const DURCHSCHNITT_ZUSATZBEITRAG_2026 = 2.9;
@@ -222,6 +225,17 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
       quelleName: "AOK Bayern — Ausschuss empfiehlt stabilen Zusatzbeitrag für 2027",
     },
   },
+  {
+    slug: "aok-sachsen-anhalt", name: "AOK Sachsen-Anhalt", zusatzbeitrag: 2.89, art: "AOK", bundesweit: false, region: "Sachsen-Anhalt",
+    zusatzbeitrag2027Plan: {
+      // Die PM nennt keinen Verwaltungsratsbeschluss, nur die Zusage der Kasse —
+      // deshalb Vorschlag und nicht `zusatzbeitrag2027`.
+      satz: 2.89, richtung: "unveraendert", gremium: "Die Kasse selbst",
+      bekanntgabe: "8. Oktober 2026", bekanntgabeIso: "2026-10-08",
+      quelle: "https://www.aok.de/pp/sachsen-anhalt/pm/zusatzbeitrag-der-aok-sachsen-anhalt-bleibt-stabil/",
+      quelleName: "AOK Sachsen-Anhalt — Zusatzbeitrag bleibt 2027 stabil bei 2,89 % (8.10.2026)",
+    },
+  },
   { slug: "hek", name: "HEK — Hanseatische Krankenkasse", zusatzbeitrag: 2.89, art: "Ersatzkasse", bundesweit: true },
   { slug: "aok-hessen", name: "AOK Hessen", zusatzbeitrag: 2.98, art: "AOK", bundesweit: false, region: "Hessen" },
   { slug: "aok-niedersachsen", name: "AOK Niedersachsen", zusatzbeitrag: 2.98, art: "AOK", bundesweit: false, region: "Niedersachsen" },
@@ -270,8 +284,23 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
     },
   },
   { slug: "kkh", name: "KKH Kaufmännische Krankenkasse", zusatzbeitrag: 3.78, art: "Ersatzkasse", bundesweit: true },
-  { slug: "sbk", name: "SBK Siemens-Betriebskrankenkasse", zusatzbeitrag: 3.8, art: "BKK", bundesweit: true },
+  {
+    slug: "sbk", name: "SBK Siemens-Betriebskrankenkasse", zusatzbeitrag: 3.8, art: "BKK", bundesweit: true,
+    // Verwaltungsrat am 8.12.2026: Senkung von 3,8 auf 3,29 % zum 1.1.2027.
+    zusatzbeitrag2027: 3.29,
+    zusatzbeitrag2027Bekanntgabe: "2026-12-08",
+    zusatzbeitrag2027Quelle: "https://www.sbk.org/presse/sbk-senkt-zusatzbeitrag-versicherte-profitieren-ab-2027-direkt/",
+  },
   { slug: "ikk-suedwest", name: "IKK Südwest", zusatzbeitrag: 3.87, art: "IKK", bundesweit: false, region: "Hessen, Rheinland-Pfalz, Saarland" },
+  {
+    slug: "mobil-krankenkasse", name: "Mobil Krankenkasse", zusatzbeitrag: 3.89, art: "BKK", bundesweit: true,
+    // Verwaltungsrat am 8.12.2026: Senkung von 3,89 auf 3,69 % zum 1.1.2027,
+    // die Genehmigung durch das BAS steht laut Kasse noch aus.
+    zusatzbeitrag2027: 3.69,
+    zusatzbeitrag2027Bekanntgabe: "2026-12-08",
+    zusatzbeitrag2027Quelle: "https://mobil-krankenkasse.de/unternehmen/presse/pressemeldungen/Zusatzbeitragssatz-2027.html",
+    zusatzbeitrag2027Vorbehalt: "wirksam, sobald das Bundesamt für Soziale Sicherung den Satz genehmigt",
+  },
   {
     slug: "knappschaft", name: "KNAPPSCHAFT", zusatzbeitrag: 4.3, art: "Knappschaft", bundesweit: true,
     // Einzige Kasse dieser Auswahl mit einem echten Beschluss für 2027 (Stand 7.12.2026):

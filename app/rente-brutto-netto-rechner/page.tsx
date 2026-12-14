@@ -10,6 +10,7 @@ import {
   besteuerungsanteilProzent,
   steuerpflichtAbRente,
   AKTUELLER_RENTENWERT_2026,
+  RENTENANPASSUNG_2027_PROGNOSE,
 } from "@/lib/renteNetto";
 import { GRUNDFREIBETRAG, formatEUR } from "@/lib/taxCalculator";
 import { pageImageUrl } from "@/lib/pageImage";
@@ -17,12 +18,13 @@ import { pageImageUrl } from "@/lib/pageImage";
 const BASE = "https://bruttonettocalculator.com";
 const CANONICAL = `${BASE}/rente-brutto-netto-rechner`;
 const eur0 = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 0 });
+const pct = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // GSC (DE, 28 Tage bis 24.10.2026): "brutto-netto-rentenrechner 2027" 821 Impressionen
 // auf Pos. 9,0 — das Wort "Rentenrechner" fehlte im Titel.
 const PAGE_TITLE = "Brutto-Netto-Rentenrechner 2027/2026: Nettorente berechnen";
 const PAGE_DESCRIPTION =
-  "Nettorente 2026 und 2027 berechnen: Kranken- und Pflegeversicherung der Rentner, Besteuerungsanteil (2027: 84,5 %) und Steuer nach dem Gesetzentwurf.";
+  "Nettorente 2026 und 2027 berechnen: KV und PV der Rentner, Besteuerungsanteil 84,5 %, Steuer. Rentenerhöhung Juli 2027 laut Prognose: +4,09 %.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -87,6 +89,10 @@ export default function RenteBruttoNettoPage() {
     {
       q: "Wann steigt die Rente 2027?",
       a: `Die Renten werden jeweils zum 1. Juli angepasst. Zum 1. Juli 2026 stieg der aktuelle Rentenwert um 4,24 % auf ${AKTUELLER_RENTENWERT_2026.toLocaleString("de-DE")} €. Die Erhöhung zum 1. Juli 2027 wird erst im Frühjahr 2027 festgelegt, wenn die Lohnentwicklung 2026 vorliegt — jede Zahl dafür ist bis dahin eine Prognose.`,
+    },
+    {
+      q: "Wie hoch ist die Rentenerhöhung 2027 laut Prognose?",
+      a: `Der Rentenversicherungsbericht 2026, den das Bundeskabinett am 18. November 2026 beschlossen hat, rechnet in der mittleren Variante mit +${pct(RENTENANPASSUNG_2027_PROGNOSE.prozent)} % zum 1. Juli 2027. Der aktuelle Rentenwert stiege damit von ${AKTUELLER_RENTENWERT_2026.toLocaleString("de-DE")} € auf ${RENTENANPASSUNG_2027_PROGNOSE.rentenwert.toLocaleString("de-DE")} €. Aus 1.500 € Bruttorente würden rund ${eur0(1500 * (1 + RENTENANPASSUNG_2027_PROGNOSE.prozent / 100))} €. Das ist eine Modellrechnung, keine Zusage — festgelegt wird die Erhöhung im Frühjahr 2027 nach der tatsächlichen Lohnentwicklung 2026, und frühere Prognosen lagen teils deutlich daneben.`,
     },
     {
       q: "Gilt der Rechner auch für Beamtenpensionen?",
@@ -283,9 +289,24 @@ export default function RenteBruttoNettoPage() {
             .
           </li>
           <li>
-            <strong className="text-[#16181D]">Offen:</strong> die Rentenerhöhung zum 1. Juli 2027 (Festlegung im
-            Frühjahr 2027) und der durchschnittliche Zusatzbeitrag der Krankenkassen 2027 (Bekanntgabe im Herbst
-            2026). Beides fließt in diesen Rechner ein, sobald es amtlich ist.
+            <strong className="text-[#16181D]">Fest seit 30. Oktober 2026:</strong> der durchschnittliche
+            Zusatzbeitrag der Krankenkassen bleibt 2027 bei 2,9 %. Ihren eigenen Satz beschließt jede Kasse im
+            Dezember — Stand je Kasse auf der Seite{" "}
+            <Link href="/zusatzbeitrag-2027" className="text-[#E60A1C] font-semibold hover:underline">
+              Zusatzbeitrag 2027
+            </Link>
+            .
+          </li>
+          <li>
+            <strong className="text-[#16181D]">Prognose, nicht fest:</strong> die Rentenerhöhung zum 1. Juli 2027.
+            Der{" "}
+            <a href={RENTENANPASSUNG_2027_PROGNOSE.quelleUrl} className="text-[#E60A1C] font-semibold hover:underline" rel="noopener" target="_blank">
+              Rentenversicherungsbericht 2026
+            </a>{" "}
+            (Kabinett, 18. November 2026) rechnet mit <strong>+{pct(RENTENANPASSUNG_2027_PROGNOSE.prozent)} %</strong>,
+            der Rentenwert stiege von {AKTUELLER_RENTENWERT_2026.toLocaleString("de-DE")} € auf{" "}
+            {RENTENANPASSUNG_2027_PROGNOSE.rentenwert.toLocaleString("de-DE")} €. Festgelegt wird die Erhöhung im
+            Frühjahr 2027; erst dann rechnet sie dieser Rechner ein.
           </li>
         </ul>
         <p>

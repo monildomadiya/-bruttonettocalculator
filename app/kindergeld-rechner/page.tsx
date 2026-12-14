@@ -6,7 +6,7 @@ import CalculatorSchema from "@/components/CalculatorSchema";
 import { BETREUUNGSFREIBETRAG, ENTWURF, formatEUR } from "@/lib/taxCalculator";
 import { KG_JAHRE, KG_VERLAUF, KG_WERTE, kindergeldRechnen, schwelleFreibetrag, type Veranlagung } from "@/lib/kindergeld";
 import { pageImageUrl } from "@/lib/pageImage";
-import { KG_AUSZAHLUNG_2026, KG_AUSZAHLUNG_MONATE, KG_AUSZAHLUNG_QUELLE, KG_AUSZAHLUNG_STAND } from "@/data/kindergeldAuszahlung";
+import { KG_AUSZAHLUNG_2026, KG_AUSZAHLUNG_2027, KG_AUSZAHLUNG_MONATE, KG_AUSZAHLUNG_MONATE_2027, KG_AUSZAHLUNG_QUELLE, KG_AUSZAHLUNG_STAND } from "@/data/kindergeldAuszahlung";
 
 const PATH = "/kindergeld-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
@@ -17,7 +17,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  keywords: ["kindergeld 2027", "kindergeld rechner", "kindergeld erhöhung 2027", "kindergeld 2026", "kinderfreibetrag 2027", "kindergeld oder kinderfreibetrag", "günstigerprüfung kindergeld", "kindergeld auszahlung oktober 2026", "auszahlungstermine kindergeld 2026"],
+  keywords: ["kindergeld 2027", "kindergeld rechner", "kindergeld erhöhung 2027", "kindergeld 2026", "kinderfreibetrag 2027", "kindergeld oder kinderfreibetrag", "günstigerprüfung kindergeld", "kindergeld auszahlungstermine 2027", "kindergeld auszahlung januar 2027", "kindergeld dezember 2026"],
   alternates: { canonical: URL },
   openGraph: {
     images: [pageImageUrl(PATH)],
@@ -45,12 +45,21 @@ export default function Page() {
   const schwelleVerh27 = schwellen[0].werte[1];
   const zeilen = EINKOMMEN.map((b) => ({ b, r: kindergeldRechnen({ jahr: 2027, veranlagung: "verheiratet", brutto1: b, kinder: 1 }) }));
 
-  const okt = (d: number) => KG_AUSZAHLUNG_2026.find((z) => z.endziffer === d)!.tage[0];
+  const dez = (d: number) => KG_AUSZAHLUNG_2026.find((z) => z.endziffer === d)!.tage[2];
+  const jan27 = (d: number) => KG_AUSZAHLUNG_2027.find((z) => z.endziffer === d)!.tage[0];
 
   const faqs = [
     {
-      q: "Wann wird das Kindergeld im Oktober 2026 ausgezahlt?",
-      a: `Das hängt von der letzten Ziffer Ihrer Kindergeldnummer ab: Endziffer 0 am ${okt(0)}. Oktober, Endziffer 5 am ${okt(5)}. Oktober, Endziffer 9 am ${okt(9)}. Oktober 2026. Die Familienkasse überweist gestaffelt — Endziffer 0 am Monatsanfang, Endziffer 9 gegen Monatsende. Bis das Geld auf dem Konto ist, kann es ein bis zwei Bankarbeitstage dauern; einen Anspruch auf einen bestimmten Tag gibt es nicht.`,
+      q: "Wann wird das Kindergeld im Januar 2027 ausgezahlt?",
+      a: `Im Januar 2027 beginnt die Familienkasse wegen des Jahreswechsels später als sonst: Endziffer 0 am ${jan27(0)}. Januar, Endziffer 5 am ${jan27(5)}. Januar, Endziffer 9 am ${jan27(9)}. Januar 2027. Maßgeblich ist die letzte Ziffer Ihrer Kindergeldnummer. Alle Termine für 2027 stehen in der Tabelle oben.`,
+    },
+    {
+      q: "Wann kommt das Kindergeld im Dezember 2026?",
+      a: `Endziffer 0 am ${dez(0)}. Dezember, Endziffer 5 am ${dez(5)}. Dezember, Endziffer 9 am ${dez(9)}. Dezember 2026 — vor Weihnachten sind damit alle Endziffern ausgezahlt. Bis das Geld auf dem Konto ist, kann es ein bis zwei Bankarbeitstage dauern; einen Anspruch auf einen bestimmten Tag gibt es nicht.`,
+    },
+    {
+      q: "Gibt es 2026 einen Kindergeld-Bonus?",
+      a: `Nein. Einen Kinderbonus als Einmalzahlung gab es zuletzt 2020 bis 2022 (300 €, 150 € und 100 €). Für 2026 ist keiner beschlossen, im Dezember 2026 kommt nur das reguläre Kindergeld von ${kg26} € pro Kind. Mehr Geld bringt erst 2027: laut Regierungsentwurf ${kg27} € pro Kind und Monat.`,
     },
     {
       q: "Wie hoch ist das Kindergeld 2027?",
@@ -132,13 +141,37 @@ export default function Page() {
 
       <section data-section="" id="auszahlungstermine" className="max-w-6xl mx-auto px-5 py-6 scroll-mt-24">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
-          Kindergeld Auszahlungstermine 2026: Oktober, November, Dezember
+          Kindergeld Auszahlungstermine 2027 nach Endziffer
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
           Wann das Kindergeld kommt, bestimmt die letzte Ziffer Ihrer Kindergeldnummer (z. B. 123FK45678<strong>9</strong> →
           Endziffer 9). Die Termine gelten auch für den Kinderzuschlag. Fällt der Eingang auf ein Wochenende oder einen
-          Feiertag, kann er sich verschieben.
+          Feiertag, kann er sich verschieben. Im Januar 2027 beginnt die Auszahlung erst am {KG_AUSZAHLUNG_2027[0].tage[0]}. Januar.
         </p>
+        <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto mb-8">
+          <table className="w-full text-left border-collapse min-w-[640px]">
+            <caption className="sr-only">Auszahlungstermine Kindergeld Januar bis Dezember 2027: Tag des Monats je Endziffer der Kindergeldnummer</caption>
+            <thead>
+              <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
+                <th scope="col" className="py-3.5 px-4">2027</th>
+                {KG_AUSZAHLUNG_2027.map((z) => (
+                  <th key={z.endziffer} scope="col" className="py-3.5 px-2 text-right">Ziffer {z.endziffer}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-black/10 text-sm">
+              {KG_AUSZAHLUNG_MONATE_2027.map((m, i) => (
+                <tr key={m}>
+                  <th scope="row" className="py-2.5 px-4 font-semibold">{m}</th>
+                  {KG_AUSZAHLUNG_2027.map((z) => (
+                    <td key={z.endziffer} className="py-2.5 px-2 text-right font-mono">{z.tage[i]}.</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <h3 className="font-display text-xl font-bold text-[#16181D] mb-3">Restliche Termine 2026: Oktober bis Dezember</h3>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[480px]">
             <caption className="sr-only">Auszahlungstermine Kindergeld Oktober bis Dezember 2026 nach Endziffer der Kindergeldnummer</caption>
