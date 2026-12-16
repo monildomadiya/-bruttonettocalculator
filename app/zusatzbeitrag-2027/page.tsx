@@ -78,9 +78,9 @@ const satzText = (k: (typeof BEKANNT_2027)[number]) => {
   return `${s.satz.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %${s.fest ? "" : " geplant"}`;
 };
 const DESCRIPTION = [
-  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassen haben ihren Satz genannt, ${ERHOEHT_TEXT}, ${SENKER_2027.length} senken. Durchschnitt amtlich 2,9 %. Alle Sätze und Termine.`,
-  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassen haben ihren Satz genannt, ${ERHOEHT_TEXT}, ${SENKER_2027.length} senken. Durchschnitt 2,9 %.`,
-  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassen haben ihren Satz genannt, ${ERHOEHER_2027.length} erhöhen, ${SENKER_2027.length} senken. Durchschnitt 2,9 %.`,
+  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassensätze sind bekannt, ${ERHOEHT_TEXT}, ${SENKER_2027.length} senken. Durchschnitt amtlich 2,9 %. Alle Sätze und Termine.`,
+  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassensätze sind bekannt, ${ERHOEHT_TEXT}, ${SENKER_2027.length} senken. Durchschnitt 2,9 %.`,
+  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassensätze sind bekannt, ${ERHOEHER_2027.length} erhöhen, ${SENKER_2027.length} senken. Durchschnitt 2,9 %.`,
 ].find((d) => d.length <= 160)!;
 
 /** Stand der Seite; der Datenstand der Sätze steht in ZUSATZBEITRAG_STAND. */
@@ -134,12 +134,12 @@ const faqs = [
     q: "Welche Krankenkassen erhöhen den Zusatzbeitrag 2027?",
     a:
       BEKANNT_2027.length > 0
-        ? `Stand ${ZUSATZBEITRAG_2027_STAND}: ${ERHOEHER_2027.length === 0 ? "keine" : ERHOEHER_2027.map((k) => `${k.name} (${satzText(k)}, 2026: ${k.zusatzbeitrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %)`).join(", ")}. ${BEKANNT_2027.length} von ${KRANKENKASSEN_2026.length} Kassen unserer Auswahl haben sich zu 2027 geäußert. ${SENKER_2027.length} senken ihren Satz: ${namen(SENKER_2027)}. Unverändert bleiben soll er bei: ${namen(UNVERAENDERT_2027)}. Verbindlich ist, was in der Tabelle als „steht fest“ markiert ist; „geplant“ heißt, dass der Verwaltungsrat noch entscheidet. Die letzten Sitzungen sind vom 17. bis 19. Dezember 2026.`
+        ? `Stand ${ZUSATZBEITRAG_2027_STAND}: ${ERHOEHER_2027.length === 0 ? "keine" : ERHOEHER_2027.map((k) => `${k.name} (${satzText(k)}, 2026: ${k.zusatzbeitrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %)`).join(", ")}. Für ${BEKANNT_2027.length} von ${KRANKENKASSEN_2026.length} Kassen unserer Auswahl haben wir eine Angabe für 2027. ${SENKER_2027.length} senken ihren Satz: ${namen(SENKER_2027)}. Unverändert bleiben soll er bei: ${namen(UNVERAENDERT_2027)}. Verbindlich ist, was in der Tabelle als „steht fest“ markiert ist; „geplant“ heißt, dass noch kein Beschluss der Kasse veröffentlicht ist. Die letzten Sitzungen sind vom 17. bis 19. Dezember 2026.`
         : `Stand ${SEITEN_STAND} hat noch keine Kasse unserer Auswahl ihren Satz für 2027 beschlossen. Die Verwaltungsräte tagen meist im Dezember. Der Schätzerkreis hält rechnerisch einen Durchschnitt von ${pct(ZUSATZBEITRAG_2027_SCHAETZERKREIS.wert)} für ausreichend, jede Kasse kann aber darüber oder darunter liegen. Prognosen einzelner Kassen tragen wir nicht ein, nur beschlossene Sätze.`,
   },
   {
     q: "Wann veröffentlichen die Krankenkassen ihren Zusatzbeitrag 2027?",
-    a: "Im Dezember, meist zwischen dem 15. und 19. Am 17. Dezember 2026 entscheiden unter anderem AOK Baden-Württemberg, BKK firmus und DAK, am 18. Dezember TK und BARMER, am 19. Dezember die KKH. Wir tragen jeden Satz in die Tabelle ein, sobald die Kasse ihn veröffentlicht hat. Schätzungen zeigen wir nicht.",
+    a: "Im Dezember, meist zwischen dem 15. und 19. Am 17. Dezember 2026 entscheiden unter anderem AOK Baden-Württemberg, BKK firmus, DAK und HEK, am 18. Dezember TK und BARMER, am 19. Dezember die KKH. Wir tragen jeden Satz in die Tabelle ein, sobald die Kasse ihn veröffentlicht hat. Schätzungen zeigen wir nicht.",
   },
   {
     q: "Was kostet mich der Zusatzbeitrag?",
@@ -236,7 +236,7 @@ export default function Zusatzbeitrag2027Page() {
             </>
           )}{" "}
           {anzahl2027 > 0
-            ? `${anzahl2027} von ${KRANKENKASSEN_2026.length} Kassen dieser Auswahl haben sich zu 2027 schon geäußert: Bei ${BESCHLOSSEN_2027.length} steht der Satz fest, ${GEPLANT_2027.length} haben ihn angekündigt und entscheiden noch im Dezember. ${SENKER_2027.length} senken, ${ERHOEHT_TEXT}.`
+            ? `Für ${anzahl2027} von ${KRANKENKASSEN_2026.length} Kassen dieser Auswahl gibt es eine Angabe zu 2027: Bei ${BESCHLOSSEN_2027.length} steht der Satz fest, bei ${GEPLANT_2027.length} ist er geplant, aber noch nicht als Beschluss veröffentlicht. ${SENKER_2027.length} senken, ${ERHOEHT_TEXT}.`
             : "Die Kassen beschließen ihre eigenen Sätze meist im Dezember; bis dahin gelten die Sätze 2026:"}{" "}
           {RANG_2027.length > 0 && (
             <>

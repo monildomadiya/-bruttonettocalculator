@@ -36,8 +36,8 @@
  * Mitteilung der Kasse selbst); alles andere sind
  * veröffentlichte Vorschläge von Vorstand oder Ausschuss und steht deshalb in
  * `zusatzbeitrag2027Plan` mit Gremium, Datum und Beschlusstermin.
- * Offene Termine, nach denen hier nachzutragen ist: hkk 16.12. (am 16.12. noch
- * ohne Meldung), AOK Baden-Württemberg, BKK firmus, DAK, AOK Hessen und HEK
+ * Offene Termine, nach denen hier nachzutragen ist: hkk 16.12. (am 16.12. abends
+ * noch ohne Meldung), AOK Baden-Württemberg, BKK firmus, DAK, AOK Hessen und HEK
  * 17.12., TK, Barmer und AOK PLUS 18.12., KKH 19.12.; IKK Südwest (15.12., Ergebnis
  * nicht veröffentlicht), AOK Nordost, Salus BKK, pronova BKK und BKK24 ohne festen
  * Termin. Sobald eine Kasse beschließt:
@@ -124,13 +124,19 @@ export type Kassenart = "AOK" | "BKK" | "IKK" | "Ersatzkasse" | "Knappschaft";
 export interface Zusatzbeitrag2027Plan {
   /**
    * Vorgeschlagener Satz in Prozent. Fehlt bewusst, wenn die Kasse eine
-   * Änderung angekündigt, aber keine Zahl genannt hat (BKK24, BAHN-BKK).
+   * Änderung angekündigt, aber keine Zahl genannt hat.
    */
   satz?: number;
   /** Richtung — vor allem dann wichtig, wenn `satz` fehlt. */
   richtung?: "sinkt" | "steigt" | "unveraendert";
   /** Wer den Vorschlag gemacht hat ("Der Vorstand", "Der Haushaltsausschuss" …). */
   gremium: string;
+  /**
+   * Gesetzt, wenn die Zahl nur aus einem Vergleichsportal stammt und die Kasse
+   * selbst nichts veröffentlicht hat. Die Seiten nennen dann das Portal als
+   * Quelle, `bekanntgabe` ist dessen Stand.
+   */
+  ueberPortal?: string;
   /** Bekanntgabe des Vorschlags, lesbar und als ISO-Datum. */
   bekanntgabe: string;
   bekanntgabeIso: string;
@@ -243,7 +249,16 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
       quelleName: "AOK Sachsen-Anhalt — Zusatzbeitrag bleibt 2027 stabil bei 2,89 % (8.10.2026)",
     },
   },
-  { slug: "hek", name: "HEK — Hanseatische Krankenkasse", zusatzbeitrag: 2.89, art: "Ersatzkasse", bundesweit: true },
+  {
+    slug: "hek", name: "HEK — Hanseatische Krankenkasse", zusatzbeitrag: 2.89, art: "Ersatzkasse", bundesweit: true,
+    zusatzbeitrag2027Plan: {
+      satz: 2.89, richtung: "unveraendert", gremium: "Die Kasse", ueberPortal: "gesetzlichekrankenkassen.de",
+      bekanntgabe: "16. Dezember 2026", bekanntgabeIso: "2026-12-16",
+      beschlussAm: "17. Dezember 2026", beschlussAmIso: "2026-12-17",
+      quelle: "https://www.gesetzlichekrankenkassen.de/kasse/25/HEK++Hanseatische+Krankenkasse",
+      quelleName: "gesetzlichekrankenkassen.de — HEK: gleichbleibender Zusatzbeitrag beabsichtigt, nicht beschlossen",
+    },
+  },
   { slug: "aok-hessen", name: "AOK Hessen", zusatzbeitrag: 2.98, art: "AOK", bundesweit: false, region: "Hessen" },
   {
     slug: "aok-niedersachsen", name: "AOK Niedersachsen", zusatzbeitrag: 2.98, art: "AOK", bundesweit: false, region: "Niedersachsen",
@@ -292,7 +307,16 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
       quelleName: "Deutsches Ärzteblatt — Barmer lässt Zusatzbeitrag bei 3,29 Prozent",
     },
   },
-  { slug: "salus-bkk", name: "Salus BKK", zusatzbeitrag: 3.29, art: "BKK", bundesweit: true },
+  {
+    slug: "salus-bkk", name: "Salus BKK", zusatzbeitrag: 3.29, art: "BKK", bundesweit: true,
+    // Zwei Portale führen den Satz als unverändert; eine Mitteilung der Kasse fehlt — deshalb nicht „steht fest“.
+    zusatzbeitrag2027Plan: {
+      satz: 3.29, richtung: "unveraendert", gremium: "Die Kasse", ueberPortal: "gesetzlichekrankenkassen.de",
+      bekanntgabe: "16. Dezember 2026", bekanntgabeIso: "2026-12-16",
+      quelle: "https://www.gesetzlichekrankenkassen.de/kasse/78/Salus+BKK",
+      quelleName: "gesetzlichekrankenkassen.de — Salus BKK: gleichbleibender Zusatzbeitrag über den Jahreswechsel hinaus",
+    },
+  },
   { slug: "aok-nordost", name: "AOK Nordost", zusatzbeitrag: 3.5, art: "AOK", bundesweit: false, region: "Berlin, Brandenburg, Mecklenburg-Vorpommern" },
   {
     slug: "big-direkt", name: "BIG direkt gesund", zusatzbeitrag: 3.69, art: "IKK", bundesweit: true,
@@ -304,10 +328,10 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
   {
     slug: "pronova-bkk", name: "pronova BKK", zusatzbeitrag: 3.7, art: "BKK", bundesweit: true,
     zusatzbeitrag2027Plan: {
-      satz: 3.6, richtung: "sinkt", gremium: "Die Kasse (beabsichtigt, noch nicht beschlossen)",
-      bekanntgabe: "November 2026", bekanntgabeIso: "2026-11-30",
+      satz: 3.6, richtung: "sinkt", gremium: "Die Kasse", ueberPortal: "gesetzlichekrankenkassen.de",
+      bekanntgabe: "16. Dezember 2026", bekanntgabeIso: "2026-12-16",
       quelle: "https://www.gesetzlichekrankenkassen.de/kasse/219/Pronova+BKK",
-      quelleName: "Gesetzliche Krankenkassen — Informationsblatt pronova BKK (3,60 % ab 1.1.2027 beabsichtigt)",
+      quelleName: "gesetzlichekrankenkassen.de — pronova BKK: 3,60 % ab 1.1.2027",
     },
   },
   {
@@ -328,7 +352,16 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
     zusatzbeitrag2027Bekanntgabe: "2026-12-08",
     zusatzbeitrag2027Quelle: "https://www.sbk.org/presse/sbk-senkt-zusatzbeitrag-versicherte-profitieren-ab-2027-direkt/",
   },
-  { slug: "ikk-suedwest", name: "IKK Südwest", zusatzbeitrag: 3.87, art: "IKK", bundesweit: false, region: "Hessen, Rheinland-Pfalz, Saarland" },
+  {
+    slug: "ikk-suedwest", name: "IKK Südwest", zusatzbeitrag: 3.87, art: "IKK", bundesweit: false, region: "Hessen, Rheinland-Pfalz, Saarland",
+    // Zwei Portale führen den Satz als unverändert; die Pressestelle der Kasse meldet dazu (Stand 16.12.) nichts.
+    zusatzbeitrag2027Plan: {
+      satz: 3.87, richtung: "unveraendert", gremium: "Die Kasse", ueberPortal: "gesetzlichekrankenkassen.de",
+      bekanntgabe: "16. Dezember 2026", bekanntgabeIso: "2026-12-16",
+      quelle: "https://www.gesetzlichekrankenkassen.de/kasse/252/IKK+S%C3%BCdwest",
+      quelleName: "gesetzlichekrankenkassen.de — IKK Südwest: gleichbleibender Zusatzbeitrag über den Jahreswechsel hinaus",
+    },
+  },
   {
     slug: "mobil-krankenkasse", name: "Mobil Krankenkasse", zusatzbeitrag: 3.89, art: "BKK", bundesweit: true,
     // Verwaltungsrat am 8.12.2026: Senkung von 3,89 auf 3,69 % zum 1.1.2027,
@@ -349,13 +382,13 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
   },
   {
     slug: "bkk24", name: "BKK24", zusatzbeitrag: 4.39, art: "BKK", bundesweit: true,
+    // Die Senkung kündigte die Kasse am 29.9.2026 selbst an (ohne Zahl), die 3,84 % nennen die Portale:
+    // „beabsichtigt, nicht beschlossen“ bzw. „vorbehaltlich der Genehmigung“.
     zusatzbeitrag2027Plan: {
-      // Bewusst ohne `satz`: Die BKK24 hat eine Senkung angekündigt, aber keine
-      // Zahl genannt. Eine Prozentzahl stünde hier nur, wenn die Kasse sie nennt.
-      richtung: "sinkt", gremium: "Die Kasse selbst (Höhe noch offen)",
-      bekanntgabe: "Oktober 2026", bekanntgabeIso: "2026-10-31",
-      quelle: "https://www.bkk24.de/",
-      quelleName: "BKK24 — angekündigte Senkung zum 1.1.2027, Verwaltungsratsbeschluss im Dezember",
+      satz: 3.84, richtung: "sinkt", gremium: "Die Kasse", ueberPortal: "gesetzlichekrankenkassen.de",
+      bekanntgabe: "16. Dezember 2026", bekanntgabeIso: "2026-12-16",
+      quelle: "https://www.gesetzlichekrankenkassen.de/kasse/75/BKK24",
+      quelleName: "gesetzlichekrankenkassen.de — BKK24: 3,84 % ab 1.1.2027 beabsichtigt, nicht beschlossen",
     },
   },
 ];
@@ -383,6 +416,33 @@ const KURZNAME: Record<string, string> = {
 
 export function kurzName(k: Krankenkasse): string {
   return KURZNAME[k.slug] ?? k.name;
+}
+
+/**
+ * Woher ein angekündigter Satz kommt, als ganzer Satz. Bei Portalwerten steht
+ * ausdrücklich dabei, dass die Kasse selbst noch nichts veröffentlicht hat.
+ */
+export function planHerkunft(plan: Zusatzbeitrag2027Plan): string {
+  return plan.ueberPortal
+    ? `Den Wert nennt das Vergleichsportal ${plan.ueberPortal} (Stand ${plan.bekanntgabe}); eine Mitteilung der Kasse selbst mit dieser Zahl liegt uns nicht vor.`
+    : `${plan.gremium} hat das ${zeitpunkt(plan.bekanntgabe)} mitgeteilt.`;
+}
+
+/**
+ * Wann der Verwaltungsrat entscheidet. Ist der Sitzungstag erreicht, ohne dass
+ * ein Ergebnis eingetragen wurde, steht das so da — sonst kündigt die Seite am
+ * Tag danach eine Entscheidung an, die schon gefallen ist.
+ */
+export function planTermin(plan: Zusatzbeitrag2027Plan): string {
+  if (!plan.beschlussAm) return "Ein Beschluss ist noch nicht veröffentlicht.";
+  return plan.beschlussAmIso && plan.beschlussAmIso <= ZUSATZBEITRAG_2027_STAND_ISO
+    ? `Sitzungstermin des Verwaltungsrats war der ${plan.beschlussAm}, ein Ergebnis ist noch nicht veröffentlicht (Stand ${ZUSATZBEITRAG_2027_STAND}).`
+    : `Verbindlich entscheidet der Verwaltungsrat am ${plan.beschlussAm}.`;
+}
+
+/** Beschlusstermin, solange er noch bevorsteht. */
+export function kommenderBeschluss(plan: Zusatzbeitrag2027Plan | undefined): string | undefined {
+  return plan?.beschlussAmIso && plan.beschlussAmIso > ZUSATZBEITRAG_2027_STAND_ISO ? plan.beschlussAm : undefined;
 }
 
 /** "am 5. Dezember 2026" bzw. "im Dezember 2026", wenn nur der Monat bekannt ist. */

@@ -16,6 +16,9 @@ import {
   kurzName,
   satz2027 as satz2027Von,
   zeitpunkt,
+  planHerkunft,
+  planTermin,
+  kommenderBeschluss,
   gesamtbeitragssatz,
   arbeitnehmeranteilProzent,
   type Krankenkasse,
@@ -108,7 +111,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const satz2027 = kasse.zusatzbeitrag2027 !== undefined ? fmtPct(kasse.zusatzbeitrag2027) : null;
   const plan = kasse.zusatzbeitrag2027Plan;
   const planSatz = plan?.satz !== undefined ? fmtPct(plan.satz) : null;
-  // Ohne Zahl (BKK24: "wir senken, Höhe offen") trägt die Richtung das Snippet.
+  // Ohne Zahl ("wir senken, Höhe offen") trägt die Richtung das Snippet.
   const planRichtung = plan?.richtung === "sinkt" ? "Senkung" : plan?.richtung === "steigt" ? "Erhöhung" : null;
   const title = satz2027
     ? [
@@ -145,8 +148,8 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
       ? // Der Beschlusstermin im Snippet ist der Unterschied zur Konkurrenz:
         // Die nennt nur "geplant", wir sagen, wann es feststeht.
         [
-          `${kasse.name}: Für 2027 sind ${planSatz} geplant (2026: ${satz}).${plan.beschlussAm ? ` Beschluss am ${plan.beschlussAm}.` : ""} Was der Satz netto kostet — mit Rechner und Kassenvergleich.`,
-          `${kasse.name}: Für 2027 sind ${planSatz} geplant (2026: ${satz}).${plan.beschlussAm ? ` Beschluss am ${plan.beschlussAm}.` : ""} Was das netto kostet — mit Rechner.`,
+          `${kasse.name}: Für 2027 sind ${planSatz} geplant (2026: ${satz}).${kommenderBeschluss(plan) ? ` Beschluss am ${kommenderBeschluss(plan)}.` : ""} Was der Satz netto kostet — mit Rechner und Kassenvergleich.`,
+          `${kasse.name}: Für 2027 sind ${planSatz} geplant (2026: ${satz}).${kommenderBeschluss(plan) ? ` Beschluss am ${kommenderBeschluss(plan)}.` : ""} Was das netto kostet — mit Rechner.`,
           `${kasse.name}: Für 2027 sind ${planSatz} geplant (2026: ${satz}). Mit Netto-Rechner.`,
         ].find((d) => d.length <= 160) ?? `${kasse.name}: Zusatzbeitrag 2027 ${planSatz} geplant (2026: ${satz}).`
       : [
@@ -254,14 +257,16 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
                 ? ` Das sind ${fmtPp(aenderung)} weniger als 2026.`
                 : ` Der Satz bleibt damit unverändert.`)
           : plan
-            ? `Beschlossen ist er noch nicht, angekündigt schon: ${plan.gremium} hat ${zeitpunkt(plan.bekanntgabe)} ` +
-              (plan.satz !== undefined
+            ? (plan.satz !== undefined && plan.ueberPortal
+                ? `Voraussichtlich ${fmtPct(plan.satz)} (2026: ${fmtPct(kasse.zusatzbeitrag)}). ${planHerkunft(plan)} `
+                : `Beschlossen ist er noch nicht, angekündigt schon: ${plan.gremium} hat ${zeitpunkt(plan.bekanntgabe)} `) +
+              (plan.satz !== undefined && plan.ueberPortal
+                ? ""
+                : plan.satz !== undefined
                 ? `${fmtPct(plan.satz)} für 2027 angekündigt (2026: ${fmtPct(kasse.zusatzbeitrag)}). `
                 : `eine Senkung für 2027 angekündigt, ohne eine Zahl zu nennen (2026: ${fmtPct(kasse.zusatzbeitrag)}). `) +
-              (plan.beschlussAm
-                ? `Verbindlich entscheidet der Verwaltungsrat am ${plan.beschlussAm}. `
-                : `Verbindlich entscheidet der Verwaltungsrat im Dezember 2026. `) +
-              `Bis dahin gilt der Satz für 2026 weiter. Der durchschnittliche Zusatzbeitrag 2027 steht seit dem ` +
+              `${planTermin(plan)} ` +
+              `Bis zum 31. Dezember gilt der Satz für 2026 weiter. Der durchschnittliche Zusatzbeitrag 2027 steht seit dem ` +
               `30. Oktober 2026 amtlich bei 2,9 %. Fällt der neue Satz höher aus, können Sie bis Ende Januar 2027 kündigen.`
             : `Das steht noch nicht fest (Stand ${ZUSATZBEITRAG_2027_STAND}). Die ${kasse.name} beschließt ihren Satz für 2027 in der Regel im Dezember 2026; ` +
               `der durchschnittliche Zusatzbeitrag 2027 steht seit dem 30. Oktober 2026 amtlich bei 2,9 %. ` +
@@ -379,9 +384,10 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
                   </>
                 ) : (
                   <>
-                    Für 2027 plant die {kasse.name} einen Zusatzbeitrag von{" "}
+                    {plan?.ueberPortal ? `Für 2027 ist bei der ${kasse.name} ein Zusatzbeitrag von` : `Für 2027 plant die ${kasse.name} einen Zusatzbeitrag von`}{" "}
                     <strong className="text-[#16181D]">{fmtPct(s27.satz)}</strong>
-                    {plan?.beschlussAm ? `; entschieden wird am ${plan.beschlussAm}` : "; der Beschluss folgt im Dezember"}.
+                    {plan?.ueberPortal ? ` zu erwarten, so das Vergleichsportal ${plan.ueberPortal}` : ""}
+                    {kommenderBeschluss(plan) ? `; entschieden wird am ${kommenderBeschluss(plan)}` : "; ein Beschluss ist noch nicht veröffentlicht"}.
                   </>
                 )}{" "}
                 {steigt

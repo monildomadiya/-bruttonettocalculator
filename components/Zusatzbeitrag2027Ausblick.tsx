@@ -7,7 +7,9 @@ import {
   ZUSATZBEITRAG_DURCHSCHNITT_2027,
   ZUSATZBEITRAG_2027_SCHAETZERKREIS as SK,
   ZUSATZBEITRAG_2027_FESTLEGUNG as FESTLEGUNG,
-  zeitpunkt,
+  planHerkunft,
+  planTermin,
+  kommenderBeschluss,
   type Krankenkasse,
 } from "@/data/krankenkassen";
 import { SV_RECHENGROESSEN_2027_ENTWURF, formatEUR } from "@/lib/taxCalculator";
@@ -63,7 +65,7 @@ export default function Zusatzbeitrag2027Ausblick({
       datum:
         kasseSatz2027 !== undefined && kasse?.zusatzbeitrag2027Bekanntgabe
           ? formatDatumDe(kasse.zusatzbeitrag2027Bekanntgabe)
-          : (plan?.beschlussAm ?? "bis Ende Dezember 2026"),
+          : (kommenderBeschluss(plan) ?? "bis Ende Dezember 2026"),
       text:
         kasseSatz2027 !== undefined
           ? `${kasse ? `Die ${kasse.name}` : "Die Kasse"} hat ihren Satz für 2027 bekannt gegeben: ${pct(kasseSatz2027)}.`
@@ -129,10 +131,7 @@ export default function Zusatzbeitrag2027Ausblick({
                   (2026: {pct(kasse.zusatzbeitrag)}).{" "}
                 </>
               )}
-              {plan.gremium} hat das {zeitpunkt(plan.bekanntgabe)} mitgeteilt.{" "}
-              {plan.beschlussAm
-                ? `Verbindlich wird es erst mit dem Beschluss am ${plan.beschlussAm} — bis dahin gilt der Satz für 2026 weiter.`
-                : "Verbindlich wird es erst mit dem Beschluss des Verwaltungsrats im Dezember — bis dahin gilt der Satz für 2026 weiter."}{" "}
+              {planHerkunft(plan)} {planTermin(plan)} Bis zum 31. Dezember gilt der Satz für 2026 weiter.{" "}
               <a href={plan.quelle} rel="noopener nofollow" target="_blank" className="text-[#E60A1C] font-semibold hover:underline">
                 Quelle: {plan.quelleName}
               </a>

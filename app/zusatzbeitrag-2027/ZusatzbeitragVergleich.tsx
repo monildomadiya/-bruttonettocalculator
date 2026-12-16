@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown, Award, Calculator, Minus } from "lucide-react";
-import { satz2027, type Kassenart, type Krankenkasse } from "@/data/krankenkassen";
+import { kommenderBeschluss, satz2027, type Kassenart, type Krankenkasse } from "@/data/krankenkassen";
 
 /*
  * Tabelle und Mini-Rechner der Seite /zusatzbeitrag-2027.
@@ -228,7 +228,7 @@ export default function ZusatzbeitragVergleich({
                       <>
                         <strong className="text-black/80">{pct(plan.satz)}</strong>
                         <span className="block text-[11px] font-sans text-black/55">
-                          geplant{plan.beschlussAm ? `, Beschluss ${plan.beschlussAm.replace(" 2026", ".")}` : ""}
+                          geplant{kommenderBeschluss(plan) ? `, Beschluss ${kommenderBeschluss(plan)!.replace(" 2026", "")}` : ""}
                         </span>
                       </>
                     ) : plan?.richtung === "sinkt" ? (
