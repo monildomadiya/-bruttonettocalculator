@@ -31,7 +31,7 @@ const STAND = pageStand("/sozialabgaben-rechner-2027");
 // Pos. 9,2, "höhere sozialabgaben für gutverdiener rechner" Pos. 7,8. Die BBG hat eine
 // eigene Seite (/beitragsbemessungsgrenze-2027), der Titel überlässt ihr das Wort.
 const TITLE = "Höhere Sozialabgaben 2027: Rechner für Gutverdiener";
-const DESCRIPTION = `Sozialabgaben 2027 berechnen: Beitragsbemessungsgrenzen laut Kabinett (KV ${E.kvPvBbgMonat.toLocaleString("de-DE")} €, RV ${E.rvAlvBbgMonat.toLocaleString("de-DE")} €), Zusatzbeitrag 2,9 %, Pflege 0,9 % für Kinderlose.`;
+const DESCRIPTION = `Sozialabgaben 2027 berechnen: neue Beitragsbemessungsgrenzen (KV ${E.kvPvBbgMonat.toLocaleString("de-DE")} €, RV ${E.rvAlvBbgMonat.toLocaleString("de-DE")} €), Zusatzbeitrag 2,9 %, Pflege 0,9 % für Kinderlose.`;
 
 /*
  * Beitragsbemessungsgrenzen 2026 ↔ 2027, Monat und Jahr — direkt aus der
@@ -159,11 +159,11 @@ const FAQS = [
   {
     q: "Zahlen Kinderlose 2027 mehr für die Pflegeversicherung?",
     a:
-      "Nach dem Entwurf des Pflegeneuordnungsgesetzes, den das Bundeskabinett am 30. September 2026 beschlossen hat, ja: Der Zuschlag für Kinderlose ab 23 steigt zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte, ihr Arbeitnehmeranteil damit von 2,4 auf 2,7 % (Sachsen: 3,2 %). Bei " +
+      "Ja, nach dem Pflegeneuordnungsgesetz, das der Bundestag am 11. Dezember 2026 beschlossen hat: Der Zuschlag für Kinderlose ab 23 steigt zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte, ihr Arbeitnehmeranteil damit von 2,4 auf 2,7 % (Sachsen: 3,2 %). Bei " +
       formatEUR(BEISPIEL_3000.monat) +
       " brutto sind das " +
       formatEUR(BEISPIEL_3000.monat * 0.003) +
-      " mehr im Monat. Den Zuschlag zahlt der Arbeitnehmer allein. Bundestag und Bundesrat müssen noch zustimmen.",
+      " mehr im Monat. Den Zuschlag zahlt der Arbeitnehmer allein. Der Bundesrat befasst sich noch mit dem Gesetz.",
   },
   // Google Trends DE (30 Tage bis 6.10.2026), Thema „sozialabgaben“: „sozialabgaben
   // gutverdiener“, „höhere sozialabgaben 2027“ und „warum zahlen beamte keine
@@ -220,7 +220,7 @@ export default function SozialabgabenRechner2027Page() {
     publisher: { "@id": `${BASE}/#organization` },
     citation: {
       "@type": "Legislation",
-      name: "Sozialversicherungsrechengrößen-Verordnung 2027 (Kabinettsbeschluss)",
+      name: "Sozialversicherungsrechengrößen-Verordnung 2027 (Bundesrat 20.11.2026)",
       legislationJurisdiction: "Deutschland",
       legislationDate: BBG_2027_STATUS.datum,
       url: BBG_2027_STATUS.quelle,
@@ -248,7 +248,7 @@ export default function SozialabgabenRechner2027Page() {
             Höhere Sozialabgaben 2027: <span className="text-gradient-accent">Rechner mit neuen Beitragsbemessungsgrenzen</span>
           </h1>
           <p className="text-base sm:text-lg text-black/75 max-w-3xl leading-relaxed">
-            Höhere Beitragsbemessungsgrenzen (vom Kabinett am 7. Oktober beschlossen), ein höherer
+            Höhere Beitragsbemessungsgrenzen (vom Bundesrat am 20. November beschlossen), ein höherer
             Pflegezuschlag für Kinderlose und ein Zusatzbeitrag von rechnerisch 2,9 %: Geben Sie Ihr
             Bruttogehalt ein und sehen Sie Ihre Beiträge 2026 und 2027 nebeneinander — für jeden
             Versicherungszweig, für Sie und Ihren Arbeitgeber.
@@ -378,13 +378,13 @@ export default function SozialabgabenRechner2027Page() {
                   <td className="px-4 py-3">Ø Zusatzbeitrag Krankenversicherung</td>
                   <td className="px-4 py-3 text-right">2,9 %</td>
                   <td className="px-4 py-3 text-right font-bold">2,9 %</td>
-                  <td className="px-4 py-3 text-black/60">Schätzerkreis {SK.datum}; BMG-Festsetzung bis 1.11.</td>
+                  <td className="px-4 py-3 text-black/60">BMG-Festlegung vom 30.10.2026</td>
                 </tr>
                 <tr className="border-b border-black/[0.05]">
                   <td className="px-4 py-3">Pflegeversicherung: Zuschlag für Kinderlose</td>
                   <td className="px-4 py-3 text-right">0,6 Pp.</td>
                   <td className="px-4 py-3 text-right font-bold">0,9 Pp.</td>
-                  <td className="px-4 py-3 text-black/60">Kabinett 30.9.2026, Bundestag steht aus</td>
+                  <td className="px-4 py-3 text-black/60">Bundestag 11.12.2026, Bundesrat steht aus</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-3">Pflege-Grundbeitrag / Arbeitslosenversicherung</td>

@@ -10,8 +10,12 @@ import {
   GUENSTIGSTE_KASSE,
   TEUERSTE_KASSE,
   ZUSATZBEITRAG_STAND,
-  ZUSATZBEITRAG_2027_SCHAETZERKREIS,
+  ZUSATZBEITRAG_2027_FESTLEGUNG,
+  ZUSATZBEITRAG_2027_STAND,
   findKrankenkasse,
+  kurzName,
+  satz2027 as satz2027Von,
+  zeitpunkt,
   gesamtbeitragssatz,
   arbeitnehmeranteilProzent,
   type Krankenkasse,
@@ -20,7 +24,8 @@ import KrankenkassenRechner from "@/components/KrankenkassenRechner";
 import ReviewerByline from "@/components/ReviewerByline";
 import Zusatzbeitrag2027Ausblick from "@/components/Zusatzbeitrag2027Ausblick";
 import { pageImageUrl, pageImageFromCanonical } from "@/lib/pageImage";
-import { KRANKENKASSE_SEITEN_STAND } from "@/lib/pageDates";
+import { KRANKENKASSE_SEITEN_STAND, formatDatumDe } from "@/lib/pageDates";
+import { eurDeSigned, nettoFuerJahr, nettoJanuar2027 } from "@/lib/vergleich2027";
 
 /**
  * Detailseite je gesetzlicher Krankenkasse.
@@ -67,16 +72,11 @@ function nettoDiff(bruttoMonat: number, zusatzbeitrag: number, vergleich: number
   };
 }
 
-/** Short brand names as people search them ("tk gehaltsrechner", "hek brutto netto"). */
-const KURZNAME: Record<string, string> = {
-  tk: "TK",
-  hek: "HEK",
-  hkk: "hkk",
-  kkh: "KKH",
-  dak: "DAK",
-  "big-direkt": "BIG direkt",
-  sbk: "SBK",
-};
+/** Differenz zweier Sätze: "0,09 Prozentpunkte" — keine Prozent, das wäre eine andere Aussage. */
+function fmtPp(value: number): string {
+  const n = Math.abs(value).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${n} Prozentpunkte`;
+}
 
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
@@ -93,7 +93,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   // "tk brutto netto rechner", "bkk firmus gehaltsrechner", "aok netto rechner"
   // ranked on page 1–2 without the word "Rechner" in the title. Add it where the
   // title still fits; the long AOK names fall back to the original pattern.
-  const kurz = KURZNAME[kasse.slug] ?? kasse.name;
+  const kurz = kurzName(kasse);
   // GSC 8.11.–5.12.2026: Die Kassenseiten sammeln zusammen rund 75.000
   // Impressionen im Monat ("tk zusatzbeitrag 2027" 5.272, "bkk firmus …" 4.221,
   // "hkk …" 2.885) und holen daraus 0,3–0,9 % CTR. Der Grund steht in den
@@ -133,9 +133,11 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
           ].find((t) => t.length <= 60) ?? `${kasse.name} Zusatzbeitrag 2027`;
   // Google kürzt Beschreibungen ab ~160 Zeichen; lange Kassennamen sprengten
   // das (bis 189). Wie beim Titel: die längste Fassung nehmen, die passt.
-  const prognose = fmtPct(ZUSATZBEITRAG_2027_SCHAETZERKREIS.wert);
+  const schnitt = fmtPct(ZUSATZBEITRAG_2027_FESTLEGUNG.wert);
+  const bleibt = kasse.zusatzbeitrag2027 === kasse.zusatzbeitrag;
   const description = satz2027
     ? [
+        ...(bleibt ? [`${kasse.name}: Der Zusatzbeitrag bleibt 2027 bei ${satz2027}. Was das netto kostet — mit Rechner und Vergleich zu anderen Kassen.`] : []),
         `${kasse.name}: Zusatzbeitrag 2027 ${satz2027} (2026: ${satz}). Was der neue Satz netto kostet — mit Rechner und Vergleich zu anderen Kassen.`,
         `${kasse.name}: Zusatzbeitrag 2027 ${satz2027} (2026: ${satz}). Was der neue Satz netto kostet — mit Rechner.`,
       ].find((d) => d.length <= 160) ?? `${kasse.name}: Zusatzbeitrag 2027 ${satz2027} (2026: ${satz}).`
@@ -148,9 +150,9 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
           `${kasse.name}: Für 2027 sind ${planSatz} geplant (2026: ${satz}). Mit Netto-Rechner.`,
         ].find((d) => d.length <= 160) ?? `${kasse.name}: Zusatzbeitrag 2027 ${planSatz} geplant (2026: ${satz}).`
       : [
-        `${kasse.name}: Zusatzbeitrag 2026 ${satz}, Gesamtbeitrag ${gesamt}. Den Satz 2027 beschließt die Kasse im Dezember; der Schätzerkreis rechnet mit Ø ${prognose}. Mit Netto-Rechner.`,
-        `${kasse.name}: Zusatzbeitrag 2026 ${satz}, Gesamtbeitrag ${gesamt}. Satz 2027 kommt im Dezember, Prognose Ø ${prognose}. Mit Netto-Rechner.`,
-        `${kasse.name}: Zusatzbeitrag 2026 ${satz}. Satz 2027 kommt im Dezember, Prognose Ø ${prognose}. Mit Netto-Rechner.`,
+        `${kasse.name}: Zusatzbeitrag 2026 ${satz}, Gesamtbeitrag ${gesamt}. Den Satz 2027 beschließt die Kasse im Dezember; der Durchschnitt liegt bei ${schnitt}. Mit Netto-Rechner.`,
+        `${kasse.name}: Zusatzbeitrag 2026 ${satz}, Gesamtbeitrag ${gesamt}. Satz 2027 kommt im Dezember, Durchschnitt ${schnitt}. Mit Netto-Rechner.`,
+        `${kasse.name}: Zusatzbeitrag 2026 ${satz}. Satz 2027 kommt im Dezember, Durchschnitt ${schnitt}. Mit Netto-Rechner.`,
       ].find((d) => d.length <= 160) ?? `${kasse.name}: Zusatzbeitrag 2026 ${satz}, Satz 2027 im Dezember.`;
 
   return {
@@ -176,7 +178,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     },
     twitter: {
       card: "summary",
-      title: satz2027 ? `${kasse.name}: Zusatzbeitrag 2027 ${satz2027}` : `${kasse.name}: Zusatzbeitrag 2027? (2026: ${satz})`,
+      title,
       description: `Gesamtbeitrag ${gesamt} — so viel Netto macht die Kassenwahl aus.`,
     },
   };
@@ -190,10 +192,33 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
   const canonical = `${BASE}/krankenkasse/${kasse.slug}`;
   const gesamt = gesamtbeitragssatz(kasse.zusatzbeitrag);
   const anAnteil = arbeitnehmeranteilProzent(kasse.zusatzbeitrag);
+  const gesamtBasis = gesamtbeitragssatz(satz2027Von(kasse)?.satz ?? kasse.zusatzbeitrag);
+  const anAnteilBasis = arbeitnehmeranteilProzent(satz2027Von(kasse)?.satz ?? kasse.zusatzbeitrag);
   /** Angekündigter Satz 2027, solange der Verwaltungsrat noch nicht beschlossen hat. */
   const plan = kasse.zusatzbeitrag2027Plan;
 
-  const vsDurchschnitt = kasse.zusatzbeitrag - DURCHSCHNITT_ZUSATZBEITRAG_2026;
+  // Gesucht wird fast nur noch "<kasse> zusatzbeitrag 2027" (GSC 16.12.2026).
+  // Sobald ein Satz 2027 feststeht oder angekündigt ist, führt er die Seite an;
+  // der Satz 2026 bleibt als Vergleich stehen.
+  const s27 = satz2027Von(kasse);
+  const basisSatz = s27?.satz ?? kasse.zusatzbeitrag;
+  const basisJahr = s27 ? 2027 : 2026;
+  const aenderung = s27 ? s27.satz - kasse.zusatzbeitrag : 0;
+  const steigt = aenderung > 0.0001;
+  const sinkt = aenderung < -0.0001;
+  const titelSatz = s27 ? `${fmtPct(s27.satz)}${s27.fest ? "" : " geplant"}` : null;
+
+  // Januar-Abrechnung: Lohnsteuer noch nach den Regeln 2026, Sozialabgaben 2027.
+  const tabelle2027 = s27
+    ? BEISPIEL_BRUTTO.map((brutto) => {
+        const alt = nettoFuerJahr(brutto, 2026, { kinderlosUeber23: false, kvZusatzbeitrag: kasse.zusatzbeitrag / 100 }).nettoMonat;
+        const neu = nettoJanuar2027(brutto, { kinderlosUeber23: false, kvZusatzbeitrag: s27.satz / 100 }).netto;
+        return { brutto, alt, neu, diff: neu - alt };
+      })
+    : null;
+
+  // Amtlicher Durchschnitt: 2026 und 2027 jeweils 2,9 %.
+  const vsDurchschnitt = basisSatz - (s27 ? ZUSATZBEITRAG_2027_FESTLEGUNG.wert : DURCHSCHNITT_ZUSATZBEITRAG_2026);
   const istGuenstiger = vsDurchschnitt < 0;
   const istGuenstigste = kasse.slug === GUENSTIGSTE_KASSE.slug;
   const istTeuerste = kasse.slug === TEUERSTE_KASSE.slug;
@@ -206,7 +231,7 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
   }));
 
   // Ein konkreter Referenzwert für Fließtext und FAQ (4.500 € brutto).
-  const referenz = tabelle.find((t) => t.brutto === 4500)!;
+  const referenz = nettoDiff(4500, basisSatz, DURCHSCHNITT_ZUSATZBEITRAG_2026);
 
   // Nachbarkassen in der Preisliste — als interne Links und für den Kontext.
   const index = KRANKENKASSEN_2026.findIndex((k) => k.slug === kasse.slug);
@@ -217,6 +242,33 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
 
   const faqs = [
     {
+      q: `Wie hoch ist der Zusatzbeitrag der ${kasse.name} 2027?`,
+      a:
+        kasse.zusatzbeitrag2027 !== undefined
+          ? `Ab dem 1. Januar 2027 erhebt die ${kasse.name} einen Zusatzbeitrag von ${fmtPct(kasse.zusatzbeitrag2027)} ` +
+            `(2026: ${fmtPct(kasse.zusatzbeitrag)}), zusammen mit dem allgemeinen Beitragssatz also ${fmtPct(gesamtBasis)}.` +
+            (kasse.zusatzbeitrag2027Vorbehalt ? ` Der Beschluss ist gefasst und ${kasse.zusatzbeitrag2027Vorbehalt}.` : "") +
+            (steigt
+              ? ` Wegen der Erhöhung haben Sie ein Sonderkündigungsrecht bis zum 31. Januar 2027.`
+              : sinkt
+                ? ` Das sind ${fmtPp(aenderung)} weniger als 2026.`
+                : ` Der Satz bleibt damit unverändert.`)
+          : plan
+            ? `Beschlossen ist er noch nicht, angekündigt schon: ${plan.gremium} hat ${zeitpunkt(plan.bekanntgabe)} ` +
+              (plan.satz !== undefined
+                ? `${fmtPct(plan.satz)} für 2027 angekündigt (2026: ${fmtPct(kasse.zusatzbeitrag)}). `
+                : `eine Senkung für 2027 angekündigt, ohne eine Zahl zu nennen (2026: ${fmtPct(kasse.zusatzbeitrag)}). `) +
+              (plan.beschlussAm
+                ? `Verbindlich entscheidet der Verwaltungsrat am ${plan.beschlussAm}. `
+                : `Verbindlich entscheidet der Verwaltungsrat im Dezember 2026. `) +
+              `Bis dahin gilt der Satz für 2026 weiter. Der durchschnittliche Zusatzbeitrag 2027 steht seit dem ` +
+              `30. Oktober 2026 amtlich bei 2,9 %. Fällt der neue Satz höher aus, können Sie bis Ende Januar 2027 kündigen.`
+            : `Das steht noch nicht fest (Stand ${ZUSATZBEITRAG_2027_STAND}). Die ${kasse.name} beschließt ihren Satz für 2027 in der Regel im Dezember 2026; ` +
+              `der durchschnittliche Zusatzbeitrag 2027 steht seit dem 30. Oktober 2026 amtlich bei 2,9 %. ` +
+              `2026 liegt der Satz der ${kasse.name} bei ${fmtPct(kasse.zusatzbeitrag)}. Erhöht die Kasse zum 1. Januar, ` +
+              `können Sie bis Ende Januar 2027 kündigen und wechseln.`,
+    },
+    {
       q: `Wie hoch ist der Zusatzbeitrag der ${kasse.name} 2026?`,
       a:
         `Die ${kasse.name} erhebt 2026 einen Zusatzbeitrag von ${fmtPct(kasse.zusatzbeitrag)}. ` +
@@ -226,37 +278,14 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
         `auf den Arbeitnehmer entfallen also ${fmtPct(anAnteil)}. Stand: ${ZUSATZBEITRAG_STAND}.`,
     },
     {
-      q: `Wie hoch ist der Zusatzbeitrag der ${kasse.name} 2027?`,
-      a:
-        kasse.zusatzbeitrag2027 !== undefined
-          ? `Ab dem 1. Januar 2027 erhebt die ${kasse.name} einen Zusatzbeitrag von ${fmtPct(kasse.zusatzbeitrag2027)} ` +
-            `(2026: ${fmtPct(kasse.zusatzbeitrag)}).` +
-            (kasse.zusatzbeitrag2027Vorbehalt ? ` Der Beschluss ist gefasst und ${kasse.zusatzbeitrag2027Vorbehalt}.` : "") +
-            ` Bei einer Erhöhung können Sie bis Ende Januar 2027 kündigen.`
-          : plan
-            ? `Beschlossen ist er noch nicht, angekündigt schon: ${plan.gremium} hat am ${plan.bekanntgabe} ` +
-              (plan.satz !== undefined
-                ? `${fmtPct(plan.satz)} für 2027 vorgeschlagen (2026: ${fmtPct(kasse.zusatzbeitrag)}). `
-                : `eine Senkung für 2027 angekündigt, ohne eine Zahl zu nennen (2026: ${fmtPct(kasse.zusatzbeitrag)}). `) +
-              (plan.beschlussAm
-                ? `Verbindlich entscheidet der Verwaltungsrat am ${plan.beschlussAm}. `
-                : `Verbindlich entscheidet der Verwaltungsrat im Dezember 2026. `) +
-              `Bis dahin gilt der Satz für 2026 weiter. Der durchschnittliche Zusatzbeitrag 2027 steht seit dem ` +
-              `30. Oktober 2026 amtlich bei 2,9 %. Fällt der neue Satz höher aus, können Sie bis Ende Januar 2027 kündigen.`
-            : `Das steht noch nicht fest. Die ${kasse.name} beschließt ihren Satz für 2027 in der Regel im Dezember 2026; ` +
-              `der durchschnittliche Zusatzbeitrag 2027 steht seit dem 30. Oktober 2026 amtlich bei 2,9 %. ` +
-              `2026 liegt der Satz der ${kasse.name} bei ${fmtPct(kasse.zusatzbeitrag)}. Erhöht die Kasse zum 1. Januar, ` +
-              `können Sie bis Ende Januar 2027 kündigen und wechseln.`,
-    },
-    {
       q: `Was kostet der Zusatzbeitrag der ${kasse.name} im Vergleich zum Durchschnitt?`,
       a: istGuenstiger
-        ? `Der Satz liegt ${fmtPct(Math.abs(vsDurchschnitt))} unter dem amtlichen Durchschnitt von ` +
+        ? `Der Satz ${basisJahr} von ${fmtPct(basisSatz)} liegt ${fmtPp(vsDurchschnitt)} unter dem amtlichen Durchschnitt von ` +
           `${fmtPct(DURCHSCHNITT_ZUSATZBEITRAG_2026)}. Bei 4.500 € brutto im Monat (Steuerklasse I) ` +
           `bleiben dadurch rund ${formatEUR(Math.abs(referenz.diffJahr))} mehr netto im Jahr.`
         : vsDurchschnitt === 0
         ? `Der Satz entspricht exakt dem amtlichen Durchschnitt von ${fmtPct(DURCHSCHNITT_ZUSATZBEITRAG_2026)}.`
-        : `Der Satz liegt ${fmtPct(vsDurchschnitt)} über dem amtlichen Durchschnitt von ` +
+        : `Der Satz ${basisJahr} von ${fmtPct(basisSatz)} liegt ${fmtPp(vsDurchschnitt)} über dem amtlichen Durchschnitt von ` +
           `${fmtPct(DURCHSCHNITT_ZUSATZBEITRAG_2026)}. Bei 4.500 € brutto im Monat (Steuerklasse I) ` +
           `kostet das rund ${formatEUR(Math.abs(referenz.diffJahr))} netto im Jahr.`,
     },
@@ -267,7 +296,7 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
         `Frist von zwei Monaten zum Monatsende kündigen. Erhöht Ihre Kasse den Zusatzbeitrag, gilt ein ` +
         `Sonderkündigungsrecht — dann entfällt die Mindestbindung. Die Leistungen sind zu rund 95 % ` +
         `gesetzlich vorgeschrieben und damit bei allen Kassen gleich; Unterschiede gibt es vor allem bei ` +
-        `Satzungsleistungen und Bonusprogrammen. Günstigste Kasse in unserer Übersicht: ` +
+        `Satzungsleistungen und Bonusprogrammen. Günstigste Kasse in unserer Übersicht 2026: ` +
         `${GUENSTIGSTE_KASSE.name} mit ${fmtPct(GUENSTIGSTE_KASSE.zusatzbeitrag)}.`,
     },
     {
@@ -276,7 +305,7 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
         `Ja. Seit 2019 wird der Zusatzbeitrag paritätisch getragen: Arbeitgeber und Arbeitnehmer zahlen ` +
         `je die Hälfte. Von den ${fmtPct(gesamt)} Gesamtbeitrag entfallen damit ${fmtPct(anAnteil)} auf ` +
         `Sie und ${fmtPct(anAnteil)} auf Ihren Arbeitgeber. Beiträge werden nur bis zur ` +
-        `Beitragsbemessungsgrenze von 69.750 € im Jahr (5.812,50 € im Monat) erhoben.`,
+        `Beitragsbemessungsgrenze erhoben: 2026 sind das 5.812,50 € im Monat, 2027 6.375 €.`,
     },
   ];
 
@@ -296,7 +325,7 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Startseite", item: `${BASE}/` },
       { "@type": "ListItem", position: 2, name: "Krankenkassen-Rechner", item: `${BASE}/brutto-netto-rechner-krankenkasse` },
-      { "@type": "ListItem", position: 3, name: `${kasse.name} Zusatzbeitrag 2026`, item: canonical },
+      { "@type": "ListItem", position: 3, name: `${kasse.name} Zusatzbeitrag 2027`, item: canonical },
     ],
   };
 
@@ -305,7 +334,7 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
     "@type": "WebPage",
     "@id": canonical,
     url: canonical,
-    name: `${kasse.name} Zusatzbeitrag 2026`,
+    name: `${kasse.name} Zusatzbeitrag 2027`,
     inLanguage: "de-DE",
     dateModified: KRANKENKASSE_SEITEN_STAND,
     isPartOf: { "@id": `${BASE}/#website` },
@@ -334,40 +363,76 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
         <header className="mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E60A1C]/10 border border-[#E60A1C]/25 text-[#E60A1C] text-xs font-bold mb-4">
             <HeartPulse size={14} />
-            Krankenkasse 2026
+            Krankenkasse 2027
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#16181D] leading-tight mb-3">
-            {kasse.name}: Zusatzbeitrag {fmtPct(kasse.zusatzbeitrag)} — Brutto-Netto-Rechner
+            {kasse.name}: Zusatzbeitrag 2027{titelSatz ? ` (${titelSatz})` : ""} und Netto-Rechner
           </h1>
           <p className="text-base sm:text-lg text-black/70 leading-relaxed max-w-3xl">
-            Die {kasse.name} erhebt 2026 einen Zusatzbeitrag von{" "}
-            <strong className="text-[#16181D]">{fmtPct(kasse.zusatzbeitrag)}</strong>. Mit dem für alle
-            Kassen gleichen allgemeinen Beitragssatz von {fmtPct(ALLGEMEINER_BEITRAGSSATZ)} ergibt das{" "}
-            <strong className="text-[#16181D]">{fmtPct(gesamt)}</strong> Gesamtbeitrag — davon tragen Sie
-            als Arbeitnehmer {fmtPct(anAnteil)}.
+            {s27 ? (
+              <>
+                {s27.fest ? (
+                  <>
+                    Ab 1. Januar 2027 erhebt die {kasse.name} einen Zusatzbeitrag von{" "}
+                    <strong className="text-[#16181D]">{fmtPct(s27.satz)}</strong>
+                    {kasse.zusatzbeitrag2027Bekanntgabe ? ` (bekannt gegeben am ${formatDatumDe(kasse.zusatzbeitrag2027Bekanntgabe)})` : ""}.
+                  </>
+                ) : (
+                  <>
+                    Für 2027 plant die {kasse.name} einen Zusatzbeitrag von{" "}
+                    <strong className="text-[#16181D]">{fmtPct(s27.satz)}</strong>
+                    {plan?.beschlussAm ? `; entschieden wird am ${plan.beschlussAm}` : "; der Beschluss folgt im Dezember"}.
+                  </>
+                )}{" "}
+                {steigt
+                  ? `Das sind ${fmtPp(aenderung)} mehr als 2026 (${fmtPct(kasse.zusatzbeitrag)}).`
+                  : sinkt
+                    ? `Das sind ${fmtPp(aenderung)} weniger als 2026 (${fmtPct(kasse.zusatzbeitrag)}).`
+                    : `Der Satz ${s27.fest ? "bleibt" : "bliebe"} damit gleich wie 2026.`}{" "}
+                Mit dem allgemeinen Beitragssatz von {fmtPct(ALLGEMEINER_BEITRAGSSATZ)} ergibt das{" "}
+                <strong className="text-[#16181D]">{fmtPct(gesamtBasis)}</strong> Gesamtbeitrag, davon zahlen Sie als
+                Arbeitnehmer {fmtPct(anAnteilBasis)}.
+              </>
+            ) : (
+              <>
+                {plan?.richtung === "sinkt" ? (
+                  <>Die {kasse.name} will ihren Zusatzbeitrag 2027 senken, die Höhe ist noch offen.</>
+                ) : (
+                  <>
+                    Die {kasse.name} hat ihren Zusatzbeitrag 2027 noch nicht bekannt gegeben (Stand {ZUSATZBEITRAG_2027_STAND}).
+                  </>
+                )}{" "}
+                2026 sind es <strong className="text-[#16181D]">{fmtPct(kasse.zusatzbeitrag)}</strong>. Mit dem allgemeinen
+                Beitragssatz von {fmtPct(ALLGEMEINER_BEITRAGSSATZ)} ergibt das{" "}
+                <strong className="text-[#16181D]">{fmtPct(gesamt)}</strong> Gesamtbeitrag, davon zahlen Sie als
+                Arbeitnehmer {fmtPct(anAnteil)}.
+              </>
+            )}
           </p>
           <div className="mt-4">
-            <ReviewerByline />
+            <ReviewerByline updatedDisplay={formatDatumDe(KRANKENKASSE_SEITEN_STAND)} />
           </div>
         </header>
 
         {/* ── Kennzahlen ────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
           {[
-            { label: "Zusatzbeitrag 2026", value: fmtPct(kasse.zusatzbeitrag) },
-            { label: "Gesamtbeitrag", value: fmtPct(gesamt) },
-            { label: "Ihr Anteil (AN)", value: fmtPct(anAnteil) },
             {
-              label: "vs. Durchschnitt",
-              value: vsDurchschnitt === 0 ? "±0,00 %" : `${vsDurchschnitt > 0 ? "+" : "−"}${fmtPct(Math.abs(vsDurchschnitt))}`,
-              tone: vsDurchschnitt === 0 ? "" : istGuenstiger ? "text-[#0E9F6E]" : "text-[#E60A1C]",
+              label: "Zusatzbeitrag 2027",
+              value: s27 ? fmtPct(s27.satz) : "offen",
+              hinweis: s27 ? (s27.fest ? "steht fest" : "geplant") : plan?.richtung === "sinkt" ? "Senkung angekündigt" : "Beschluss im Dezember",
+              tone: sinkt ? "text-[#0E9F6E]" : steigt ? "text-[#E60A1C]" : "",
             },
+            { label: "Zusatzbeitrag 2026", value: fmtPct(kasse.zusatzbeitrag), hinweis: `Stand ${ZUSATZBEITRAG_STAND}`, tone: "" },
+            { label: `Gesamtbeitrag ${basisJahr}`, value: fmtPct(gesamtBasis), hinweis: "Arbeitnehmer und Arbeitgeber", tone: "" },
+            { label: `Ihr Anteil ${basisJahr}`, value: fmtPct(anAnteilBasis), hinweis: "vom Bruttolohn", tone: "" },
           ].map((k) => (
             <div key={k.label} className="bg-white border border-black/[0.08] rounded-2xl p-4 shadow-sm">
               <div className="text-[10px] font-mono uppercase tracking-widest text-black/45 mb-1.5">{k.label}</div>
               <div className={`text-xl sm:text-2xl font-extrabold tabular-nums ${k.tone || "text-[#16181D]"}`}>
                 {k.value}
               </div>
+              <div className="text-xs text-black/55 mt-1">{k.hinweis}</div>
             </div>
           ))}
         </div>
@@ -402,12 +467,12 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
             )}
             {vsDurchschnitt === 0 ? (
               <>
-                Der Zusatzbeitrag entspricht exakt dem amtlichen Durchschnitt von{" "}
+                Der Zusatzbeitrag {basisJahr} entspricht exakt dem amtlichen Durchschnitt von{" "}
                 {fmtPct(DURCHSCHNITT_ZUSATZBEITRAG_2026)} (§ 242a SGB V).
               </>
             ) : (
               <>
-                Der Zusatzbeitrag liegt {fmtPct(Math.abs(vsDurchschnitt))}{" "}
+                Der Zusatzbeitrag {basisJahr} liegt {fmtPp(vsDurchschnitt)}{" "}
                 {istGuenstiger ? "unter" : "über"} dem amtlichen Durchschnitt von{" "}
                 {fmtPct(DURCHSCHNITT_ZUSATZBEITRAG_2026)}. Bei 4.500 € brutto im Monat sind das rund{" "}
                 <strong className="text-[#16181D]">{formatEUR(Math.abs(referenz.diffJahr))}</strong>{" "}
@@ -422,10 +487,57 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
           </p>
         </div>
 
+        {tabelle2027 && s27 && (
+          <section data-section="" id="netto-2027" className="mb-12 scroll-mt-24">
+            <h2 className="text-2xl font-extrabold text-[#16181D] mb-2">
+              {kurzName(kasse)}: So viel Netto bleibt im Januar 2027
+            </h2>
+            <p className="text-sm text-black/60 mb-5 max-w-3xl">
+              Netto pro Monat mit dem {s27.fest ? "" : "geplanten "}Zusatzbeitrag 2027 von {fmtPct(s27.satz)} im Vergleich zu
+              2026 ({fmtPct(kasse.zusatzbeitrag)}). Steuerklasse I, mit Kind, ohne Kirchensteuer.
+            </p>
+            <div className="overflow-x-auto rounded-2xl border border-black/[0.08] bg-white shadow-sm">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-black/[0.03] text-left">
+                    <th scope="col" className="px-3 sm:px-4 py-3 font-bold text-[#16181D]">Brutto</th>
+                    <th scope="col" className="px-3 sm:px-4 py-3 font-bold text-[#16181D] text-right">Netto 2026</th>
+                    <th scope="col" className="px-3 sm:px-4 py-3 font-bold text-[#16181D] text-right">Januar 2027</th>
+                    <th scope="col" className="px-3 sm:px-4 py-3 font-bold text-[#16181D] text-right">Differenz</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tabelle2027.map((z) => (
+                    <tr key={z.brutto} className="border-t border-black/[0.06]">
+                      <th scope="row" className="px-3 sm:px-4 py-3 text-left font-semibold text-[#16181D] tabular-nums whitespace-nowrap">{formatEUR(z.brutto)}</th>
+                      <td className="px-3 sm:px-4 py-3 text-right tabular-nums font-mono text-black/85 whitespace-nowrap">{formatEUR(z.alt)}</td>
+                      <td className="px-3 sm:px-4 py-3 text-right tabular-nums font-mono font-bold text-[#16181D] whitespace-nowrap">{formatEUR(z.neu)}</td>
+                      <td
+                        className={`px-3 sm:px-4 py-3 text-right tabular-nums font-mono font-semibold whitespace-nowrap ${
+                          z.diff > 0.005 ? "text-[#0E9F6E]" : z.diff < -0.005 ? "text-[#E60A1C]" : "text-black/60"
+                        }`}
+                      >
+                        {eurDeSigned(z.diff)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-black/55 mt-3">
+              Die Lohnsteuer ist wie 2026 gerechnet, weil die Steuerreform 2027 noch nicht beschlossen ist. Ab 5.812,50 € brutto
+              kommt die höhere Beitragsbemessungsgrenze 2027 (6.375 €) dazu.
+            </p>
+          </section>
+        )}
+
+        {/* ── Zusatzbeitrag 2027 (füllt sich aus data/krankenkassen.ts) ── */}
+        <Zusatzbeitrag2027Ausblick kasse={kasse} />
+
         {/* ── Kostentabelle ─────────────────────────────────────────── */}
         <section data-section="" className="mb-12">
           <h2 className="text-2xl font-extrabold text-[#16181D] mb-2">
-            Was der Zusatzbeitrag der {kasse.name} netto kostet
+            Was der Zusatzbeitrag der {kasse.name} 2026 netto kostet
           </h2>
           <p className="text-sm text-black/60 mb-5 max-w-3xl">
             Nettogehalt in Steuerklasse I, ohne Kirchensteuer, mit Kindern (Pflegeversicherung ohne
@@ -492,7 +604,7 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
         {/* ── Interaktiver Rechner ──────────────────────────────────── */}
         <section data-section="" className="mb-12">
           <h2 className="text-2xl font-extrabold text-[#16181D] mb-2">
-            {KURZNAME[kasse.slug] ?? kasse.name} Brutto-Netto-Rechner: mit dem Satz der {kasse.name} rechnen
+            {kurzName(kasse)} Brutto-Netto-Rechner: mit dem Satz der {kasse.name} rechnen
           </h2>
           <p className="text-sm text-black/60 mb-5 max-w-3xl">
             Der Rechner startet mit der {kasse.name} — tragen Sie Ihr Bruttogehalt ein und vergleichen Sie
@@ -500,9 +612,6 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
           </p>
           <KrankenkassenRechner initialSlug={kasse.slug} />
         </section>
-
-        {/* ── Zusatzbeitrag 2027 (füllt sich aus data/krankenkassen.ts) ── */}
-        <Zusatzbeitrag2027Ausblick kasse={kasse} />
 
         {/* ── Nachbarkassen ─────────────────────────────────────────── */}
         <section data-section="" className="mb-12">
@@ -521,7 +630,10 @@ export default async function KrankenkassenDetailSeite(props: { params: Promise<
                   <div className="font-bold text-sm text-[#16181D] group-hover:text-[#E60A1C] transition-colors truncate">
                     {n.name}
                   </div>
-                  <div className="text-xs text-black/50 mt-0.5">Zusatzbeitrag {fmtPct(n.zusatzbeitrag)}</div>
+                  <div className="text-xs text-black/50 mt-0.5">
+                    2026: {fmtPct(n.zusatzbeitrag)}
+                    {satz2027Von(n) ? ` · 2027: ${fmtPct(satz2027Von(n)!.satz)}${satz2027Von(n)!.fest ? "" : " (geplant)"}` : ""}
+                  </div>
                 </div>
                 <ArrowRight size={16} className="text-black/30 group-hover:text-[#E60A1C] flex-shrink-0 transition-colors" />
               </Link>

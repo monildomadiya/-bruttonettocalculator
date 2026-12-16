@@ -16,7 +16,8 @@ import { calculateNetto, formatEUR, GRUNDFREIBETRAG, ARBEITNEHMER_PAUSCHBETRAG, 
 import { pageImageUrl } from "@/lib/pageImage";
 import { WAGE_STATS_2026 } from "@/data/wage-stats";
 import { standardSteuerjahr, istWeihnachtsgeldSaison } from "@/lib/steuerjahr2027";
-import { LEGISLATION_STATUS } from "@/lib/config2027";
+import { LEGISLATION_STATUS, LOHNSTEUER_AB_JANUAR_2027 } from "@/lib/config2027";
+import { nettoJanuar2027 } from "@/lib/vergleich2027";
 import { pageStand } from "@/lib/pageDates";
 import { PFAENDUNG } from "@/lib/pfaendung";
 import Werte2027Tabelle from "@/components/Werte2027Tabelle";
@@ -83,7 +84,15 @@ const svKippBrutto = (() => {
   return 12000;
 })();
 
+// Januar-Abrechnung 2027: Lohnsteuer noch nach den Regeln 2026, Sozialabgaben schon 2027.
+const januar3000 = nettoJanuar2027(3000).netto;
+const januar5000 = nettoJanuar2027(5000).netto;
+
 const faqs = [
+  {
+    q: "Wie viel Netto bekomme ich im Januar 2027?",
+    a: `Etwas weniger als im Dezember 2026, wenn Sie kinderlos sind oder über 5.812,50 € brutto verdienen; sonst gleich viel, solange Ihre Kasse den Zusatzbeitrag nicht ändert. Weil der Bundestag die Steuerreform 2026 nicht mehr beschließt, rechnen Arbeitgeber die Lohnsteuer ab Januar 2027 vorerst nach den Regeln 2026 weiter (BMF-Schreiben vom ${LOHNSTEUER_AB_JANUAR_2027.datum}). Die Sozialabgaben laufen dagegen schon nach den Werten 2027, auch mit dem höheren Pflegezuschlag für Kinderlose (0,9 %, der Bundesrat steht noch aus). In Steuerklasse I, kinderlos und ohne Kirchensteuer, sind das bei 3.000 € brutto rund ${eur2(januar3000)} € netto und bei 5.000 € rund ${eur2(januar5000)} €. Kommt das Gesetz später, kann es rückwirkend gelten; der Arbeitgeber korrigiert dann in der Regel die Lohnsteuer.`,
+  },
   {
     q: "Wie berechnet man Netto aus Brutto?",
     a: "Vom Bruttogehalt werden zunächst die Sozialabgaben abgezogen (Renten-, Kranken-, Pflege- und Arbeitslosenversicherung). Auf das verbleibende zu versteuernde Einkommen wird die Einkommensteuer nach § 32a EStG berechnet, zuzüglich Solidaritätszuschlag und ggf. Kirchensteuer. Was danach übrig bleibt, ist das Nettogehalt.",
@@ -102,7 +111,7 @@ const faqs = [
   },
   {
     q: "Sind die Werte für 2027 schon final?",
-    a: `Noch nicht. Die Bundesregierung hat am 2. September 2026 den Gesetzentwurf zur Steuerreform 2027 beschlossen; seit dem 28. September liegt er dem Bundestag als Drucksache 21/8235 vor. Dieser Rechner verwendet für 2027 die Werte des Entwurfs — Grundfreibetrag ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, Arbeitnehmer-Pauschbetrag ${ARBEITNEHMER_PAUSCHBETRAG.reform.toLocaleString("de-DE")} €, Kindergeld ${KINDERGELD.entwurf2027} €. Verbindlich werden sie erst nach Bundestag und Bundesrat; die Sozialabgaben 2027 rechnet er bis zum Beschluss der Rechengrößen mit den Werten 2026.`,
+    a: `Noch nicht. Die Bundesregierung hat am 2. September 2026 den Gesetzentwurf zur Steuerreform 2027 beschlossen; seit dem 28. September liegt er dem Bundestag als Drucksache 21/8235 vor, eine Abstimmung ist für 2026 nicht mehr angesetzt. Dieser Rechner verwendet für 2027 die Werte des Entwurfs — Grundfreibetrag ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, Arbeitnehmer-Pauschbetrag ${ARBEITNEHMER_PAUSCHBETRAG.reform.toLocaleString("de-DE")} €, Kindergeld ${KINDERGELD.entwurf2027} €. Verbindlich werden sie erst nach Bundestag und Bundesrat. Bei den Sozialabgaben stehen die Beitragsbemessungsgrenzen 2027 und der durchschnittliche Zusatzbeitrag von 2,9 % fest.`,
   },
   {
     q: "Wie hoch ist der Spitzensteuersatz 2026?",
@@ -110,15 +119,15 @@ const faqs = [
   },
   {
     q: "Kann ich diesen Rechner als Brutto Netto Rechner 2027 nutzen?",
-    a: `Ja. Unter dem Ergebnis zeigt der Rechner immer Ihr Netto 2026 und Ihr Netto 2027 (Entwurf) nebeneinander, mit der Differenz pro Monat und Jahr. Stellen Sie das Steuerjahr auf 2027, sehen Sie zusätzlich alle Abzüge für 2027: Die Lohnsteuer folgt dann dem Gesetzentwurf zur Steuerreform (Grundfreibetrag ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, Arbeitnehmer-Pauschbetrag ${ARBEITNEHMER_PAUSCHBETRAG.reform.toLocaleString("de-DE")} €). Die Sozialabgaben 2027 rechnet er wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des Bundesfinanzministeriums: mit den Beitragsbemessungsgrenzen 2027 (Kabinettsbeschluss vom 7. Oktober 2026) und 0,9 statt 0,6 Punkten Pflegezuschlag für Kinderlose. Zum Vergleich lässt sich unter „Sozialabgaben 2027“ auf den Stand 2026 umschalten.`,
+    a: `Ja. Unter dem Ergebnis zeigt der Rechner immer Ihr Netto 2026 und Ihr Netto 2027 (Entwurf) nebeneinander, mit der Differenz pro Monat und Jahr. Stellen Sie das Steuerjahr auf 2027, sehen Sie zusätzlich alle Abzüge für 2027: Die Lohnsteuer folgt dann dem Gesetzentwurf zur Steuerreform (Grundfreibetrag ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, Arbeitnehmer-Pauschbetrag ${ARBEITNEHMER_PAUSCHBETRAG.reform.toLocaleString("de-DE")} €). Die Sozialabgaben 2027 rechnet er wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des Bundesfinanzministeriums: mit den Beitragsbemessungsgrenzen 2027 (vom Bundesrat am 20. November 2026 beschlossen) und 0,9 statt 0,6 Punkten Pflegezuschlag für Kinderlose. Zum Vergleich lässt sich unter „Sozialabgaben 2027“ auf den Stand 2026 umschalten.`,
   },
   {
     q: "Ab wann gilt der Brutto Netto Rechner 2027?",
-    a: "Die Werte 2027 gelten für Gehälter, die ab dem 1. Januar 2027 gezahlt werden. Schon jetzt können Sie im Rechner das Steuerjahr 2027 wählen und Ihr Netto vorab berechnen. Ab dem 1. Januar 2027 ist 2027 hier automatisch voreingestellt. Sobald das Gesetz zur Steuerreform verkündet ist und die Rechengrößen-Verordnung 2027 vorliegt, ersetzen wir die vorläufigen Werte durch die endgültigen.",
+    a: "Die Werte 2027 gelten für Gehälter, die ab dem 1. Januar 2027 gezahlt werden. Schon jetzt können Sie im Rechner das Steuerjahr 2027 wählen und Ihr Netto vorab berechnen. Ab dem 1. Januar 2027 ist 2027 hier automatisch voreingestellt. Sobald das Gesetz zur Steuerreform verkündet ist, ersetzen wir die vorläufigen Steuerwerte durch die endgültigen. Bis dahin zeigt die Einstellung „Ohne Reform“, womit Sie auf der Abrechnung für Januar 2027 rechnen können.",
   },
   {
     q: "Wie viel mehr Netto bringt die Steuerreform 2027?",
-    a: `Wenig: Nach dem Gesetzentwurf bleiben bei 3.000 € brutto in Steuerklasse I rund ${eur2(reform3000)} € und bei 5.000 € rund ${eur2(reform5000)} € mehr netto im Monat (kinderlos, ohne Kirchensteuer, nur der Steuereffekt). Dagegen stehen höhere Sozialabgaben: Die Beitragsbemessungsgrenzen steigen (Kabinettsbeschluss vom 7. Oktober 2026), und Kinderlose sollen 0,9 statt 0,6 Punkte Pflegezuschlag zahlen. Kinderlose haben deshalb ab rund ${svKippBrutto.toLocaleString("de-DE")} € brutto insgesamt weniger netto als 2026.`,
+    a: `Wenig: Nach dem Gesetzentwurf bleiben bei 3.000 € brutto in Steuerklasse I rund ${eur2(reform3000)} € und bei 5.000 € rund ${eur2(reform5000)} € mehr netto im Monat (kinderlos, ohne Kirchensteuer, nur der Steuereffekt). Dagegen stehen höhere Sozialabgaben: Die Beitragsbemessungsgrenzen steigen (Bundesrat, 20. November 2026), und Kinderlose zahlen 0,9 statt 0,6 Punkte Pflegezuschlag (Bundestag, 11. Dezember 2026; der Bundesrat steht noch aus). Kinderlose haben deshalb ab rund ${svKippBrutto.toLocaleString("de-DE")} € brutto insgesamt weniger netto als 2026.`,
   },
   {
     q: "Wie viel netto sind 2.027 € brutto?",
@@ -126,7 +135,7 @@ const faqs = [
   },
   {
     q: "Warum sind die Werte für 2027 vorläufig?",
-    a: "Teils, teils — und der Unterschied ist wichtig. Noch offen ist nur die Steuerseite: Steuertarif, Grundfreibetrag (12.564 €), Arbeitnehmer-Pauschbetrag (1.430 €) und Kindergeld (267 €) stammen aus dem Regierungsentwurf, über den der Bundestag noch abstimmt. Die Sozialabgaben 2027 stehen dagegen fest: Der Bundesrat hat die Beitragsbemessungsgrenzen am 20. November 2026 beschlossen (6.375 € im Monat für Kranken- und Pflegeversicherung, 8.850 € für Renten- und Arbeitslosenversicherung), und das Bundesgesundheitsministerium hat den durchschnittlichen Zusatzbeitrag am 30. Oktober 2026 auf unveränderte 2,9 % festgelegt. Endgültig sind außerdem der Mindestlohn von 14,60 € und die Minijob-Grenze von 633 €.",
+    a: "Teils, teils — und der Unterschied ist wichtig. Noch offen ist nur die Steuerseite: Steuertarif, Grundfreibetrag (12.564 €), Arbeitnehmer-Pauschbetrag (1.430 €) und Kindergeld (267 €) stammen aus dem Regierungsentwurf, über den der Bundestag noch abstimmen muss. Die Sozialabgaben 2027 stehen dagegen fest: Der Bundesrat hat die Beitragsbemessungsgrenzen am 20. November 2026 beschlossen (6.375 € im Monat für Kranken- und Pflegeversicherung, 8.850 € für Renten- und Arbeitslosenversicherung), und das Bundesgesundheitsministerium hat den durchschnittlichen Zusatzbeitrag am 30. Oktober 2026 auf unveränderte 2,9 % festgelegt. Endgültig sind außerdem der Mindestlohn von 14,60 € und die Minijob-Grenze von 633 €.",
   },
   {
     q: "Gilt das Tool auch als Gehaltsrechner mit Auto (Firmenwagenrechner & 1%-Regelung)?",
@@ -313,7 +322,8 @@ const netto2027Zeilen = [2500, 3800, 5000, 7000].map((brutto) => {
   const n2026 = calculateNetto({ ...basis, jahr: 2026 }).nettoMonat;
   const n2027 = calculateNetto({ ...basis, jahr: 2027, sv2027: "beschlossen" }).nettoMonat;
   const n2027Sv = calculateNetto({ ...basis, jahr: 2027, sv2027: "entwurf" }).nettoMonat;
-  return { brutto, n2026, n2027, plus: n2027 - n2026, n2027Sv, plusSv: n2027Sv - n2026 };
+  const nJanuar = nettoJanuar2027(brutto).netto;
+  return { brutto, n2026, n2027, plus: n2027 - n2026, n2027Sv, plusSv: n2027Sv - n2026, nJanuar, plusJanuar: nJanuar - n2026 };
 });
 const zeile3800 = netto2027Zeilen.find((z) => z.brutto === 3800)!;
 const zeile7000 = netto2027Zeilen.find((z) => z.brutto === 7000)!;
@@ -360,7 +370,7 @@ export default function HomePage() {
 
           <p className="-mt-3 sm:-mt-5 mb-5 sm:mb-7 text-xs sm:text-sm text-black/60 font-medium animate-fade-up px-2">
             Aktualisiert am <time dateTime={STARTSEITE_STAND.iso}>{STARTSEITE_STAND.display}</time> ·{" "}
-            {LEGISLATION_STATUS.short}
+            {LEGISLATION_STATUS.kopf}
           </p>
 
           <TableOfContents
@@ -476,11 +486,19 @@ export default function HomePage() {
             {GRUNDFREIBETRAG.amtlich2026.toLocaleString("de-DE")} €, Arbeitnehmer-Pauschbetrag{" "}
             {ARBEITNEHMER_PAUSCHBETRAG.reform.toLocaleString("de-DE")} €. Bei{" "}
             {zeile3800.brutto.toLocaleString("de-DE")} € brutto bringt die Steuerreform allein rund {eurRund(zeile3800.plus)} € mehr
-            im Monat; mit den Sozialabgaben 2027 — höhere Beitragsbemessungsgrenzen (Kabinettsbeschluss vom 7. Oktober) und
+            im Monat; mit den Sozialabgaben 2027 — höhere Beitragsbemessungsgrenzen und
             0,9 statt 0,6 Punkte Pflegezuschlag für Kinderlose — bleiben {zeile3800.plusSv >= 0 ? `rund ${eurRund(zeile3800.plusSv)} € mehr` : `rund ${eurRund(zeile3800.plusSv)} € weniger`}.
             Gutverdiener haben 2027 sogar <strong className="text-[#16181D]">weniger Netto</strong> — bei{" "}
             {zeile7000.brutto.toLocaleString("de-DE")} € brutto rund {eurRund(zeile7000.plusSv)} € im Monat.
-            Endgültig beschlossen ist das alles noch nicht.
+            Die Steuerreform ist noch nicht beschlossen.
+          </p>
+          <p className="mt-3 text-sm sm:text-base text-black/75 leading-relaxed max-w-3xl">
+            <strong className="text-[#16181D]">Ihre Abrechnung im Januar 2027:</strong> Der Bundestag stimmt 2026 nicht mehr über
+            die Reform ab. Arbeitgeber rechnen die Lohnsteuer deshalb vorerst nach den Regeln 2026 weiter (
+            <a href={LOHNSTEUER_AB_JANUAR_2027.quelle} target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] font-semibold hover:underline">
+              BMF-Schreiben vom {LOHNSTEUER_AB_JANUAR_2027.datum}
+            </a>
+            ), nur die Sozialabgaben 2027 gelten schon. Das steht in der Spalte „Januar 2027“.
           </p>
           <div className="mt-5 bg-[#F4F5F7] border border-black/[0.08] rounded-2xl overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs sm:text-base">
@@ -490,6 +508,7 @@ export default function HomePage() {
                   <th className="py-3 px-2 sm:px-4 text-right">Netto 2026</th>
                   <th className="py-3 px-2 sm:px-4 text-right">Netto 2027¹</th>
                   <th className="py-3 px-2 sm:px-4 text-right">Netto 2027²</th>
+                  <th className="py-3 px-2 sm:px-4 text-right">Januar 2027³</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/10">
@@ -497,11 +516,11 @@ export default function HomePage() {
                   <tr key={z.brutto}>
                     <td className="py-3 px-2 sm:px-4 font-mono font-bold text-[#16181D] whitespace-nowrap">{eurZahl(z.brutto)}</td>
                     <td className="py-3 px-2 sm:px-4 text-right font-mono whitespace-nowrap">{eurZahl(z.n2026)}</td>
-                    {[z.plus, z.plusSv].map((plus, i) => (
+                    {([[z.n2027, z.plus], [z.n2027Sv, z.plusSv], [z.nJanuar, z.plusJanuar]] as const).map(([netto, plus], i) => (
                       <td key={i} className="py-3 px-2 sm:px-4 text-right font-mono whitespace-nowrap">
-                        <span className="font-bold text-[#16181D]">{eurZahl(i === 0 ? z.n2027 : z.n2027Sv)}</span>
+                        <span className="font-bold text-[#16181D]">{eurZahl(netto)}</span>
                         <span className={`block text-[11px] sm:text-xs ${plus >= 0 ? "text-emerald-700" : "text-[#E60A1C]"}`}>
-                          {plus >= 0 ? "+" : "−"}
+                          {Math.abs(plus) < 0.005 ? "±" : plus > 0 ? "+" : "−"}
                           {eurZahl(Math.abs(plus))}
                         </span>
                       </td>
@@ -513,8 +532,9 @@ export default function HomePage() {
           </div>
           <p className="text-xs text-black/50 mt-3 leading-relaxed">
             Beträge in Euro pro Monat, Steuerklasse I, kinderlos, ohne Kirchensteuer; darunter die Differenz zu 2026.
-            Lohnsteuer 2027 jeweils nach dem Gesetzentwurf. ¹ Nur die Steuerreform: Sozialabgaben mit den amtlichen Werten 2026.
-            ² So rechnet der Rechner 2027: Sozialabgaben wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf des BMF) — Beitragsbemessungsgrenzen 2027 (vom Bundesrat am 20.11.2026 beschlossen), Pflegezuschlag für Kinderlose 0,9 % (Regierungsentwurf), Ø-Zusatzbeitrag 2,9 %.
+            Lohnsteuer 2027 bei ¹ und ² nach dem Gesetzentwurf. ¹ Nur die Steuerreform: Sozialabgaben mit den amtlichen Werten 2026.
+            ² So rechnet der Rechner 2027: Sozialabgaben wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf des BMF) — Beitragsbemessungsgrenzen 2027 (vom Bundesrat am 20.11.2026 beschlossen), Pflegezuschlag für Kinderlose 0,9 % (Bundestag 11.12.2026, Bundesrat steht aus), Ø-Zusatzbeitrag 2,9 %.
+            ³ Lohnsteuer wie 2026, Sozialabgaben wie ².
             Wie viel mehr Netto die Reform über alle Gehälter bringt und wie weit das Verfahren ist, zeigt der{" "}
             <Link href="/brutto-netto-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">
               Steuerreform-Rechner 2027
@@ -527,8 +547,8 @@ export default function HomePage() {
           </h3>
           <p className="text-sm sm:text-base text-black/75 leading-relaxed max-w-3xl mb-4">
             Alle Werte, mit denen der Rechner 2027 rechnet, und wie verbindlich sie heute sind. Der Zusatzbeitrag 2027 steht
-            seit dem 30. Oktober 2026 amtlich fest (2,9 %), die Anhörung im Finanzausschuss war am 4. November 2026;
-            nächster Schritt ist die 2./3. Lesung im Bundestag.
+            seit dem 30. Oktober 2026 amtlich fest (2,9 %). Bei der Steuerreform fehlt noch die 2./3. Lesung im Bundestag; sie ist
+            für 2026 nicht mehr angesetzt.
           </p>
           <Werte2027Tabelle />
           <p className="text-sm text-black/70 leading-relaxed mt-4">

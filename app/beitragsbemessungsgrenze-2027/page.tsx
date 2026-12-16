@@ -33,7 +33,7 @@ const STAND = pageStand("/beitragsbemessungsgrenze-2027");
 export const metadata: Metadata = {
   title: "Beitragsbemessungsgrenze 2027: Rente 106.200 €, KV 76.500 €",
   description:
-    "Beitragsbemessungsgrenze 2027 (Kabinett 7.10.2026): 76.500 € für Kranken- und Pflegeversicherung, 106.200 € für Rente und Arbeitslosenversicherung.",
+    "Beitragsbemessungsgrenze 2027 (Bundesrat 20.11.2026): 76.500 € für Kranken- und Pflegeversicherung, 106.200 € für Rente und Arbeitslosenversicherung.",
   keywords: [
     "beitragsbemessungsgrenze 2027",
     "beitragsbemessungsgrenze krankenversicherung 2027",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "Beitragsbemessungsgrenze 2027: Rente 106.200 €, KV 76.500 €",
-    description: "Alle Werte 2027 laut Kabinettsbeschluss inkl. Versicherungspflichtgrenze und Mehrbelastung.",
+    description: "Alle beschlossenen Werte 2027 inkl. Versicherungspflichtgrenze und Mehrbelastung.",
   },
 };
 
@@ -214,7 +214,7 @@ export default function Beitragsbemessungsgrenze2027Page() {
     publisher: { "@id": `${BASE}/#organization` },
     citation: {
       "@type": "Legislation",
-      name: "Sozialversicherungsrechengrößen-Verordnung 2027 (Kabinettsbeschluss)",
+      name: "Sozialversicherungsrechengrößen-Verordnung 2027 (Bundesrat 20.11.2026)",
       legislationJurisdiction: "Deutschland",
       legislationDate: BBG_2027_STATUS.datum,
       url: BBG_2027_STATUS.quelle,

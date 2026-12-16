@@ -19,9 +19,9 @@ import { pageImageUrl } from "@/lib/pageImage";
 const PATH = "/einkommensteuer-rechner-2027";
 const CANONICAL = `https://bruttonettocalculator.com${PATH}`;
 const STAND = pageStand(PATH);
-const TITLE = "Einkommensteuer-Rechner 2027 – Steuer 2026 vs. 2027 vs. 2028";
+const TITLE = "Einkommensteuer 2027: Rechner, Grund- & Splittingtabelle";
 const DESCRIPTION =
-  "Einkommensteuer 2027 berechnen: zvE eingeben, Grund- oder Splittingtarif wählen – Steuer, Durchschnitts- und Grenzsteuersatz 2026 vs. 2027 vs. 2028.";
+  "Einkommensteuer 2027 berechnen: Grundtabelle und Splittingtabelle 2027 von 15.000 bis 150.000 € im Vergleich zu 2026 und 2028, mit Grenzsteuersatz.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -33,6 +33,8 @@ export const metadata: Metadata = {
     "einkommensteuer 2027",
     "einkommensteuertabelle 2027",
     "splittingtabelle 2027",
+    "grundtabelle 2027",
+    "einkommensteuer tabelle 2027",
     "grundfreibetrag 2027",
   ],
   alternates: { canonical: CANONICAL },
@@ -93,7 +95,7 @@ function EStTabelle({ splitting }: { splitting: boolean }) {
     <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl overflow-x-auto">
       <table className="w-full text-left border-collapse text-xs sm:text-sm min-w-[640px]">
         <caption className="text-left px-3 pt-3 pb-2 text-sm font-bold text-[#16181D]">
-          {name}: Einkommensteuer 2026, 2027 und 2028 ({splitting ? "zusammen veranlagt" : "einzeln veranlagt"})
+          {name} 2027: Einkommensteuer 2026, 2027 und 2028 ({splitting ? "zusammen veranlagt" : "einzeln veranlagt"})
         </caption>
         <thead>
           <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-[11px] font-mono uppercase tracking-wider text-black/70">
@@ -148,7 +150,7 @@ export default function EinkommensteuerRechner2027Page() {
           2028 nebeneinander — 2027 und 2028 nach dem Gesetzentwurf zur Einkommensteuerreform.
         </p>
         <p className="mt-3 text-xs sm:text-sm text-black/60 font-medium">
-          Aktualisiert am <time dateTime={STAND.iso}>{STAND.display}</time> · {LEGISLATION_STATUS.short}
+          Aktualisiert am <time dateTime={STAND.iso}>{STAND.display}</time> · {LEGISLATION_STATUS.kopf}
         </p>
       </header>
 
@@ -160,12 +162,18 @@ export default function EinkommensteuerRechner2027Page() {
         id="tabelle"
         eyebrow="Tabelle"
         eyebrowIcon={Table2}
-        title="Einkommensteuer 2026, 2027 und 2028 im Vergleich (Tabelle)"
+        title="Einkommensteuertabelle 2027: Grundtabelle und Splittingtabelle"
         intro="Einkommensteuer pro Jahr ohne Soli und Kirchensteuer, zu versteuerndes Einkommen von 15.000 bis 150.000 € in 5.000-€-Schritten. 2027 und 2028 vorläufig nach dem Regierungsentwurf."
       >
         <div className="space-y-6">
-          <EStTabelle splitting={false} />
-          <EStTabelle splitting />
+          <div id="grundtabelle-2027" className="scroll-mt-24 space-y-3">
+            <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#16181D]">Grundtabelle 2027 (Ledige)</h3>
+            <EStTabelle splitting={false} />
+          </div>
+          <div id="splittingtabelle-2027" className="scroll-mt-24 space-y-3">
+            <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#16181D]">Splittingtabelle 2027 (Verheiratete)</h3>
+            <EStTabelle splitting />
+          </div>
         </div>
         <p className="text-xs text-black/55 mt-3 leading-relaxed">
           Grundtabelle: Einzelveranlagung. Splittingtabelle: Zusammenveranlagung, das gemeinsame zvE ist in der ersten

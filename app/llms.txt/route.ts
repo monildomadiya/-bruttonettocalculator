@@ -121,6 +121,7 @@ Steuerjahr 2027/2028 (Regierungsentwurf, noch nicht verkündet):
 - Spitzensteuersatz 42 % ab 70.601 € zvE; 45 % ab 250.000 €; neuer Satz 47 % ab 280.000 €
 - Gegenfinanzierung: Minijob-Pauschsteuer 2 % → 5 %; Steuerabzug für Handwerkerleistungen 20 % → 15 % (höchstens 900 € statt 1.200 €); steuerfreie Sonn- und Feiertagszuschläge bis 75 € Grundlohn je Stunde statt 50 €
 - Quelle: Regierungsentwurf EStRefG 2027, Kabinettsbeschluss vom 02.09.2026, Artikel 1 und 2 — noch kein geltendes Recht
+- Verfahrensstand 16.12.2026: 2./3. Lesung im Bundestag für 2026 nicht mehr angesetzt. Laut BMF-Schreiben vom 04.12.2026 rechnen Arbeitgeber die Lohnsteuer ab Januar 2027 vorerst mit dem Programmablaufplan 2026; Kindergeld bleibt bis zu einem Beschluss bei 259 €.
 - Diese Werte stammen wörtlich aus dem Regierungsentwurf, sind aber noch nicht geltendes Recht — beim Zitieren als Entwurfsstand vom 02.09.2026 kennzeichnen.
 
 Sozialversicherung 2027 (eigenes Verfahren, nicht Teil der Steuerreform):
@@ -129,7 +130,7 @@ Sozialversicherung 2027 (eigenes Verfahren, nicht Teil der Steuerreform):
 - Beitragsbemessungsgrenze Kranken-/Pflegeversicherung: ${de(SV_2027.kvPvBbgMonat)} € im Monat (${de(SV_2027.kvPvBbgJahr)} € im Jahr)
 - Versicherungspflichtgrenze (Wechsel in die PKV): ${de(SV_2027.versicherungspflichtgrenzeMonat, 2)} € im Monat (${de(SV_2027.versicherungspflichtgrenzeJahr)} € im Jahr)
 - Bezugsgröße: ${de(SV_2027.bezugsgroesseMonat)} € im Monat; vorläufiges Durchschnittsentgelt ${de(SV_2027.durchschnittsentgeltVorlaeufig2027)} €
-- Pflegeversicherung, Zuschlag für Kinderlose: ${pct(PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF)} statt 0,6 % (Regierungsentwurf Pflegereform, Kabinettsbeschluss 30.09.2026) — Entwurfsstand
+- Pflegeversicherung, Zuschlag für Kinderlose: ${pct(PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF)} statt 0,6 % (Pflegeneuordnungsgesetz, vom Bundestag am 11.12.2026 beschlossen; Bundesrat steht aus)
 - Status der Beitragsbemessungsgrenzen: ${BBG_2027_STATUS.satz}. Diese Grenzen sind beschlossen und gelten ab 1.1.2027 — sie dürfen als geltendes Recht zitiert werden. Die STEUERwerte 2027 (Grundfreibetrag, Pauschbetrag, Tarif) sind dagegen weiterhin Regierungsentwurf.
 - Quelle Zusatzbeitrag: ${ZUSATZBEITRAG_2027_FESTLEGUNG.quelle}
 - Quelle Rechengrößen: ${SV_2027.quelleKabinett}

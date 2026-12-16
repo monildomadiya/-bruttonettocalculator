@@ -7,13 +7,14 @@ import ToolContent from "@/components/ToolContent";
 import Section from "@/components/ui/Section";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import { calculateNetto } from "@/lib/taxCalculator";
-import { krankengeldTag, krankengeldNachJobende2027Tag } from "@/lib/krankengeld";
+import { krankengeldTag, krankengeldNachJobende2027Tag, KRANKENGELD_MAX_TAG } from "@/lib/krankengeld";
 import { pageImageUrl } from "@/lib/pageImage";
+import { nettoJanuar2027 } from "@/lib/vergleich2027";
 
 const URL = "https://bruttonettocalculator.com/krankengeld-rechner";
-const PAGE_TITLE = "Krankengeld-Rechner 2026/2027 — Höhe des Krankengeldes";
+const PAGE_TITLE = "Krankengeld 2027 berechnen: Rechner & Höhe ab 2027";
 const PAGE_DESCRIPTION =
-  "Krankengeld 2026/2027 berechnen: 70 % vom Brutto, max. 90 % vom Netto, nach Sozialabgaben. Plus: Was sich ab 2027 ändert (60 % nach Jobende, Teilrente).";
+  "Krankengeld 2027: 70 % vom Brutto, höchstens 90 % vom Netto und 148,75 € am Tag. Rechner, Tabelle nach Gehalt und was sich ab 2027 ändert.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -22,6 +23,9 @@ export const metadata: Metadata = {
     "krankengeld rechner",
     "krankengeld rechner 2027",
     "krankengeld 2027",
+    "krankengeld 2027 berechnen",
+    "höhe krankengeld ab 2027",
+    "krankengeldrechner 2027",
     "krankengeld änderung 2027",
     "krankengeld reform 2027",
     "krankengeld höhe berechnen",
@@ -52,6 +56,15 @@ const BEISPIELE = [2500, 3500, 5000].map((brutto) => {
   return { brutto, heute, ab2027, diff: ab2027 - heute };
 });
 
+// Höhe 2027 nach Gehalt: Steuerklasse I, mit und ohne Kind; Netto wie im Januar 2027.
+const HOEHE_2027 = [2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000].map((brutto) => {
+  const werte = (kinderlos: boolean) => {
+    const netto = nettoJanuar2027(brutto, { kinderlosUeber23: kinderlos }).netto;
+    return { netto, tag: krankengeldTag(brutto, netto, kinderlos, 2027) };
+  };
+  return { brutto, ohne: werte(true), mit: werte(false) };
+});
+
 const AENDERUNGEN = [
   {
     datum: "1. Januar 2027",
@@ -78,7 +91,7 @@ const AENDERUNGEN = [
 export default function Page() {
   return (
     <>
-      <CalculatorSchema name="Krankengeld-Rechner 2026/2027" url={URL}
+      <CalculatorSchema name="Krankengeld-Rechner 2027" url={URL}
         breadcrumbLabel="Krankengeld-Rechner"
         description="Kostenloser Krankengeld-Rechner — Höhe des Krankengeldes (70 % brutto, max. 90 % netto) nach Sozialabgaben berechnen, mit den Änderungen ab 2027."
         faqs={KRANKENGELD_FAQS} />
@@ -90,14 +103,49 @@ export default function Page() {
           variant="muted"
           eyebrow="Ab 2027"
           eyebrowIcon={CalendarClock}
-          title="Krankengeld 2027: Was sich ändert"
+          title="Höhe des Krankengelds ab 2027 und was sich ändert"
           prose
         >
           <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl p-4 sm:p-5">
             <p className="text-[#16181D]">
               <strong>Höhe und Dauer bleiben:</strong> weiter 70 % des Bruttos, höchstens 90 % des Nettos, für längstens
-              78 Wochen in drei Jahren. Die Änderungen stehen im GKV-Beitragssatzstabilisierungsgesetz vom 24. Juli 2026
+              78 Wochen in drei Jahren. Der Höchstbetrag steigt von {zahl(KRANKENGELD_MAX_TAG[2026])} € auf{" "}
+              <strong>{zahl(KRANKENGELD_MAX_TAG[2027])} € am Tag</strong>, weil die Beitragsbemessungsgrenze 2027 höher ist. Die Änderungen stehen im GKV-Beitragssatzstabilisierungsgesetz vom 24. Juli 2026
               (BGBl. 2026 I Nr. 228) und betreffen einzelne Fälle.
+            </p>
+          </div>
+
+          <div id="hoehe-2027" className="scroll-mt-24">
+            <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#16181D] mb-2">
+              Krankengeld 2027: Tabelle nach Bruttogehalt
+            </h3>
+            <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs sm:text-base">
+                <thead>
+                  <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-normal sm:tracking-wider text-black/70">
+                    <th scope="col" className="py-3 px-1.5 sm:px-4">Brutto</th>
+                    <th scope="col" className="py-3 px-1.5 sm:px-4 text-right">Netto Job</th>
+                    <th scope="col" className="py-3 px-1.5 sm:px-4 text-right">Pro Tag</th>
+                    <th scope="col" className="py-3 px-1.5 sm:px-4 text-right">Pro Monat</th>
+                    <th scope="col" className="py-3 px-1.5 sm:px-4 text-right">Mit Kind</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/10">
+                  {HOEHE_2027.map((z) => (
+                    <tr key={z.brutto}>
+                      <th scope="row" className="py-3 px-1.5 sm:px-4 font-mono font-bold text-[#16181D] whitespace-nowrap">{z.brutto.toLocaleString("de-DE")}</th>
+                      <td className="py-3 px-1.5 sm:px-4 text-right font-mono whitespace-nowrap">{zahl(z.ohne.netto)}</td>
+                      <td className="py-3 px-1.5 sm:px-4 text-right font-mono whitespace-nowrap">{zahl(z.ohne.tag.nettoKg)}</td>
+                      <td className="py-3 px-1.5 sm:px-4 text-right font-mono font-bold text-[#16181D] whitespace-nowrap">{zahl(z.ohne.tag.nettoKg * 30)}</td>
+                      <td className="py-3 px-1.5 sm:px-4 text-right font-mono whitespace-nowrap">{zahl(z.mit.tag.nettoKg * 30)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-black/50 mt-2">
+              Alle Beträge in Euro. Auszahlung nach Abzug der Sozialabgaben, Steuerklasse I, ohne Kirchensteuer; „Pro Tag“ und
+              „Pro Monat“ (30 Tage) für Kinderlose. Lohnsteuer wie 2026, weil die Steuerreform 2027 noch nicht beschlossen ist.
             </p>
           </div>
 

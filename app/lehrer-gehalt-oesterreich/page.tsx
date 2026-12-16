@@ -19,9 +19,9 @@ import { atMetadata, AtSchemas, AtHero, AtFaqList, AtQuellen, AT_STANDARD, type 
 const PATH = "/lehrer-gehalt-oesterreich";
 // Suchen: "lehrer gehalt österreich", "gehaltstabelle lehrer 2026", "pd schema
 // gehalt 2026", "... netto" (Pos. ~6,5, 0,8 % CTR im Okt. 2026).
-const TITLE = "Lehrer Gehalt Österreich 2026: pd-Tabelle brutto & netto";
+const TITLE = "Lehrer Gehalt Österreich 2026/27: pd-Schema brutto & netto";
 const DESCRIPTION =
-  "Lehrer-Gehalt in Österreich ab Juli 2026: alle Entlohnungsstufen im Schema pd (3.636 € bis 6.462 € brutto) und was netto bleibt. Mit Gehaltserhöhung 2027.";
+  "pd-Schema Gehaltstabelle 2026/2027: alle 7 Stufen für Lehrer in Österreich, 3.636 € bis 6.462 € brutto, mit Netto pro Monat und der Erhöhung 2027.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -32,6 +32,9 @@ export const metadata = atMetadata({
     "gehalt lehrer österreich",
     "lehrer gehalt österreich netto",
     "entlohnungsschema pd 2026",
+    "pd schema gehalt 2026",
+    "pd gehaltsschema 2026",
+    "lehrer gehaltstabelle 2027",
     "lehrer einstiegsgehalt österreich",
     "lehrer gehalt 2026 österreich",
     "vertragslehrer gehalt pd",
@@ -80,6 +83,10 @@ const FAQS: AtFaq[] = [
     a: "Das Dienstrecht „pädagogischer Dienst“ gilt für alle Lehrpersonen, die seit dem Schuljahr 2019/20 neu eintreten. Es hat sieben Entlohnungsstufen und ein einheitliches Grundgehalt für alle Schularten; die Lehrverpflichtung beträgt 22 Wochenstunden. Ältere Lehrkräfte sind meist noch in den Schemata l1, l2 oder als Beamte in L1/L2 eingestuft und haben andere Gehaltstabellen.",
   },
   {
+    q: "Welche Lehrer-Gehaltstabelle gilt 2027?",
+    a: `Bis Juli 2027 die Tabelle vom 1. Juli 2026: ${eur(S1.brutto)} brutto in Stufe 1 bis ${eur(S7.brutto)} in Stufe 7. Erst im August 2027 steigen die Beträge um durchschnittlich 1 %.`,
+  },
+  {
     q: "Wann steigen die Lehrergehälter wieder?",
     a: "Laut dem dreijährigen Gehaltsabschluss für den öffentlichen Dienst steigen die Gehälter im August 2027 um durchschnittlich 1 % und im September 2028 noch einmal um durchschnittlich 1 %, jeweils sozial gestaffelt über Fixbeträge. Die letzte Erhöhung um 3,3 % galt ab 1. Juli 2026; von Jänner bis Juni 2026 gab es keine Erhöhung.",
   },
@@ -97,7 +104,7 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Lehrer-Gehalt" faqs={FAQS} />
-      <AtHero crumb="Lehrer-Gehalt" badge="Österreich · Schema pd ab 1.7.2026" title="Lehrer Gehalt Österreich" accent="2026">
+      <AtHero crumb="Lehrer-Gehalt" badge="Österreich · Schema pd ab 1.7.2026" title="Lehrer Gehalt Österreich" accent="2026/27">
         <p>
           Alle sieben Entlohnungsstufen im neuen Lehrerdienstrecht (Schema pd) nach der Erhöhung um 3,3 % im Juli 2026 — und was
           davon netto bleibt. Einstieg: <strong>{eur(S1.brutto)} brutto</strong>, rund <strong>{eur(S1.netto)} netto</strong> im
@@ -120,8 +127,8 @@ export default function Page() {
           id="tabelle"
           eyebrow="Gehaltstabelle"
           eyebrowIcon={Table2}
-          title="Gehaltstabelle Lehrer Schema pd ab 1. Juli 2026"
-          intro="Monatsentgelt brutto, Vollbeschäftigung (22 Wochenstunden), ohne Zulagen. Netto mit 14 Bezügen, ohne Kinder und Pendlerpauschale, ohne AK-Umlage."
+          title="pd-Schema: Gehaltstabelle für Lehrer 2026 und 2027"
+          intro="Gültig ab 1. Juli 2026 bis zur nächsten Erhöhung im August 2027. Monatsentgelt brutto, Vollbeschäftigung (22 Wochenstunden), ohne Zulagen. Netto mit 14 Bezügen, ohne Kinder und Pendlerpauschale, ohne AK-Umlage."
         >
           <div className="overflow-x-auto bg-white border border-black/[0.08] rounded-2xl">
             <table className="w-full text-sm tabular-nums min-w-[640px]">

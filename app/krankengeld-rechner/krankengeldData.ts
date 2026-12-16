@@ -11,8 +11,12 @@
 
 export const KRANKENGELD_FAQS = [
   {
+    q: "Wie hoch ist das Krankengeld ab 2027?",
+    a: "Weiter 70 % des Bruttos, höchstens 90 % des Nettos. Neu ist nur der Höchstbetrag: Weil die Beitragsbemessungsgrenze der Krankenversicherung 2027 auf 76.500 € im Jahr steigt, gibt es höchstens 148,75 € am Tag statt 135,63 € (2026). Davon gehen die Beiträge zur Renten-, Arbeitslosen- und Pflegeversicherung ab, rund 12,4 %, für Kinderlose 13,3 %.",
+  },
+  {
     q: "Wie hoch ist das Krankengeld?",
-    a: "Das Krankengeld beträgt 70 % des Bruttoarbeitsentgelts, höchstens 90 % des Nettoarbeitsentgelts. Berücksichtigt wird das Brutto nur bis zur Beitragsbemessungsgrenze der Krankenversicherung — 2026 sind es deshalb höchstens 135,63 € am Tag. Davon gehen noch die Arbeitnehmeranteile zur Renten-, Arbeitslosen- und Pflegeversicherung ab (rund 12,4 %, kinderlos 13 %).",
+    a: "Das Krankengeld beträgt 70 % des Bruttoarbeitsentgelts, höchstens 90 % des Nettoarbeitsentgelts. Berücksichtigt wird das Brutto nur bis zur Beitragsbemessungsgrenze der Krankenversicherung — 2026 sind es deshalb höchstens 135,63 € am Tag. Davon gehen noch die Arbeitnehmeranteile zur Renten-, Arbeitslosen- und Pflegeversicherung ab (rund 12,4 %, kinderlos 13 %). 2027 steigt der Höchstbetrag auf 148,75 € am Tag.",
   },
   {
     q: "Wird das Krankengeld 2027 gekürzt?",

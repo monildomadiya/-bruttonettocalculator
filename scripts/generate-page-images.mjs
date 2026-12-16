@@ -18,6 +18,7 @@
  *   npm run page:images                      # nur fehlende Bilder
  *   npm run page:images -- --force           # alle neu
  *   BASE_URL=http://localhost:3100 npm run page:images
+ *   FROM_BUILD=1 npm run page:images          # ohne Server, aus .next/server/app (nach next build)
  * Danach PNGs + Manifeste mitcommitten. Nach Steuerwert- oder Titeländerungen
  * mit --force neu erzeugen, sonst zeigt das Bild alte Zahlen.
  */
@@ -36,6 +37,17 @@ const MANIFEST_CLIENT = path.join(ROOT, "data", "page-images.client.json");
 const FONT_DIR = path.join(ROOT, "assets", "fonts");
 const BASE = (process.env.BASE_URL || "http://localhost:3100").replace(/\/$/, "");
 const FORCE = process.argv.includes("--force");
+
+/** Seiten-HTML bzw. Sitemap: vom laufenden Server oder direkt aus dem Build. */
+async function lade(p) {
+  if (process.env.FROM_BUILD) {
+    const datei = p === "/sitemap.xml" ? "sitemap.xml.body" : p === "/" ? "index.html" : `${p.slice(1)}.html`;
+    return fs.readFileSync(path.join(ROOT, ".next", "server", "app", datei), "utf8");
+  }
+  const res = await fetch(BASE + p);
+  if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
+  return res.text();
+}
 
 const BRAND = "#E60A1C";
 const INK = "#16181D";
@@ -85,7 +97,8 @@ const text = (html) =>
   glyphSafe(decode(html.replace(/<\/?(span|strong|em|b|i|a|small|sup|sub)\b[^>]*>/gi, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim());
 
 function extract(html) {
-  const h1 = text((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html) || [])[1] || "");
+  // Ein <span> direkt vor dem Doppelpunkt ergibt sonst „AOK Bayern : …“.
+  const h1 = text((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html) || [])[1] || "").replace(/ ([:,;])/g, "$1");
   const desc = glyphSafe(decode((/<meta[^>]+name="description"[^>]+content="([^"]*)"/i.exec(html) || [])[1] || ""));
   // Rubrik: vorletzter Eintrag der BreadcrumbList, sofern es einen gibt.
   let rubrik = "";
@@ -120,7 +133,7 @@ function eyebrowFor(p, rubrik, h1 = "") {
   if (/-euro-netto-in-brutto$/.test(p)) return "Netto in Brutto 2026";
   if (/-euro-jahresgehalt-brutto-netto$/.test(p)) return "Jahresgehalt 2026";
   if (/^\/rechner\/\d+-euro-brutto-netto/.test(p)) return "Brutto in Netto 2026";
-  if (p.startsWith("/krankenkasse/")) return "Krankenkasse 2026";
+  if (p.startsWith("/krankenkasse/")) return "Krankenkasse 2027";
   if (p.startsWith("/tvoed/")) return "TVöD 2026";
   if (p.startsWith("/brutto-netto/")) return "Gehalt nach Branche";
   if (p.startsWith("/brutto-netto-rechner/")) return "Brutto Netto nach Bundesland";
@@ -235,7 +248,7 @@ async function render(tree, out) {
 
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  const xml = await (await fetch(`${BASE}/sitemap.xml`)).text();
+  const xml = await lade("/sitemap.xml");
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map((m) => m[1].replace(/^https?:\/\/[^/]+/, "") || "/")
     .filter((p) => !EXCLUDE.some((re) => re.test(p)))
@@ -249,9 +262,7 @@ async function main() {
     await Promise.all(
       paths.slice(i, i + CONC).map(async (p) => {
         try {
-          const res = await fetch(BASE + p);
-          if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
-          const { h1, desc, rubrik } = extract(await res.text());
+          const { h1, desc, rubrik } = extract(await lade(p));
           if (!h1) throw new Error("keine H1");
           manifest[p] = h1;
           const out = path.join(OUT_DIR, `${slugFor(p)}.png`);

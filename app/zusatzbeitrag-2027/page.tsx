@@ -11,6 +11,9 @@ import {
   ZUSATZBEITRAG_STAND,
   ZUSATZBEITRAG_2027_SCHAETZERKREIS,
   ZUSATZBEITRAG_2027_STAND,
+  ZUSATZBEITRAG_2027_FESTLEGUNG,
+  kurzName,
+  satz2027,
 } from "@/data/krankenkassen";
 import { BBG_2026, SV_RECHENGROESSEN_2027_ENTWURF, formatEUR } from "@/lib/taxCalculator";
 import ZusatzbeitragVergleich from "./ZusatzbeitragVergleich";
@@ -22,6 +25,7 @@ import Section from "@/components/ui/Section";
 import { pageImageUrl } from "@/lib/pageImage";
 import { ORG_ID } from "@/lib/seo";
 import { pageStand } from "@/lib/pageDates";
+import { BBG_2027_STATUS } from "@/lib/config2027";
 
 /*
  * /zusatzbeitrag-2027 — Listen-Intention ("alle Kassen im Vergleich").
@@ -61,9 +65,22 @@ const ERHOEHER_2027 = BEKANNT_2027.filter((k) => {
   const s = satz2027Von(k);
   return s !== undefined ? s > k.zusatzbeitrag + 0.0001 : k.zusatzbeitrag2027Plan?.richtung === "steigt";
 });
+const namen = (ks: typeof BEKANNT_2027) => ks.map((k) => k.name).join(", ");
+/** "keine erhöht", "1 erhöht (AOK …)", "3 erhöhen" — als Satzteil. */
+const ERHOEHT_TEXT =
+  ERHOEHER_2027.length === 0 ? "keine erhöht" : ERHOEHER_2027.length === 1 ? `1 erhöht (${namen(ERHOEHER_2027)})` : `${ERHOEHER_2027.length} erhöhen`;
+const UNVERAENDERT_2027 = BEKANNT_2027.filter((k) => !SENKER_2027.includes(k) && !ERHOEHER_2027.includes(k));
+/** Bekannte Sätze 2027, günstigste zuerst; "geplant" bleibt als Merkmal dabei. */
+const RANG_2027 = KRANKENKASSEN_2026.filter((k) => satz2027(k) !== null).sort((a, b) => satz2027(a)!.satz - satz2027(b)!.satz);
+const satzText = (k: (typeof BEKANNT_2027)[number]) => {
+  const s = satz2027(k);
+  if (!s) return "";
+  return `${s.satz.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %${s.fest ? "" : " geplant"}`;
+};
 const DESCRIPTION = [
-  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassen haben ihren Satz genannt, ${ERHOEHER_2027.length === 0 ? "keine einzige erhöht" : `${ERHOEHER_2027.length} erhöhen`} — ${SENKER_2027.length} senken. Durchschnitt amtlich 2,9 %. Alle Sätze, Termine und Netto-Rechner.`,
-  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassen haben ihren Satz genannt, ${ERHOEHER_2027.length === 0 ? "keine erhöht" : `${ERHOEHER_2027.length} erhöhen`}, ${SENKER_2027.length} senken. Durchschnitt 2,9 %. Alle Sätze und Termine.`,
+  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassen haben ihren Satz genannt, ${ERHOEHT_TEXT}, ${SENKER_2027.length} senken. Durchschnitt amtlich 2,9 %. Alle Sätze und Termine.`,
+  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassen haben ihren Satz genannt, ${ERHOEHT_TEXT}, ${SENKER_2027.length} senken. Durchschnitt 2,9 %.`,
+  `Zusatzbeitrag 2027: ${BEKANNT_2027.length} Kassen haben ihren Satz genannt, ${ERHOEHER_2027.length} erhöhen, ${SENKER_2027.length} senken. Durchschnitt 2,9 %.`,
 ].find((d) => d.length <= 160)!;
 
 /** Stand der Seite; der Datenstand der Sätze steht in ZUSATZBEITRAG_STAND. */
@@ -117,12 +134,12 @@ const faqs = [
     q: "Welche Krankenkassen erhöhen den Zusatzbeitrag 2027?",
     a:
       BEKANNT_2027.length > 0
-        ? `Stand ${ZUSATZBEITRAG_2027_STAND}: ${ERHOEHER_2027.length === 0 ? "keine einzige" : String(ERHOEHER_2027.length)}. ${BEKANNT_2027.length} von ${KRANKENKASSEN_2026.length} Kassen unserer Auswahl haben sich zu 2027 geäußert — ${SENKER_2027.length} senken ihren Satz (${SENKER_2027.map((k) => k.name).join(", ")}), die übrigen planen ihn unverändert. Verbindlich ist bisher nur, was in der Tabelle als „beschlossen“ steht: Die meisten Verwaltungsräte tagen zwischen dem 15. und 18. Dezember 2026. Ein Vorschlag von Vorstand oder Ausschuss ist noch kein Beschluss — wir kennzeichnen beides getrennt und schätzen nichts.`
+        ? `Stand ${ZUSATZBEITRAG_2027_STAND}: ${ERHOEHER_2027.length === 0 ? "keine" : ERHOEHER_2027.map((k) => `${k.name} (${satzText(k)}, 2026: ${k.zusatzbeitrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %)`).join(", ")}. ${BEKANNT_2027.length} von ${KRANKENKASSEN_2026.length} Kassen unserer Auswahl haben sich zu 2027 geäußert. ${SENKER_2027.length} senken ihren Satz: ${namen(SENKER_2027)}. Unverändert bleiben soll er bei: ${namen(UNVERAENDERT_2027)}. Verbindlich ist, was in der Tabelle als „steht fest“ markiert ist; „geplant“ heißt, dass der Verwaltungsrat noch entscheidet. Die letzten Sitzungen sind vom 17. bis 19. Dezember 2026.`
         : `Stand ${SEITEN_STAND} hat noch keine Kasse unserer Auswahl ihren Satz für 2027 beschlossen. Die Verwaltungsräte tagen meist im Dezember. Der Schätzerkreis hält rechnerisch einen Durchschnitt von ${pct(ZUSATZBEITRAG_2027_SCHAETZERKREIS.wert)} für ausreichend, jede Kasse kann aber darüber oder darunter liegen. Prognosen einzelner Kassen tragen wir nicht ein, nur beschlossene Sätze.`,
   },
   {
     q: "Wann veröffentlichen die Krankenkassen ihren Zusatzbeitrag 2027?",
-    a: "Die meisten Kassen beschließen ihren Satz für das neue Jahr im Dezember, nach der Bekanntgabe des Durchschnittswerts. Wir tragen jeden Satz in die Tabelle ein, sobald die Kasse ihn veröffentlicht hat. Schätzungen zeigen wir nicht.",
+    a: "Im Dezember, meist zwischen dem 15. und 19. Am 17. Dezember 2026 entscheiden unter anderem AOK Baden-Württemberg, BKK firmus und DAK, am 18. Dezember TK und BARMER, am 19. Dezember die KKH. Wir tragen jeden Satz in die Tabelle ein, sobald die Kasse ihn veröffentlicht hat. Schätzungen zeigen wir nicht.",
   },
   {
     q: "Was kostet mich der Zusatzbeitrag?",
@@ -136,7 +153,7 @@ const faqs = [
     q: "Welche Krankenkasse ist 2027 am günstigsten?",
     a:
       anzahl2027 > 0
-        ? "Die günstigste Kasse 2027 ist in der Tabelle markiert. Beachten Sie, dass einige Kassen nur in bestimmten Regionen wählbar sind."
+        ? `Nach den bisher bekannten Sätzen (Stand ${ZUSATZBEITRAG_2027_STAND}): ${RANG_2027.slice(0, 3).map((k) => `${k.name} mit ${satzText(k)}`).join(", ")}. Nicht jede Kasse ist in jedem Bundesland wählbar, und von ${KRANKENKASSEN_2026.length - RANG_2027.length} Kassen unserer Auswahl fehlt der Satz noch.`
         : `Das steht erst fest, wenn die Kassen ihre Sätze im Dezember veröffentlichen. 2026 war in unserer Auswahl die ${GUENSTIGSTE_KASSE.name} mit ${pct(GUENSTIGSTE_KASSE.zusatzbeitrag)} am günstigsten, die ${TEUERSTE_KASSE.name} mit ${pct(TEUERSTE_KASSE.zusatzbeitrag)} am teuersten.`,
   },
 ];
@@ -184,8 +201,8 @@ const QUELLEN = [
   { label: "§ 242a SGB V — Durchschnittlicher Zusatzbeitragssatz", url: "https://www.gesetze-im-internet.de/sgb_5/__242a.html" },
   { label: "§ 175 SGB V — Kassenwahl und Sonderkündigungsrecht", url: "https://www.gesetze-im-internet.de/sgb_5/__175.html" },
   { label: "GKV-Spitzenverband — Krankenkassenliste", url: "https://www.gkv-spitzenverband.de/service/krankenkassenliste/krankenkassen.jsp" },
-  { label: "BMG — Ergebnisse des GKV-Schätzerkreises (14.10.2026)", url: ZUSATZBEITRAG_2027_SCHAETZERKREIS.quelle },
-  { label: "BMAS — Kabinettsbeschluss Sozialversicherungsrechengrößen 2027 (7.10.2026)", url: SV_RECHENGROESSEN_2027_ENTWURF.quelleKabinett },
+  { label: ZUSATZBEITRAG_2027_FESTLEGUNG.quelleName, url: ZUSATZBEITRAG_2027_FESTLEGUNG.quelle },
+  { label: BBG_2027_STATUS.quelleName, url: BBG_2027_STATUS.quelle },
 ];
 
 export default function Zusatzbeitrag2027Page() {
@@ -201,7 +218,7 @@ export default function Zusatzbeitrag2027Page() {
 
       <header className="mb-8 sm:mb-10">
         <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-4">
-          <HeartPulse size={14} /> Datenstand {ZUSATZBEITRAG_STAND}
+          <HeartPulse size={14} /> Datenstand {ZUSATZBEITRAG_2027_STAND}
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-4">
           Zusatzbeitrag 2027: Alle Krankenkassen im Vergleich
@@ -219,17 +236,46 @@ export default function Zusatzbeitrag2027Page() {
             </>
           )}{" "}
           {anzahl2027 > 0
-            ? `${anzahl2027} von ${KRANKENKASSEN_2026.length} Kassen dieser Auswahl haben sich zu 2027 schon geäußert — ${BESCHLOSSEN_2027.length} mit Beschluss, ${GEPLANT_2027.length} als Vorschlag mit Beschlusstermin im Dezember.`
+            ? `${anzahl2027} von ${KRANKENKASSEN_2026.length} Kassen dieser Auswahl haben sich zu 2027 schon geäußert: Bei ${BESCHLOSSEN_2027.length} steht der Satz fest, ${GEPLANT_2027.length} haben ihn angekündigt und entscheiden noch im Dezember. ${SENKER_2027.length} senken, ${ERHOEHT_TEXT}.`
             : "Die Kassen beschließen ihre eigenen Sätze meist im Dezember; bis dahin gelten die Sätze 2026:"}{" "}
-          Die günstigste Kasse unserer Auswahl ist die {GUENSTIGSTE_KASSE.name} mit {pct(GUENSTIGSTE_KASSE.zusatzbeitrag)}, die
-          teuerste die {TEUERSTE_KASSE.name} mit {pct(TEUERSTE_KASSE.zusatzbeitrag)}. Bei {formatEUR(BEISPIEL)} brutto zahlen Sie bei
-          der teuersten Kasse <strong>{formatEUR(spanneMonat)} im Monat</strong> mehr als bei der günstigsten, für dieselben
-          gesetzlichen Leistungen.
+          {RANG_2027.length > 0 && (
+            <>
+              Am günstigsten ist nach heutigem Stand die {RANG_2027[0].name} mit <strong>{satzText(RANG_2027[0])}</strong>.{" "}
+            </>
+          )}
+          2026 reicht die Spanne von {pct(GUENSTIGSTE_KASSE.zusatzbeitrag)} ({GUENSTIGSTE_KASSE.name}) bis{" "}
+          {pct(TEUERSTE_KASSE.zusatzbeitrag)} ({TEUERSTE_KASSE.name}); bei {formatEUR(BEISPIEL)} brutto macht das{" "}
+          <strong>{formatEUR(spanneMonat)} im Monat</strong> aus.
         </p>
         <ReviewerByline updatedDisplay={SEITEN_STAND} />
       </header>
 
       <ZusatzbeitragVergleich kassen={KRANKENKASSEN_2026} bbgMonat2026={bbgMonat2026} bbgMonat2027={bbgMonat2027} />
+
+      {/* Wer "tk zusatzbeitrag 2027" sucht, landet bei Google oft hier statt auf der
+          Kassenseite (GSC 16.12.2026: 386 Impressionen, Pos. 10,7). Eigene Links mit
+          genau diesem Ankertext zeigen, welche URL die Frage beantwortet. */}
+      <section data-section="" id="kassen" className="mt-12 scroll-mt-24">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Zusatzbeitrag 2027 nach Krankenkasse</h2>
+        <p className="text-sm sm:text-base text-black/70 mb-5 max-w-3xl">
+          Auf jeder Kassenseite: der Satz 2027 mit Quelle, der Vergleich zu 2026 und was er bei Ihrem Gehalt netto ausmacht.
+        </p>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {[...KRANKENKASSEN_2026]
+            .sort((a, b) => a.name.localeCompare(b.name, "de"))
+            .map((k) => (
+              <li key={k.slug}>
+                <Link
+                  href={`/krankenkasse/${k.slug}`}
+                  className="flex h-full items-center justify-between gap-3 bg-[#FFFFFF] border border-black/[0.10] rounded-2xl px-4 py-3 hover:border-[#E60A1C]/40 transition-colors"
+                >
+                  <span className="text-sm font-semibold text-[#16181D]">{kurzName(k)} Zusatzbeitrag 2027</span>
+                  <span className="text-xs font-mono text-black/60 text-right">{satzText(k) || "noch offen"}</span>
+                </Link>
+              </li>
+            ))}
+        </ul>
+      </section>
 
       <div className="mt-12">
         <Zusatzbeitrag2027Ausblick aufVergleichsseite />
@@ -266,8 +312,8 @@ export default function Zusatzbeitrag2027Page() {
           Ihrer Kasse.
         </p>
         <p>
-          Beiträge fallen nur bis zur Beitragsbemessungsgrenze an: 2026 {formatEUR(bbgMonat2026)} im Monat, 2027 nach dem
-          Entwurf des BMAS {formatEUR(bbgMonat2027)}. Wer darüber verdient, zahlt 2027 also auch bei gleichem Satz mehr. Mehr dazu
+          Beiträge fallen nur bis zur Beitragsbemessungsgrenze an: 2026 {formatEUR(bbgMonat2026)} im Monat, 2027{" "}
+          {formatEUR(bbgMonat2027)}. Wer darüber verdient, zahlt 2027 also auch bei gleichem Satz mehr. Mehr dazu
           auf der Seite{" "}
           <Link href="/beitragsbemessungsgrenze-2027" className="text-[#E60A1C] font-semibold hover:underline">Beitragsbemessungsgrenze 2027</Link>.
           Was der Zusatzbeitrag Ihrer Kasse für Ihr Netto bedeutet, rechnet der{" "}

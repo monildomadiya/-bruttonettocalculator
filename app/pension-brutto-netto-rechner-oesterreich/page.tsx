@@ -15,9 +15,9 @@ import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, eur0, t
  */
 
 const PATH = "/pension-brutto-netto-rechner-oesterreich";
-const TITLE = "Pension Brutto Netto Rechner Österreich 2026 & 2027";
+const TITLE = "Pensionsrechner brutto netto 2027 Österreich (PVA-Pension)";
 const DESCRIPTION =
-  "Pensionsrechner Österreich: Nettopension 2026 und 2027 mit 6 % Krankenversicherung, Lohnsteuer, Pensionistenabsetzbetrag und 13./14. Pension berechnen.";
+  "PVA-Pension brutto netto 2027 und 2026 berechnen: Erhöhung um 2,95 %, 6 % Krankenversicherung, Lohnsteuer und 13./14. Pension, mit Tabelle.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -27,6 +27,8 @@ export const metadata = atMetadata({
     "brutto netto rechner pension österreich",
     "pension brutto netto rechner",
     "pensionsrechner österreich",
+    "pva pensionsrechner brutto netto 2027",
+    "pensionsrechner brutto netto 2027",
     "nettopension berechnen österreich",
     "pensionistenabsetzbetrag 2026",
     "pensionserhöhung 2027",
@@ -40,6 +42,15 @@ const TABELLE = STUFEN.map((b) => {
   const r27 = berechnePensionAT({ bruttoPension: b, erhoehterPab: false, avabKinder: 0, jahr: 2027 });
   return { b, kv: r.laufend.kv, lst: r.laufend.lohnsteuer, netto: r.laufend.netto, jahr: r.jahr.netto, n27: r27.laufend.netto };
 });
+/** Pensionsanpassung 2027: +2,95 % bis 6.930 € Gesamtpension (PVA). */
+const ERHOEHUNG_2027 = 0.0295;
+const TABELLE_2027 = [1000, 1200, 1500, 1800, 2000, 2200, 2500, 3000, 3500, 4000, 5000].map((b26) => {
+  const b27 = Math.round(b26 * (1 + ERHOEHUNG_2027) * 100) / 100;
+  const n26 = berechnePensionAT({ bruttoPension: b26, erhoehterPab: false, avabKinder: 0 }).laufend.netto;
+  const n27 = berechnePensionAT({ bruttoPension: b27, erhoehterPab: false, avabKinder: 0, jahr: 2027 }).laufend.netto;
+  return { b26, b27, n26, n27, plus: n27 - n26 };
+});
+const P2000 = TABELLE_2027.find((t) => t.b26 === 2000)!;
 const R2000 = berechnePensionAT({ bruttoPension: 2000, erhoehterPab: false, avabKinder: 0 });
 // Steuerfreigrenze: höchste Pension ohne laufende Lohnsteuer (auf 10 € genau).
 const STEUERFREI_BIS = (() => {
@@ -52,6 +63,14 @@ const MEDIAN_MONAT = MEDIAN_JAHR / 14;
 const RMEDIAN = berechnePensionAT({ bruttoPension: MEDIAN_MONAT, erhoehterPab: false, avabKinder: 0 });
 
 const FAQS: AtFaq[] = [
+  {
+    q: "Wie viel Pension bekomme ich 2027 netto?",
+    a: `Wer 2026 ${eur(P2000.b26)} brutto von der PVA bekommt, erhält ab Jänner 2027 mit der Erhöhung um 2,95 % ${eur(P2000.b27)} brutto. Davon bleiben ${eur(P2000.n27)} netto im Monat, ${eur(P2000.plus)} mehr als 2026. Das Netto steigt so deutlich, weil 2027 auch die Steuerstufen und der Pensionistenabsetzbetrag höher sind.`,
+  },
+  {
+    q: "Ist das der Pensionsrechner der PVA?",
+    a: "Nein. Dies ist ein unabhängiger Rechner für die Frage, was von der Bruttopension netto bleibt. Wie hoch Ihre Pension einmal sein wird, berechnet die Pensionsversicherungsanstalt selbst aus Ihrem Pensionskonto. Den Bruttobetrag aus dem PVA-Bescheid oder dem Pensionskonto tragen Sie hier ein und sehen das Netto für 2026 oder 2027.",
+  },
   {
     q: "Wie viel netto bleibt von 2.000 € Pension in Österreich?",
     a: `2026 bleiben von 2.000 € Bruttopension ${eur(R2000.laufend.netto)} netto: ${eur(R2000.laufend.kv)} gehen an die Krankenversicherung (6 %), ${eur(
@@ -90,7 +109,7 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Pensionsrechner" faqs={FAQS} />
-      <AtHero crumb="Pensionsrechner" badge="Österreich · Pension 2026 & 2027" title="Pension Brutto Netto Rechner" accent="Österreich">
+      <AtHero crumb="Pensionsrechner" badge="Österreich · Pension 2027 & 2026" title="Pension Brutto Netto Rechner" accent="Österreich">
         <p>
           Was von Ihrer Pension netto bleibt: 6 % Krankenversicherung, Lohnsteuer nach dem Tarif 2026 oder 2027,
           Pensionistenabsetzbetrag und die 13. und 14. Pension im April und Oktober.
@@ -103,12 +122,35 @@ export default function Page() {
         <TableOfContents
           className="mb-8"
           items={[
-            { id: "tabelle", label: "Pensionstabelle" },
+            { id: "pension-2027", label: "Pension 2027 netto" },
+            { id: "tabelle", label: "Pensionstabelle 2026" },
             { id: "berechnung", label: "So wird gerechnet" },
             { id: "erhoehung", label: "Pensionserhöhung" },
             { id: "faq", label: "Häufige Fragen" },
           ]}
         />
+
+        <Section
+          id="pension-2027"
+          eyebrow="Ab Jänner 2027"
+          eyebrowIcon={TrendingUp}
+          title="PVA-Pension 2027 brutto netto: Tabelle nach der Erhöhung"
+          intro="Bruttopension 2026 plus 2,95 %, Netto mit den Steuerwerten 2027. Für eine Pension, ohne erhöhten Pensionistenabsetzbetrag."
+        >
+          <AtTabelle
+            kopf={["Brutto 2026", "Netto 2026", "Brutto 2027", "Netto 2027", "Mehr netto / Monat"]}
+            minWidth={560}
+            zeilen={TABELLE_2027.map((t) => ({
+              label: eur(t.b26),
+              werte: [t.n26, t.b27, t.n27, t.plus],
+              hervorheben: t.b26 === 2000,
+            }))}
+          />
+          <p className="text-sm text-black/65 mt-3 leading-relaxed">
+            Wer 2026 in Pension gegangen ist, bekommt bei der ersten Erhöhung nur 1,475 %. Über 6.930 € Gesamtpension gilt ein
+            Fixbetrag von 204,44 €.
+          </p>
+        </Section>
 
         <Section
           id="tabelle"

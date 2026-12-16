@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { HeartPulse, Calculator, Info, ChevronDown, ArrowRight } from "lucide-react";
 import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
-import { krankengeldTag } from "@/lib/krankengeld";
+import { krankengeldTag, KRANKENGELD_MAX_TAG, type KrankengeldJahr } from "@/lib/krankengeld";
+import { nettoJanuar2027 } from "@/lib/vergleich2027";
 import { KRANKENGELD_FAQS } from "./krankengeldData";
 
 type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
@@ -16,16 +17,21 @@ const SK: Record<Steuerklasse, string> = {
 const faqs = KRANKENGELD_FAQS;
 
 export default function KrankengeldRechner() {
+  const [jahr, setJahr] = useState<KrankengeldJahr>(2027);
   const [brutto, setBrutto] = useState(3500);
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);
   const [kirche, setKirche] = useState(false);
   const [kinderlos, setKinderlos] = useState(true);
 
   const r = useMemo(() => {
-    const netto = calculateNetto({ bruttoMonat: brutto, jahr: 2026, verheiratet: steuerklasse === 3 || steuerklasse === 5, kinderlosUeber23: kinderlos, kirche, steuerklasse }).nettoMonat;
+    // 2027: Lohnsteuer vorerst wie 2026 (BMF 4.12.2026), Sozialabgaben mit den Werten 2027.
+    const netto =
+      jahr === 2027
+        ? nettoJanuar2027(brutto, { steuerklasse, kinderlosUeber23: kinderlos, kirche }).netto
+        : calculateNetto({ bruttoMonat: brutto, jahr: 2026, verheiratet: steuerklasse === 3 || steuerklasse === 5, kinderlosUeber23: kinderlos, kirche, steuerklasse }).nettoMonat;
     // Gemeinsame Logik mit dem 2027-Abschnitt (lib/krankengeld.ts): Kappung des
     // Regelentgelts an der KV-BBG, PV-Anteil 1,8 % bzw. 2,4 % kinderlos.
-    const { bruttoKg: kgBruttoTag, nettoKg: kgNettoTag } = krankengeldTag(brutto, netto, kinderlos);
+    const { bruttoKg: kgBruttoTag, nettoKg: kgNettoTag } = krankengeldTag(brutto, netto, kinderlos, jahr);
     return {
       netto,
       kgBruttoMonat: kgBruttoTag * 30,
@@ -33,7 +39,7 @@ export default function KrankengeldRechner() {
       kgNettoTag,
       quote: netto > 0 ? (kgNettoTag * 30 / netto) * 100 : 0,
     };
-  }, [brutto, steuerklasse, kirche, kinderlos]);
+  }, [jahr, brutto, steuerklasse, kirche, kinderlos]);
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
@@ -42,15 +48,16 @@ export default function KrankengeldRechner() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-48 bg-[#E60A1C]/10 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <HeartPulse size={14} /> Krankengeld · Höhe berechnen · 2026
+            <HeartPulse size={14} /> Krankengeld · Höhe berechnen · 2026 &amp; 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-            Krankengeld{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">Rechner</span>
+            Krankengeld-Rechner{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Berechnen Sie die Höhe Ihres <strong className="text-[#16181D]">Krankengeldes</strong> —
-            70 % vom Brutto, maximal 90 % vom Netto, nach Abzug der Sozialabgaben.
+            70 % vom Brutto, maximal 90 % vom Netto, nach Abzug der Sozialabgaben. 2027 gibt es höchstens{" "}
+            {formatEUR(KRANKENGELD_MAX_TAG[2027])} am Tag.
           </p>
         </div>
       </section>
@@ -62,9 +69,24 @@ export default function KrankengeldRechner() {
               <Calculator size={22} className="text-[#E60A1C]" /> Ihre Angaben
             </h2>
             <div className="space-y-5">
+              <div role="group" aria-label="Jahr wählen" className="grid grid-cols-2 gap-2">
+                {([2027, 2026] as KrankengeldJahr[]).map((j) => (
+                  <button
+                    key={j}
+                    type="button"
+                    aria-pressed={jahr === j}
+                    onClick={() => setJahr(j)}
+                    className={`rounded-xl px-4 py-2.5 text-sm font-bold border transition-colors ${
+                      jahr === j ? "bg-[#E60A1C] text-white border-transparent" : "bg-[#FFFFFF] text-black/70 border-black/[0.12] hover:border-black/30"
+                    }`}
+                  >
+                    {j}
+                  </button>
+                ))}
+              </div>
               <div>
-                <label className="block text-sm font-semibold text-black/70 mb-2">Bruttogehalt / Monat</label>
-                <input type="number" value={brutto} onChange={(e) => setBrutto(Number(e.target.value))}
+                <label htmlFor="kg-brutto" className="block text-sm font-semibold text-black/70 mb-2">Bruttogehalt / Monat</label>
+                <input id="kg-brutto" type="number" value={brutto} onChange={(e) => setBrutto(Number(e.target.value))}
                   className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none" />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -134,7 +156,7 @@ export default function KrankengeldRechner() {
           </p>
           <p>
             Vom Krankengeld gehen noch die Arbeitnehmeranteile zur Renten-, Arbeitslosen- und
-            Pflegeversicherung ab (rund 12,5 %) — die Krankenversicherung selbst zahlt keinen Beitrag darauf.
+            Pflegeversicherung ab (rund 12,4 %, für Kinderlose 2027 13,3 %) — die Krankenversicherung selbst zahlt keinen Beitrag darauf.
             Krankengeld ist steuerfrei, unterliegt aber dem <strong className="text-[#16181D]">Progressionsvorbehalt</strong>.
           </p>
         </div>

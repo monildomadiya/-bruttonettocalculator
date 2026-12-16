@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
-import { siteConfig } from "@/lib/authors";
+import { pageStand } from "@/lib/pageDates";
 import { formatEURat as eur } from "@/lib/oesterreich";
 import { pageImageUrl, pageImageFromCanonical } from "@/lib/pageImage";
 
@@ -58,7 +58,7 @@ export function AtSchemas({
   description,
   crumb,
   faqs,
-  dateModified = siteConfig.lastUpdatedISO,
+  dateModified = pageStand(path).iso,
 }: {
   path: string;
   title: string;

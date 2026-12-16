@@ -3,12 +3,13 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown, Award, Calculator, Minus } from "lucide-react";
-import type { Kassenart, Krankenkasse } from "@/data/krankenkassen";
+import { satz2027, type Kassenart, type Krankenkasse } from "@/data/krankenkassen";
 
 /*
  * Tabelle und Mini-Rechner der Seite /zusatzbeitrag-2027.
  * Regel wie überall auf der Site: Ein Kassensatz 2027 erscheint nur, wenn er in
  * data/krankenkassen.ts gepflegt ist. Sonst "noch nicht bekannt" — keine Schätzung.
+ * Angekündigte Sätze rechnen mit, tragen aber immer den Zusatz "geplant".
  * Im Rechner zeigt die Spalte 2027 bis dahin nur den Effekt der neuen
  * Beitragsbemessungsgrenze bei unverändertem Satz, klar beschriftet.
  */
@@ -28,7 +29,7 @@ export default function ZusatzbeitragVergleich({
 }: {
   kassen: Krankenkasse[];
   bbgMonat2026: number;
-  /** Rechengrößen-Verordnung 2027 (Kabinettsbeschluss) — vorläufig. */
+  /** Rechengrößen-Verordnung 2027 (Bundesrat 20.11.2026). */
   bbgMonat2027: number;
 }) {
   const [art, setArt] = useState<Kassenart | "alle">("alle");
@@ -37,13 +38,13 @@ export default function ZusatzbeitragVergleich({
   const [brutto, setBrutto] = useState(4000);
   const [slug, setSlug] = useState("tk");
 
-  const hat2027 = kassen.some((k) => k.zusatzbeitrag2027 !== undefined);
+  const hat2027 = kassen.some((k) => satz2027(k) !== null);
   const guenstigste2026 = useMemo(() => [...kassen].sort((a, b) => a.zusatzbeitrag - b.zusatzbeitrag)[0], [kassen]);
   const guenstigste2027 = useMemo(
     () =>
       [...kassen]
-        .filter((k) => k.zusatzbeitrag2027 !== undefined)
-        .sort((a, b) => (a.zusatzbeitrag2027 ?? 0) - (b.zusatzbeitrag2027 ?? 0))[0],
+        .filter((k) => satz2027(k) !== null)
+        .sort((a, b) => satz2027(a)!.satz - satz2027(b)!.satz)[0],
     [kassen],
   );
   const highlight = guenstigste2027 ?? guenstigste2026;
@@ -54,9 +55,9 @@ export default function ZusatzbeitragVergleich({
         case "name":
           return k.name.toLowerCase();
         case "z2027":
-          return k.zusatzbeitrag2027 ?? Number.POSITIVE_INFINITY;
+          return satz2027(k)?.satz ?? Number.POSITIVE_INFINITY;
         case "diff":
-          return k.zusatzbeitrag2027 !== undefined ? k.zusatzbeitrag2027 - k.zusatzbeitrag : Number.POSITIVE_INFINITY;
+          return satz2027(k) ? satz2027(k)!.satz - k.zusatzbeitrag : Number.POSITIVE_INFINITY;
         default:
           return k.zusatzbeitrag;
       }
@@ -91,7 +92,8 @@ export default function ZusatzbeitragVergleich({
   const b = Math.max(0, brutto || 0);
   const kosten = (satz: number, bbg: number) => (Math.min(b, bbg) * satz) / 100 / 2;
   const k2026 = kosten(kasse.zusatzbeitrag, bbgMonat2026);
-  const k2027 = kasse.zusatzbeitrag2027 !== undefined ? kosten(kasse.zusatzbeitrag2027, bbgMonat2027) : null;
+  const s27 = satz2027(kasse);
+  const k2027 = s27 ? kosten(s27.satz, bbgMonat2027) : null;
   const k2027BbgEffekt = kosten(kasse.zusatzbeitrag, bbgMonat2027);
   const guenstigBundesweit = [...kassen].filter((k) => k.bundesweit).sort((x, y) => x.zusatzbeitrag - y.zusatzbeitrag)[0];
   const ersparnis = k2026 - kosten(guenstigBundesweit.zusatzbeitrag, bbgMonat2026);
@@ -124,12 +126,12 @@ export default function ZusatzbeitragVergleich({
             <p className="text-xl font-mono font-extrabold text-[#16181D] mt-1">{eur(k2026)}</p>
           </div>
           <div className="rounded-2xl bg-[#F4F5F7] border border-black/[0.08] p-4">
-            {k2027 !== null ? (
+            {k2027 !== null && s27 ? (
               <>
-                <p className="text-xs font-semibold text-black/60">2027 ({pct(kasse.zusatzbeitrag2027!)})</p>
+                <p className="text-xs font-semibold text-black/60">2027 ({pct(s27.satz)}{s27.fest ? "" : " geplant"})</p>
                 <p className="text-xl font-mono font-extrabold text-[#16181D] mt-1">{eur(k2027)}</p>
-                <p className={`text-xs font-bold mt-1 ${k2027 - k2026 > 0 ? "text-rose-700" : "text-emerald-700"}`}>
-                  {k2027 - k2026 >= 0 ? "+" : ""}{eur(k2027 - k2026)} im Monat
+                <p className={`text-xs font-bold mt-1 ${k2027 - k2026 > 0.005 ? "text-rose-700" : k2027 - k2026 < -0.005 ? "text-emerald-700" : "text-black/60"}`}>
+                  {Math.abs(k2027 - k2026) <= 0.005 ? "unverändert" : `${k2027 - k2026 > 0 ? "+" : "−"}${eur(Math.abs(k2027 - k2026))} im Monat`}
                 </p>
               </>
             ) : (
@@ -137,7 +139,7 @@ export default function ZusatzbeitragVergleich({
                 <p className="text-xs font-semibold text-black/60">2027: Satz noch nicht bekannt</p>
                 <p className="text-xl font-mono font-extrabold text-[#16181D] mt-1">{eur(k2027BbgEffekt)}</p>
                 <p className="text-xs text-black/60 mt-1">
-                  bei gleichem Satz, nur mit der höheren Beitragsbemessungsgrenze (Entwurf)
+                  bei gleichem Satz, nur mit der höheren Beitragsbemessungsgrenze
                   {k2027BbgEffekt - k2026 > 0.005 ? `: +${eur(k2027BbgEffekt - k2026)}` : ""}
                 </p>
               </>
@@ -196,10 +198,9 @@ export default function ZusatzbeitragVergleich({
           </thead>
           <tbody className="divide-y divide-black/10">
             {zeilen.map((k) => {
-              // Drei Zustände je Zeile: beschlossener Satz, angekündigter Satz
+              // Drei Zustände je Zeile: festgelegter Satz, angekündigter Satz
               // (Vorschlag eines Gremiums, Beschluss steht aus) oder nichts.
-              // Der Vergleich rechnet nur mit beschlossenen Sätzen; der
-              // angekündigte steht als solcher gekennzeichnet daneben.
+              // Der angekündigte ist immer als "geplant" gekennzeichnet.
               const plan = k.zusatzbeitrag2027Plan;
               const diff = k.zusatzbeitrag2027 !== undefined ? k.zusatzbeitrag2027 - k.zusatzbeitrag : null;
               const planDiff = k.zusatzbeitrag2027 === undefined && plan?.satz !== undefined ? plan.satz - k.zusatzbeitrag : null;
@@ -210,7 +211,7 @@ export default function ZusatzbeitragVergleich({
                     <Link href={`/krankenkasse/${k.slug}`} className="font-semibold text-[#16181D] hover:text-[#E60A1C]">{k.name}</Link>
                     {top && (
                       <span className="ml-2 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 rounded-full px-2 py-0.5 align-middle">
-                        <Award size={11} /> günstigste {guenstigste2027 ? "2027" : "2026"}
+                        <Award size={11} /> günstigste {guenstigste2027 ? `2027${satz2027(guenstigste2027)!.fest ? "" : " (geplant)"}` : "2026"}
                       </span>
                     )}
                     {!k.bundesweit && <span className="block text-xs text-black/50">nur {k.region}</span>}
@@ -221,7 +222,7 @@ export default function ZusatzbeitragVergleich({
                     {k.zusatzbeitrag2027 !== undefined ? (
                       <>
                         <strong>{pct(k.zusatzbeitrag2027)}</strong>
-                        <span className="block text-[11px] font-sans font-semibold text-emerald-700">beschlossen</span>
+                        <span className="block text-[11px] font-sans font-semibold text-emerald-700">steht fest</span>
                       </>
                     ) : plan?.satz !== undefined ? (
                       <>

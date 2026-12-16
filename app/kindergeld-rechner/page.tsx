@@ -10,9 +10,9 @@ import { KG_AUSZAHLUNG_2026, KG_AUSZAHLUNG_2027, KG_AUSZAHLUNG_MONATE, KG_AUSZAH
 
 const PATH = "/kindergeld-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Kindergeld 2027: 267 € pro Kind – Rechner & Freibetrag";
+const TITLE = "Kindergeld 2027: 259 € im Januar, 267 € geplant – Rechner";
 const DESCRIPTION =
-  "Kindergeld 2027 steigt laut Regierungsentwurf auf 267 € pro Kind (2028: 272 €). Rechner mit Günstigerprüfung: Ab welchem Einkommen lohnt sich der Kinderfreibetrag?";
+  "Kindergeld 2027: Bis zum Beschluss bleibt es bei 259 € pro Kind, geplant sind 267 €. Auszahlungstermine Januar bis Dezember und Rechner zum Kinderfreibetrag.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -51,7 +51,7 @@ export default function Page() {
   const faqs = [
     {
       q: "Wann wird das Kindergeld im Januar 2027 ausgezahlt?",
-      a: `Im Januar 2027 beginnt die Familienkasse wegen des Jahreswechsels später als sonst: Endziffer 0 am ${jan27(0)}. Januar, Endziffer 5 am ${jan27(5)}. Januar, Endziffer 9 am ${jan27(9)}. Januar 2027. Maßgeblich ist die letzte Ziffer Ihrer Kindergeldnummer. Alle Termine für 2027 stehen in der Tabelle oben.`,
+      a: `Im Januar 2027 beginnt die Familienkasse wegen des Jahreswechsels später als sonst: Endziffer 0 am ${jan27(0)}. Januar, Endziffer 5 am ${jan27(5)}. Januar, Endziffer 9 am ${jan27(9)}. Januar 2027. Maßgeblich ist die letzte Ziffer Ihrer Kindergeldnummer. Ausgezahlt werden vorerst ${kg26} € pro Kind, weil die Erhöhung auf ${kg27} € noch nicht beschlossen ist. Alle Termine für 2027 stehen in der Tabelle oben.`,
     },
     {
       q: "Wann kommt das Kindergeld im Dezember 2026?",
@@ -59,15 +59,15 @@ export default function Page() {
     },
     {
       q: "Gibt es 2026 einen Kindergeld-Bonus?",
-      a: `Nein. Einen Kinderbonus als Einmalzahlung gab es zuletzt 2020 bis 2022 (300 €, 150 € und 100 €). Für 2026 ist keiner beschlossen, im Dezember 2026 kommt nur das reguläre Kindergeld von ${kg26} € pro Kind. Mehr Geld bringt erst 2027: laut Regierungsentwurf ${kg27} € pro Kind und Monat.`,
+      a: `Nein. Einen Kinderbonus als Einmalzahlung gab es zuletzt 2020 bis 2022 (300 €, 150 € und 100 €). Für 2026 ist keiner beschlossen, im Dezember 2026 kommt nur das reguläre Kindergeld von ${kg26} € pro Kind. Für 2027 sind ${kg27} € pro Kind und Monat geplant, aber noch nicht beschlossen.`,
     },
     {
       q: "Wie hoch ist das Kindergeld 2027?",
-      a: `Laut Regierungsentwurf des Einkommensteuerreformgesetzes 2027 steigt das Kindergeld zum 1. Januar 2027 von ${kg26} € auf ${kg27} € pro Kind und Monat — ${kg27 - kg26} € mehr. Ab 2028 sind ${kg28} € vorgesehen. Der Betrag ist für jedes Kind gleich hoch, auch für das dritte und vierte Kind.`,
+      a: `Ab Januar 2027 gilt zunächst der bisherige Betrag weiter: ${kg26} € pro Kind und Monat. Der Regierungsentwurf des Einkommensteuerreformgesetzes 2027 sieht ${kg27} € vor, also ${kg27 - kg26} € mehr, und zwar ab 1. Januar 2027. Der Bundestag stimmt darüber 2026 nicht mehr ab. Ab 2028 sind ${kg28} € vorgesehen. Der Betrag ist für jedes Kind gleich hoch, auch für das dritte und vierte Kind.`,
     },
     {
       q: "Ist die Kindergelderhöhung 2027 schon beschlossen?",
-      a: `Noch nicht. Das Bundeskabinett hat den Entwurf am 2. September 2026 beschlossen; er liegt dem Bundestag seit dem 28. September 2026 als ${ENTWURF.drucksache} vor. Nach der ersten Lesung am 8. Oktober 2026 berät ihn jetzt der Finanzausschuss (die öffentliche Anhörung war am 4. November 2026); der Bundesrat hat am 16. Oktober Stellung genommen, ohne das Kindergeld in Frage zu stellen. Bundestag und Bundesrat müssen noch zustimmen. Bis dahin können sich die Beträge ändern — der Rechner wird dann angepasst.`,
+      a: `Noch nicht. Das Bundeskabinett hat den Entwurf am 2. September 2026 beschlossen; er liegt dem Bundestag seit dem 28. September 2026 als ${ENTWURF.drucksache} vor. Die 2./3. Lesung steht aus und ist für 2026 nicht mehr angesetzt. Bis zum Beschluss zahlt die Familienkasse ${kg26} €. Ein späteres Gesetz kann rückwirkend zum 1. Januar 2027 gelten; dann käme die Differenz von ${kg27 - kg26} € pro Monat nachträglich. Garantiert ist das nicht, und die Beträge können sich noch ändern.`,
     },
     {
       q: "Muss ich die Erhöhung beantragen?",
@@ -196,7 +196,7 @@ export default function Page() {
         <p className="mt-3 text-xs sm:text-sm text-black/55">
           Quelle:{" "}
           <a href={KG_AUSZAHLUNG_QUELLE} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">Familienkasse der Bundesagentur für Arbeit</a>,
-          Stand {KG_AUSZAHLUNG_STAND}. Ab Januar 2027 kommt das Kindergeld laut Regierungsentwurf mit {kg27} € statt {kg26} € pro Kind.
+          Stand {KG_AUSZAHLUNG_STAND}. Im Januar 2027 werden vorerst {kg26} € pro Kind gezahlt; die geplanten {kg27} € sind noch nicht beschlossen.
         </p>
       </section>
 

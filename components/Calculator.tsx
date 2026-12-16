@@ -129,7 +129,7 @@ const T: Record<Lang, Record<string, string>> = {
     errMax: "Maximaler Betrag: 200.000 €",
     sliderAria: "Bruttogehalt Schieberegler",
     taxYear: "Steuerjahr",
-    year2027Note: "Für 2027 gibt es noch kein verkündetes Gesetz — aber seit dem 2.9.2026 einen vom Kabinett beschlossenen Regierungsentwurf mit konkreten Tarifwerten. Wählen Sie ein Steuer-Szenario; die Sozialabgaben rechnet der Rechner wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des BMF, zum Vergleich auch mit dem Stand 2026.",
+    year2027Note: "Für 2027 gibt es noch kein verkündetes Gesetz — aber seit dem 2.9.2026 einen vom Kabinett beschlossenen Regierungsentwurf mit konkreten Tarifwerten. Wählen Sie ein Steuer-Szenario; die Sozialabgaben rechnet der Rechner wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des BMF, zum Vergleich auch mit dem Stand 2026. Für die Abrechnung im Januar 2027 wählen Sie „Ohne Reform“: Arbeitgeber rechnen die Lohnsteuer vorerst nach den Regeln 2026.",
     svLabel: "Sozialabgaben 2027",
     svBeschlossen: "Stand 2026",
     svEntwurf: "Werte 2027",

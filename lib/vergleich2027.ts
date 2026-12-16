@@ -56,6 +56,23 @@ export function nettoFuerJahr(bruttoMonat: number, jahr: VergleichsJahr, o: Nett
 }
 
 /**
+ * Die Gehaltsabrechnung für Januar 2027, solange die Steuerreform nicht
+ * beschlossen ist: Nach dem BMF-Schreiben vom 4.12.2026 (IV C 5 -
+ * S 2361/00025/017/034) rechnen Arbeitgeber die Lohnsteuer ab Januar 2027
+ * vorerst mit dem Programmablaufplan 2026 weiter; die Sozialabgaben laufen
+ * dagegen schon nach den Werten 2027. Deshalb zwei Rechnungen: Steuer aus dem
+ * Jahr 2026, Sozialabgaben aus dem Jahr 2027.
+ */
+export function nettoJanuar2027(
+  bruttoMonat: number,
+  o: NettoOptionen = {},
+): { steuer: number; sv: number; netto: number } {
+  const steuer = nettoFuerJahr(bruttoMonat, 2026, o).steuer.summeMonat;
+  const sv = nettoFuerJahr(bruttoMonat, 2027, { ...o, sv: "entwurf" }).sv.summeMonat;
+  return { steuer, sv, netto: bruttoMonat - steuer - sv };
+}
+
+/**
  * Einkommensteuer nach § 32a EStG für 2026 / 2027 / 2028 aus dem zu
  * versteuernden Einkommen — die Tariffunktionen der Engine, nichts dupliziert:
  *   2026 → estFormel2026 / grenzsteuersatz2026

@@ -18,18 +18,18 @@
 import { siteConfig } from "@/lib/authors";
 
 export const PAGE_LAST_UPDATED: Record<string, string> = {
-  "/": "2026-12-08",
-  "/brutto-netto-rechner-2027": "2026-12-08",
+  "/": "2026-12-16",
+  "/brutto-netto-rechner-2027": "2026-12-16",
   "/weihnachtsgeld-rechner": "2026-10-25",
   "/bonus-steuerrechner": "2026-10-05",
-  "/brutto-netto-rechner-krankenkasse": "2026-12-07",
-  "/sozialabgaben-rechner-2027": "2026-12-07",
+  "/brutto-netto-rechner-krankenkasse": "2026-12-16",
+  "/sozialabgaben-rechner-2027": "2026-12-16",
   "/mindestlohn": "2026-10-23",
   "/abfindungsrechner": "2026-10-06",
   "/firmenwagenrechner": "2026-10-05",
   "/steuerklassenwechsel-rechner": "2026-10-05",
-  "/beitragsbemessungsgrenze-2027": "2026-12-07",
-  "/zusatzbeitrag-2027": "2026-12-14",
+  "/beitragsbemessungsgrenze-2027": "2026-12-16",
+  "/zusatzbeitrag-2027": "2026-12-16",
   "/pfaendungstabelle": "2026-10-25",
   "/steuerklassen": "2026-10-25",
   "/bafoeg-rechner": "2026-10-25",
@@ -55,14 +55,17 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/minijob-rechner": "2026-12-14",
   "/pendlerpauschale-rechner": "2026-10-06",
   "/elterngeld-rechner": "2026-10-25",
-  "/krankengeld-rechner": "2026-10-06",
+  "/krankengeld-rechner": "2026-12-16",
   "/steuerrueckerstattung-rechner": "2026-10-06",
   "/arbeitslosengeld-rechner": "2026-10-06",
   "/jahressonderzahlung-rechner": "2026-10-06",
-  "/kindergeld-rechner": "2026-12-14",
+  "/kindergeld-rechner": "2026-12-16",
   "/lohnsteuerrechner": "2026-10-25",
   "/brutto-netto-rechner-vergleich": "2026-11-15",
-  "/einkommensteuer-rechner-2027": "2026-12-08",
+  "/einkommensteuer-rechner-2027": "2026-12-16",
+  "/teilzeit-rechner-oesterreich": "2026-12-16",
+  "/pension-brutto-netto-rechner-oesterreich": "2026-12-16",
+  "/lehrer-gehalt-oesterreich": "2026-12-16",
   "/tvoed-rechner": "2026-12-07",
 };
 
@@ -71,7 +74,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
  * „Zusatzbeitrag 2027“). Der Datenstand der Kassensätze bleibt davon getrennt
  * (ZUSATZBEITRAG_STAND in data/krankenkassen.ts).
  */
-export const KRANKENKASSE_SEITEN_STAND = "2026-12-14";
+export const KRANKENKASSE_SEITEN_STAND = "2026-12-16";
 
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 

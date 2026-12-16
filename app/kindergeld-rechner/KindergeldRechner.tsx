@@ -45,8 +45,9 @@ export default function KindergeldRechner() {
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">Rechner</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
-            <strong className="text-[#16181D]">{KG_WERTE[2027].kindergeld} € pro Kind</strong> ab Januar 2027 laut
-            Regierungsentwurf, {KG_WERTE[2028].kindergeld} € ab 2028 — und ob für Sie der{" "}
+            Im Januar 2027 gibt es vorerst weiter <strong className="text-[#16181D]">{KG_WERTE[2026].kindergeld} € pro Kind</strong>.
+            Geplant sind {KG_WERTE[2027].kindergeld} € ab 2027 und {KG_WERTE[2028].kindergeld} € ab 2028, beschlossen ist das
+            noch nicht. Der Rechner zeigt auch, ob für Sie der{" "}
             <strong className="text-[#16181D]">Kinderfreibetrag</strong> mehr bringt.
           </p>
         </div>

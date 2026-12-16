@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { CalendarClock, CheckCircle2, Clock } from "lucide-react";
 import Section from "@/components/ui/Section";
+import { formatDatumDe } from "@/lib/pageDates";
 import {
   DURCHSCHNITT_ZUSATZBEITRAG_2026,
   ZUSATZBEITRAG_DURCHSCHNITT_2027,
   ZUSATZBEITRAG_2027_SCHAETZERKREIS as SK,
   ZUSATZBEITRAG_2027_FESTLEGUNG as FESTLEGUNG,
+  zeitpunkt,
   type Krankenkasse,
 } from "@/data/krankenkassen";
 import { SV_RECHENGROESSEN_2027_ENTWURF, formatEUR } from "@/lib/taxCalculator";
@@ -40,6 +42,9 @@ export default function Zusatzbeitrag2027Ausblick({
   // Nominativ — "die Kasse" ist feminin, auch "die TK", "die hkk", "die Audi BKK".
   const subjekt = kasse ? `die ${kasse.name}` : "Ihre Kasse";
 
+  // Steht der Satz fest und steigt er nicht, erübrigen sich Kündigungsfrist und Erhöhungstabelle.
+  const keineErhoehung = kasse !== undefined && kasseSatz2027 !== undefined && kasseSatz2027 <= kasse.zusatzbeitrag;
+
   const schritte = [
     {
       datum: SK.datum,
@@ -55,10 +60,13 @@ export default function Zusatzbeitrag2027Ausblick({
       erledigt: durchschnitt2027 !== null,
     },
     {
-      datum: plan?.beschlussAm ?? "bis Ende Dezember 2026",
+      datum:
+        kasseSatz2027 !== undefined && kasse?.zusatzbeitrag2027Bekanntgabe
+          ? formatDatumDe(kasse.zusatzbeitrag2027Bekanntgabe)
+          : (plan?.beschlussAm ?? "bis Ende Dezember 2026"),
       text:
         kasseSatz2027 !== undefined
-          ? `${kasse ? `Die ${kasse.name}` : "Die Kasse"} hat ihren Satz für 2027 beschlossen: ${pct(kasseSatz2027)}.`
+          ? `${kasse ? `Die ${kasse.name}` : "Die Kasse"} hat ihren Satz für 2027 bekannt gegeben: ${pct(kasseSatz2027)}.`
           : plan
             ? `Der Verwaltungsrat ${kasse ? `der ${kasse.name}` : "der Kasse"} entscheidet über den Vorschlag${plan.satz !== undefined ? ` von ${pct(plan.satz)}` : ""}. Fällt der Satz höher aus als 2026, muss die Kasse Sie vorher schriftlich informieren und auf Ihr Sonderkündigungsrecht hinweisen.`
             : `Jede Kasse beschließt ihren eigenen Satz für 2027. Erhöht ${subjekt} ihn, muss sie Sie vorher schriftlich informieren und auf Ihr Sonderkündigungsrecht hinweisen.`,
@@ -94,6 +102,14 @@ export default function Zusatzbeitrag2027Ausblick({
                   ? `Das sind ${pct(kasseSatz2027 - kasse.zusatzbeitrag).replace(" %", " Prozentpunkte")} mehr — eine Erhöhung löst Ihr Sonderkündigungsrecht aus.`
                   : "Der Satz bleibt unverändert."}
               {kasse.zusatzbeitrag2027Vorbehalt ? ` Der Satz ist beschlossen und ${kasse.zusatzbeitrag2027Vorbehalt}.` : null}
+              {kasse.zusatzbeitrag2027Quelle ? (
+                <>
+                  {" "}
+                  <a href={kasse.zusatzbeitrag2027Quelle} rel="noopener nofollow" target="_blank" className="text-[#E60A1C] font-semibold hover:underline">
+                    Quelle: Mitteilung der {kasse.name}
+                  </a>
+                </>
+              ) : null}
             </p>
           ) : plan ? (
             // Angekündigt, aber noch nicht beschlossen. Der Vorschlag steht hier
@@ -113,7 +129,7 @@ export default function Zusatzbeitrag2027Ausblick({
                   (2026: {pct(kasse.zusatzbeitrag)}).{" "}
                 </>
               )}
-              {plan.gremium} hat das am {plan.bekanntgabe} mitgeteilt.{" "}
+              {plan.gremium} hat das {zeitpunkt(plan.bekanntgabe)} mitgeteilt.{" "}
               {plan.beschlussAm
                 ? `Verbindlich wird es erst mit dem Beschluss am ${plan.beschlussAm} — bis dahin gilt der Satz für 2026 weiter.`
                 : "Verbindlich wird es erst mit dem Beschluss des Verwaltungsrats im Dezember — bis dahin gilt der Satz für 2026 weiter."}{" "}
@@ -148,7 +164,7 @@ export default function Zusatzbeitrag2027Ausblick({
       </div>
 
       <ol className="space-y-3">
-        {schritte.map((s) => (
+        {schritte.filter((s) => !(keineErhoehung && s.datum.startsWith("bis 31."))).map((s) => (
           <li key={s.datum} className="flex gap-3">
             {s.erledigt ? (
               <CheckCircle2 size={20} className="text-emerald-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -162,9 +178,10 @@ export default function Zusatzbeitrag2027Ausblick({
         ))}
       </ol>
 
+      {!keineErhoehung && (
       <div>
         <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#16181D] mb-2">
-          Was eine Erhöhung Sie kosten würde
+          {kasseSatz2027 !== undefined ? "Was die Erhöhung kostet" : "Was eine Erhöhung Sie kosten würde"}
         </h3>
         <p className="mb-3">
           Den Zusatzbeitrag teilen sich Arbeitnehmer und Arbeitgeber. Ihr Anteil pro Monat bei einer Erhöhung um …
@@ -202,6 +219,7 @@ export default function Zusatzbeitrag2027Ausblick({
           {formatEUR(bbgMonat2027)} im Monat (Rechengrößen-Verordnung 2027, vom Bundesrat am 20.11.2026 beschlossen).
         </p>
       </div>
+      )}
 
       <p>
         Alle Sozialabgaben 2027 auf einmal — Zusatzbeitrag, höhere Beitragsbemessungsgrenzen und Rentenbeitrag —

@@ -13,9 +13,9 @@ import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, AT_STAN
  */
 
 const PATH = "/teilzeit-rechner-oesterreich";
-const TITLE = "Teilzeit Rechner Österreich 2026 — Brutto Netto bei Teilzeit";
+const TITLE = "Vollzeit-Teilzeit-Rechner Österreich 2026/27: Brutto Netto";
 const DESCRIPTION =
-  "Teilzeit-Rechner Österreich 2026: Aus Vollzeitgehalt und Wochenstunden das Teilzeit-Brutto und -Netto berechnen. Mit Tabelle für 20, 25, 30 und 32 Stunden.";
+  "Vollzeitgehalt auf Teilzeit umrechnen: Stunden eingeben, Brutto und Netto für Österreich sehen. Tabelle für 20, 25, 30 und 32 Stunden, 2026 und 2027.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -24,6 +24,8 @@ export const metadata = atMetadata({
   keywords: [
     "brutto netto rechner teilzeit österreich",
     "teilzeit rechner österreich",
+    "vollzeit teilzeit rechner",
+    "teilzeit vollzeit rechner",
     "teilzeit gehalt berechnen österreich",
     "20 stunden netto österreich",
     "30 stunden netto österreich",
@@ -38,13 +40,18 @@ const VOLL = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: VZ });
 const TABELLE = STUNDEN.map((h) => {
   const brutto = Math.round(((VZ * h) / VZH) * 100) / 100;
   const r = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: brutto });
-  return { h, brutto, netto: r.laufend.netto, anteil: r.laufend.netto / VOLL.laufend.netto, jahr: r.jahr.netto, gering: r.geringfuegig };
+  const n27 = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: brutto, jahr: 2027 }).laufend.netto;
+  return { h, brutto, n27, netto: r.laufend.netto, anteil: r.laufend.netto / VOLL.laufend.netto, jahr: r.jahr.netto, gering: r.geringfuegig };
 });
 const T20 = TABELLE.find((t) => t.h === 20)!;
 const T30 = TABELLE.find((t) => t.h === 30)!;
 const pct0 = (v: number) => Math.round(v * 100) + " %";
 
 const FAQS: AtFaq[] = [
+  {
+    q: "Wie rechnet man ein Vollzeitgehalt auf Teilzeit um?",
+    a: `Vollzeit-Brutto ÷ Vollzeitstunden × Teilzeitstunden. Beispiel: ${eur(VZ)} bei 38,5 Stunden sind bei 30 Stunden ${eur(VZ)} ÷ 38,5 × 30 = ${eur(T30.brutto)} brutto. Netto bleiben davon 2026 ${eur(T30.netto)} im Monat. Umgekehrt, von Teilzeit auf Vollzeit, teilen Sie durch die Teilzeitstunden und nehmen mit 38,5 oder 40 mal — je nachdem, was Ihr Kollektivvertrag als Vollzeit festlegt.`,
+  },
   {
     q: "Wie viel netto bleibt bei 20 Stunden in Österreich?",
     a: `Bei einem Vollzeitgehalt von ${eur(VZ)} (38,5 Stunden) sind 20 Stunden ${eur(T20.brutto)} brutto. Davon bleiben 2026 ${eur(
@@ -73,7 +80,7 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Teilzeit-Rechner" faqs={FAQS} />
-      <AtHero crumb="Teilzeit-Rechner" badge="Österreich · Werte 2026" title="Teilzeit Rechner" accent="Österreich">
+      <AtHero crumb="Teilzeit-Rechner" badge="Österreich · Werte 2026" title="Vollzeit-Teilzeit-Rechner" accent="Österreich">
         <p>
           Vollzeitgehalt und Wochenstunden eingeben — der Rechner zeigt Teilzeit-Brutto, Netto, Netto pro Stunde und wie viel
           Prozent des Vollzeit-Nettos übrig bleiben.
@@ -97,15 +104,15 @@ export default function Page() {
           eyebrow="Tabelle"
           eyebrowIcon={Table2}
           title={`Teilzeit-Tabelle: ${eur(VZ)} Vollzeitgehalt`}
-          intro="Angestellte, 38,5-Stunden-Woche als Vollzeit, 14 Gehälter, ohne Kinder, Bundesland außerhalb Wiens, Werte 2026."
+          intro="Angestellte, 38,5-Stunden-Woche als Vollzeit, 14 Gehälter, ohne Kinder, Bundesland außerhalb Wiens. Netto 2027 mit den Steuerstufen und Beiträgen 2027 bei gleichem Brutto."
         >
           <AtTabelle
-            kopf={["Stunden / Woche", "Brutto / Monat", "Netto / Monat", "Netto / Jahr", "% vom Vollzeit-Netto"]}
-            minWidth={620}
-            formats={[eur, eur, eur, pct0]}
+            kopf={["Stunden / Woche", "Brutto / Monat", "Netto 2026", "Netto 2027", "Netto / Jahr 2026", "% vom Vollzeit-Netto"]}
+            minWidth={700}
+            formats={[eur, eur, eur, eur, pct0]}
             zeilen={TABELLE.map((t) => ({
               label: `${t.h.toLocaleString("de-AT")} Std.${t.gering ? " (geringfügig)" : ""}`,
-              werte: [t.brutto, t.netto, t.jahr, t.anteil],
+              werte: [t.brutto, t.netto, t.n27, t.jahr, t.anteil],
               hervorheben: t.h === 20,
             }))}
           />

@@ -8,7 +8,7 @@ import {
   SV_RECHENGROESSEN_2027_ENTWURF,
   PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF,
 } from "@/lib/taxCalculator";
-import { BBG_2027_STATUS, LEGISLATION_STATUS, MINDESTLOHN, MINIJOB_GRENZE } from "@/lib/config2027";
+import { BBG_2027_STATUS, LEGISLATION_STATUS, MINDESTLOHN, MINIJOB_GRENZE, PFLEGE_2027_STATUS } from "@/lib/config2027";
 import { RV_SATZ_2027_ERWARTET, SV_2026 } from "@/lib/sozialabgaben2027";
 import {
   DURCHSCHNITT_ZUSATZBEITRAG_2026,
@@ -80,7 +80,7 @@ const ZEILEN: Zeile[] = [
     alt: `${de(SV_2026.pvKinderlosenzuschlag * 100, 1)} Punkte`,
     neu: `${de(PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF * 100, 1)} Punkte`,
     stufe: "entwurf",
-    stand: "Regierungsentwurf Pflegereform (Kabinett 30.9.2026)",
+    stand: PFLEGE_2027_STATUS.kurz,
   },
   {
     wert: "Rentenbeitrag",
@@ -112,7 +112,7 @@ export default function Werte2027Tabelle() {
     <div className="overflow-x-auto rounded-2xl border border-black/[0.08] bg-white">
       <table className="w-full text-xs sm:text-sm">
         <caption className="text-left text-xs text-black/55 px-4 pt-3 pb-2">
-          Monatswerte bei den Beitragsbemessungsgrenzen. Grün = beschlossen, gelb = Entwurf oder Kabinettsbeschluss.
+          Monatswerte bei den Beitragsbemessungsgrenzen. Grün = beschlossen, gelb = noch nicht endgültig beschlossen.
         </caption>
         <thead>
           <tr className="bg-[#E60A1C]/10 border-b border-black/[0.08] text-left">

@@ -20,7 +20,7 @@ export const post: BlogPost = {
   category: "Steuerklassen & Gehalt",
   tags: ["2027", "Mindestlohn", "Minijob", "Sozialversicherung", "Steuertarif"],
   publishedISO: "2026-08-23",
-  updatedISO: "2026-09-23",
+  updatedISO: "2026-12-16",
   answer:
     "Zum 1. Januar 2027 steigt der gesetzliche Mindestlohn von 13,90 € auf 14,60 € pro Stunde. Die Minijob-Grenze klettert dadurch automatisch von 603 € auf 633 € im Monat. Beim Einkommensteuertarif liegt seit dem Kabinettsbeschluss vom 2. September 2026 ein Regierungsentwurf vor: Grundfreibetrag 12.564 € ab 2027 — verkündet ist das Gesetz aber noch nicht.",
   keyFacts: [
@@ -72,7 +72,7 @@ export const post: BlogPost = {
   <li>Das Bundesfinanzministerium hat am <strong>18. August 2026</strong> den Referentenentwurf eines Einkommensteuerreformgesetzes 2027 vorgelegt und darin § 32a EStG für 2027 und 2028 vollständig neu gefasst.</li>
   <li>Das <strong>Bundeskabinett hat den Regierungsentwurf am 2. September 2026 beschlossen</strong> — mit unveränderten Tarifwerten: Grundfreibetrag <strong>12.564 €</strong> ab 2027 und <strong>12.900 €</strong> ab 2028, Arbeitnehmer-Pauschbetrag <strong>1.430 €</strong>, Kindergeld <strong>267 €</strong> (2027) bzw. <strong>272 €</strong> (2028).</li>
   <li>Zur Gegenfinanzierung steigt unter anderem die <strong>Minijob-Pauschsteuer von 2 % auf 5 %</strong>, und der Steuerabzug für Handwerkerleistungen sinkt von 20 % auf 15 % (höchstens 900 € statt 1.200 €).</li>
-  <li><strong>Bundestag und Bundesrat stehen noch aus.</strong> Bis zur Verkündung im Bundesgesetzblatt können sich die Beträge ändern.</li>
+  <li><strong>Bundestag und Bundesrat stehen noch aus.</strong> Für 2026 ist keine Abstimmung mehr angesetzt. Arbeitgeber rechnen die Lohnsteuer deshalb ab Januar 2027 vorerst nach den Regeln 2026 weiter (BMF-Schreiben vom 4. Dezember 2026). Bis zur Verkündung im Bundesgesetzblatt können sich die Beträge ändern.</li>
 </ul>
 
 <p>Die Zahlen sind also keine Schätzung mehr, sondern Entwurfsrecht — verbindlich sind sie trotzdem erst nach der Verkündung. Im <a href="/brutto-netto-rechner-2027">Rechner für 2027</a> lässt sich beides gegenüberstellen: der Entwurf und der Tarif ohne Reform als Untergrenze, falls das Verfahren scheitert.</p>
@@ -88,7 +88,7 @@ export const post: BlogPost = {
   <li><strong>Renten- und Arbeitslosenversicherung:</strong> 101.400 € im Jahr (8.450 € im Monat)</li>
 </ul>
 
-<p>Die Werte für 2027 stehen noch nicht fest. Erfahrungsgemäß steigen sie mit der Lohnentwicklung — das bedeutet für Gutverdiener regelmäßig eine höhere Abgabenlast, weil ein größerer Teil des Gehalts beitragspflichtig wird. Die aktuellen Grenzen und ihre Wirkung erklärt die <a href="/beitragsbemessungsgrenze-2026">Übersicht zur Beitragsbemessungsgrenze</a>.</p>
+<p>2027 steigen sie auf <strong>76.500 € im Jahr</strong> (6.375 € im Monat) für die Kranken- und Pflegeversicherung und auf <strong>106.200 €</strong> (8.850 € im Monat) für die Renten- und Arbeitslosenversicherung. Der Bundesrat hat dem am 20. November 2026 zugestimmt. Gutverdiener zahlen damit mehr, weil ein größerer Teil des Gehalts beitragspflichtig wird: siehe <a href="/beitragsbemessungsgrenze-2027">Beitragsbemessungsgrenze 2027</a>. Die aktuellen Grenzen und ihre Wirkung erklärt die <a href="/beitragsbemessungsgrenze-2026">Übersicht zur Beitragsbemessungsgrenze</a>.</p>
 
 <h3>Der Zusatzbeitrag ist der stille Kostentreiber</h3>
 <p>Oft übersehen: Nicht der allgemeine Beitragssatz von 14,6 % verändert Ihr Netto, sondern der <strong>kassenindividuelle Zusatzbeitrag</strong>. Er liegt 2026 im Durchschnitt bei 2,9 %, einzelne Kassen verlangen deutlich mehr oder weniger. Ein Unterschied von einem Prozentpunkt bedeutet bei 4.000 € Brutto rund 20 € netto im Monat — bei identischer Leistung. Ein Kassenwechsel ist damit oft lohnender als jede Steueroptimierung; vergleichen können Sie im <a href="/brutto-netto-rechner-krankenkasse">Rechner mit Krankenkassenauswahl</a>.</p>
@@ -131,7 +131,7 @@ export const post: BlogPost = {
     {
       question: "Steigen 2027 die Beitragsbemessungsgrenzen?",
       answer:
-        "Die Werte für 2027 werden üblicherweise im Herbst per Verordnung festgelegt und stehen noch nicht fest. 2026 liegen sie bei 69.750 € für die Kranken- und Pflegeversicherung und bei 101.400 € für die Renten- und Arbeitslosenversicherung. Erfahrungsgemäß steigen sie mit der allgemeinen Lohnentwicklung.",
+        "Ja. Ab 1. Januar 2027 gelten 76.500 € im Jahr für die Kranken- und Pflegeversicherung (2026: 69.750 €) und 106.200 € für die Renten- und Arbeitslosenversicherung (2026: 101.400 €). Der Bundesrat hat der Verordnung am 20. November 2026 zugestimmt.",
     },
   ],
   relatedCalculators: [

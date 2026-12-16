@@ -10,7 +10,10 @@ import {
   TEUERSTE_KASSE,
   ZUSATZBEITRAG_STAND,
   ZUSATZBEITRAG_DURCHSCHNITT_2027,
+  ZUSATZBEITRAG_2027_STAND,
+  findKrankenkasse,
   gesamtbeitragssatz,
+  satz2027,
 } from "@/data/krankenkassen";
 import KrankenkassenbeitragRechner2027 from "./KrankenkassenbeitragRechner2027";
 import Zusatzbeitrag2027Ausblick from "@/components/Zusatzbeitrag2027Ausblick";
@@ -72,6 +75,8 @@ export const metadata: Metadata = {
   },
 };
 
+const pct2 = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
+
 /** Beispielgehälter für die Vergleichstabelle. */
 const BEISPIEL_BRUTTO = [2500, 3500, 4500, 6000];
 
@@ -101,26 +106,32 @@ export default function KrankenkassePage() {
     netto: BEISPIEL_BRUTTO.map((b) => nettoFuer(b, k.zusatzbeitrag).nettoMonat),
   }));
 
+  // Sätze 2027 aus den Kassendaten — festgelegt und geplant getrennt benannt.
+  const aok2027Saetze = KRANKENKASSEN_2026.filter((k) => k.art === "AOK" && satz2027(k)).map((k) => `${k.name} ${pct2(satz2027(k)!.satz)}${satz2027(k)!.fest ? "" : " (geplant)"}`);
+  const aok2027 = aok2027Saetze.length > 0 ? `Für 2027 bekannt (Stand ${ZUSATZBEITRAG_2027_STAND}): ${aok2027Saetze.join(", ")}.` : "";
+  const tkSatz = satz2027(findKrankenkasse("tk")!);
+  const tk2027 = tkSatz ? (tkSatz.fest ? `Ab 1. Januar 2027 sind es ${pct2(tkSatz.satz)}.` : `Für 2027 sind ${pct2(tkSatz.satz)} geplant; der Verwaltungsrat entscheidet noch darüber (Stand ${ZUSATZBEITRAG_2027_STAND}).`) : "";
+
   const faqs = [
     {
       q: "Wie hoch ist der Krankenkassenbeitrag 2027?",
-      a: `Der allgemeine Beitragssatz bleibt bei ${ALLGEMEINER_BEITRAGSSATZ.toLocaleString("de-DE", { minimumFractionDigits: 1 })} %, dazu kommt der Zusatzbeitrag Ihrer Kasse; beides teilen Sie sich mit dem Arbeitgeber. ${ZUSATZBEITRAG_DURCHSCHNITT_2027 === null ? "Der GKV-Schätzerkreis hat am 14. Oktober 2026 einen unveränderten durchschnittlichen Zusatzbeitrag von 2,9 % errechnet; amtlich gibt ihn das Bundesgesundheitsministerium bis zum 1. November 2026 bekannt." : `Der durchschnittliche Zusatzbeitrag 2027 beträgt ${ZUSATZBEITRAG_DURCHSCHNITT_2027.toLocaleString("de-DE", { minimumFractionDigits: 1 })} %.`} Neu ist die höhere Beitragsbemessungsgrenze: Nach der Rechengrößen-Verordnung 2027 (Kabinettsbeschluss vom 7. Oktober 2026) zahlen Sie 2027 Beiträge bis ${SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat.toLocaleString("de-DE")} € brutto im Monat statt bis 5.812,50 €.`,
+      a: `Der allgemeine Beitragssatz bleibt bei ${ALLGEMEINER_BEITRAGSSATZ.toLocaleString("de-DE", { minimumFractionDigits: 1 })} %, dazu kommt der Zusatzbeitrag Ihrer Kasse; beides teilen Sie sich mit dem Arbeitgeber. ${ZUSATZBEITRAG_DURCHSCHNITT_2027 === null ? "Der GKV-Schätzerkreis hat am 14. Oktober 2026 einen unveränderten durchschnittlichen Zusatzbeitrag von 2,9 % errechnet; amtlich gibt ihn das Bundesgesundheitsministerium bis zum 1. November 2026 bekannt." : `Der durchschnittliche Zusatzbeitrag 2027 beträgt ${ZUSATZBEITRAG_DURCHSCHNITT_2027.toLocaleString("de-DE", { minimumFractionDigits: 1 })} %.`} Neu ist die höhere Beitragsbemessungsgrenze: Nach der Rechengrößen-Verordnung 2027 (vom Bundesrat am 20. November 2026 beschlossen) zahlen Sie 2027 Beiträge bis ${SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat.toLocaleString("de-DE")} € brutto im Monat statt bis 5.812,50 €.`,
     },
     {
       q: "Wer zahlt 2027 mehr Krankenkassenbeitrag?",
-      a: `Zwei Gruppen: Alle, deren Kasse den Zusatzbeitrag erhöht, und alle mit mehr als 5.812,50 € brutto im Monat, weil die Beitragsbemessungsgrenze auf ${SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat.toLocaleString("de-DE")} € steigen soll. Wer mehr als ${SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat.toLocaleString("de-DE")} € verdient, zahlt den Höchstbeitrag auf diese neue Grenze. Den Betrag für Ihr Gehalt zeigt der Rechner oben.`,
+      a: `Zwei Gruppen: Alle, deren Kasse den Zusatzbeitrag erhöht, und alle mit mehr als 5.812,50 € brutto im Monat, weil die Beitragsbemessungsgrenze auf ${SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat.toLocaleString("de-DE")} € steigt. Wer mehr als ${SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat.toLocaleString("de-DE")} € verdient, zahlt den Höchstbeitrag auf diese neue Grenze. Den Betrag für Ihr Gehalt zeigt der Rechner oben.`,
     },
     {
       q: "Warum zeigt ein normaler Brutto-Netto-Rechner ein anderes Netto als meine Gehaltsabrechnung?",
       a: `Die häufigste Ursache ist der Zusatzbeitrag zur Krankenversicherung. Die meisten Rechner setzen den amtlichen Durchschnittswert von ${DURCHSCHNITT_ZUSATZBEITRAG_2026.toLocaleString("de-DE", { minimumFractionDigits: 1 })} % an (§ 242a SGB V). Ihre Kasse erhebt aber ihren eigenen Satz — 2026 zwischen ${GUENSTIGSTE_KASSE.zusatzbeitrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} % und ${TEUERSTE_KASSE.zusatzbeitrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %. Dieser Rechner rechnet mit dem Satz Ihrer Kasse und trifft die Abrechnung damit deutlich genauer.`,
     },
     {
-      q: "Wie hoch ist der Zusatzbeitrag der AOK 2026?",
-      a: "Die AOK ist keine einzelne Kasse, sondern ein Verbund rechtlich eigenständiger Regionalkassen mit unterschiedlichen Zusatzbeiträgen. 2026 reicht die Spanne von 2,47 % (AOK Rheinland-Pfalz/Saarland) über 2,69 % (AOK Bayern) und 2,98–2,99 % (AOK Hessen, Niedersachsen, Baden-Württemberg, NordWest) bis 3,50 % (AOK Nordost). Entscheidend ist die AOK Ihres Bundeslandes — wählen Sie sie im Rechner oben aus.",
+      q: "Wie hoch ist der Zusatzbeitrag der AOK 2026 und 2027?",
+      a: "Die AOK ist keine einzelne Kasse, sondern ein Verbund rechtlich eigenständiger Regionalkassen mit unterschiedlichen Zusatzbeiträgen. 2026 reicht die Spanne von 2,47 % (AOK Rheinland-Pfalz/Saarland) über 2,69 % (AOK Bayern) und 2,98–2,99 % (AOK Hessen, Niedersachsen, Baden-Württemberg, NordWest) bis 3,50 % (AOK Nordost). Entscheidend ist die AOK Ihres Bundeslandes — wählen Sie sie im Rechner oben aus. " + aok2027,
     },
     {
-      q: "Wie hoch ist der Zusatzbeitrag der TK 2026?",
-      a: "Die Techniker Krankenkasse (TK) erhebt 2026 einen Zusatzbeitrag von 2,69 %. Zusammen mit dem allgemeinen Beitragssatz von 14,6 % ergibt das einen Gesamtbeitragssatz von 17,29 %, von dem Arbeitnehmer und Arbeitgeber je die Hälfte tragen — für Arbeitnehmer also 8,645 % des Bruttoentgelts bis zur Beitragsbemessungsgrenze.",
+      q: "Wie hoch ist der Zusatzbeitrag der TK 2026 und 2027?",
+      a: "Die Techniker Krankenkasse (TK) erhebt 2026 einen Zusatzbeitrag von 2,69 %. Zusammen mit dem allgemeinen Beitragssatz von 14,6 % ergibt das einen Gesamtbeitragssatz von 17,29 %, von dem Arbeitnehmer und Arbeitgeber je die Hälfte tragen — für Arbeitnehmer also 8,645 % des Bruttoentgelts bis zur Beitragsbemessungsgrenze. " + tk2027,
     },
     {
       q: "Wie viel Netto kostet ein hoher Zusatzbeitrag?",
@@ -216,11 +227,11 @@ export default function KrankenkassePage() {
           Geben Sie Ihr Bruttogehalt und den Zusatzbeitrag Ihrer Kasse ein: Der Rechner zeigt Ihren Kranken- und
           Pflegebeitrag, Ihr Netto 2027 und den Unterschied zu 2026 — mit der höheren Beitragsbemessungsgrenze von{" "}
           <strong className="text-[#16181D]">{SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat.toLocaleString("de-DE")} € im Monat</strong>{" "}
-          (Kabinettsbeschluss vom 7. Oktober 2026).
+          (vom Bundesrat am 20. November 2026 beschlossen).
         </p>
         <p className="text-xs sm:text-sm text-black/60 font-medium mb-3">
-          Aktualisiert am <time dateTime={STAND.iso}>{STAND.display}</time> · 2027 vorläufig (Regierungsentwurf
-          Steuerreform, Rechengrößen laut Kabinettsbeschluss)
+          Aktualisiert am <time dateTime={STAND.iso}>{STAND.display}</time> · Lohnsteuer 2027 vorläufig
+          (Regierungsentwurf Steuerreform)
         </p>
         <ReviewerByline updatedDisplay={null} />
       </div>

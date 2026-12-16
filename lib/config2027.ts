@@ -7,7 +7,8 @@
  *   ─────────────────────────────────────  ──────────────────────────────────────
  *   nach jedem Verfahrensschritt           VERFAHRENSSCHRITT (→ LEGISLATION_STATUS) und
  *   (nächster: 2./3. Lesung im Bundestag,  lastUpdated der betroffenen Seiten in
- *   erwartet 14.-18.12.2026)               lib/pageDates.ts anheben
+ *   frühestens Januar 2027)                lib/pageDates.ts anheben; mit dem
+ *                                          Beschluss auch LOHNSTEUER_AB_JANUAR_2027
  *   [erledigt 30.10.2026]                  ZUSATZBEITRAG_DURCHSCHNITT_2027 in
  *                                          data/krankenkassen.ts = 2,9
  *   [erledigt 7.12.2026]                   TABLE_TITLE_2027_FIRST = true
@@ -26,18 +27,43 @@ import { ENTWURF, SV_RECHENGROESSEN_2027_ENTWURF } from "@/lib/taxCalculator";
 /**
  * Letzter Verfahrensschritt — nach der 2./3. Lesung hier anpassen.
  *
- * Stand 8.12.2026: Die ursprünglich für November geplante Schlussabstimmung
- * wurde verschoben, weil Existenzminimumbericht und Steuerprogressionsbericht
- * noch fehlten. Finanzminister Klingbeil sagte am 5. Dezember 2026, der
- * Bundestag könne das Gesetz „nächste Woche“ beschließen — auf der amtlichen
- * Tagesordnung der 114. bis 116. Sitzung (9. bis 11. Dezember 2026, Stand
- * 7.12.2026, 14.45 Uhr) steht es aber nicht. Damit bleibt nur die letzte
- * Sitzungswoche des Jahres vom 14. bis 18. Dezember 2026; der Bundesrat tagt
- * am 18. Dezember 2026 zum letzten Mal in diesem Jahr. Geprüft an
- * https://www.bundestag.de/parlament/plenum/tagesordnungen
+ * Stand 16.12.2026: Auf der amtlichen Tagesordnung der 117. bis 119. Sitzung
+ * (16. bis 18. Dezember 2026, Stand 15.12.2026, 19.15 Uhr) steht das Gesetz
+ * nicht. Das sind die letzten Sitzungen des Jahres, der Bundesrat tagt am
+ * 18. Dezember zum letzten Mal. Ein Termin für die 2./3. Lesung ist nicht
+ * bekannt; ein späterer Beschluss kann rückwirkend zum 1.1.2027 gelten.
+ * Geprüft an https://www.bundestag.de/parlament/plenum/tagesordnungen
  */
 const VERFAHRENSSCHRITT =
-  "Anhörung im Finanzausschuss am 4. November 2026; in der Sitzungswoche vom 9. bis 11. Dezember 2026 stand das Gesetz nicht auf der Tagesordnung, die 2./3. Lesung wird daher in der letzten Sitzungswoche des Jahres (14. bis 18. Dezember 2026) erwartet, der Bundesrat tagt am 18. Dezember 2026";
+  "die 2./3. Lesung im Bundestag steht aus und ist für 2026 nicht mehr angesetzt (letzte Sitzungen des Jahres: 16. bis 18. Dezember); die Lohnsteuer wird ab Januar 2027 vorerst nach den Regeln 2026 berechnet";
+
+/**
+ * Übergangsregelung für den Lohnsteuerabzug ab Januar 2027.
+ * BMF-Schreiben vom 4.12.2026 (IV C 5 - S 2361/00025/017/034): Bis zu einem
+ * noch festzulegenden Termin nach Veröffentlichung des PAP 2027 rechnen
+ * Arbeitgeber mit dem Programmablaufplan 2026 (BMF 12.11.2025); danach ist der
+ * Lohnsteuerabzug grundsätzlich zu korrigieren (§ 41c EStG).
+ */
+export const LOHNSTEUER_AB_JANUAR_2027 = {
+  datum: "4. Dezember 2026",
+  iso: "2026-12-04",
+  satz:
+    "Nach dem Schreiben des Bundesfinanzministeriums vom 4. Dezember 2026 berechnen Arbeitgeber die Lohnsteuer ab Januar 2027 vorerst mit dem Programmablaufplan 2026 weiter. Wird die Reform später beschlossen, wird der Lohnsteuerabzug in der Regel nachträglich korrigiert",
+  quelleName: "Haufe — BMF: Berechnung der Lohnsteuer ab Januar 2027",
+  quelle: "https://www.haufe.de/steuern/finanzverwaltung/bmf-berechnung-der-lohnsteuer-ab-januar-2027_164_705028.html",
+} as const;
+
+/**
+ * Pflegeversicherung: Der Bundestag hat das Pflegeneuordnungsgesetz am
+ * 11.12.2026 beschlossen (Kinderlosenzuschlag 0,9 statt 0,6 Punkte ab
+ * 1.1.2027); der Bundesrat muss sich noch damit befassen (Sitzung 18.12.2026).
+ */
+export const PFLEGE_2027_STATUS = {
+  kurz: "Bundestag 11.12.2026, Bundesrat steht aus",
+  satz: "Der Bundestag hat das Pflegeneuordnungsgesetz am 11. Dezember 2026 beschlossen, der Bundesrat befasst sich noch damit",
+  quelle: "https://www.bundesregierung.de/breg-de/aktuelles/pflegeneuordnungsgesetz-2454862",
+  quelleName: "Bundesregierung — Pflegeneuordnungsgesetz",
+} as const;
 
 /**
  * Stand des Gesetzgebungsverfahrens zum Einkommensteuerreformgesetz 2027.
@@ -46,10 +72,13 @@ const VERFAHRENSSCHRITT =
  */
 export const LEGISLATION_STATUS = {
   drucksache: "BT-Drs. 21/8235",
-  /** "2027 nach Regierungsentwurf (BT-Drs. 21/8235) — Anhörung im Finanzausschuss am 4. November 2026, 2./3. Lesung im Bundestag steht aus" */
+  /** Eine Zeile für den Seitenkopf: lang schiebt sie auf dem Handy den Rechner nach unten. */
+  kopf: "2027 nach Regierungsentwurf (BT-Drs. 21/8235), noch nicht beschlossen · Lohnsteuer im Januar 2027 vorerst wie 2026",
   short: `2027 nach Regierungsentwurf (BT-Drs. 21/8235) · ${VERFAHRENSSCHRITT}`,
-  /** Nur der Verfahrensschritt, für Meta-Beschreibungen (dort ist Platz knapp). */
+  /** Nur der Verfahrensschritt, für Fließtext. */
   schritt: VERFAHRENSSCHRITT,
+  /** Kurzfassung für Meta-Beschreibungen — zusammen mit dem Seitentext unter 160 Zeichen. */
+  meta: "Stand: Bundestag stimmt 2026 nicht mehr ab, Lohnsteuer im Januar wie 2026.",
   quelle: ENTWURF.quelle,
 } as const;
 

@@ -154,16 +154,16 @@ export const PARAMETER_2027: Parameter2027[] = [
   },
   {
     label: "Ø-Zusatzbeitrag Krankenversicherung",
-    wert: "2,9 % (GKV-Schätzerkreis vom 14.10.2026: unverändert)",
+    wert: "2,9 % (unverändert)",
     status: "provisional",
-    hinweis: "amtliche Bekanntgabe durch das BMG bis zum 1.11.2026",
+    hinweis: "vom BMG am 30.10.2026 festgelegt (§ 242a SGB V)",
     quelle: "https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/ergebnisse-gkv-schaetzerkreis-zusatzbeitragssatz",
   },
   {
     label: "Pflegeversicherung, Kinderlosenzuschlag",
     wert: "3,6 % / 0,9 %",
     status: "provisional",
-    hinweis: "Regierungsentwurf Pflegereform (Kabinett 30.9.2026), so auch im Lohnsteuer-PAP-2027-Entwurf; noch nicht beschlossen",
+    hinweis: "vom Bundestag am 11.12.2026 beschlossen (Pflegeneuordnungsgesetz), Bundesrat steht aus; so auch im Lohnsteuer-PAP-2027-Entwurf",
     quelle: "https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/kabinett-beschliesst-pflegeneuordnungsgesetz",
   },
   {

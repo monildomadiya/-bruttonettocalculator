@@ -260,10 +260,9 @@ export const BBG_2026 = {
  * BMF). Grundbeitrag unverändert 3,6 %, im Gesetz festgeschrieben.
  *
  * Verfahren: Kabinett 30.09.2026, 1. Lesung 05.11.2026, Anhörung im
- * Gesundheitsausschuss 25.11.2026, Zweite und dritte Beratung am 11. Dezember
- * 2026 (Tagesordnung der 116. Sitzung, TOP 22 a, Drs. 21/8869 und 21/9361).
- * Solange die Abstimmung nicht erfolgt ist, bleibt der Satz ein Entwurfswert —
- * danach hier und in lib/config2027.ts den Stand nachziehen.
+ * Gesundheitsausschuss 25.11.2026, vom Bundestag am 11.12.2026 beschlossen
+ * (116. Sitzung, Drs. 21/8869 und 21/9361). Offen ist der Bundesrat (Sitzung
+ * 18.12.2026) und die Verkündung — Stand: PFLEGE_2027_STATUS in lib/config2027.ts.
  */
 export const PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF = 0.009;
 

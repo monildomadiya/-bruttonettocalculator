@@ -1,6 +1,6 @@
 import { CheckCircle2, Clock, Gavel, ShieldCheck } from "lucide-react";
 import Section from "@/components/ui/Section";
-import { LEGISLATION_STATUS } from "@/lib/config2027";
+import { LEGISLATION_STATUS, LOHNSTEUER_AB_JANUAR_2027, PFLEGE_2027_STATUS } from "@/lib/config2027";
 
 /**
  * Gesetzgebungs-Status der Steuerreform 2027.
@@ -102,10 +102,16 @@ const gesetzgebung: Schritt[] = [
       "Der federführende Finanzausschuss hat Sachverständige zum Gesetzentwurf angehört. Mehrere Sachverständige kritisierten den Entwurf, unter anderem den aus ihrer Sicht zu niedrig angesetzten Grundfreibetrag. Der Ausschuss berät jetzt die endgültige Fassung — hier können sich Beträge noch ändern, etwa beim Tarif oder bei der Gegenfinanzierung.",
   },
   {
+    titel: "Übergangsregelung: Lohnsteuer ab Januar 2027 wie 2026",
+    status: "erledigt",
+    datum: LOHNSTEUER_AB_JANUAR_2027.datum,
+    detail: `${LOHNSTEUER_AB_JANUAR_2027.satz}. Auf der Abrechnung für Januar 2027 steht also noch keine Entlastung durch die Reform.`,
+  },
+  {
     titel: "Bundestag (2./3. Lesung)",
     status: "offen",
-    datum: "ausstehend",
-    detail: "Abstimmung über die im Finanzausschuss beratene Fassung. Erst dann steht fest, mit welchen Beträgen das Gesetz den Bundestag verlässt.",
+    datum: "für 2026 nicht mehr angesetzt",
+    detail: "Auf der Tagesordnung der letzten Sitzungen des Jahres (16. bis 18. Dezember 2026) steht das Gesetz nicht, ein neuer Termin ist nicht bekannt. Ein späterer Beschluss kann rückwirkend zum 1. Januar 2027 gelten. Abgestimmt wird über die im Finanzausschuss beratene Fassung. Erst dann steht fest, mit welchen Beträgen das Gesetz den Bundestag verlässt.",
   },
   {
     titel: "Bundesrat",
@@ -133,10 +139,10 @@ const bereitsBeschlossen = [
   },
   {
     titel: "SV-Rechengrößen 2027",
-    status: "offen" as Status,
-    datum: "Kabinettsbeschluss vom 7. Oktober 2026",
+    status: "erledigt" as Status,
+    datum: "Bundesrat am 20. November 2026",
     detail:
-      "Das Bundeskabinett hat die Sozialversicherungsrechengrößen-Verordnung 2027 beschlossen, mit denselben Werten wie im Referentenentwurf vom 21. September: Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung 8.850 € im Monat (106.200 € im Jahr), Kranken- und Pflegeversicherung 6.375 € im Monat (76.500 € im Jahr), Versicherungspflichtgrenze 7.012,50 € im Monat. Grundlage ist die Lohnentwicklung 2025 von 4,38 %; bei der Krankenversicherung kommen 300 € monatlich obendrauf. Der Bundesrat hat der Verordnung am 20. November 2026 zugestimmt (BR-Drs. 576/26), die Grenzen gelten damit ab 1. Januar 2027. Der Rechner verwendet sie für 2027 bereits — wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des BMF; unter „Sozialabgaben 2027“ lässt sich zum Vergleich der Stand 2026 wählen.",
+      "Die Sozialversicherungsrechengrößen-Verordnung 2027 ist beschlossen, mit denselben Werten wie im Referentenentwurf vom 21. September: Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung 8.850 € im Monat (106.200 € im Jahr), Kranken- und Pflegeversicherung 6.375 € im Monat (76.500 € im Jahr), Versicherungspflichtgrenze 7.012,50 € im Monat. Grundlage ist die Lohnentwicklung 2025 von 4,38 %; bei der Krankenversicherung kommen 300 € monatlich obendrauf. Der Bundesrat hat der Verordnung am 20. November 2026 zugestimmt (BR-Drs. 576/26), die Grenzen gelten damit ab 1. Januar 2027. Der Rechner verwendet sie für 2027 bereits — wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des BMF; unter „Sozialabgaben 2027“ lässt sich zum Vergleich der Stand 2026 wählen.",
   },
   {
     titel: "Zusatzbeitrag 2027",
@@ -148,9 +154,9 @@ const bereitsBeschlossen = [
   {
     titel: "Pflegeversicherung: Zuschlag für Kinderlose",
     status: "offen" as Status,
-    datum: "Kabinettsbeschluss vom 30. September 2026",
+    datum: "Bundestag am 11. Dezember 2026",
     detail:
-      "Nach dem Regierungsentwurf des Pflegeneuordnungsgesetzes steigt der Zuschlag für Kinderlose ab 23 zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte; der Grundbeitrag bleibt bei 3,6 %. Bundestag und Bundesrat müssen noch zustimmen. Der Rechner verwendet für 2027 bereits 0,9 Punkte, wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf.",
+      `${PFLEGE_2027_STATUS.satz}. Der Zuschlag für Kinderlose ab 23 steigt damit zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte; der Grundbeitrag bleibt bei 3,6 %. Der Rechner verwendet für 2027 bereits 0,9 Punkte, wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf.`,
   },
 ];
 
