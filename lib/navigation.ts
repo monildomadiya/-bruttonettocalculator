@@ -74,7 +74,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/elterngeld-rechner", label: "Elterngeld-Rechner", icon: Baby, description: "Basiselterngeld & Plus" },
       { href: "/kindergeld-rechner", label: "Kindergeld-Rechner", icon: Baby, description: "267 € ab 2027 · Freibetrag-Check" },
       { href: "/mutterschutz-rechner", label: "Mutterschutz-Rechner", icon: Baby, description: "Fristen & Mutterschaftsgeld" },
-      { href: "/unterhaltsrechner", label: "Unterhaltsrechner", icon: Users, description: "Düsseldorfer Tabelle 2026" },
+      { href: "/unterhaltsrechner", label: "Unterhaltsrechner", icon: Users, description: "Düsseldorfer Tabelle, neue Beträge 2027" },
       { href: "/arbeitslosengeld-rechner", label: "Arbeitslosengeld-Rechner", icon: Umbrella, description: "ALG I Orientierung" },
       { href: "/kurzarbeitergeld-rechner", label: "Kurzarbeitergeld-Rechner", icon: TrendingDown, description: "KUG 60 % / 67 %" },
       { href: "/krankengeld-rechner", label: "Krankengeld-Rechner", icon: HeartPulse, description: "70 % vom Brutto" },

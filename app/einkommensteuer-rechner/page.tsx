@@ -39,6 +39,14 @@ const faqSchema = {
   mainEntity: [
     {
       "@type": "Question",
+      name: "Ab wann zahlt man Einkommensteuer?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Sobald das zu versteuernde Einkommen über dem Grundfreibetrag liegt: 12.348 € im Jahr 2026, bei zusammen veranlagten Ehepaaren 24.696 €. Das ist nicht das Bruttogehalt, denn vorher gehen Werbungskosten, Vorsorgeaufwendungen und Sonderausgaben ab. Die weiteren Grenzen: Ab 69.879 € gilt für jeden weiteren Euro der Spitzensteuersatz von 42 %, ab 277.826 € der Satz von 45 %.",
+      },
+    },
+    {
+      "@type": "Question",
       name: "Wie wird die Einkommensteuer 2026 berechnet?",
       acceptedAnswer: {
         "@type": "Answer",

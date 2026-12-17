@@ -5,7 +5,7 @@ import CalculatorSchema from "@/components/CalculatorSchema";
 import { Abschnitt, FaqListe, Tabelle, Textblock, linkKlasse, pct } from "@/components/ToolKit";
 import { formatEUR } from "@/lib/taxCalculator";
 import { besteuerungsanteilProzent } from "@/lib/renteNetto";
-import { rentenbesteuerungRechnen, steuerfreieRenteBis } from "@/lib/rentenbesteuerung";
+import { erklaerungspflichtAbRente, rentenbesteuerungRechnen, steuerfreieRenteBis } from "@/lib/rentenbesteuerung";
 import { pageImageUrl } from "@/lib/pageImage";
 
 const PATH = "/rentenbesteuerung-rechner";
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   keywords: [
     "rentenbesteuerung rechner", "rente versteuern rechner", "wie viel rente ist steuerfrei", "rentenbesteuerung tabelle",
     "rentenfreibetrag", "muss ich als rentner steuern zahlen", "teilrente und gehalt steuerrechner", "steuerfreie rente 2027",
+    "steuererklärung für rentner", "rentner steuererklärung ab welcher rente",
   ],
   alternates: { canonical: URL },
   openGraph: {
@@ -35,6 +36,7 @@ const BEGINN = [2005, 2010, 2015, 2020, 2022, 2023, 2024, 2025, 2026, 2027];
 export default function Page() {
   const sf26 = steuerfreieRenteBis(2026, 2026);
   const sf27 = steuerfreieRenteBis(2027, 2027);
+  const pflicht26 = erklaerungspflichtAbRente(2026, 2026);
   const bsp = rentenbesteuerungRechnen({ jahr: 2026, bruttoRenteMonat: 1800, rentenbeginn: 2020 });
   const teil = rentenbesteuerungRechnen({ jahr: 2027, bruttoRenteMonat: 1000, rentenbeginn: 2027, arbeitslohnJahr: 24000 });
 
@@ -61,7 +63,7 @@ export default function Page() {
     },
     {
       q: "Muss ich als Rentner eine Steuererklärung abgeben?",
-      a: "Ja, wenn Ihre Einkünfte über dem Grundfreibetrag liegen (§ 56 EStDV) — die Rentenversicherung meldet Ihre Rente automatisch ans Finanzamt (Rentenbezugsmitteilung). Wer zusätzlich Arbeitslohn hat, muss abgeben, sobald die Rente und andere Einkünfte ohne Steuerabzug zusammen mehr als 410 € im Jahr betragen.",
+      a: `Ja, wenn Ihre Einkünfte über dem Grundfreibetrag liegen: 12.348 € im Jahr 2026, bei Ehepaaren 24.696 € (§ 56 EStDV). Bei Rentenbeginn 2026 ist das ab etwa ${formatEUR(pflicht26)} Bruttorente im Monat der Fall, also früher, als tatsächlich Steuer anfällt. Die Rentenversicherung meldet Ihre Rente automatisch ans Finanzamt. Wer zusätzlich Arbeitslohn hat, muss abgeben, sobald die Rente und andere Einkünfte ohne Steuerabzug zusammen mehr als 410 € im Jahr betragen.`,
     },
   ];
 
@@ -93,6 +95,29 @@ export default function Page() {
         <p className="mt-3 text-xs sm:text-sm text-black/55">
           Bei älteren Renten ist der Freibetrag aus der damaligen, niedrigeren Rente festgeschrieben; die tatsächliche Grenze liegt
           deshalb etwas tiefer. Mit Betriebsrente, Mieteinnahmen oder Partner-Einkommen tragen Sie die Werte oben in den Rechner ein.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt
+        id="steuererklaerung-rentner"
+        titel="Steuererklärung für Rentner: Ab welcher Rente ist sie Pflicht?"
+        intro="Die Pflicht zur Steuererklärung beginnt früher als die Steuer selbst. Maßgeblich sind die Einkünfte vor Abzug der Kranken- und Pflegebeiträge. Bruttorente im Monat, Steuerjahr 2026, alleinstehend, nur gesetzliche Rente."
+      >
+        <Tabelle
+          minBreite={320}
+          kopf={["Beginn", "Erklärung ab", "Steuer ab etwa"]}
+          zeilen={BEGINN.filter((b) => b <= 2026).map((b) => [
+            b,
+            formatEUR(erklaerungspflichtAbRente(b, 2026)),
+            formatEUR(steuerfreieRenteBis(b, 2026)),
+          ])}
+        />
+        <p className="mt-3 text-sm sm:text-base text-black/65 leading-relaxed">
+          Liegt Ihre Rente zwischen den beiden Werten, müssen Sie abgeben, zahlen aber in der Regel nichts. Wer schon länger Rente bezieht, erreicht beide Grenzen etwas früher, weil der Rentenfreibetrag
+          als fester Betrag aus der ersten Jahresrente gilt. Bei Ehepaaren gilt der
+          doppelte Grundfreibetrag für beide Renten zusammen. Fordert das Finanzamt Sie auf, müssen Sie in jedem Fall abgeben. Die
+          Erklärung für 2026 ist bis zum 2. August 2027 fällig; alle Termine stehen unter{" "}
+          <Link href="/blog/steuererklaerung-pflicht-fristen" className={linkKlasse}>Steuererklärung: Pflicht und Fristen</Link>.
         </p>
       </Abschnitt>
 

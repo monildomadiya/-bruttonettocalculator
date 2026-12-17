@@ -4,17 +4,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { HandCoins, Calculator, Info, ChevronDown, ArrowRight, Home } from "lucide-react";
 import { formatEUR } from "@/lib/taxCalculator";
+import { GRUNDSICHERUNG_ALTER_FAQS as faqs } from "@/lib/grundsicherungAlterFaqs";
 
 // Regelbedarfe 2026 (SGB XII) — Nullrunde, unverändert gegenüber 2025
 const REGELBEDARF_STUFE_1 = 563; // Alleinstehende (€/Monat)
 const REGELBEDARF_STUFE_2 = 506; // je Partner in Bedarfsgemeinschaft (€/Monat)
-
-const faqs = [
-  { q: "Wie hoch ist die Grundsicherung 2026?", a: "Der Regelbedarf für Alleinstehende (Regelbedarfsstufe 1) liegt 2026 bei 563 € im Monat — unverändert gegenüber 2025, weil es eine gesetzliche Nullrunde gibt. Für Paare gelten je Partner 506 € (Stufe 2). Hinzu kommen die angemessenen Kosten für Unterkunft und Heizung." },
-  { q: "Was zählt zum Bedarf?", a: "Der Gesamtbedarf setzt sich zusammen aus dem Regelbedarf (pauschal für Ernährung, Kleidung, Strom etc.) plus den tatsächlichen, angemessenen Kosten der Unterkunft und Heizung (Warmmiete). Bei besonderen Lebenslagen können Mehrbedarfe hinzukommen." },
-  { q: "Wie wird mein Einkommen angerechnet?", a: "Eigenes Einkommen — etwa eine gesetzliche Rente — wird grundsätzlich auf den Bedarf angerechnet und mindert den Anspruch. Für bestimmte Einkünfte (z. B. aus zusätzlicher Altersvorsorge oder Erwerbstätigkeit) gibt es Freibeträge. Dieser Rechner rechnet vereinfacht das volle angegebene Nettoeinkommen an." },
-  { q: "Wer hat Anspruch auf Grundsicherung im Alter?", a: "Anspruch haben Personen ab der Regelaltersgrenze sowie dauerhaft voll Erwerbsgeminderte ab 18 Jahren, deren Einkommen und Vermögen nicht zur Deckung des Lebensunterhalts ausreichen. Erwerbsfähige Personen erhalten stattdessen Bürgergeld." },
-];
 
 export default function GrundsicherungRechner() {
   const [paar, setPaar] = useState(false);
@@ -111,7 +105,7 @@ export default function GrundsicherungRechner() {
               </div>
             </div>
             <Link href="/buergergeld-rechner" className="mt-5 w-full flex items-center justify-center gap-2 bg-[#E60A1C] hover:bg-[#FF2436] text-white font-bold px-6 py-3.5 rounded-xl transition-all text-sm">
-              Erwerbsfähig? Zum Bürgergeld-Rechner <ArrowRight size={16} />
+              Erwerbsfähig? Zum Grundsicherungsgeld-Rechner <ArrowRight size={16} />
             </Link>
           </div>
         </div>
@@ -132,7 +126,7 @@ export default function GrundsicherungRechner() {
             Differenz ist Ihr möglicher Anspruch. Wie hoch Ihre gesetzliche Rente ausfällt, können Sie vorab mit dem{" "}
             <Link href="/rentenpunkte-rechner" className="text-[#E60A1C] font-semibold hover:underline">Rentenpunkte-Rechner</Link>{" "}
             abschätzen. Erwerbsfähige Personen erhalten statt Grundsicherung das{" "}
-            <Link href="/buergergeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Bürgergeld</Link>.
+            <Link href="/buergergeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Grundsicherungsgeld</Link> (früher Bürgergeld).
             Reicht die Rente knapp zum Leben, aber nicht für die Miete, kann stattdessen Wohngeld günstiger sein — das zeigt der{" "}
             <Link href="/wohngeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Wohngeld-Rechner</Link>.
           </p>

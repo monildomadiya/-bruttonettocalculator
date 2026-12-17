@@ -3,6 +3,7 @@ import GrundsicherungRechner from "./GrundsicherungRechner";
 import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
+import { GRUNDSICHERUNG_ALTER_FAQS } from "@/lib/grundsicherungAlterFaqs";
 
 export const metadata: Metadata = {
   title: "Grundsicherung-Rechner 2026 — Anspruch im Alter berechnen",
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
     "grundsicherung rechner",
     "grundsicherung im alter berechnen",
     "grundsicherung 2026",
+    "grundsicherung 2027",
+    "wie hoch ist die grundsicherung für rentner",
     "regelbedarf 2026",
     "grundsicherung anspruch",
     "sozialhilfe rechner",
@@ -33,32 +36,7 @@ export const metadata: Metadata = {
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "Wie hoch ist die Grundsicherung 2026?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Der Regelbedarf für Alleinstehende (Regelbedarfsstufe 1) liegt 2026 bei 563 € im Monat — unverändert gegenüber 2025 wegen der gesetzlichen Nullrunde. Für Paare gelten je Partner 506 € (Stufe 2). Hinzu kommen die angemessenen Kosten für Unterkunft und Heizung.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wie wird mein Einkommen auf die Grundsicherung angerechnet?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Eigenes Einkommen — etwa eine gesetzliche Rente — wird grundsätzlich auf den Bedarf angerechnet und mindert den Anspruch. Für bestimmte Einkünfte gibt es Freibeträge. Der mögliche Anspruch ist der Gesamtbedarf (Regelbedarf plus Unterkunft) abzüglich des anrechenbaren Einkommens.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wer hat Anspruch auf Grundsicherung im Alter?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Anspruch haben Personen ab der Regelaltersgrenze sowie dauerhaft voll Erwerbsgeminderte ab 18 Jahren, deren Einkommen und Vermögen nicht zur Deckung des Lebensunterhalts ausreichen. Erwerbsfähige Personen erhalten stattdessen Bürgergeld.",
-      },
-    },
-  ],
+  mainEntity: GRUNDSICHERUNG_ALTER_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
 const breadcrumbSchema = {

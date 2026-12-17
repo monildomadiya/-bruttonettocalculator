@@ -149,6 +149,16 @@ const faqs = [
     q: "Kann ich kündigen, wenn meine Kasse den Zusatzbeitrag erhöht?",
     a: "Ja. Erhöht die Kasse ihren Zusatzbeitrag, haben Sie ein Sonderkündigungsrecht bis zum Ende des Monats, in dem die Erhöhung wirksam wird (§ 175 Abs. 4 SGB V). Bei einer Erhöhung zum 1. Januar 2027 also bis zum 31. Januar 2027. Die Kasse muss Sie vorher schriftlich informieren. Die Kündigung wird zum Ende des übernächsten Monats wirksam, bis dahin zahlen Sie den höheren Satz.",
   },
+  // Google Trends DE (7 Tage bis 17.12.2026): „kann man als rentner die krankenkasse
+  // wechseln“ +150 %, „bis wann krankenkasse wechseln“ +50 %.
+  {
+    q: "Kann man als Rentner die Krankenkasse wechseln?",
+    a: "Ja. Gesetzlich versicherte Rentner können unter denselben Bedingungen wechseln wie Beschäftigte, eine Altersgrenze gibt es nicht. Nach zwölf Monaten Mitgliedschaft geht das jederzeit zum Ende des übernächsten Monats, bei einer Beitragserhöhung auch früher. Gesundheitsfragen darf die neue Kasse nicht stellen. Der Zusatzbeitrag wird je zur Hälfte von Ihnen und der Rentenversicherung getragen.",
+  },
+  {
+    q: "Bis wann muss ich die Krankenkasse wechseln?",
+    a: "Einen Stichtag im Jahr gibt es nicht. Wer mindestens zwölf Monate bei seiner Kasse war und bis zum 31. Dezember 2026 den Antrag bei der neuen stellt, ist dort ab dem 1. März 2027 versichert, bei Antrag im Januar ab dem 1. April. Die Kündigung bei der alten Kasse übernimmt die neue. Nur das Sonderkündigungsrecht bei einer Erhöhung zum 1. Januar 2027 endet am 31. Januar 2027.",
+  },
   {
     q: "Welche Krankenkasse ist 2027 am günstigsten?",
     a:

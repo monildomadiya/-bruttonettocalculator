@@ -390,7 +390,7 @@ export default async function ArticleReaderPage(
 
                 {/* Reviewer byline */}
                 <div className="mt-4">
-                  <ReviewerByline />
+                  <ReviewerByline updatedDisplay={formatDate(post.updatedISO)} />
                 </div>
               </header>
 

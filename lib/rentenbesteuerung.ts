@@ -120,6 +120,18 @@ function rentenbesteuerungRechnenOhneRente(input: RentenSteuerInput, zb: number)
 }
 
 /**
+ * Bruttorente im Monat, ab der ohne weitere Einkünfte eine Steuererklärung
+ * Pflicht ist (§ 56 Satz 1 Nr. 2 Buchst. a EStDV): Gesamtbetrag der Einkünfte
+ * über dem Grundfreibetrag. Anders als bei der Steuer zählen Kranken- und
+ * Pflegebeiträge hier noch nicht mit — die Grenze liegt deshalb tiefer als
+ * steuerfreieRenteBis(). Auf volle Euro abgerundet, erstes volles Rentenjahr.
+ */
+export function erklaerungspflichtAbRente(rentenbeginn: number, jahr: Steuerjahr): number {
+  const { grundfreibetrag } = resolveSteuerkontext(jahr);
+  return Math.floor((grundfreibetrag + WK_PAUSCHBETRAG_RENTE) / (besteuerungsanteilProzent(rentenbeginn) / 100) / 12);
+}
+
+/**
  * Höchste steuerfreie Bruttorente im Monat (5-€-Schritte) — alleinstehend,
  * keine weiteren Einkünfte, gesetzlich versichert mit Kind, erstes volles
  * Rentenjahr. Engine-gerechnet, nicht abgeschrieben.

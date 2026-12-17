@@ -91,6 +91,15 @@ eq("DT Zahlbetrag Gr. 15, ab 18", uh.zahlbetrag(uh.DT_2026[14], 19), 1137);
 eq("DT Gruppe für 2.100 €", uh.gruppeFuer(2100).nr, 1);
 eq("DT Gruppe für 2.100,50 €", uh.gruppeFuer(2100.5).nr, 2);
 eq("DT Gruppe für 6.400 €", uh.gruppeFuer(6400).nr, 11);
+// § 1612a Abs. 2 BGB: Bedarf = Prozentsatz × Mindestunterhalt, aufgerundet — reproduziert alle 45 Werte der DT 2026
+eq(
+  "DT 2026 aus Prozentsätzen nachgerechnet",
+  uh.DT_2026.every((g) => uh.MINDESTUNTERHALT[2026].every((m, i) => uh.bedarfAusProzent(m, g.prozent) === g.bedarf[i])),
+  true,
+);
+// Mindestunterhalt 2027/2028: 87 / 100 / 117 % des Existenzminimums (571 € bzw. 582 €), aufgerundet
+eq("Mindestunterhalt 2027", [87, 100, 117].map((p) => uh.bedarfAusProzent(571, p)).join(), uh.MINDESTUNTERHALT[2027].join());
+eq("Mindestunterhalt 2028", [87, 100, 117].map((p) => uh.bedarfAusProzent(582, p)).join(), uh.MINDESTUNTERHALT[2028].join());
 // Mangelfall-Beispiel aus Anm. C der Tabelle: 1.750 €, Kinder 18 (Schüler), 7, 5
 const mf = uh.berechneUnterhalt({ einkommen: 1750, alter: [18, 7, 5], erwerbstaetig: true, bedarfskontrolle: true });
 eq("Mangelfall erkannt", mf.mangelfall, true);

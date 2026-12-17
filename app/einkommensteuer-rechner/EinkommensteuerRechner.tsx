@@ -14,6 +14,10 @@ function pct(v: number): string {
 
 const faqs = [
   {
+    q: "Ab wann zahlt man Einkommensteuer?",
+    a: "Sobald das zu versteuernde Einkommen über dem Grundfreibetrag liegt: 12.348 € im Jahr 2026, bei zusammen veranlagten Ehepaaren 24.696 €. Das ist nicht das Bruttogehalt, denn vorher gehen Werbungskosten, Vorsorgeaufwendungen und Sonderausgaben ab. Die weiteren Grenzen: Ab 69.879 € gilt für jeden weiteren Euro der Spitzensteuersatz von 42 %, ab 277.826 € der Satz von 45 %.",
+  },
+  {
     q: "Wie wird die Einkommensteuer 2026 berechnet?",
     a: "Die Einkommensteuer wird auf das zu versteuernde Einkommen (zvE) nach dem Tarif § 32a EStG angewendet. Bis zum Grundfreibetrag von 12.348 € (2026) fällt keine Steuer an. Danach steigt der Steuersatz progressiv von 14 % bis zum Spitzensteuersatz von 42 % (ab 69.879 € zvE) bzw. 45 % Reichensteuer (ab 277.826 €).",
   },

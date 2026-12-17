@@ -22,13 +22,46 @@
  * Unterhalt volljähriger Kinder (beide Eltern haften anteilig), Wechselmodell,
  * Höher-/Herabstufung nach Zahl der Berechtigten.
  *
- * WARTUNG: Die Tabelle 2027 erscheint üblicherweise Anfang Dezember — dann
- * DT_2027 ergänzen und die Seite umstellen.
+ * WARTUNG: Die Tabelle 2027 war am 17.12.2026 auf der Seite des OLG noch nicht
+ * veröffentlicht. Sobald sie da ist: DT_2027 ergänzen, Selbstbehalte prüfen,
+ * Rechner und Seite umstellen und die Vorabrechnung `vorab2027` entfernen.
  */
 
 export const DT_STAND = "1. Januar 2026";
 export const DT_QUELLE = "https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/Tabelle-2026/DT_2026.pdf";
 export const KINDERGELD_2026 = 259;
+
+/**
+ * Mindestunterhalt ab 2027 und 2028 je Altersstufe [0–5, 6–11, 12–17].
+ * Achte Verordnung zur Änderung der Mindestunterhaltsverordnung vom 14.12.2026,
+ * BGBl. 2026 I Nr. 376. Gegenprobe mit § 1612a Abs. 1 BGB: 87 / 100 / 117 % von
+ * 571 € bzw. 582 €, auf volle Euro aufgerundet — geht auf.
+ */
+export const MINDESTUNTERHALT = {
+  2026: [486, 558, 653],
+  2027: [497, 571, 669],
+  2028: [507, 582, 681],
+} as const;
+
+export const MINDESTUNTERHALT_2027_QUELLE = {
+  titel: "Achte Verordnung zur Änderung der Mindestunterhaltsverordnung (BGBl. 2026 I Nr. 376)",
+  url: "https://www.recht.bund.de/bgbl/1/2026/376/VO.html",
+  datum: "14. Dezember 2026",
+} as const;
+
+/** Kindergeld laut Regierungsentwurf EStRefG 2027 (nicht beschlossen); bis dahin gelten 259 €. */
+export const KINDERGELD_2027_ENTWURF = 267;
+
+/**
+ * Bedarf Minderjähriger 2027 als Prozentsatz des Mindestunterhalts, auf volle
+ * Euro aufgerundet (§ 1612a Abs. 2 BGB). Genau so entstehen auch die Beträge der
+ * Düsseldorfer Tabelle (alle 45 Werte 2026 im Test nachgerechnet). Ob das OLG
+ * Prozentsätze und Einkommensgruppen für 2027 unverändert lässt, steht erst mit
+ * der Tabelle fest — die Seite weist die Zahlen deshalb als Vorabrechnung aus.
+ */
+export function bedarfAusProzent(mindestunterhalt: number, prozent: number): number {
+  return Math.ceil((mindestunterhalt * prozent) / 100 - 1e-9);
+}
 
 export const SELBSTBEHALT = { erwerbstaetig: 1450, nichtErwerbstaetig: 1200, warmmiete: 520 } as const;
 export const EIGENBEDARF_VOLLJAEHRIGE = 1750;
@@ -62,6 +95,17 @@ export const DT_2026: DtGruppe[] = [
   { nr: 14, von: 8201, bis: 9700, bedarf: [934, 1072, 1254, 1341], prozent: 192, bkb: 4350 },
   { nr: 15, von: 9701, bis: 11200, bedarf: [972, 1116, 1306, 1396], prozent: 200, bkb: 5050 },
 ];
+
+/** Vorabrechnung 2027: Gruppen und Prozentsätze wie 2026, neuer Mindestunterhalt. */
+export function vorab2027(): { nr: number; von: number; bis: number; prozent: number; bedarf: [number, number, number] }[] {
+  return DT_2026.map((g) => ({
+    nr: g.nr,
+    von: g.von,
+    bis: g.bis,
+    prozent: g.prozent,
+    bedarf: MINDESTUNTERHALT[2027].map((m) => bedarfAusProzent(m, g.prozent)) as [number, number, number],
+  }));
+}
 
 export const ALTERSSTUFEN = ["0–5 Jahre", "6–11 Jahre", "12–17 Jahre", "ab 18 Jahre"] as const;
 

@@ -102,7 +102,7 @@ const sozialBegriffe: Begriff[] = [
   },
   {
     titel: "Pflegeversicherung",
-    kurz: "Beitragssatz von 3,6 % des Bruttogehalts, für kinderlose Versicherte ab 23 Jahren zusätzlich um 0,6 Prozentpunkte erhöht. Den Grundbeitrag tragen Arbeitgeber und Arbeitnehmer je zur Hälfte (1,8 %); den Kinderlosenzuschlag zahlt der Arbeitnehmer allein.",
+    kurz: "Beitragssatz von 3,6 % des Bruttogehalts, für kinderlose Versicherte ab 23 Jahren zusätzlich um 0,6 Prozentpunkte erhöht (ab 2027: 0,9 Punkte, vom Bundestag am 11. Dezember 2026 beschlossen). Den Grundbeitrag tragen Arbeitgeber und Arbeitnehmer je zur Hälfte (1,8 %); den Kinderlosenzuschlag zahlt der Arbeitnehmer allein.",
   },
   {
     titel: "Arbeitslosenversicherung",

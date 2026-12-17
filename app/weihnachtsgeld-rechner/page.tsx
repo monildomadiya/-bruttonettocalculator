@@ -97,6 +97,17 @@ const faqs: WeihnachtsgeldFaq[] = [
     q: "Bekommen Beamte Weihnachtsgeld?",
     a: "Das hängt vom Dienstherrn ab. Beim Bund ist die frühere Sonderzahlung in die monatlichen Bezüge eingerechnet, ein separates Weihnachtsgeld gibt es dort nicht. Die Länder regeln das in ihrem eigenen Besoldungsrecht unterschiedlich: Einige zahlen noch eine jährliche Sonderzahlung, andere haben sie ebenfalls in die Monatsbezüge integriert. Beamte zahlen auf eine Sonderzahlung keine Sozialabgaben, nur Lohnsteuer und gegebenenfalls Soli und Kirchensteuer.",
   },
+  // Google Trends DE (7 Tage bis 17.12.2026): „weihnachtsgeld zeitarbeit“ +180 %,
+  // „weihnachtsgeld für bürgergeld empfänger“ +150 %. Quelle Zeitarbeit: Manteltarifvertrag
+  // GVP/DGB § 11, Stand Januar 2026 (personaldienstleister.de, 251112_GVP-Basistarifwerk.pdf).
+  {
+    q: "Wie viel Weihnachtsgeld gibt es in der Zeitarbeit?",
+    a: "Nach dem Tarifwerk von GVP und DGB-Gewerkschaften 2026 in Vollzeit 235,22 € nach dem sechsten Monat der Betriebszugehörigkeit, 352,83 € im zweiten und dritten Jahr und 470,42 € ab dem vierten Jahr. Gewerkschaftsmitglieder bekommen zusammen mit dem Mitgliedervorteil 529,24 €, 764,46 € oder 1.058,46 €. Gezahlt wird mit der Novemberabrechnung, wenn das Arbeitsverhältnis am 30. November ungekündigt besteht; Teilzeitkräfte erhalten den Anteil. Wer bis zum 31. März ausscheidet, muss zurückzahlen, außer bei betriebsbedingter Kündigung.",
+  },
+  {
+    q: "Bekommen Bürgergeld-Empfänger Weihnachtsgeld?",
+    a: "Ein Weihnachtsgeld vom Jobcenter gibt es nicht, auch nicht beim Grundsicherungsgeld, wie das Bürgergeld seit Juli 2026 heißt. Wer aufstockt und vom Arbeitgeber Weihnachtsgeld bekommt, muss es dem Jobcenter melden: Es zählt als Einkommen in dem Monat, in dem es auf dem Konto eingeht (§ 11 SGB II). Die Freibeträge für Erwerbseinkommen werden vorher abgezogen.",
+  },
   {
     q: "Fallen auf Weihnachtsgeld Sozialabgaben an?",
     a: `Ja, soweit Ihr Entgelt im Jahr bis zum Auszahlungsmonat die anteilige Beitragsbemessungsgrenze noch nicht erreicht hat. Bei 7.000 € Monatsbrutto ist die Grenze für Kranken- und Pflegeversicherung im November schon ausgeschöpft: Auf ${formatEUR(BEISPIEL_WG)} Weihnachtsgeld fallen dann nur noch ${formatEUR(hoch.svSumme)} Renten- und Arbeitslosenbeiträge an.`,

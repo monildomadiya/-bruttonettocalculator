@@ -53,7 +53,8 @@ export default function UnterhaltsRechner() {
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Kindesunterhalt nach der <strong className="text-[#16181D]">Düsseldorfer Tabelle 2026</strong> — mit
-            Zahlbetrag nach Kindergeld, Selbstbehalt und Mangelfall. Auf Wunsch direkt aus dem Bruttogehalt.
+            Zahlbetrag nach Kindergeld, Selbstbehalt und Mangelfall. Auf Wunsch direkt aus dem Bruttogehalt.{" "}
+            <a href="#mindestunterhalt-2027" className="text-[#E60A1C] font-semibold hover:underline">Neue Beträge ab Januar 2027</a>
           </p>
         </div>
       </section>

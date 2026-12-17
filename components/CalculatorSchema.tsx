@@ -21,9 +21,11 @@ interface Props {
   description: string;
   breadcrumbLabel: string;
   faqs: SchemaFaq[];
+  /** ISO-Datum der letzten inhaltlichen Änderung (pageStand(...).iso), wenn die Seite es auch sichtbar nennt. */
+  dateModified?: string;
 }
 
-export default function CalculatorSchema({ name, url, description, breadcrumbLabel, faqs }: Props) {
+export default function CalculatorSchema({ name, url, description, breadcrumbLabel, faqs, dateModified }: Props) {
   const breadcrumbId = `${url}#breadcrumb`;
   const webPageSchema = {
     "@context": "https://schema.org",
@@ -35,6 +37,7 @@ export default function CalculatorSchema({ name, url, description, breadcrumbLab
     inLanguage: "de-DE",
     isPartOf: { "@id": WEBSITE_ID },
     breadcrumb: { "@id": breadcrumbId },
+    ...(dateModified ? { dateModified } : {}),
   };
   const breadcrumbSchema = {
     "@context": "https://schema.org",

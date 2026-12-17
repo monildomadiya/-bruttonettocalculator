@@ -51,7 +51,7 @@ export const post: BlogPost = {
   </tbody>
 </table>
 
-<p>Der <strong>Kinderlosenzuschlag</strong> trägt der Arbeitnehmer allein — er ist der einzige Posten ohne paritätische Teilung. Umgekehrt sinkt der Pflegebeitrag mit mehreren Kindern: ab dem zweiten Kind unter 25 Jahren um je 0,25 Prozentpunkte, maximal um 1,0 Prozentpunkt bei fünf und mehr Kindern.</p>
+<p>Den <strong>Kinderlosenzuschlag</strong> (<a href="/blog/pflegeversicherung-kinderlos">wer als kinderlos gilt</a>) trägt der Arbeitnehmer allein — er ist der einzige Posten ohne paritätische Teilung. Umgekehrt sinkt der Pflegebeitrag mit mehreren Kindern: ab dem zweiten Kind unter 25 Jahren um je 0,25 Prozentpunkte, maximal um 1,0 Prozentpunkt bei fünf und mehr Kindern.</p>
 
 <h3>Der Zusatzbeitrag ist keine feste Größe</h3>
 <p>2,9 % ist der <em>amtliche Durchschnittswert</em> nach § 242a SGB V — nicht das, was Ihre Kasse verlangt. Die tatsächlichen Sätze streuen 2026 deutlich. Bei 4.000 € Brutto bedeutet ein halber Prozentpunkt Unterschied rund 10 € netto im Monat, also 120 € im Jahr. Ein Kassenvergleich ist damit einer der wenigen Hebel, die ohne Verhandlung wirken — der <a href="/brutto-netto-rechner-krankenkasse">Rechner mit Krankenkassenwahl</a> zeigt die Unterschiede direkt.</p>

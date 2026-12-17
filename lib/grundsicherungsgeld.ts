@@ -12,8 +12,11 @@
  *    12.500 / 20.000 € (bis zur Vollendung des 30. Lebensjahres / ab dem 31. / 41. / 51. Lebensjahr, d. h. ab dem 30. / 40. / 50. Geburtstag).
  *  - § 22 Abs. 1 Sätze 2–4: Karenzzeit Unterkunft ein Jahr, tatsächliche
  *    Kosten, aber nicht über dem 1,5-Fachen der Angemessenheitsgrenze.
- * Regelsatz 2027: Stand 25.10.2026 nicht festgelegt (Haushaltsbegleitgesetz
- * 2027 ändert die Fortschreibung; Prognosen u. a. IW Köln: erneut 563 €).
+ * Regelsatz 2027 (geprüft 17.12.2026 in BR-Drs. 688/26, Haushaltsbegleitgesetz
+ * 2027, vom Bundestag am 27.11.2026 beschlossen): § 134 SGB XII neu — die am
+ * 31.12.2026 geltenden Beträge gelten weiter bis 30.06.2028, nächste
+ * Fortschreibung zum 1.7.2028. Bundesrat: 18.12.2026 (Einspruchsgesetz).
+ * Danach nur REGELSATZ_2027_STATUS anpassen.
  */
 
 export const GRUNDSICHERUNGSGELD = {
@@ -28,6 +31,10 @@ export const GRUNDSICHERUNGSGELD = {
     { label: "ab 50 Jahren", betrag: 20000 },
   ],
 } as const;
+
+/** Verfahrensstand der Regelsätze 2027 — eine Stelle für alle Seiten. */
+export const REGELSATZ_2027_STATUS =
+  "Der Bundestag hat das Haushaltsbegleitgesetz 2027 am 27. November 2026 beschlossen, der Bundesrat berät am 18. Dezember darüber";
 
 const eur = (n: number) => n.toLocaleString("de-DE") + " €";
 const R = GRUNDSICHERUNGSGELD.regelsatz;
@@ -44,7 +51,17 @@ export const GRUNDSICHERUNGSGELD_FAQS = [
   },
   {
     q: "Steigt der Regelsatz 2027?",
-    a: `Das ist noch nicht festgelegt (Stand 25. Oktober 2026). Der Entwurf des Haushaltsbegleitgesetzes 2027 ändert, wie die Regelsätze fortgeschrieben werden; mehrere Prognosen, darunter vom Institut der deutschen Wirtschaft, erwarten erneut ${eur(R.single)}, also die dritte Nullrunde in Folge. Sobald der Wert amtlich ist, rechnen wir ihn hier ein.`,
+    a: `Nein. Für Alleinstehende bleibt es bei ${eur(R.single)} im Monat, für Partner bei je ${eur(R.partner)}. Die Beträge von 2026 sollen bis zum 30. Juni 2028 weitergelten, die nächste Anpassung ist zum 1. Juli 2028 vorgesehen (§ 134 SGB XII neu). ${REGELSATZ_2027_STATUS}.`,
+  },
+  // Google Trends DE (7 Tage bis 17.12.2026): „wann kommt bürgergeld“, „bürgergeld
+  // auszahlung dezember 2026“ +50–110 %, „wie hoch ist das bürgergeld für eine person“ +130 %.
+  {
+    q: "Wann wird das Geld für Januar 2027 ausgezahlt?",
+    a: "Ende Dezember 2026. Das Jobcenter zahlt monatlich im Voraus (§ 42 SGB II), das Geld für Januar ist deshalb in der Regel am letzten Werktag des Dezembers auf dem Konto. Für dieses Jahr werden der 30. oder der 31. Dezember genannt; wann genau es gutgeschrieben wird, hängt auch von Ihrer Bank ab. Ist bis zum ersten Bankarbeitstag im Januar nichts da, fragen Sie beim Jobcenter nach.",
+  },
+  {
+    q: "Wie hoch ist das Bürgergeld für eine Person?",
+    a: `${eur(R.single)} im Monat plus die angemessene Warmmiete. Bei 500 € Warmmiete sind das ${eur(R.single + 500)} im Monat, wenn kein Einkommen angerechnet wird. Strom müssen Sie aus dem Regelsatz zahlen. Die Krankenversicherung übernimmt das Jobcenter zusätzlich.`,
   },
   {
     q: "Wird mein Einkommen angerechnet?",

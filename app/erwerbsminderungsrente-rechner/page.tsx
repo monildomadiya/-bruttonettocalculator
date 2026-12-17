@@ -57,6 +57,10 @@ export default function Page() {
       a: `Bei voller EM-Rente ${formatEUR(h26.voll)} im Jahr 2026 und ${formatEUR(h27.voll)} 2027 (3/8 der 14-fachen Bezugsgröße). Bei teilweiser EM-Rente mindestens ${formatEUR(h26.teilMindestens)} (2026) bzw. ${formatEUR(h27.teilMindestens)} (2027), oft mehr, weil die Grenze individuell aus dem früheren Verdienst berechnet wird. Mehr Verdienst wird zu 40 % auf die Rente angerechnet.`,
     },
     {
+      q: "Wie viele Stunden darf man bei voller Erwerbsminderungsrente arbeiten?",
+      a: "Weniger als drei Stunden täglich, bei teilweiser EM-Rente weniger als sechs (§ 43 SGB VI). Wer regelmäßig länger arbeitet, riskiert den Rentenanspruch, auch wenn der Verdienst unter der Hinzuverdienstgrenze bleibt. Eine Ausnahme ist die Arbeitserprobung: Für in der Regel sechs Monate dürfen Sie testweise mehr arbeiten, ohne den Anspruch zu verlieren (§ 43 Abs. 7 SGB VI). Melden Sie die Arbeit vorher der Rentenversicherung.",
+    },
+    {
       q: "Wie viel EM-Rente bleibt netto?",
       a: "Abgezogen werden Kranken- und Pflegeversicherung (rund 11–12 %) und, wenn die Rente über dem Grundfreibetrag liegt, Einkommensteuer. Bei Rentenbeginn 2026 sind 84 % der Rente steuerpflichtig — wie bei einer Altersrente.",
     },

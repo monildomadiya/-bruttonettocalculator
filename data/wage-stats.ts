@@ -199,7 +199,7 @@ const INDEXABLE_STEUERKLASSE_1 = [
   1000, 1200, 1300, 1500, 1600, 1800, 1900, 2100, 2300, 2400, 2500, 2600, 2700,
   2800, 2900, 3000, 3200, 3300, 3400, 3500, 3600, 3700, 3750, 3800, 3900, 4000,
   4100, 4200, 4300, 4500, 4600, 4700, 4800, 5000, 5100, 5200, 5600, 5700, 5800,
-  6900, 7500, 7900, 8000, 8600, 9000, 9800,
+  6000, 6900, 7500, 7900, 8000, 8600, 9000, 9800,
 ];
 const INDEXABLE_JAHRESGEHALT = [
   25000, 29000, 31000, 32000, 33000, 34000, 35000, 36000, 37000, 38000, 39000,
@@ -256,12 +256,16 @@ export function getNettoInBruttoAmounts(): number[] {
  * listed in the sitemap by default (index-bloat guard). A III/IV variant is
  * added here only with direct search evidence — Google Trends DE, Thema
  * „steuerklasse“, 30 Tage bis 6.10.2026: "3400 brutto in netto steuerklasse 3"
- * Breakout, "4000 brutto in netto steuerklasse 4" +70 %, "… steuerklasse 3" +40 %.
+ * Breakout, "4000 brutto in netto steuerklasse 4" +70 %, "… steuerklasse 3" +40 %;
+ * 7 Tage bis 17.12.2026: "3000 … steuerklasse 3" +50 %, "3300 … steuerklasse 4" +50 %,
+ * "6000 … steuerklasse 1" +80 % (INDEXABLE_STEUERKLASSE_1).
  */
 export function getSteuerklasseVariantPages(): { amount: number; steuerklasse: 3 | 4 }[] {
   return [
+    { amount: 3000, steuerklasse: 3 },
     { amount: 3400, steuerklasse: 3 },
     { amount: 4000, steuerklasse: 3 },
+    { amount: 3300, steuerklasse: 4 },
     { amount: 4000, steuerklasse: 4 },
   ];
 }

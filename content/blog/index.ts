@@ -61,6 +61,9 @@ import { post as mindestlohn2027 } from "./mindestlohn-2027";
 import { post as aktivrente } from "./aktivrente";
 import { post as steuerklasseNachHeirat } from "./steuerklasse-nach-heirat";
 
+// Google Trends DE (12/2026): „wer gilt als kinderlos in der pflegeversicherung“
+import { post as pflegeversicherungKinderlos } from "./pflegeversicherung-kinderlos";
+
 export const BLOG_POSTS: BlogPost[] = [
   kinderfreibetrag2026,
   kinderfreibetragZaehler,
@@ -96,4 +99,5 @@ export const BLOG_POSTS: BlogPost[] = [
   mindestlohn2027,
   aktivrente,
   steuerklasseNachHeirat,
+  pflegeversicherungKinderlos,
 ];

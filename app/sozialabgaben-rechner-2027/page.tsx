@@ -165,6 +165,11 @@ const FAQS = [
       formatEUR(BEISPIEL_3000.monat * 0.003) +
       " mehr im Monat. Den Zuschlag zahlt der Arbeitnehmer allein. Der Bundesrat befasst sich noch mit dem Gesetz.",
   },
+  // Google Trends DE (7 Tage bis 17.12.2026), Thema „pflegeversicherung“: Breakout.
+  {
+    q: "Wer gilt als kinderlos in der Pflegeversicherung?",
+    a: "Wer das 23. Lebensjahr vollendet hat und nie ein leibliches, Adoptiv-, Stief- oder Pflegekind hatte. Das Alter des Kindes spielt keine Rolle: Auch wer erwachsene Kinder hat oder wessen Kind verstorben ist, zahlt den Zuschlag nicht. Ohne Kinder befreit sind vor 1940 Geborene, Wehr- und Zivildienstleistende und Bezieher von Grundsicherungsgeld (§ 55 Abs. 3 SGB XI).",
+  },
   // Google Trends DE (30 Tage bis 6.10.2026), Thema „sozialabgaben“: „sozialabgaben
   // gutverdiener“, „höhere sozialabgaben 2027“ und „warum zahlen beamte keine
   // sozialabgaben“ jeweils Breakout.
@@ -381,7 +386,10 @@ export default function SozialabgabenRechner2027Page() {
                   <td className="px-4 py-3 text-black/60">BMG-Festlegung vom 30.10.2026</td>
                 </tr>
                 <tr className="border-b border-black/[0.05]">
-                  <td className="px-4 py-3">Pflegeversicherung: Zuschlag für Kinderlose</td>
+                  <td className="px-4 py-3">
+                    Pflegeversicherung: Zuschlag für{" "}
+                    <Link href="/blog/pflegeversicherung-kinderlos" className="text-[#E60A1C] font-semibold hover:underline">Kinderlose</Link>
+                  </td>
                   <td className="px-4 py-3 text-right">0,6 Pp.</td>
                   <td className="px-4 py-3 text-right font-bold">0,9 Pp.</td>
                   <td className="px-4 py-3 text-black/60">Bundestag 11.12.2026, Bundesrat steht aus</td>
