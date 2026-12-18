@@ -151,7 +151,8 @@ export default function BuergergeldRechner() {
             {r.anspruch <= 0 && (einkommen > 0) && (
               <p className="text-xs text-amber-600 mt-4 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2.5">
                 Ihr Einkommen deckt den Gesamtbedarf — voraussichtlich besteht kein Bürgergeld-Anspruch. Prüfen Sie
-                ggf. Wohngeld oder den Kinderzuschlag als Alternative.
+                ggf. Wohngeld oder den{" "}
+                <Link href="/kinderzuschlag-rechner" className="font-semibold underline">Kinderzuschlag</Link> als Alternative.
               </p>
             )}
             <div className="flex items-center gap-2 mt-4 text-xs text-black/50 bg-[#F4F5F7] border border-black/[0.08] rounded-xl px-3 py-2.5">

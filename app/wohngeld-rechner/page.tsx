@@ -253,7 +253,8 @@ export default function Page() {
             <Link href="/buergergeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Bürgergeld-Rechner</Link> und — im
             Alter — der{" "}
             <Link href="/grundsicherung-rechner" className="text-[#E60A1C] font-semibold hover:underline">Grundsicherung-Rechner</Link>.
-            Familien mit Wohngeld haben oft zusätzlich Anspruch auf Kinderzuschlag; das Kindergeld 2027 rechnet der{" "}
+            Familien mit Wohngeld haben oft zusätzlich Anspruch auf{" "}
+            <Link href="/kinderzuschlag-rechner" className="text-[#E60A1C] font-semibold hover:underline">Kinderzuschlag</Link>; das Kindergeld 2027 rechnet der{" "}
             <Link href="/kindergeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Kindergeld-Rechner</Link>, die Rente
             nach Abzügen der{" "}
             <Link href="/rente-brutto-netto-rechner" className="text-[#E60A1C] font-semibold hover:underline">Rente-Brutto-Netto-Rechner</Link>.

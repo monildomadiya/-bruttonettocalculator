@@ -145,7 +145,8 @@ export default function Page() {
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
           Wann das Kindergeld kommt, bestimmt die letzte Ziffer Ihrer Kindergeldnummer (z. B. 123FK45678<strong>9</strong> →
-          Endziffer 9). Die Termine gelten auch für den Kinderzuschlag. Fällt der Eingang auf ein Wochenende oder einen
+          Endziffer 9). Die Termine gelten auch für den{" "}
+          <Link href="/kinderzuschlag-rechner" className="text-[#E60A1C] font-semibold hover:underline">Kinderzuschlag</Link>. Fällt der Eingang auf ein Wochenende oder einen
           Feiertag, kann er sich verschieben. Im Januar 2027 beginnt die Auszahlung erst am {KG_AUSZAHLUNG_2027[0].tage[0]}. Januar.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto mb-8">

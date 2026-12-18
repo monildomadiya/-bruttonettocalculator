@@ -13,6 +13,7 @@
     "test:oesterreich": "node --experimental-strip-types --no-warnings scripts/oesterreich.test.mts",
     "test:midijob": "node --experimental-strip-types --no-warnings scripts/midijob.test.mts",
     "test:rente": "node --experimental-strip-types --no-warnings scripts/rente.test.mts",
+    "test:kiz": "node --experimental-strip-types --no-warnings scripts/kinderzuschlag.test.mts",
     "test:steuerklassen": "node --experimental-strip-types --no-warnings scripts/steuerklassen.test.mts",
     "test:sv2027": "node --experimental-strip-types --no-warnings scripts/sv2027.test.mts",
     "test:azubi": "node --experimental-strip-types --no-warnings scripts/azubi.test.mts",

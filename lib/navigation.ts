@@ -74,6 +74,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/schonvermoegen-rechner", label: "Schonvermögen-Rechner", icon: PiggyBank, description: "Bürgergeld Vermögensfreibetrag" },
       { href: "/elterngeld-rechner", label: "Elterngeld-Rechner", icon: Baby, description: "Basiselterngeld & Plus" },
       { href: "/kindergeld-rechner", label: "Kindergeld-Rechner", icon: Baby, description: "267 € ab 2027 · Freibetrag-Check" },
+      { href: "/kinderzuschlag-rechner", label: "Kinderzuschlag-Rechner", icon: Baby, description: "Bis 297 € je Kind zusätzlich" },
       { href: "/mutterschutz-rechner", label: "Mutterschutz-Rechner", icon: Baby, description: "Fristen & Mutterschaftsgeld" },
       { href: "/unterhaltsrechner", label: "Unterhaltsrechner", icon: Users, description: "Düsseldorfer Tabelle, neue Beträge 2027" },
       { href: "/arbeitslosengeld-rechner", label: "Arbeitslosengeld-Rechner", icon: Umbrella, description: "ALG I Orientierung" },
