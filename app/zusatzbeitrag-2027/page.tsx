@@ -134,12 +134,12 @@ const faqs = [
     q: "Welche Krankenkassen erhöhen den Zusatzbeitrag 2027?",
     a:
       BEKANNT_2027.length > 0
-        ? `Stand ${ZUSATZBEITRAG_2027_STAND}: ${ERHOEHER_2027.length === 0 ? "keine" : ERHOEHER_2027.map((k) => `${k.name} (${satzText(k)}, 2026: ${k.zusatzbeitrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %)`).join(", ")}. Für ${BEKANNT_2027.length} von ${KRANKENKASSEN_2026.length} Kassen unserer Auswahl haben wir eine Angabe für 2027. ${SENKER_2027.length} senken ihren Satz: ${namen(SENKER_2027)}. Unverändert bleiben soll er bei: ${namen(UNVERAENDERT_2027)}. Verbindlich ist, was in der Tabelle als „steht fest“ markiert ist; „geplant“ heißt, dass noch kein Beschluss der Kasse veröffentlicht ist. Die letzten Sitzungen sind vom 17. bis 19. Dezember 2026.`
+        ? `Stand ${ZUSATZBEITRAG_2027_STAND}: ${ERHOEHER_2027.length === 0 ? "keine" : ERHOEHER_2027.map((k) => `${k.name} (${satzText(k)}, 2026: ${k.zusatzbeitrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %)`).join(", ")}. Für ${BEKANNT_2027.length} von ${KRANKENKASSEN_2026.length} Kassen unserer Auswahl haben wir eine Angabe für 2027. ${SENKER_2027.length} senken ihren Satz: ${namen(SENKER_2027)}. Unverändert bleiben soll er bei: ${namen(UNVERAENDERT_2027)}. Verbindlich ist, was in der Tabelle als „steht fest“ markiert ist; „geplant“ heißt, dass noch kein Beschluss der Kasse veröffentlicht ist. Die letzten Sitzungen sind am 18. und 19. Dezember 2026.`
         : `Stand ${SEITEN_STAND} hat noch keine Kasse unserer Auswahl ihren Satz für 2027 beschlossen. Die Verwaltungsräte tagen meist im Dezember. Der Schätzerkreis hält rechnerisch einen Durchschnitt von ${pct(ZUSATZBEITRAG_2027_SCHAETZERKREIS.wert)} für ausreichend, jede Kasse kann aber darüber oder darunter liegen. Prognosen einzelner Kassen tragen wir nicht ein, nur beschlossene Sätze.`,
   },
   {
     q: "Wann veröffentlichen die Krankenkassen ihren Zusatzbeitrag 2027?",
-    a: "Im Dezember, meist zwischen dem 15. und 19. Am 17. Dezember 2026 entscheiden unter anderem AOK Baden-Württemberg, BKK firmus, DAK und HEK, am 18. Dezember TK und BARMER, am 19. Dezember die KKH. Wir tragen jeden Satz in die Tabelle ein, sobald die Kasse ihn veröffentlicht hat. Schätzungen zeigen wir nicht.",
+    a: "Im Dezember, meist zwischen dem 15. und 19. Bis zum 17. Dezember 2026 haben unter anderem hkk, DAK, AOK Baden-Württemberg und AOK Hessen beschlossen; am 18. Dezember entscheiden TK, BARMER und AOK PLUS, am 19. Dezember die KKH. Wir tragen jeden Satz in die Tabelle ein, sobald die Kasse ihn veröffentlicht hat. Schätzungen zeigen wir nicht.",
   },
   {
     q: "Was kostet mich der Zusatzbeitrag?",

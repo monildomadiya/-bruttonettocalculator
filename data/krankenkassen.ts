@@ -28,18 +28,20 @@
  * quartalsweise gegen die Kassensatzungen prüfen und ZUSATZBEITRAG_STAND
  * mitziehen — die Seite weist den Datenstand sichtbar aus.
  *
- * SÄTZE 2027 (Stand 16.12.2026): Die Verwaltungsräte tagen zwischen dem 4. und
+ * SÄTZE 2027 (Stand 18.12.2026): Die Verwaltungsräte tagen zwischen dem 4. und
  * dem 19. Dezember 2026. Fest steht bisher nur, was in `zusatzbeitrag2027`
- * steht (KNAPPSCHAFT am 25.11., Audi BKK am 4.12., SBK und Mobil Krankenkasse
- * am 8.12., AOK Rheinland-Pfalz/Saarland am 14.12., AOK Bayern, AOK NordWest und
- * BIG direkt gesund am 15.12., AOK Niedersachsen am 16.12. — jeweils aus der
+ * steht (KNAPPSCHAFT am 25.11., Audi BKK am 4.12., SBK, Mobil Krankenkasse und
+ * pronova BKK am 8.12., AOK Rheinland-Pfalz/Saarland am 14.12., AOK Bayern, AOK
+ * NordWest und BIG direkt gesund am 15.12., AOK Niedersachsen und hkk am 16.12.,
+ * DAK, AOK Baden-Württemberg und AOK Hessen am 17.12. — jeweils aus der
  * Mitteilung der Kasse selbst); alles andere sind
  * veröffentlichte Vorschläge von Vorstand oder Ausschuss und steht deshalb in
  * `zusatzbeitrag2027Plan` mit Gremium, Datum und Beschlusstermin.
- * Offene Termine, nach denen hier nachzutragen ist: hkk 16.12. (am 16.12. abends
- * noch ohne Meldung), AOK Baden-Württemberg, BKK firmus, DAK, AOK Hessen und HEK
- * 17.12., TK, Barmer und AOK PLUS 18.12., KKH 19.12.; IKK Südwest (15.12., Ergebnis
- * nicht veröffentlicht), AOK Nordost, Salus BKK, pronova BKK und BKK24 ohne festen
+ * Offene Termine, nach denen hier nachzutragen ist: TK, Barmer und AOK PLUS
+ * 18.12., KKH 19.12.; BKK firmus und HEK (17.12., am 18.12. morgens noch ohne
+ * Beschlussmeldung — BKK firmus nennt auf ihrer Beitragsseite bereits 2,48 %),
+ * IKK Südwest (Verwaltungsrat 15.12., Mitteilung nennt „stabil“, aber keine
+ * Zahl), AOK Nordost, AOK Sachsen-Anhalt, Salus BKK und BKK24 ohne festen
  * Termin. Sobald eine Kasse beschließt:
  * Wert nach `zusatzbeitrag2027` verschieben, `zusatzbeitrag2027Plan` löschen
  * und ZUSATZBEITRAG_2027_STAND anheben.
@@ -56,8 +58,8 @@ export const ZUSATZBEITRAG_STAND_ISO = "2026-12-14";
  * 2026, weil im Dezember fast täglich eine Kasse beschließt — diese Zeile
  * steht sichtbar auf /zusatzbeitrag-2027 und auf jeder Kassenseite.
  */
-export const ZUSATZBEITRAG_2027_STAND = "16. Dezember 2026";
-export const ZUSATZBEITRAG_2027_STAND_ISO = "2026-12-16";
+export const ZUSATZBEITRAG_2027_STAND = "18. Dezember 2026";
+export const ZUSATZBEITRAG_2027_STAND_ISO = "2026-12-18";
 
 /** Amtlicher durchschnittlicher Zusatzbeitrag 2026 (§ 242a SGB V). */
 export const DURCHSCHNITT_ZUSATZBEITRAG_2026 = 2.9;
@@ -190,12 +192,12 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
   {
     slug: "bkk-firmus", name: "BKK firmus", zusatzbeitrag: 2.18, art: "BKK", bundesweit: true,
     zusatzbeitrag2027Plan: {
-      satz: 2.18, richtung: "unveraendert",
-      gremium: "Die Kasse selbst (Zusage: höchstens 2,18 %)",
-      bekanntgabe: "2. November 2026", bekanntgabeIso: "2026-11-02",
-      beschlussAm: "17. Dezember 2026", beschlussAmIso: "2026-12-17",
-      quelle: "https://www.bkk-firmus.de/unternehmen/aktuell/news-detail/bkk-firmus-weiter-auf-erfolgskurs-zusatzbeitrag-soll-2027-mindestens-konstant-bleiben",
-      quelleName: "BKK firmus — Zusatzbeitrag soll 2027 mindestens konstant bleiben",
+      // Die Beitragsseite der Kasse nennt seit dem 17.12.2026 2,48 % (Beispielrechnung mit BBG 2027),
+      // eine Beschlussmeldung des Verwaltungsrats fehlt — deshalb Plan, nicht „steht fest“.
+      satz: 2.48, richtung: "steigt", gremium: "Die Kasse selbst (Beitragsseite, ohne Beschlussmeldung)",
+      bekanntgabe: "18. Dezember 2026", bekanntgabeIso: "2026-12-18",
+      quelle: "https://www.bkk-firmus.de/leistungen/beitragssaetze/zusatzbeitrag",
+      quelleName: "BKK firmus — Zusatzbeitrag (Beitragsseite der Kasse: 2,48 %)",
     },
   },
   {
@@ -207,13 +209,10 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
   },
   {
     slug: "hkk", name: "hkk Krankenkasse", zusatzbeitrag: 2.59, art: "Ersatzkasse", bundesweit: true,
-    zusatzbeitrag2027Plan: {
-      satz: 2.59, richtung: "unveraendert", gremium: "Der Vorstand",
-      bekanntgabe: "23. November 2026", bekanntgabeIso: "2026-11-23",
-      beschlussAm: "16. Dezember 2026", beschlussAmIso: "2026-12-16",
-      quelle: "https://www.hkk.de/presse/pressemitteilungen/2026-11-23-zusatzbeitrag-2027",
-      quelleName: "hkk — Zusatzbeitrag 2027 (Pressemitteilung, 23.11.2026)",
-    },
+    // Verwaltungsrat am 16.12.2026, PM der Kasse vom 17.12.2026: unverändert 2,59 %.
+    zusatzbeitrag2027: 2.59,
+    zusatzbeitrag2027Bekanntgabe: "2026-12-17",
+    zusatzbeitrag2027Quelle: "https://www.hkk.de/presse/pressemitteilungen/2026-12-17-preisfuehrerschaft-2027",
   },
   {
     slug: "audi-bkk", name: "Audi BKK", zusatzbeitrag: 2.6, art: "BKK", bundesweit: true,
@@ -259,7 +258,13 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
       quelleName: "gesetzlichekrankenkassen.de — HEK: gleichbleibender Zusatzbeitrag beabsichtigt, nicht beschlossen",
     },
   },
-  { slug: "aok-hessen", name: "AOK Hessen", zusatzbeitrag: 2.98, art: "AOK", bundesweit: false, region: "Hessen" },
+  {
+    slug: "aok-hessen", name: "AOK Hessen", zusatzbeitrag: 2.98, art: "AOK", bundesweit: false, region: "Hessen",
+    // Verwaltungsrat am 17.12.2026 (Haushaltsplan 2027): Anhebung von 2,98 auf 3,18 % zum Jahreswechsel.
+    zusatzbeitrag2027: 3.18,
+    zusatzbeitrag2027Bekanntgabe: "2026-12-17",
+    zusatzbeitrag2027Quelle: "https://www.aok.de/pp/hessen/nachricht/haushaltsplaene-verabschiedet/",
+  },
   {
     slug: "aok-niedersachsen", name: "AOK Niedersachsen", zusatzbeitrag: 2.98, art: "AOK", bundesweit: false, region: "Niedersachsen",
     // PM der Kasse vom 16.12.2026: Senkung auf 2,79 % ab 1.1.2027.
@@ -269,14 +274,10 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
   },
   {
     slug: "aok-baden-wuerttemberg", name: "AOK Baden-Württemberg", zusatzbeitrag: 2.99, art: "AOK", bundesweit: false, region: "Baden-Württemberg",
-    zusatzbeitrag2027Plan: {
-      // Auskunft der Kasse an echo24: Satz soll stabil bleiben — also der Satz 2026.
-      satz: 2.99, richtung: "unveraendert", gremium: "Die Kasse selbst",
-      bekanntgabe: "5. Dezember 2026", bekanntgabeIso: "2026-12-05",
-      beschlussAm: "17. Dezember 2026", beschlussAmIso: "2026-12-17",
-      quelle: "https://www.echo24.de/verbraucher/krankenkassen-dezember-2026-baden-wuerttemberg-zusatzbeitrag-2027-krankengeld-94624376.html",
-      quelleName: "echo24 — AOK Baden-Württemberg plant stabilen Beitragssatz (5.12.2026)",
-    },
+    // Verwaltungsrat am 17.12.2026, PM der Kasse: Zusatzbeitragssatz bleibt bei 2,99 %.
+    zusatzbeitrag2027: 2.99,
+    zusatzbeitrag2027Bekanntgabe: "2026-12-17",
+    zusatzbeitrag2027Quelle: "https://www.aok.de/pp/bw/pm/beitragssatz-2027/",
   },
   {
     slug: "aok-nordwest", name: "AOK NordWest", zusatzbeitrag: 2.99, art: "AOK", bundesweit: false, region: "Westfalen-Lippe, Schleswig-Holstein",
@@ -289,13 +290,10 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
   { slug: "aok-plus", name: "AOK PLUS", zusatzbeitrag: 3.1, art: "AOK", bundesweit: false, region: "Sachsen, Thüringen" },
   {
     slug: "dak", name: "DAK-Gesundheit", zusatzbeitrag: 3.2, art: "Ersatzkasse", bundesweit: true,
-    zusatzbeitrag2027Plan: {
-      satz: 3.2, richtung: "unveraendert", gremium: "Der Vorstand",
-      bekanntgabe: "26. November 2026", bekanntgabeIso: "2026-11-26",
-      beschlussAm: "17. Dezember 2026", beschlussAmIso: "2026-12-17",
-      quelle: "https://www.dak.de/presse/bundesthemen/politik-unternehmensnachrichten/dak-gesundheit-will-beitragssatz-2027-stabil-halten_236420",
-      quelleName: "DAK-Gesundheit — will Beitragssatz 2027 stabil halten (26.11.2026)",
-    },
+    // Verwaltungsrat am 17.12.2026, PM der Kasse: Zusatzbeitrag bleibt stabil bei 3,2 %.
+    zusatzbeitrag2027: 3.2,
+    zusatzbeitrag2027Bekanntgabe: "2026-12-17",
+    zusatzbeitrag2027Quelle: "https://www.dak.de/presse/bundesthemen/politik-unternehmensnachrichten/dak-gesundheit-haelt-beitragssatz-2027-stabil_241038",
   },
   {
     slug: "barmer", name: "BARMER", zusatzbeitrag: 3.29, art: "Ersatzkasse", bundesweit: true,
@@ -327,12 +325,11 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
   },
   {
     slug: "pronova-bkk", name: "pronova BKK", zusatzbeitrag: 3.7, art: "BKK", bundesweit: true,
-    zusatzbeitrag2027Plan: {
-      satz: 3.6, richtung: "sinkt", gremium: "Die Kasse", ueberPortal: "gesetzlichekrankenkassen.de",
-      bekanntgabe: "16. Dezember 2026", bekanntgabeIso: "2026-12-16",
-      quelle: "https://www.gesetzlichekrankenkassen.de/kasse/219/Pronova+BKK",
-      quelleName: "gesetzlichekrankenkassen.de — pronova BKK: 3,60 % ab 1.1.2027",
-    },
+    // Vorschlag des Vorstands am 2.12.2026, laut Update der Kasse vom 8.12.2026 vom Verwaltungsrat
+    // angenommen: Senkung von 3,7 auf 3,6 % zum 1.1.2027.
+    zusatzbeitrag2027: 3.6,
+    zusatzbeitrag2027Bekanntgabe: "2026-12-08",
+    zusatzbeitrag2027Quelle: "https://www.pronovabkk.de/unternehmen/presse/pressemitteilungen/pressemitteilungen-2026/26-12-02-zusatzbeitragssenkung.html",
   },
   {
     slug: "kkh", name: "KKH Kaufmännische Krankenkasse", zusatzbeitrag: 3.78, art: "Ersatzkasse", bundesweit: true,
@@ -354,12 +351,13 @@ export const KRANKENKASSEN_2026: Krankenkasse[] = [
   },
   {
     slug: "ikk-suedwest", name: "IKK Südwest", zusatzbeitrag: 3.87, art: "IKK", bundesweit: false, region: "Hessen, Rheinland-Pfalz, Saarland",
-    // Zwei Portale führen den Satz als unverändert; die Pressestelle der Kasse meldet dazu (Stand 16.12.) nichts.
+    // PM der Kasse vom 17.12.2026: Verwaltungsrat am 15.12.2026, Zusatzbeitrag „stabil“ — ohne Zahl,
+    // deshalb weiter Plan (stabil = Satz 2026, 3,87 %) und nicht „steht fest“.
     zusatzbeitrag2027Plan: {
-      satz: 3.87, richtung: "unveraendert", gremium: "Die Kasse", ueberPortal: "gesetzlichekrankenkassen.de",
-      bekanntgabe: "16. Dezember 2026", bekanntgabeIso: "2026-12-16",
-      quelle: "https://www.gesetzlichekrankenkassen.de/kasse/252/IKK+S%C3%BCdwest",
-      quelleName: "gesetzlichekrankenkassen.de — IKK Südwest: gleichbleibender Zusatzbeitrag über den Jahreswechsel hinaus",
+      satz: 3.87, richtung: "unveraendert", gremium: "Die Kasse selbst (Mitteilung ohne Zahl)",
+      bekanntgabe: "17. Dezember 2026", bekanntgabeIso: "2026-12-17",
+      quelle: "https://www.ikk-suedwest.de/2026/12/ikk-suedwest-baut-zusatzleistungen-2027-aus/",
+      quelleName: "IKK Südwest — baut Zusatzleistungen 2027 aus, Zusatzbeitrag bleibt stabil (17.12.2026)",
     },
   },
   {
