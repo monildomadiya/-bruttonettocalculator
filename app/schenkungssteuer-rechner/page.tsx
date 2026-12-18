@@ -217,7 +217,8 @@ export default function Page() {
               <li><strong>Heiraten:</strong> Für Lebensgefährten der größte Hebel, von 20.000 € auf 500.000 € Freibetrag.</li>
             </ul>
             <p>
-              Verwandte Rechner: <Link href="/einkommensteuer-rechner" className="text-[#E60A1C] font-semibold hover:underline">Einkommensteuer</Link>,{" "}
+              Verwandte Rechner: <Link href="/erbschaftssteuer-rechner" className="text-[#E60A1C] font-semibold hover:underline">Erbschaftsteuer</Link>,{" "}
+              <Link href="/einkommensteuer-rechner" className="text-[#E60A1C] font-semibold hover:underline">Einkommensteuer</Link>,{" "}
               <Link href="/grenzsteuersatz-rechner" className="text-[#E60A1C] font-semibold hover:underline">Grenzsteuersatz</Link> und{" "}
               <Link href="/schonvermoegen-rechner" className="text-[#E60A1C] font-semibold hover:underline">Schonvermögen</Link> (Schenkungen können bei Sozialleistungen zurückgefordert werden).
             </p>

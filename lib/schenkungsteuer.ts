@@ -135,3 +135,99 @@ export function schenkungsteuer(e: SchenkungEingabe): SchenkungErgebnis {
     freiRest: Math.max(0, v.freibetrag - vor - wert),
   };
 }
+
+// ─── Erbschaftsteuer ────────────────────────────────────────────────────────
+
+/** Erbfallkostenpauschale § 10 Abs. 5 Nr. 3 ErbStG (seit 6.12.2024; einmal je Erbfall). */
+export const ERBFALLKOSTEN_PAUSCHALE = 15_000;
+/** Besonderer Versorgungsfreibetrag Ehegatte / Lebenspartner, § 17 Abs. 1 ErbStG. */
+export const VERSORGUNG_EHEGATTE = 256_000;
+/** § 17 Abs. 2 ErbStG: Kinder nach Alter (bis einschließlich … Jahre). */
+export const VERSORGUNG_KIND: { bisAlter: number; betrag: number }[] = [
+  { bisAlter: 5, betrag: 52_000 },
+  { bisAlter: 10, betrag: 41_000 },
+  { bisAlter: 15, betrag: 30_700 },
+  { bisAlter: 20, betrag: 20_500 },
+  { bisAlter: 26, betrag: 10_300 }, // bis zur Vollendung des 27. Lebensjahres
+];
+
+/** Steuerklasse und Freibetrag beim Erbe: Eltern/Großeltern Klasse I mit 100.000 € (§ 15, § 16 Abs. 1 Nr. 4). */
+export function erbVerhaeltnis(v: Verhaeltnis): { klasse: Steuerklasse; freibetrag: number } {
+  if (v === "eltern") return { klasse: 1, freibetrag: 100_000 };
+  return { klasse: VERHAELTNISSE[v].klasse, freibetrag: VERHAELTNISSE[v].freibetrag };
+}
+
+export function versorgungsfreibetrag(v: Verhaeltnis, kindAlter: number, versorgungKapitalwert = 0): number {
+  let basis = 0;
+  if (v === "ehegatte") basis = VERSORGUNG_EHEGATTE;
+  else if (v === "kind") basis = VERSORGUNG_KIND.find((s) => kindAlter <= s.bisAlter)?.betrag ?? 0;
+  return Math.max(0, basis - Math.max(0, versorgungKapitalwert));
+}
+
+export interface ErbschaftEingabe {
+  /** Wert des eigenen Erwerbs (Erbanteil oder Vermächtnis), vor Abzügen. */
+  wert: number;
+  verhaeltnis: Verhaeltnis;
+  /** Anteil am Nachlass (0–1) für die anteilige Erbfallkostenpauschale. */
+  anteil?: number;
+  /** Tatsächliche Nachlassverbindlichkeiten (Schulden des Erblassers) auf den eigenen Anteil. */
+  schulden?: number;
+  /** Alter des Kindes beim Erbfall (für den Versorgungsfreibetrag). */
+  kindAlter?: number;
+  /** Kapitalwert nicht erbschaftsteuerpflichtiger Versorgungsbezüge (z. B. Witwen-/Waisenrente). */
+  versorgungKapitalwert?: number;
+  /** Schenkungen des Erblassers an den Erben in den letzten 10 Jahren (§ 14). */
+  vorschenkungen?: number;
+}
+
+export interface ErbschaftErgebnis {
+  klasse: Steuerklasse;
+  freibetrag: number;
+  versorgungsfreibetrag: number;
+  pauschale: number;
+  bereicherung: number;
+  steuerpflichtigGesamt: number;
+  satz: number;
+  haerteausgleich: boolean;
+  steuerVorerwerb: number;
+  steuer: number;
+  netto: number;
+}
+
+/**
+ * Erbschaftsteuer für einen Erwerber. Abzüge: Nachlassverbindlichkeiten bzw.
+ * die (anteilige) Erbfallkostenpauschale, persönlicher Freibetrag und
+ * Versorgungsfreibetrag. Vorschenkungen binnen 10 Jahren nach § 14 wie bei der
+ * Schenkung (fiktive Steuer nach heutigem Recht abgezogen; der Versorgungs-
+ * freibetrag gilt nur für den Erwerb von Todes wegen).
+ */
+export function erbschaftsteuer(e: ErbschaftEingabe): ErbschaftErgebnis {
+  const { klasse, freibetrag } = erbVerhaeltnis(e.verhaeltnis);
+  const wert = Math.max(0, e.wert);
+  const anteil = Math.min(1, Math.max(0, e.anteil ?? 1));
+  const pauschale = Math.round(ERBFALLKOSTEN_PAUSCHALE * anteil);
+  const bereicherung = Math.max(0, wert - Math.max(0, e.schulden ?? 0) - pauschale);
+  const vor = Math.max(0, e.vorschenkungen ?? 0);
+  const vf = versorgungsfreibetrag(e.verhaeltnis, e.kindAlter ?? 30, e.versorgungKapitalwert ?? 0);
+
+  const gesamtPflichtig = abrunden100(bereicherung + vor - freibetrag - vf);
+  const vorPflichtig = abrunden100(vor - freibetrag);
+  const tGesamt = tarifsteuer(gesamtPflichtig, klasse);
+  const tVor = tarifsteuer(vorPflichtig, klasse);
+  let steuer = Math.max(0, tGesamt.steuer - tVor.steuer);
+  if (steuer <= 50) steuer = 0;
+
+  return {
+    klasse,
+    freibetrag,
+    versorgungsfreibetrag: vf,
+    pauschale,
+    bereicherung,
+    steuerpflichtigGesamt: gesamtPflichtig,
+    satz: tGesamt.satz,
+    haerteausgleich: tGesamt.haerteausgleich,
+    steuerVorerwerb: tVor.steuer,
+    steuer,
+    netto: wert - steuer,
+  };
+}

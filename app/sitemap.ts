@@ -84,6 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/lohnsteuerrechner",
     "/einkommensteuer-rechner",
     "/schenkungssteuer-rechner",
+    "/erbschaftssteuer-rechner",
     "/einkommensteuer-rechner-2027",
     "/steuerrueckerstattung-rechner",
     "/brutto-netto-rechner-2026",
