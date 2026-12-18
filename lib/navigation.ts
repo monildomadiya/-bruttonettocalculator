@@ -139,6 +139,7 @@ export const regionalGroups: NavGroup[] = [
     label: "Österreich",
     items: [
       { href: "/brutto-netto-rechner-oesterreich", label: "Brutto-Netto-Rechner Österreich", icon: Calculator, description: "Netto 2026 mit 13. & 14. Gehalt" },
+      { href: "/netto-brutto-rechner-oesterreich", label: "Netto-Brutto-Rechner Österreich", icon: Calculator, description: "Wunsch-Netto in Brutto umrechnen" },
       { href: "/brutto-netto-rechner-oesterreich-2027", label: "Brutto-Netto-Rechner Österreich 2027", icon: Calendar, description: "Neue Steuerstufen ab Jänner 2027" },
       { href: "/pension-brutto-netto-rechner-oesterreich", label: "Pensionsrechner Österreich", icon: PiggyBank, description: "Nettopension 2026 & 2027" },
       { href: "/lohnsteuer-oesterreich", label: "Lohnsteuer Österreich", icon: Receipt, description: "Steuerstufen & Lohnsteuertabelle" },

@@ -611,3 +611,31 @@ export function berechnePensionAT(e: EingabePensionAT): ErgebnisPensionAT {
 export function formatEURat(value: number): string {
   return new Intl.NumberFormat("de-AT", { style: "currency", currency: "EUR" }).format(value);
 }
+
+/**
+ * Netto → Brutto (Österreich): kleinstes laufendes Monatsbrutto, dessen
+ * laufendes Netto den Zielwert erreicht. Bisektion über berechneBruttoNettoAT,
+ * also exakt dieselben SV- und Lohnsteuerregeln wie der Brutto-Netto-Rechner.
+ * Über der Geringfügigkeitsgrenze springt das Netto nach unten (SV setzt ein);
+ * die Suche liefert dann das kleinste Brutto oberhalb des Sprungs.
+ */
+export function nettoZuBruttoAT(zielNetto: number, rest: Omit<EingabeAT, "bruttoMonat">): ErgebnisAT {
+  const ziel = Math.max(0, zielNetto);
+  const netto = (b: number) => berechneBruttoNettoAT({ ...rest, bruttoMonat: b }).laufend.netto;
+  // Geringfügig: keine Abzüge, Brutto = Netto.
+  const grenze = AT_WERTE[rest.jahr ?? 2026].sv.geringfuegigkeitsgrenze;
+  if (ziel <= grenze) return berechneBruttoNettoAT({ ...rest, bruttoMonat: ziel });
+  // Oberhalb der Grenze steigt das Netto monoton.
+  let lo: number = grenze;
+  let hi = Math.max(1000, ziel * 3);
+  while (netto(hi) < ziel && hi < 1e6) hi *= 2;
+  for (let i = 0; i < 60 && hi - lo > 0.005; i++) {
+    const mid = (lo + hi) / 2;
+    if (netto(mid) >= ziel) hi = mid;
+    else lo = mid;
+  }
+  // Auf Cent runden, dann so weit aufrunden, dass das (gerundete) Netto den Zielwert sicher erreicht.
+  let brutto = Math.ceil(hi * 100) / 100;
+  for (let i = 0; i < 20 && netto(brutto) < ziel - 0.001; i++) brutto = Math.round((brutto + 0.01) * 100) / 100;
+  return berechneBruttoNettoAT({ ...rest, bruttoMonat: brutto });
+}

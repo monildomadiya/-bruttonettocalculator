@@ -67,6 +67,8 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/einkommensteuer-rechner-2027": "2026-12-16",
   "/teilzeit-rechner-oesterreich": "2026-12-16",
   "/pension-brutto-netto-rechner-oesterreich": "2026-12-16",
+  "/netto-brutto-rechner-oesterreich": "2026-12-18",
+  "/en/tax-classes-germany": "2026-12-18",
   "/lehrer-gehalt-oesterreich": "2026-12-16",
   "/unterhaltsrechner": "2026-12-17",
   "/grundsicherung-rechner": "2026-12-17",

@@ -9,7 +9,7 @@
  *    LSt 112,07 €, netto 2.375,83 €; Weihnachtsgeld netto 2.338,63 €.
  *  - 4.000 € brutto: SV Jahr 10.039,20 €, Jahresnetto 38.971,02 €.
  */
-import { berechneBruttoNettoAT, berechnePensionAT, pabJahr, tarifsteuerAT, type EingabeAT } from "../lib/oesterreich.ts";
+import { berechneBruttoNettoAT, berechnePensionAT, nettoZuBruttoAT, pabJahr, tarifsteuerAT, type EingabeAT } from "../lib/oesterreich.ts";
 
 let failed = 0;
 const r = (v: number) => Math.round(v * 100) / 100;
@@ -93,6 +93,18 @@ approx("PAB 2026 voll bis 21.614", pabJahr(21614, false), 1020);
 approx("PAB 2026 null ab 31.494", pabJahr(31494, false), 0);
 approx("PAB 2027 voll 1.044", pabJahr(20000, false, 2027), 1044);
 approx("Pension 1.200 € steuerfrei", berechnePensionAT({ bruttoPension: 1200, erhoehterPab: false, avabKinder: 0 }).laufend.lohnsteuer, 0);
+
+// Netto → Brutto ist die Umkehrung: Rundreise 3.000 € brutto → netto → brutto.
+{
+  const basis = { bundesland: "wien" as const, gehaelter: 14 as const, kinderUnter18: 0, kinderAb18: 0, familienbonusVoll: true, avab: false, pendler: "keine" as const, pendlerKm: 0 };
+  const n = berechneBruttoNettoAT({ ...basis, bruttoMonat: 3000 }).laufend.netto;
+  approx("Netto→Brutto Rundreise 3.000 €", nettoZuBruttoAT(n, basis).laufend.brutto, 3000, 0.02);
+  {
+    const z = nettoZuBruttoAT(3000, basis).laufend.netto;
+    approx("Netto→Brutto erreicht 3.000 € netto", z >= 2999.995 ? 3000 : z, 3000, 0.001);
+  }
+  approx("Netto→Brutto geringfügig 500 €", nettoZuBruttoAT(500, basis).laufend.brutto, 500, 0.02);
+}
 
 console.log(failed ? `\n${failed} CHECK(S) FAILED` : "\nALL AUSTRIA CHECKS PASSED");
 process.exit(failed ? 1 : 0);

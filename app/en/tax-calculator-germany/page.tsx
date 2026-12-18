@@ -32,7 +32,8 @@ const CANONICAL = `${BASE}/en/tax-calculator-germany`;
 export const metadata: Metadata = {
   // GSC Okt. 2026: "tax calculator germany" / "german tax calculator" bring the
   // impressions (7.000 in 28 days, 0,3 % CTR); the old title led with "Brutto Netto".
-  title: "Germany Tax Calculator 2026 – Brutto Netto (Gross to Net)",
+  // Semrush DE 18.12.2026: "salary calculator germany" 4.400/Monat — jetzt im Titel.
+  title: "Germany Salary & Tax Calculator 2026 – Gross to Net (Brutto Netto)",
   description:
     "Free brutto netto calculator for Germany 2026: turn gross salary into net pay — income tax, solidarity surcharge and social contributions, all 6 tax classes.",
   keywords: [
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     images: [pageImageUrl("/en/tax-calculator-germany")],
-    title: "Germany Tax Calculator 2026 – Brutto Netto (Gross to Net)",
+    title: "Germany Salary & Tax Calculator 2026 – Gross to Net (Brutto Netto)",
     description:
       "Turn gross into net pay in Germany — income tax, solidarity surcharge and all social security contributions, for all six tax classes. Free, in English.",
     url: CANONICAL,
@@ -350,7 +351,8 @@ export default function GermanyTaxCalculatorPage() {
         </p>
         <p>
           Your <strong className="text-[#16181D]">tax class</strong> does not change how much tax you owe over the year
-          — it only changes how much is withheld each month. If too much was withheld, you get it back through your
+          — it only changes how much is withheld each month (see{" "}
+          <Link href="/en/tax-classes-germany" className="text-[#E60A1C] font-semibold hover:underline">all six tax classes explained</Link>). If too much was withheld, you get it back through your
           annual tax return (Steuererklärung), which is worth filing for most employees.
         </p>
       </section>
