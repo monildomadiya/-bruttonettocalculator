@@ -79,6 +79,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/kinderzuschlag-rechner", label: "Kinderzuschlag-Rechner", icon: Baby, description: "Bis 297 € je Kind zusätzlich" },
       { href: "/mutterschutz-rechner", label: "Mutterschutz-Rechner", icon: Baby, description: "Fristen & Mutterschaftsgeld" },
       { href: "/unterhaltsrechner", label: "Unterhaltsrechner", icon: Users, description: "Düsseldorfer Tabelle, neue Beträge 2027" },
+      { href: "/elternunterhalt-rechner", label: "Elternunterhalt-Rechner", icon: HeartHandshake, description: "100.000-€-Grenze · Selbstbehalt 2.650 €" },
       { href: "/arbeitslosengeld-rechner", label: "Arbeitslosengeld-Rechner", icon: Umbrella, description: "ALG I Orientierung" },
       { href: "/kurzarbeitergeld-rechner", label: "Kurzarbeitergeld-Rechner", icon: TrendingDown, description: "KUG 60 % / 67 %" },
       { href: "/krankengeld-rechner", label: "Krankengeld-Rechner", icon: HeartPulse, description: "70 % vom Brutto" },

@@ -80,6 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/mutterschutz-rechner",
     "/kindergeld-rechner",
     "/kinderzuschlag-rechner",
+    "/elternunterhalt-rechner",
     "/kuendigungsfrist-rechner",
     "/lohnsteuerrechner",
     "/einkommensteuer-rechner",
