@@ -57,6 +57,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/pendlerpauschale-rechner": "2026-10-06",
   "/elterngeld-rechner": "2026-10-25",
   "/krankengeld-rechner": "2026-12-16",
+  "/uebergangsgeld-rechner": "2026-12-18",
   "/steuerrueckerstattung-rechner": "2026-10-06",
   "/arbeitslosengeld-rechner": "2026-10-06",
   "/jahressonderzahlung-rechner": "2026-10-06",
