@@ -286,6 +286,8 @@ export interface EingabeAT {
   avab: boolean;
   pendler: PendlerArt;
   pendlerKm: number;
+  /** Aliquotierung nach Fahrtagen im Monat (1, 2/3, 1/3); Standard 1. */
+  pendlerFaktor?: number;
   /** Rechenjahr, Standard 2026. */
   jahr?: JahrAT;
   /** Nur 2027: Dienstverhältnis beginnt ab 1.1.2027 (andere AV-Staffel). */
@@ -405,7 +407,8 @@ export function berechneBruttoNettoAT(e: EingabeAT): ErgebnisAT {
   const svLaufend = r2(bgl * svSatz);
 
   // ── Lohnsteuer laufend (Jahreshochrechnung) ─────────────────────────────
-  const pp = pendlerpauschaleJahr(e.pendler, e.pendlerKm);
+  const pendlerFaktor = e.pendlerFaktor ?? 1;
+  const pp = pendlerpauschaleJahr(e.pendler, e.pendlerKm) * pendlerFaktor;
   const bemessungJahr = Math.max(0, (brutto - svLaufend) * 12 - K.werbungskostenPauschale - pp);
   const tarifsteuerJahr = tarifsteuerAT(bemessungJahr, jahrAT);
 
@@ -421,7 +424,7 @@ export function berechneBruttoNettoAT(e: EingabeAT): ErgebnisAT {
     if (bemessungJahr <= voll) vab = betrag;
     else if (bemessungJahr < bis) vab = betrag - ((betrag - K.verkehrsabsetzbetrag) * (bemessungJahr - voll)) / (bis - voll);
   }
-  const pendlereuro = pp > 0 ? K.pendlereuroProKm * Math.max(0, e.pendlerKm) : 0;
+  const pendlereuro = pp > 0 ? K.pendlereuroProKm * Math.max(0, e.pendlerKm) * pendlerFaktor : 0;
 
   // Familienbonus zuerst, danach die übrigen Absetzbeträge; nie unter null
   // (Negativsteuer gibt es nur über die Arbeitnehmerveranlagung).

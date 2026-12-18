@@ -85,6 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/kinderbetreuungsgeld-rechner",
     "/schenkungssteuer-rechner-oesterreich",
     "/erbschaftssteuer-rechner-oesterreich",
+    "/pendlerpauschale-rechner-oesterreich",
     "/kuendigungsfrist-rechner",
     "/lohnsteuerrechner",
     "/einkommensteuer-rechner",
