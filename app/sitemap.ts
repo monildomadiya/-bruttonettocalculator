@@ -83,6 +83,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/kinderzuschlag-rechner",
     "/elternunterhalt-rechner",
     "/kinderbetreuungsgeld-rechner",
+    "/schenkungssteuer-rechner-oesterreich",
     "/kuendigungsfrist-rechner",
     "/lohnsteuerrechner",
     "/einkommensteuer-rechner",

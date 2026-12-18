@@ -18,6 +18,7 @@
     "test:elternunterhalt": "node --experimental-strip-types --no-warnings scripts/elternunterhalt.test.mts",
     "test:kbg": "node --experimental-strip-types --no-warnings scripts/kinderbetreuungsgeld.test.mts",
     "test:uebergangsgeld": "node --experimental-strip-types --no-warnings scripts/uebergangsgeld.test.mts",
+    "test:schenkung-at": "node --experimental-strip-types --no-warnings scripts/schenkungAT.test.mts",
     "test:steuerklassen": "node --experimental-strip-types --no-warnings scripts/steuerklassen.test.mts",
     "test:sv2027": "node --experimental-strip-types --no-warnings scripts/sv2027.test.mts",
     "test:azubi": "node --experimental-strip-types --no-warnings scripts/azubi.test.mts",

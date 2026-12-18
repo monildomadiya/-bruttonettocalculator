@@ -147,6 +147,7 @@ export const regionalGroups: NavGroup[] = [
       { href: "/brutto-netto-rechner-oesterreich-2027", label: "Brutto-Netto-Rechner Österreich 2027", icon: Calendar, description: "Neue Steuerstufen ab Jänner 2027" },
       { href: "/pension-brutto-netto-rechner-oesterreich", label: "Pensionsrechner Österreich", icon: PiggyBank, description: "Nettopension 2026 & 2027" },
       { href: "/kinderbetreuungsgeld-rechner", label: "Kinderbetreuungsgeld-Rechner", icon: Baby, description: "KBG-Konto oder einkommensabhängig" },
+      { href: "/schenkungssteuer-rechner-oesterreich", label: "Schenkung Österreich", icon: Gift, description: "Grunderwerbsteuer & Meldepflicht" },
       { href: "/lohnsteuer-oesterreich", label: "Lohnsteuer Österreich", icon: Receipt, description: "Steuerstufen & Lohnsteuertabelle" },
       { href: "/teilzeit-rechner-oesterreich", label: "Teilzeit-Rechner Österreich", icon: Timer, description: "Netto bei 20, 25, 30 Stunden" },
       { href: "/lehrer-gehalt-oesterreich", label: "Lehrer-Gehalt Österreich", icon: GraduationCap, description: "Schema pd mit Netto" },
