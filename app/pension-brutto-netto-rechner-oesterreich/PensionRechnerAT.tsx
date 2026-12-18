@@ -1,22 +1,42 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Calculator, Gift, Info, Percent } from "lucide-react";
-import { berechnePensionAT, formatEURat as eur, type JahrAT } from "@/lib/oesterreich";
+import { Calculator, Gift, Info, Percent, ShieldCheck } from "lucide-react";
+import {
+  berechnePensionAT,
+  nettoZuBruttoPensionAT,
+  pensionMitAnpassung2027,
+  AUSGLEICHSZULAGE,
+  formatEURat as eur,
+  type JahrAT,
+} from "@/lib/oesterreich";
 
 const inputCls =
   "w-full px-3 py-2.5 rounded-xl border border-black/[0.14] text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#E60A1C]/30";
 
 export default function PensionRechnerAT() {
   const [brutto, setBrutto] = useState(2000);
+  const [modus, setModus] = useState<"brutto" | "netto">("brutto");
+  const [periode, setPeriode] = useState<"monat" | "jahr">("monat");
   const [jahr, setJahr] = useState<JahrAT>(2026);
+  const [anpassung, setAnpassung] = useState(true);
+  const [erstanpassung, setErstanpassung] = useState(false);
   const [erhoeht, setErhoeht] = useState(false);
   const [avabKinder, setAvabKinder] = useState(0);
+  const [freibetrag, setFreibetrag] = useState(0);
 
-  const r = useMemo(
-    () => berechnePensionAT({ bruttoPension: brutto, jahr, erhoehterPab: erhoeht, avabKinder }),
-    [brutto, jahr, erhoeht, avabKinder]
-  );
+  // Jahresbetrag = 14 Auszahlungen (12 Monatspensionen + 13. und 14. Pension).
+  const betragMonat = periode === "jahr" ? brutto / 14 : brutto;
+  const mitAnpassung = modus === "brutto" && jahr === 2027 && anpassung;
+  const r = useMemo(() => {
+    const rest = { jahr, erhoehterPab: erhoeht, avabKinder, freibetragJahr: freibetrag };
+    if (modus === "netto") return nettoZuBruttoPensionAT(betragMonat, rest);
+    const b = mitAnpassung ? pensionMitAnpassung2027(betragMonat, erstanpassung) : betragMonat;
+    return berechnePensionAT({ ...rest, bruttoPension: b });
+  }, [betragMonat, modus, jahr, mitAnpassung, erstanpassung, erhoeht, avabKinder, freibetrag]);
+  const az = AUSGLEICHSZULAGE[jahr];
+  const tabBtn = (aktiv: boolean) =>
+    `rounded-xl px-3 py-2 text-xs font-bold border ${aktiv ? "bg-[#E60A1C] text-white border-[#E60A1C]" : "bg-white text-black/70 border-black/[0.14]"}`;
 
   return (
     <section id="rechner" className="max-w-6xl mx-auto px-3 sm:px-5 -mt-6 sm:-mt-10 pb-12 relative z-10 scroll-mt-24">
@@ -26,10 +46,29 @@ export default function PensionRechnerAT() {
             <Calculator size={18} className="text-[#E60A1C]" /> Ihre Pension
           </h2>
 
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Berechnungsart">
+            <button type="button" role="radio" aria-checked={modus === "brutto"} onClick={() => setModus("brutto")} className={tabBtn(modus === "brutto")}>
+              Brutto → Netto
+            </button>
+            <button type="button" role="radio" aria-checked={modus === "netto"} onClick={() => setModus("netto")} className={tabBtn(modus === "netto")}>
+              Netto → Brutto
+            </button>
+          </div>
+
           <div>
-            <label htmlFor="at-pension" className="block text-sm font-bold mb-2">
-              Bruttopension pro Monat
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <label htmlFor="at-pension" className="block text-sm font-bold">
+                {modus === "brutto" ? "Bruttopension" : "Gewünschte Nettopension"} {periode === "monat" ? "pro Monat" : "pro Jahr"}
+              </label>
+              <div className="flex gap-1" role="radiogroup" aria-label="Zeitraum">
+                <button type="button" role="radio" aria-checked={periode === "monat"} onClick={() => setPeriode("monat")} className={tabBtn(periode === "monat")}>
+                  Monat
+                </button>
+                <button type="button" role="radio" aria-checked={periode === "jahr"} onClick={() => setPeriode("jahr")} className={tabBtn(periode === "jahr")}>
+                  Jahr
+                </button>
+              </div>
+            </div>
             <div className="relative">
               <input
                 id="at-pension"
@@ -43,16 +82,21 @@ export default function PensionRechnerAT() {
               />
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 font-bold">€</span>
             </div>
-            <input
-              type="range"
-              min={500}
-              max={7000}
-              step={50}
-              value={Math.min(Math.max(brutto, 500), 7000)}
-              onChange={(e) => setBrutto(Number(e.target.value))}
-              className="w-full mt-3 accent-[#E60A1C]"
-              aria-label="Bruttopension per Schieberegler"
-            />
+            {periode === "monat" && (
+              <input
+                type="range"
+                min={500}
+                max={7000}
+                step={50}
+                value={Math.min(Math.max(brutto, 500), 7000)}
+                onChange={(e) => setBrutto(Number(e.target.value))}
+                className="w-full mt-3 accent-[#E60A1C]"
+                aria-label="Betrag per Schieberegler"
+              />
+            )}
+            {periode === "jahr" && (
+              <p className="text-[11px] text-black/50 mt-1.5">Jahresbetrag = 14 Auszahlungen, also {eur(betragMonat)} pro Monat.</p>
+            )}
           </div>
 
           <label className="block">
@@ -62,6 +106,27 @@ export default function PensionRechnerAT() {
               <option value={2027}>2027 (neue Steuerstufen)</option>
             </select>
           </label>
+
+          {jahr === 2027 && modus === "brutto" && (
+            <div className="space-y-2 rounded-2xl bg-black/[0.03] p-3">
+              <label className="flex items-start gap-2.5 text-sm cursor-pointer">
+                <input type="checkbox" checked={anpassung} onChange={(e) => setAnpassung(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#E60A1C]" />
+                <span className="leading-snug">
+                  <span className="font-semibold">Pensionserhöhung 2027 einrechnen</span>
+                  <span className="block text-[11px] text-black/50">Eingabe ist die Pension 2026; +2,95 % (über 6.930 €: +204,44 €).</span>
+                </span>
+              </label>
+              {anpassung && (
+                <label className="flex items-start gap-2.5 text-sm cursor-pointer">
+                  <input type="checkbox" checked={erstanpassung} onChange={(e) => setErstanpassung(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#E60A1C]" />
+                  <span className="leading-snug">
+                    <span className="font-semibold">Pensionsantritt 2026</span>
+                    <span className="block text-[11px] text-black/50">Erste Erhöhung nur zur Hälfte (1,475 %).</span>
+                  </span>
+                </label>
+              )}
+            </div>
+          )}
 
           <div className="border-t border-black/[0.08] pt-5 space-y-3">
             <label className="flex items-start gap-2.5 text-sm cursor-pointer">
@@ -88,15 +153,39 @@ export default function PensionRechnerAT() {
                 <option value={3}>ja, 3 Kinder</option>
               </select>
             </label>
+            <label className="block">
+              <span className="block text-xs font-bold text-black/60 mb-1.5">Lohnsteuerfreibetrag laut Bescheid (pro Jahr)</span>
+              <input
+                type="number"
+                min={0}
+                step={50}
+                inputMode="decimal"
+                value={freibetrag}
+                onChange={(e) => setFreibetrag(Math.max(0, Number(e.target.value) || 0))}
+                className={inputCls}
+              />
+            </label>
           </div>
         </div>
 
         <div className="space-y-5" aria-live="polite">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="rounded-3xl p-6 text-white shadow-card" style={{ background: "linear-gradient(135deg,#E60A1C,#FF2436)" }}>
-              <div className="text-xs font-mono uppercase tracking-wider opacity-90 font-bold">Nettopension pro Monat</div>
-              <div className="text-4xl font-display font-extrabold mt-2 tabular-nums">{eur(r.laufend.netto)}</div>
-              <div className="text-sm opacity-90 mt-1">von {eur(r.laufend.brutto)} brutto</div>
+              {modus === "brutto" ? (
+                <>
+                  <div className="text-xs font-mono uppercase tracking-wider opacity-90 font-bold">Nettopension pro Monat</div>
+                  <div className="text-4xl font-display font-extrabold mt-2 tabular-nums">{eur(r.laufend.netto)}</div>
+                  <div className="text-sm opacity-90 mt-1">
+                    von {eur(r.laufend.brutto)} brutto{mitAnpassung ? ` (2026: ${eur(betragMonat)})` : ""}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-xs font-mono uppercase tracking-wider opacity-90 font-bold">Nötige Bruttopension pro Monat</div>
+                  <div className="text-4xl font-display font-extrabold mt-2 tabular-nums">{eur(r.laufend.brutto)}</div>
+                  <div className="text-sm opacity-90 mt-1">für {eur(r.laufend.netto)} netto · {eur(r.jahr.brutto)} brutto im Jahr</div>
+                </>
+              )}
             </div>
             <div className="bg-white border border-black/[0.08] rounded-3xl p-6 shadow-card">
               <div className="text-xs font-mono uppercase tracking-wider text-black/50 font-bold">Netto pro Jahr</div>
@@ -162,6 +251,17 @@ export default function PensionRechnerAT() {
               </dl>
             </div>
           </div>
+
+          {r.laufend.brutto > 0 && r.laufend.brutto < az.allein && (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900 flex gap-2">
+              <ShieldCheck size={16} className="flex-shrink-0 mt-0.5" />
+              <p>
+                Ihre Pension liegt unter dem Ausgleichszulagen-Richtsatz {jahr} von {eur(az.allein)} (alleinstehend, Ehepaare{" "}
+                {eur(az.paar)}). Mit geringem sonstigem Einkommen kann Ihnen eine Ausgleichszulage von bis zu{" "}
+                <strong>{eur(az.allein - r.laufend.brutto)}</strong> brutto im Monat zustehen. Die PVA prüft den Anspruch auf Antrag.
+              </p>
+            </div>
+          )}
 
           <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
             <Info size={12} className="flex-shrink-0 mt-0.5" />

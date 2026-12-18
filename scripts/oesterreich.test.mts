@@ -9,7 +9,7 @@
  *    LSt 112,07 €, netto 2.375,83 €; Weihnachtsgeld netto 2.338,63 €.
  *  - 4.000 € brutto: SV Jahr 10.039,20 €, Jahresnetto 38.971,02 €.
  */
-import { berechneBruttoNettoAT, berechnePensionAT, nettoZuBruttoAT, pabJahr, tarifsteuerAT, type EingabeAT } from "../lib/oesterreich.ts";
+import { berechneBruttoNettoAT, berechnePensionAT, nettoZuBruttoAT, nettoZuBruttoPensionAT, pensionMitAnpassung2027, pabJahr, tarifsteuerAT, type EingabeAT } from "../lib/oesterreich.ts";
 
 let failed = 0;
 const r = (v: number) => Math.round(v * 100) / 100;
@@ -93,6 +93,11 @@ approx("PAB 2026 voll bis 21.614", pabJahr(21614, false), 1020);
 approx("PAB 2026 null ab 31.494", pabJahr(31494, false), 0);
 approx("PAB 2027 voll 1.044", pabJahr(20000, false, 2027), 1044);
 approx("Pension 1.200 € steuerfrei", berechnePensionAT({ bruttoPension: 1200, erhoehterPab: false, avabKinder: 0 }).laufend.lohnsteuer, 0);
+approx("Pension Netto→Brutto Rundreise 2.000 €", nettoZuBruttoPensionAT(berechnePensionAT({ bruttoPension: 2000, erhoehterPab: false, avabKinder: 0 }).laufend.netto, { erhoehterPab: false, avabKinder: 0 }).laufend.brutto, 2000, 0.02);
+approx("Anpassung 2027: 2.000 € → 2.059 €", pensionMitAnpassung2027(2000), 2059);
+approx("Anpassung 2027 erstmalig: 2.000 € → 2.029,50 €", pensionMitAnpassung2027(2000, true), 2029.5);
+approx("Anpassung 2027 über 6.930 €: +204,44 €", pensionMitAnpassung2027(7000), 7204.44);
+approx("Freibetrag 1.200 €/Jahr senkt LSt bei 2.500 € um 100 € × Grenzsteuersatz", berechnePensionAT({ bruttoPension: 2500, erhoehterPab: false, avabKinder: 0 }).laufend.lohnsteuer - berechnePensionAT({ bruttoPension: 2500, erhoehterPab: false, avabKinder: 0, freibetragJahr: 1200 }).laufend.lohnsteuer, 30, 0.02);
 
 // Netto → Brutto ist die Umkehrung: Rundreise 3.000 € brutto → netto → brutto.
 {

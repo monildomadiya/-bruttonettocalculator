@@ -522,6 +522,8 @@ export interface EingabePensionAT {
   erhoehterPab: boolean;
   /** Alleinverdiener-/Alleinerzieherabsetzbetrag: Anzahl Kinder (0 = keiner). */
   avabKinder: number;
+  /** Lohnsteuerfreibetrag laut Freibetragsbescheid, pro Jahr (mindert die laufende Bemessungsgrundlage). */
+  freibetragJahr?: number;
 }
 
 export interface ErgebnisPensionAT {
@@ -563,11 +565,12 @@ export function berechnePensionAT(e: EingabePensionAT): ErgebnisPensionAT {
   const brutto = Math.max(0, e.bruttoPension);
   const kv = r2(brutto * K.pension.kv);
 
-  const bemessungJahr = Math.max(0, (brutto - kv) * 12);
+  const einkuenfteJahr = Math.max(0, (brutto - kv) * 12);
+  const bemessungJahr = Math.max(0, einkuenfteJahr - Math.max(0, e.freibetragJahr ?? 0));
   const tarifsteuerJahr = tarifsteuerAT(bemessungJahr, jahrAT);
   const avab = e.avabKinder > 0 ? avabJahr(e.avabKinder, jahrAT) : 0;
-  // Erhöhter PAB nur ohne Alleinverdienerabsetzbetrag.
-  const pab = pabJahr(bemessungJahr, e.erhoehterPab && avab === 0, jahrAT);
+  // Erhöhter PAB nur ohne Alleinverdienerabsetzbetrag; Einschleifung nach den laufenden Pensionseinkünften.
+  const pab = pabJahr(einkuenfteJahr, e.erhoehterPab && avab === 0, jahrAT);
   const nachAvab = Math.max(0, tarifsteuerJahr - avab);
   const lstJahr = Math.max(0, nachAvab - pab);
   const lst = r2(lstJahr / 12);
@@ -638,4 +641,43 @@ export function nettoZuBruttoAT(zielNetto: number, rest: Omit<EingabeAT, "brutto
   let brutto = Math.ceil(hi * 100) / 100;
   for (let i = 0; i < 20 && netto(brutto) < ziel - 0.001; i++) brutto = Math.round((brutto + 0.01) * 100) / 100;
   return berechneBruttoNettoAT({ ...rest, bruttoMonat: brutto });
+}
+
+/**
+ * Pensionsanpassung 2027 (PVA): +2,95 % bis 6.930 € Gesamtpensionseinkommen,
+ * darüber Fixbetrag 204,44 €. Erstmalige Anpassung (Pensionsantritt 2026):
+ * die Hälfte. Vereinfacht für eine einzelne Pension.
+ */
+export const PENSIONSANPASSUNG_2027 = { satz: 0.0295, grenze: 6930, fixbetrag: 204.44 } as const;
+export function pensionMitAnpassung2027(brutto2026: number, erstanpassung = false): number {
+  const P = PENSIONSANPASSUNG_2027;
+  const b = Math.max(0, brutto2026);
+  const plus = b <= P.grenze ? b * P.satz : P.fixbetrag;
+  return r2(b + (erstanpassung ? plus / 2 : plus));
+}
+
+/**
+ * Ausgleichszulagen-Richtsätze (§ 293 ASVG), monatlich brutto. 2027: +3,3 %
+ * (PVA-Pensionsanpassung 2027; 1.351,57 € / 2.132,24 €, geprüft 18.12.2026).
+ */
+export const AUSGLEICHSZULAGE: Record<JahrAT, { allein: number; paar: number }> = {
+  2026: { allein: 1308.39, paar: 2064.12 },
+  2027: { allein: 1351.57, paar: 2132.24 },
+};
+
+/** Netto → Brutto für eine Pension (Bisektion; Netto steigt mit dem Brutto monoton). */
+export function nettoZuBruttoPensionAT(zielNetto: number, rest: Omit<EingabePensionAT, "bruttoPension">): ErgebnisPensionAT {
+  const ziel = Math.max(0, zielNetto);
+  const netto = (b: number) => berechnePensionAT({ ...rest, bruttoPension: b }).laufend.netto;
+  let lo = 0;
+  let hi = Math.max(1000, ziel * 3);
+  while (netto(hi) < ziel && hi < 1e6) hi *= 2;
+  for (let i = 0; i < 60 && hi - lo > 0.005; i++) {
+    const mid = (lo + hi) / 2;
+    if (netto(mid) >= ziel) hi = mid;
+    else lo = mid;
+  }
+  let brutto = Math.ceil(hi * 100) / 100;
+  for (let i = 0; i < 20 && netto(brutto) < ziel - 0.001; i++) brutto = Math.round((brutto + 0.01) * 100) / 100;
+  return berechnePensionAT({ ...rest, bruttoPension: brutto });
 }

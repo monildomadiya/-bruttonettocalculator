@@ -3,7 +3,15 @@ import { Table2, ListOrdered, TrendingUp, HelpCircle } from "lucide-react";
 import Section from "@/components/ui/Section";
 import TableOfContents from "@/components/TableOfContents";
 import PensionRechnerAT from "./PensionRechnerAT";
-import { AT_2026, AT_2027, berechnePensionAT, formatEURat as eur } from "@/lib/oesterreich";
+import {
+  AT_2026,
+  AT_2027,
+  AUSGLEICHSZULAGE,
+  berechnePensionAT,
+  nettoZuBruttoPensionAT,
+  pensionMitAnpassung2027,
+  formatEURat as eur,
+} from "@/lib/oesterreich";
 import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, eur0, type AtFaq } from "@/components/oesterreich/AtShared";
 
 /**
@@ -15,9 +23,13 @@ import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, eur0, t
  */
 
 const PATH = "/pension-brutto-netto-rechner-oesterreich";
-const TITLE = "Pensionsrechner brutto netto 2027 Österreich (PVA-Pension)";
+// Semrush AT 18.12.2026: "pension brutto netto rechner" 14.800/Monat (KD 30),
+// "brutto netto rechner pension" 6.600 (KD 4). Wir standen auf 12–20; Platz 1
+// (finanzrechner.at) bietet Netto→Brutto, Jahresbetrag, Pensionserhöhung und
+// Freibetrag, das haben wir jetzt auch, plus Ausgleichszulagen-Hinweis.
+const TITLE = "Pension Brutto Netto Rechner 2027 Österreich (PVA)";
 const DESCRIPTION =
-  "PVA-Pension brutto netto 2027 und 2026 berechnen: Erhöhung um 2,95 %, 6 % Krankenversicherung, Lohnsteuer und 13./14. Pension, mit Tabelle.";
+  "Pension brutto netto rechnen 2026 und 2027: Erhöhung 2,95 % automatisch, 6 % KV, Lohnsteuer, 13./14. Pension, Netto→Brutto und Ausgleichszulage 1.351,57 €.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -26,6 +38,9 @@ export const metadata = atMetadata({
   keywords: [
     "brutto netto rechner pension österreich",
     "pension brutto netto rechner",
+    "brutto netto rechner pension",
+    "pension netto brutto rechner",
+    "ausgleichszulage 2027",
     "pensionsrechner österreich",
     "pva pensionsrechner brutto netto 2027",
     "pensionsrechner brutto netto 2027",
@@ -42,10 +57,8 @@ const TABELLE = STUFEN.map((b) => {
   const r27 = berechnePensionAT({ bruttoPension: b, erhoehterPab: false, avabKinder: 0, jahr: 2027 });
   return { b, kv: r.laufend.kv, lst: r.laufend.lohnsteuer, netto: r.laufend.netto, jahr: r.jahr.netto, n27: r27.laufend.netto };
 });
-/** Pensionsanpassung 2027: +2,95 % bis 6.930 € Gesamtpension (PVA). */
-const ERHOEHUNG_2027 = 0.0295;
 const TABELLE_2027 = [1000, 1200, 1500, 1800, 2000, 2200, 2500, 3000, 3500, 4000, 5000].map((b26) => {
-  const b27 = Math.round(b26 * (1 + ERHOEHUNG_2027) * 100) / 100;
+  const b27 = pensionMitAnpassung2027(b26);
   const n26 = berechnePensionAT({ bruttoPension: b26, erhoehterPab: false, avabKinder: 0 }).laufend.netto;
   const n27 = berechnePensionAT({ bruttoPension: b27, erhoehterPab: false, avabKinder: 0, jahr: 2027 }).laufend.netto;
   return { b26, b27, n26, n27, plus: n27 - n26 };
@@ -58,6 +71,9 @@ const STEUERFREI_BIS = (() => {
   while (berechnePensionAT({ bruttoPension: b + 10, erhoehterPab: false, avabKinder: 0 }).laufend.lohnsteuer === 0) b += 10;
   return b;
 })();
+const AZ = AUSGLEICHSZULAGE;
+const N2000 = nettoZuBruttoPensionAT(2000, { erhoehterPab: false, avabKinder: 0 });
+const N1500_27 = nettoZuBruttoPensionAT(1500, { erhoehterPab: false, avabKinder: 0, jahr: 2027 });
 const MEDIAN_JAHR = 28660;
 const MEDIAN_MONAT = MEDIAN_JAHR / 14;
 const RMEDIAN = berechnePensionAT({ bruttoPension: MEDIAN_MONAT, erhoehterPab: false, avabKinder: 0 });
@@ -76,6 +92,22 @@ const FAQS: AtFaq[] = [
     a: `2026 bleiben von 2.000 € Bruttopension ${eur(R2000.laufend.netto)} netto: ${eur(R2000.laufend.kv)} gehen an die Krankenversicherung (6 %), ${eur(
       R2000.laufend.lohnsteuer
     )} sind Lohnsteuer. Im April und Oktober kommt je eine Sonderzahlung dazu, von der rund ${eur(R2000.sonderzahlungen[1].netto)} netto ankommen. Im Jahr sind das ${eur(R2000.jahr.netto)} netto.`,
+  },
+  {
+    q: "Wie viel brutto brauche ich für 2.000 € Nettopension?",
+    a: `2026 sind für 2.000 € Nettopension rund ${eur(N2000.laufend.brutto)} brutto im Monat nötig (eine Pension, ohne Absetzbeträge). Für 1.500 € netto im Jahr 2027 reichen ${eur(
+      N1500_27.laufend.brutto
+    )} brutto. Im Rechner oben stellen Sie dafür „Netto → Brutto“ ein.`,
+  },
+  {
+    q: "Wie hoch ist die Ausgleichszulage (Mindestpension) 2027?",
+    a: `Der Richtsatz steigt 2027 um 3,3 %: für Alleinstehende von ${eur(AZ[2026].allein)} auf ${eur(AZ[2027].allein)} brutto im Monat, für Ehepaare und eingetragene Partner im gemeinsamen Haushalt von ${eur(
+      AZ[2026].paar
+    )} auf ${eur(AZ[2027].paar)}. Liegt Ihr Gesamteinkommen darunter, zahlt die PVA die Differenz als Ausgleichszulage, 14-mal im Jahr. Weil die Richtsätze stärker steigen als die Pensionen (2,95 %), haben 2027 manche erstmals Anspruch; sie müssen die Ausgleichszulage beantragen.`,
+  },
+  {
+    q: "Wie wirkt ein Freibetragsbescheid auf die Pension?",
+    a: "Ein Lohnsteuerfreibetrag (zum Beispiel für Werbungskosten, Sonderausgaben oder außergewöhnliche Belastungen) verringert die laufende Bemessungsgrundlage. Die Lohnsteuer sinkt um den Freibetrag mal Ihrem Grenzsteuersatz. Tragen Sie den Jahresbetrag aus dem Freibetragsbescheid im Rechner ein; die PVA berücksichtigt ihn, sobald das Finanzamt ihn übermittelt.",
   },
   {
     q: "Was wird von der Pension abgezogen?",
@@ -112,7 +144,8 @@ export default function Page() {
       <AtHero crumb="Pensionsrechner" badge="Österreich · Pension 2027 & 2026" title="Pension Brutto Netto Rechner" accent="Österreich">
         <p>
           Was von Ihrer Pension netto bleibt: 6 % Krankenversicherung, Lohnsteuer nach dem Tarif 2026 oder 2027,
-          Pensionistenabsetzbetrag und die 13. und 14. Pension im April und Oktober.
+          Pensionistenabsetzbetrag und die 13. und 14. Pension im April und Oktober. Mit Pensionserhöhung 2027, Jahresbetrag,
+          Freibetragsbescheid und umgekehrt: Netto → Brutto.
         </p>
       </AtHero>
 
@@ -229,17 +262,22 @@ export default function Page() {
                   <td className="px-4 py-3">50 % für Pensionsantritt 2026</td>
                 </tr>
                 <tr>
-                  <th scope="row" className="px-4 py-3 font-semibold text-left">Ausgleichszulage (alleinstehend)</th>
-                  <td className="px-4 py-3">1.308,39 €</td>
-                  <td className="px-4 py-3">+3,3 %</td>
+                  <th scope="row" className="px-4 py-3 font-semibold text-left">Ausgleichszulage alleinstehend</th>
+                  <td className="px-4 py-3">{eur(AZ[2026].allein)}</td>
+                  <td className="px-4 py-3">{eur(AZ[2027].allein)} (+3,3 %)</td>
+                </tr>
+                <tr className="border-t border-black/[0.05]">
+                  <th scope="row" className="px-4 py-3 font-semibold text-left">Ausgleichszulage Ehepaare</th>
+                  <td className="px-4 py-3">{eur(AZ[2026].paar)}</td>
+                  <td className="px-4 py-3">{eur(AZ[2027].paar)}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p className="text-sm text-black/65 mt-3 leading-relaxed">
             Ab 2027 steigt nicht nur die Bruttopension: Mit den höheren Steuerstufen und dem Pensionistenabsetzbetrag von{" "}
-            {eur0(AT_2027.pension.pab.betrag)} sinkt zugleich die Lohnsteuer. Für die neuen Steuerwerte stellen Sie im Rechner
-            das Jahr 2027 ein und tragen die erhöhte Bruttopension ein.
+            {eur0(AT_2027.pension.pab.betrag)} sinkt zugleich die Lohnsteuer. Stellen Sie im Rechner das Jahr 2027 ein und
+            tragen Sie Ihre Pension 2026 ein: Die Erhöhung um 2,95 % rechnet der Rechner automatisch dazu.
           </p>
         </Section>
 
