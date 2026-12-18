@@ -148,6 +148,7 @@ export const regionalGroups: NavGroup[] = [
       { href: "/pension-brutto-netto-rechner-oesterreich", label: "Pensionsrechner Österreich", icon: PiggyBank, description: "Nettopension 2026 & 2027" },
       { href: "/kinderbetreuungsgeld-rechner", label: "Kinderbetreuungsgeld-Rechner", icon: Baby, description: "KBG-Konto oder einkommensabhängig" },
       { href: "/schenkungssteuer-rechner-oesterreich", label: "Schenkung Österreich", icon: Gift, description: "Grunderwerbsteuer & Meldepflicht" },
+      { href: "/erbschaftssteuer-rechner-oesterreich", label: "Erbschaft Österreich", icon: Users, description: "Erbteil, Pflichtteil, Grunderwerbsteuer" },
       { href: "/lohnsteuer-oesterreich", label: "Lohnsteuer Österreich", icon: Receipt, description: "Steuerstufen & Lohnsteuertabelle" },
       { href: "/teilzeit-rechner-oesterreich", label: "Teilzeit-Rechner Österreich", icon: Timer, description: "Netto bei 20, 25, 30 Stunden" },
       { href: "/lehrer-gehalt-oesterreich", label: "Lehrer-Gehalt Österreich", icon: GraduationCap, description: "Schema pd mit Netto" },

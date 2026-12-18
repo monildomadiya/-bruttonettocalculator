@@ -68,6 +68,7 @@ export default function SiteFooter() {
               <li><Link href="/netto-brutto-rechner-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Netto-Brutto-Rechner Österreich</Link></li>
               <li><Link href="/kinderbetreuungsgeld-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Kinderbetreuungsgeld-Rechner (AT)</Link></li>
               <li><Link href="/schenkungssteuer-rechner-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Schenkungssteuer Österreich</Link></li>
+              <li><Link href="/erbschaftssteuer-rechner-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Erbschaftssteuer Österreich</Link></li>
               <li><Link href="/brutto-netto-rechner-oesterreich-2027" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Brutto-Netto-Rechner Österreich 2027</Link></li>
               <li><Link href="/pension-brutto-netto-rechner-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Pensionsrechner Österreich</Link></li>
               <li><Link href="/lohnsteuer-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Lohnsteuer Österreich</Link></li>
