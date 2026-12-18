@@ -63,6 +63,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/kindergeld-rechner": "2026-12-16",
   "/kinderzuschlag-rechner": "2026-12-18",
   "/elternunterhalt-rechner": "2026-12-18",
+  "/kinderbetreuungsgeld-rechner": "2026-12-18",
   "/schenkungssteuer-rechner": "2026-12-18",
   "/erbschaftssteuer-rechner": "2026-12-18",
   "/lohnsteuerrechner": "2026-10-25",
