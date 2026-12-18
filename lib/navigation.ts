@@ -34,6 +34,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/einkommensteuer-rechner-2027", label: "Einkommensteuer-Rechner 2027", icon: Landmark, description: "Steuer 2026 vs. 2027 vs. 2028" },
       { href: "/grenzsteuersatz-rechner", label: "Grenzsteuersatz-Rechner", icon: Percent, description: "Steuersatz & Progressionsvorbehalt" },
       { href: "/steuerrueckerstattung-rechner", label: "Steuerrückerstattung-Rechner", icon: ReceiptIcon, description: "Wie viel Steuer bekomme ich zurück?" },
+      { href: "/schenkungssteuer-rechner", label: "Schenkungssteuer-Rechner", icon: Gift, description: "Freibeträge & Steuer nach ErbStG" },
       { href: "/gehaltserhoehung-rechner", label: "Gehaltserhöhung-Rechner", icon: TrendingUp, description: "Netto von der Erhöhung" },
       { href: "/jahresgehalt-rechner", label: "Jahresgehalt-Rechner", icon: CalendarRange, description: "Brutto & Netto pro Jahr" },
       { href: "/steuerklassenwechsel-rechner", label: "Steuerklassenwechsel", icon: Users, description: "3/5 oder 4/4 vergleichen" },

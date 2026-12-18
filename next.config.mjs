@@ -134,8 +134,8 @@ const nextConfig = {
       { source: "/urlaubsgeld",       destination: "/urlaubsgeld-rechner",              statusCode: 301 },
       // Off-topic tools removed 2026-10-26: 0–1 clicks in 90 days (GSC) and
       // outside the salary topic. Closest remaining page where one exists.
-      { source: "/schenkungssteuer",          destination: "/",                                  statusCode: 301 },
-      { source: "/schenkungssteuer-rechner",  destination: "/",                                  statusCode: 301 },
+      // Schenkungssteuer-Rechner 2026-12-18 neu gebaut (Semrush 3.600/Monat, KD 7) — alte Kurz-URL zeigt jetzt dorthin.
+      { source: "/schenkungssteuer",          destination: "/schenkungssteuer-rechner",          statusCode: 301 },
       { source: "/erbschaftssteuer-rechner",  destination: "/",                                  statusCode: 301 },
       { source: "/mehrwertsteuer-rechner",    destination: "/",                                  statusCode: 301 },
       { source: "/immobilienkredit-rechner",  destination: "/",                                  statusCode: 301 },
