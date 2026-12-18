@@ -68,6 +68,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/schenkungssteuer-rechner-oesterreich": "2026-12-18",
   "/erbschaftssteuer-rechner-oesterreich": "2026-12-18",
   "/pendlerpauschale-rechner-oesterreich": "2026-12-18",
+  "/familienbeihilfe-rechner-oesterreich": "2026-12-18",
   "/schenkungssteuer-rechner": "2026-12-18",
   "/erbschaftssteuer-rechner": "2026-12-18",
   "/lohnsteuerrechner": "2026-10-25",
