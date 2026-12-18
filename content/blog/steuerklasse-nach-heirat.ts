@@ -81,7 +81,7 @@ export const post: BlogPost = {
 <ul>
   <li><strong>Gleiches Gehalt:</strong> IV/IV. III/V würde hier insgesamt zu viel Lohnsteuer einbehalten.</li>
   <li><strong>Deutlicher Unterschied</strong> (etwa 60 : 40 und mehr): III/V bringt das meiste Netto im Monat, verlangt aber meist eine Nachzahlung. Legen Sie dafür etwas zurück.</li>
-  <li><strong>Keine Überraschungen am Jahresende:</strong> IV/IV mit Faktor. Der Monatsabzug entspricht fast genau der Jahressteuer.</li>
+  <li><strong>Keine Überraschungen am Jahresende:</strong> IV/IV mit Faktor. Der Monatsabzug entspricht fast genau der Jahressteuer; Ihren Faktor berechnet der Rechner <a href="/steuerklasse-4-mit-faktor">Steuerklasse 4 mit Faktor</a>.</li>
 </ul>
 
 <h2>Achtung: Elterngeld, Arbeitslosengeld, Krankengeld</h2>

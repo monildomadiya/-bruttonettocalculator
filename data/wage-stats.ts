@@ -184,7 +184,9 @@ export function getWagePercentileContext(grossMonthly: number): {
  * 25.000–100.000 € in 1.000-€ steps): ~270 near-identical pages, most of them
  * with 0 clicks in 90 days. Kept now: amounts with ≥ 1 click OR ≥ 300
  * impressions in GSC (90 days to 24.10.2026), plus amounts added for a trend
- * after 2026-09-30 (too new to judge: 1.000 €, 3.750 €).
+ * after 2026-09-30 (too new to judge: 1.000 €, 3.750 €). 2.500 € re-added 2026-12-18:
+ * Semrush DE "2500 brutto in netto" (4.400/Monat) ranked pos. 22 with the
+ * reverse page /rechner/2500-euro-netto-in-brutto — wrong intent.
  *
  * Every other amount still renders on demand (the calculator deep-links to any
  * gross value), but as `noindex` and outside the sitemap — see
@@ -192,7 +194,7 @@ export function getWagePercentileContext(grossMonthly: number): {
  * only with search evidence.
  */
 const INDEXABLE_BRUTTO = [
-  1000, 1200, 1300, 2100, 2400, 2600, 2800, 3000, 3200, 3300, 3500, 3600, 3750,
+  1000, 1200, 1300, 2100, 2400, 2500, 2600, 2800, 3000, 3200, 3300, 3500, 3600, 3750,
   3800, 4000, 4100, 4400, 5000, 5200, 6500, 6800, 6900, 8600,
 ];
 const INDEXABLE_STEUERKLASSE_1 = [

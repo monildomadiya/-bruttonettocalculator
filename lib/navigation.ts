@@ -37,6 +37,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/gehaltserhoehung-rechner", label: "Gehaltserhöhung-Rechner", icon: TrendingUp, description: "Netto von der Erhöhung" },
       { href: "/jahresgehalt-rechner", label: "Jahresgehalt-Rechner", icon: CalendarRange, description: "Brutto & Netto pro Jahr" },
       { href: "/steuerklassenwechsel-rechner", label: "Steuerklassenwechsel", icon: Users, description: "3/5 oder 4/4 vergleichen" },
+      { href: "/steuerklasse-4-mit-faktor", label: "Steuerklasse 4 mit Faktor", icon: Users, description: "Faktor nach § 39f EStG berechnen" },
       { href: "/rechner/brutto-zu-netto", label: "Brutto zu Netto", icon: ArrowRightLeft, description: "Direkt umrechnen" },
       { href: "/rechner/netto-zu-brutto", label: "Netto zu Brutto", icon: ArrowRightLeft, description: "Für Gehaltsverhandlungen" },
       { href: "/steuerklassen", label: "Steuerklassen", icon: LayoutList, description: "Alle 6 Klassen im Vergleich" },

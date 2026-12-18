@@ -28,6 +28,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/abfindungsrechner": "2026-10-06",
   "/firmenwagenrechner": "2026-10-05",
   "/steuerklassenwechsel-rechner": "2026-10-05",
+  "/steuerklasse-4-mit-faktor": "2026-12-18",
   "/beitragsbemessungsgrenze-2027": "2026-12-16",
   "/zusatzbeitrag-2027": "2026-12-18",
   "/pfaendungstabelle": "2026-10-25",

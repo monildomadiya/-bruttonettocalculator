@@ -94,7 +94,8 @@ export default function Page() {
               und mit Faktor {formatEUR(k["IV/IV-Faktor"].nettoMonat)}. <strong>Aufs Jahr</strong> zahlt das Paar aber in jeder
               Kombination dieselbe Steuer ({formatEUR(bsp.splittingSteuerJahr)}); die Unterschiede gleicht die Steuererklärung aus.
               III/V bedeutet hier rund {formatEUR(-k["III/V"].ausgleichJahr)} Nachzahlung, IV/IV {formatEUR(k["IV/IV"].ausgleichJahr)}{" "}
-              Erstattung, der Faktor trifft die Jahressteuer fast genau.
+              Erstattung, der Faktor trifft die Jahressteuer fast genau. Wie der Faktor Schritt für Schritt entsteht, zeigt die Seite{" "}
+              <Link href="/steuerklasse-4-mit-faktor" className="text-[#E60A1C] font-semibold hover:underline">Steuerklasse 4 mit Faktor</Link>.
             </p>
             <p>
               Die Wahl wirkt sich außerdem auf Lohnersatzleistungen aus: Elterngeld, Arbeitslosengeld und Krankengeld werden aus

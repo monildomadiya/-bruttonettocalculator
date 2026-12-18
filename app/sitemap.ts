@@ -64,6 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/arbeitgeber-brutto-netto-rechner",
     "/lohnabrechnung-rechner",
     "/steuerklassenwechsel-rechner",
+    "/steuerklasse-4-mit-faktor",
     "/gehaltserhoehung-rechner",
     "/jahresgehalt-rechner",
     "/krankengeld-rechner",

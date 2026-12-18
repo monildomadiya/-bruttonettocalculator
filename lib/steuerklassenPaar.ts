@@ -61,6 +61,10 @@ export interface PaarErgebnis {
   faktor: number | null;
   /** Einkommensteuer + Soli + KiSt des Paares nach Splitting (Jahr). */
   splittingSteuerJahr: number;
+  /** X nach § 39f EStG: Summe der Jahreslohnsteuer beider Partner in Klasse IV. */
+  lohnsteuerIVJahr: number;
+  /** Y nach § 39f EStG: Einkommensteuer des Paares nach dem Splittingverfahren (ohne Soli/KiSt). */
+  splittingEStJahr: number;
 }
 
 const truncate3 = (n: number) => Math.floor(n * 1000) / 1000;
@@ -125,6 +129,8 @@ export function vergleichePaar(i: PaarInput): PaarErgebnis {
     ],
     faktor,
     splittingSteuerJahr,
+    lohnsteuerIVJahr: x,
+    splittingEStJahr: estSplit,
   };
 }
 

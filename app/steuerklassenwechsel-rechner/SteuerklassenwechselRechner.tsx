@@ -16,7 +16,22 @@ import { vergleichePaar, arbeitslosengeldMonat } from "@/lib/steuerklassenPaar";
 const inputCls =
   "w-full bg-[#FFFFFF] border border-black/[0.12] rounded-xl px-4 py-3 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none";
 
-export default function SteuerklassenwechselRechner() {
+export interface RechnerHero {
+  eyebrow: string;
+  titleLead: string;
+  titleAccent: string;
+  intro: string;
+}
+
+const DEFAULT_HERO: RechnerHero = {
+  eyebrow: "Steuerklassenwechsel · Ehepaare · 2026",
+  titleLead: "Steuerklassen-Rechner:",
+  titleAccent: "III/V, IV/IV oder Faktor?",
+  intro:
+    "Vergleichen Sie das monatliche Netto Ihres Paares in allen Kombinationen, inklusive Faktorverfahren nach § 39f EStG, und sehen Sie, was mit der Steuererklärung nachgezahlt oder erstattet wird.",
+};
+
+export default function SteuerklassenwechselRechner({ hero = DEFAULT_HERO }: { hero?: RechnerHero }) {
   const [bruttoA, setBruttoA] = useState(4500);
   const [bruttoB, setBruttoB] = useState(2500);
   const [kirche, setKirche] = useState(false);
@@ -36,16 +51,13 @@ export default function SteuerklassenwechselRechner() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <Users size={14} /> Steuerklassenwechsel · Ehepaare · 2026
+            <Users size={14} /> {hero.eyebrow}
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-            Steuerklassen-Rechner:{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">III/V, IV/IV oder Faktor?</span>
+            {hero.titleLead}{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">{hero.titleAccent}</span>
           </h1>
-          <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
-            Vergleichen Sie das monatliche Netto Ihres Paares in allen Kombinationen, inklusive Faktorverfahren nach § 39f EStG,
-            und sehen Sie, was mit der Steuererklärung nachgezahlt oder erstattet wird.
-          </p>
+          <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">{hero.intro}</p>
         </div>
       </section>
 
