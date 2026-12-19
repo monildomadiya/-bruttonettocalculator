@@ -131,3 +131,15 @@ export function berechneUebergangsgebuehrnisse(e: EingabeUeG): ErgebnisUeG {
     hinweis,
   };
 }
+
+/**
+ * § 52 SVG — Übergangsgeld für entlassene BERUFSsoldaten (nur bei Entlassung
+ * wegen Dienstunfähigkeit mit < 5 Jahren Wehrdienstzeit oder wegen mangelnder
+ * Eignung): nach einem vollen Jahr das Einfache, je weiteres volles Jahr die
+ * Hälfte, höchstens das FÜNFfache der Dienstbezüge (§ 1 Abs. 2 Nr. 1, 3, 4
+ * BBesG) des letzten Monats. Teilzeit anteilig (Abs. 3). Gelesen 19.12.2026.
+ */
+export function faktorBerufssoldat(volleJahre: number): number {
+  if (volleJahre < 1) return 0;
+  return Math.min(5, 1 + 0.5 * (Math.floor(volleJahre) - 1));
+}

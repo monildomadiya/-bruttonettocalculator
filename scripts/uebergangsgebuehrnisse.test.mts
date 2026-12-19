@@ -74,6 +74,13 @@ const k = u.berechneUebergangsgebuehrnisse({ dienstzeitMonate: 8, dienstbezuege:
 eq("8 Monate: keine ÜGG", k.monate, 0);
 eq("8 Monate: Beihilfe 3.600", k.beihilfe, 3600);
 
+// § 52 SVG Berufssoldaten: max. 5-fach.
+eq("BS 0 Jahre", u.faktorBerufssoldat(0), 0);
+eq("BS 1 Jahr", u.faktorBerufssoldat(1), 1);
+eq("BS 4 Jahre", u.faktorBerufssoldat(4), 2.5);
+eq("BS 9 Jahre = 5", u.faktorBerufssoldat(9), 5);
+eq("BS 20 Jahre gedeckelt", u.faktorBerufssoldat(20), 5);
+
 if (fail) {
   console.error(`\n${fail} FEHLER`);
   process.exit(1);

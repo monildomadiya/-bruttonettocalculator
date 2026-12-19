@@ -6,7 +6,7 @@ import AccordionFaq from "@/components/AccordionFaq";
 import Section from "@/components/ui/Section";
 import { pageImageUrl } from "@/lib/pageImage";
 import { formatEUR } from "@/lib/taxCalculator";
-import { bezugsdauerMonate, beihilfeFaktor, berechneUebergangsgebuehrnisse } from "@/lib/uebergangsgebuehrnisse";
+import { bezugsdauerMonate, beihilfeFaktor, berechneUebergangsgebuehrnisse, faktorBerufssoldat } from "@/lib/uebergangsgebuehrnisse";
 
 /*
  * Übergangsgebührnisse / Übergangsbeihilfe für Soldaten auf Zeit.
@@ -92,10 +92,39 @@ const faqs = [
     a: "Mit Zulassungsschein bleiben die Übergangsgebührnisse, die Übergangsbeihilfe halbiert sich. Mit Eingliederungsschein gibt es statt Übergangsgebührnissen Ausgleichsbezüge (die Differenz zum Soldaten-Grundgehalt, sobald Sie Beamter sind, § 17 SVG) und nur 25 % der Übergangsbeihilfe.",
   },
   {
+    q: "Bekommen Berufssoldaten Übergangsgeld?",
+    a: `Nur in zwei Fällen: bei Entlassung wegen Dienstunfähigkeit mit weniger als fünf Jahren Wehrdienstzeit und bei Entlassung wegen mangelnder Eignung (§ 52 SVG). Dann gibt es nach einem vollen Jahr das 1-fache der letzten Dienstbezüge, je weiteres volles Jahr die Hälfte mehr, höchstens das 5-fache — bei ${formatEUR(BEISPIEL_BEZUEGE)} also bis ${formatEUR(5 * BEISPIEL_BEZUEGE)}. Übergangsgebührnisse und Übergangsbeihilfe gibt es nur für Soldaten auf Zeit.`,
+  },
+  {
     q: "Kann man die Übergangsgebührnisse aufschieben oder auf einmal bekommen?",
     a: "Aufschieben oder unterbrechen geht auf Antrag höchstens zweimal, insgesamt bis zu 24 Monate. Eine Auszahlung in einer Summe ist nur in begründeten Einzelfällen möglich, etwa zur Existenzgründung (§ 16 Abs. 6 SVG). Wer erneut Soldat auf Zeit wird, verliert den restlichen Anspruch.",
   },
 ];
+
+function BerufssoldatenTabelle() {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left border-collapse text-sm min-w-[420px]">
+        <thead>
+          <tr className="border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/60">
+            <th className="py-2 pr-3">Volle Jahre Wehrdienst</th>
+            <th className="py-2 px-2 text-right">Faktor</th>
+            <th className="py-2 pl-2 text-right">bei {formatEUR(BEISPIEL_BEZUEGE)}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-black/[0.06]">
+          {[1, 2, 3, 4, 5, 7, 9].map((j) => (
+            <tr key={j}>
+              <td className="py-2 pr-3 font-semibold">{j === 9 ? "9 und mehr" : j}</td>
+              <td className="py-2 px-2 text-right font-mono">{fx(faktorBerufssoldat(j))}-fach</td>
+              <td className="py-2 pl-2 text-right font-mono font-bold">{formatEUR(faktorBerufssoldat(j) * BEISPIEL_BEZUEGE)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export default function Page() {
   return (
@@ -178,6 +207,21 @@ export default function Page() {
             </p>
           </Section>
 
+          <Section id="berufssoldaten" variant="card" title="Übergangsgeld für entlassene Berufssoldaten (§ 52 SVG)" prose>
+            <p>
+              Berufssoldatinnen und Berufssoldaten bekommen keine Übergangsgebührnisse. Ein <strong>Übergangsgeld</strong> gibt es für
+              sie nur, wenn sie wegen Dienstunfähigkeit mit weniger als fünf Jahren Wehrdienstzeit oder wegen mangelnder Eignung
+              entlassen werden. Es beträgt nach einem vollen Jahr das 1-fache der letzten Dienstbezüge, für jedes weitere volle Jahr
+              die Hälfte mehr, <strong>höchstens das 5-fache</strong>, und wird in Monatsbeträgen gezahlt. Teilzeit zählt anteilig,
+              neues Einkommen wird abgezogen; kein Übergangsgeld bei einem Unterhaltsbeitrag nach § 51 SVG.
+            </p>
+            <BerufssoldatenTabelle />
+            <p className="text-sm">
+              Für Beamte gilt die gleiche Staffel bis zum 6-fachen:{" "}
+              <Link href="/uebergangsgeld-beamte-rechner" className="text-[#E60A1C] font-semibold hover:underline">Übergangsgeld für Beamte</Link>.
+            </p>
+          </Section>
+
           <Section id="mehr" variant="muted" title="Nach der Bundeswehr: weitere Rechner" prose>
             <p>
               Was vom neuen Gehalt netto bleibt, zeigt der{" "}
@@ -192,7 +236,7 @@ export default function Page() {
 
           <Section id="so-rechnen-wir" variant="muted" title="So rechnen wir" prose>
             <p>
-              Berechnung nach §§ 16, 17 und 19 Soldatenversorgungsgesetz in der seit 2025 geltenden Fassung, am Gesetzestext
+              Berechnung nach §§ 16, 17, 19 und 52 Soldatenversorgungsgesetz in der seit 2025 geltenden Fassung, am Gesetzestext
               geprüft. Eine Besoldungstabelle verwenden wir bewusst nicht: Sie geben Ihre Dienstbezüge aus der Bezügemitteilung ein,
               die Tabelle oben ist ein Beispiel mit {formatEUR(BEISPIEL_BEZUEGE)}. Unser Rechenkern ist gegen handgerechnete Fälle getestet.
             </p>
@@ -202,6 +246,7 @@ export default function Page() {
               <a href="https://www.gesetze-im-internet.de/svg_2025/__17.html" target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] hover:underline">§ 17 SVG</a>,{" "}
               <a href="https://www.gesetze-im-internet.de/svg_2025/__18.html" target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] hover:underline">§ 18 SVG</a>,{" "}
               <a href="https://www.gesetze-im-internet.de/svg_2025/__19.html" target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] hover:underline">§ 19 SVG</a>,{" "}
+              <a href="https://www.gesetze-im-internet.de/svg_2025/__52.html" target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] hover:underline">§ 52 SVG</a>,{" "}
               <a href="https://www.gesetze-im-internet.de/svg_2025/__7.html" target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] hover:underline">§ 7 SVG</a>.
             </p>
           </Section>
