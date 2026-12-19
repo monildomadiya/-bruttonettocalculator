@@ -149,6 +149,10 @@ export default function Page() {
             vorzeitig ab 62 mit bis zu {z1964.sb.abschlagPct.toLocaleString("de-DE")} % Abschlag (Jahrgang 1964 und jünger).
           </p>
           <p>
+            Was der Abschlag in Euro kostet und was sein Ausgleich durch eine Sonderzahlung kostet, rechnet der{" "}
+            <Link href="/rentenabschlag-rechner" className="text-[#E60A1C] font-semibold hover:underline">Rentenabschlag-Rechner</Link>.
+          </p>
+          <p>
             Wie viel Rente Sie bekommen, schätzt der{" "}
             <Link href="/rentenrechner" className="text-[#E60A1C] font-semibold hover:underline">Rentenrechner</Link>; was davon nach
             Steuern und Krankenversicherung bleibt, der{" "}

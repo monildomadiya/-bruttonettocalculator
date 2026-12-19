@@ -76,6 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/jahressonderzahlung-rechner",
     "/altersvorsorgedepot-rechner",
     "/renteneintrittsalter-rechner",
+    "/rentenabschlag-rechner",
     "/unterhaltsrechner",
     "/tv-l-rechner",
     "/mutterschutz-rechner",

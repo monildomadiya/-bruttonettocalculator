@@ -70,6 +70,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/pendlerpauschale-rechner-oesterreich": "2026-12-18",
   "/familienbeihilfe-rechner-oesterreich": "2026-12-18",
   "/witwenpension-rechner-oesterreich": "2026-12-19",
+  "/rentenabschlag-rechner": "2026-12-19",
   "/schenkungssteuer-rechner": "2026-12-18",
   "/erbschaftssteuer-rechner": "2026-12-18",
   "/lohnsteuerrechner": "2026-10-25",
