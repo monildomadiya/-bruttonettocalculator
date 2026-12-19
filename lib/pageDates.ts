@@ -59,6 +59,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/krankengeld-rechner": "2026-12-16",
   "/uebergangsgeld-rechner": "2026-12-19",
   "/uebergangsgebuehrnisse-rechner": "2026-12-19",
+  "/uebergangsgeld-beamte-rechner": "2026-12-19",
   "/steuerrueckerstattung-rechner": "2026-10-06",
   "/arbeitslosengeld-rechner": "2026-10-06",
   "/jahressonderzahlung-rechner": "2026-10-06",

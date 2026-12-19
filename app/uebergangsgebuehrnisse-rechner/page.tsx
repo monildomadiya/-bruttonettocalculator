@@ -183,7 +183,8 @@ export default function Page() {
               Was vom neuen Gehalt netto bleibt, zeigt der{" "}
               <Link href="/" className="text-[#E60A1C] font-semibold hover:underline">Brutto-Netto-Rechner</Link>; für den Wechsel ins
               Beamtenverhältnis der{" "}
-              <Link href="/brutto-netto-rechner-beamte" className="text-[#E60A1C] font-semibold hover:underline">Beamten-Rechner</Link>. Wenn
+              <Link href="/brutto-netto-rechner-beamte" className="text-[#E60A1C] font-semibold hover:underline">Beamten-Rechner</Link> (und für entlassene Beamte das{" "}
+              <Link href="/uebergangsgeld-beamte-rechner" className="text-[#E60A1C] font-semibold hover:underline">Übergangsgeld für Beamte</Link>). Wenn
               keine Anschlussstelle da ist:{" "}
               <Link href="/arbeitslosengeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Arbeitslosengeld</Link>.
             </p>

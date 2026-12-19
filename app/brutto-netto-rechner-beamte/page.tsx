@@ -264,6 +264,12 @@ export default function BeamteRechnerPage() {
         >
           Brutto-Netto-Rechner für Angestellte <ArrowRight size={14} />
         </Link>
+        <Link
+          href="/uebergangsgeld-beamte-rechner"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold bg-black/[0.05] hover:bg-black/[0.08] text-[#16181D] border border-black/[0.10] px-4 py-2.5 rounded-xl transition-colors"
+        >
+          Übergangsgeld bei Entlassung <ArrowRight size={14} />
+        </Link>
       </div>
       <ToolContent config={TOOL_CONTENT["/brutto-netto-rechner-beamte"]} />
     </div>

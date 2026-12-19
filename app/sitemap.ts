@@ -70,6 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/krankengeld-rechner",
     "/uebergangsgeld-rechner",
     "/uebergangsgebuehrnisse-rechner",
+    "/uebergangsgeld-beamte-rechner",
     "/kurzarbeitergeld-rechner",
     "/pendlerpauschale-rechner",
     "/werkstudent-rechner",
