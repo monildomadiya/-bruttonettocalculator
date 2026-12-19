@@ -163,7 +163,7 @@ export const PARAMETER_2027: Parameter2027[] = [
     label: "Pflegeversicherung, Kinderlosenzuschlag",
     wert: "3,6 % / 0,9 %",
     status: "provisional",
-    hinweis: "vom Bundestag am 11.12.2026 beschlossen (Pflegeneuordnungsgesetz), Bundesrat steht aus; so auch im Lohnsteuer-PAP-2027-Entwurf",
+    hinweis: "Pflegeneuordnungsgesetz, beschlossen (Bundestag 11.12.2026, Bundesrat 18.12.2026); so auch im Lohnsteuer-PAP-2027-Entwurf",
     quelle: "https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/kabinett-beschliesst-pflegeneuordnungsgesetz",
   },
   {

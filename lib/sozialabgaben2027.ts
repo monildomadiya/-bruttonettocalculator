@@ -69,7 +69,7 @@ export const RV_SATZ_2027_ERWARTET = 0.186;
  */
 export const RV_SATZ_2027_RISIKO = 0.188;
 
-/** Kinderlosenzuschlag PV 2027 laut Pflegeneuordnungsgesetz (Bundestag 11.12.2026, Bundesrat steht aus). */
+/** Kinderlosenzuschlag PV 2027 laut Pflegeneuordnungsgesetz (Bundestag 11.12.2026, Bundesrat 18.12.2026). */
 export const PV_KINDERLOSENZUSCHLAG_2027_ENTWURF = PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF;
 
 /** 2027 mit den Grenzen der Rechengrößen-Verordnung 2027; Sätze als Parameter. */

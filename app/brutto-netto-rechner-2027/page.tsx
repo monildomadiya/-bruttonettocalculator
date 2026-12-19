@@ -152,7 +152,7 @@ const januar4000 = JANUAR_ZEILEN.find((z) => z.brutto === 4000)!;
 const faqs = [
   {
     q: "Wann kommt die Steuerreform 2027?",
-    a: `Geplant war sie zum 1. Januar 2027, beschlossen ist sie noch nicht. Auf der Tagesordnung der letzten Bundestagssitzungen des Jahres (16. bis 18. Dezember 2026) steht das Gesetz nicht, ein neuer Termin für die 2./3. Lesung ist nicht bekannt. Ein späterer Beschluss kann rückwirkend zum 1. Januar 2027 gelten. ${LOHNSTEUER_AB_JANUAR_2027.satz}.`,
+    a: `Geplant war sie zum 1. Januar 2027, beschlossen ist sie noch nicht. In den letzten Bundestagssitzungen des Jahres (16. bis 18. Dezember 2026) stand das Gesetz nicht auf der Tagesordnung, ein Termin für die 2./3. Lesung im Jahr 2027 ist noch nicht bekannt. Ein späterer Beschluss kann rückwirkend zum 1. Januar 2027 gelten. ${LOHNSTEUER_AB_JANUAR_2027.satz}.`,
   },
   {
     q: "Habe ich im Januar 2027 schon mehr Netto?",
@@ -176,7 +176,7 @@ const faqs = [
   },
   {
     q: "Sind die Sozialabgaben 2027 schon berücksichtigt?",
-    a: "Ja — und seit dem 20. November 2026 sind sie endgültig: Der Bundesrat hat der Sozialversicherungsrechengrößen-Verordnung 2027 an diesem Tag zugestimmt (Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung 8.850 € im Monat, Kranken- und Pflegeversicherung 6.375 € im Monat, Versicherungspflichtgrenze 7.012,50 €). Voreingestellt rechnet der Rechner die Sozialabgaben 2027 wie der Lohnsteuer-Programmablaufplan 2027, den das Bundesfinanzministerium am 8. Oktober 2026 im Entwurf veröffentlicht hat: mit diesen Grenzen und mit 0,9 statt 0,6 Punkten Pflegezuschlag für Kinderlose (Pflegeneuordnungsgesetz, vom Bundestag am 11. Dezember 2026 beschlossen; der Bundesrat steht noch aus). Die übrigen Sätze bleiben: Der durchschnittliche Zusatzbeitrag steht amtlich bei unveränderten 2,9 %, und der Rentenbeitrag bleibt nach dem Rentenversicherungsbericht 2027 voraussichtlich bei 18,6 %. Unter „Sozialabgaben 2027“ können Sie zum Vergleich auf den Stand 2026 umschalten. Die höheren Grenzen wirken erst ab 5.812,50 € brutto im Monat.",
+    a: "Ja — und seit dem 20. November 2026 sind sie endgültig: Der Bundesrat hat der Sozialversicherungsrechengrößen-Verordnung 2027 an diesem Tag zugestimmt (Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung 8.850 € im Monat, Kranken- und Pflegeversicherung 6.375 € im Monat, Versicherungspflichtgrenze 7.012,50 €). Voreingestellt rechnet der Rechner die Sozialabgaben 2027 wie der Lohnsteuer-Programmablaufplan 2027, den das Bundesfinanzministerium am 8. Oktober 2026 im Entwurf veröffentlicht hat: mit diesen Grenzen und mit 0,9 statt 0,6 Punkten Pflegezuschlag für Kinderlose (Pflegeneuordnungsgesetz, vom Bundestag am 11. Dezember 2026 beschlossen, vom Bundesrat am 18. Dezember 2026 gebilligt). Die übrigen Sätze bleiben: Der durchschnittliche Zusatzbeitrag steht amtlich bei unveränderten 2,9 %, und der Rentenbeitrag bleibt nach dem Rentenversicherungsbericht 2027 voraussichtlich bei 18,6 %. Unter „Sozialabgaben 2027“ können Sie zum Vergleich auf den Stand 2026 umschalten. Die höheren Grenzen wirken erst ab 5.812,50 € brutto im Monat.",
   },
   {
     q: "Welche 2027-Werte stehen bereits fest?",
@@ -364,7 +364,7 @@ export default function Rechner2027Page() {
         </div>
         <p className="text-xs text-black/55">
           Kinderlos, ohne Kirchensteuer, Zusatzbeitrag 2,9 % in beiden Jahren. Im Januar kommen der höhere Pflegezuschlag für
-          Kinderlose (0,9 statt 0,6 Punkte; der Bundesrat steht noch aus) und die neuen Beitragsbemessungsgrenzen dazu. Ändert Ihre Kasse ihren{" "}
+          Kinderlose (0,9 statt 0,6 Punkte; seit 18. Dezember 2026 beschlossen) und die neuen Beitragsbemessungsgrenzen dazu. Ändert Ihre Kasse ihren{" "}
           <Link href="/zusatzbeitrag-2027" className="text-[#E60A1C] font-semibold hover:underline">Zusatzbeitrag 2027</Link>,
           verschiebt sich das Netto zusätzlich.
         </p>

@@ -202,7 +202,7 @@ export default function SozialabgabenRechner2027() {
                 <span className="font-semibold">Kinderlosenzuschlag Pflege 0,9 %</span>
                 <span className="block text-[11px] text-black/45 mt-0.5">
                   Pflegeneuordnungsgesetz: 0,9 statt 0,6 Punkte ab 1.1.2027, vom Bundestag am 11.12.2026
-                  beschlossen, der Bundesrat steht noch aus. Gilt nur für Kinderlose ab 23.
+                  beschlossen, vom Bundesrat am 18.12.2026 gebilligt. Gilt nur für Kinderlose ab 23.
                 </span>
               </span>
             </label>

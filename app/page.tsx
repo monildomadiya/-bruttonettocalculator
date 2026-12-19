@@ -91,7 +91,7 @@ const januar5000 = nettoJanuar2027(5000).netto;
 const faqs = [
   {
     q: "Wie viel Netto bekomme ich im Januar 2027?",
-    a: `Etwas weniger als im Dezember 2026, wenn Sie kinderlos sind oder über 5.812,50 € brutto verdienen; sonst gleich viel, solange Ihre Kasse den Zusatzbeitrag nicht ändert. Weil der Bundestag die Steuerreform 2026 nicht mehr beschließt, rechnen Arbeitgeber die Lohnsteuer ab Januar 2027 vorerst nach den Regeln 2026 weiter (BMF-Schreiben vom ${LOHNSTEUER_AB_JANUAR_2027.datum}). Die Sozialabgaben laufen dagegen schon nach den Werten 2027, auch mit dem höheren Pflegezuschlag für Kinderlose (0,9 %, der Bundesrat steht noch aus). In Steuerklasse I, kinderlos und ohne Kirchensteuer, sind das bei 3.000 € brutto rund ${eur2(januar3000)} € netto und bei 5.000 € rund ${eur2(januar5000)} €. Kommt das Gesetz später, kann es rückwirkend gelten; der Arbeitgeber korrigiert dann in der Regel die Lohnsteuer.`,
+    a: `Etwas weniger als im Dezember 2026, wenn Sie kinderlos sind oder über 5.812,50 € brutto verdienen; sonst gleich viel, solange Ihre Kasse den Zusatzbeitrag nicht ändert. Weil der Bundestag die Steuerreform 2026 nicht mehr beschließt, rechnen Arbeitgeber die Lohnsteuer ab Januar 2027 vorerst nach den Regeln 2026 weiter (BMF-Schreiben vom ${LOHNSTEUER_AB_JANUAR_2027.datum}). Die Sozialabgaben laufen dagegen schon nach den Werten 2027, auch mit dem höheren Pflegezuschlag für Kinderlose (0,9 %, seit dem 18. Dezember 2026 beschlossen). In Steuerklasse I, kinderlos und ohne Kirchensteuer, sind das bei 3.000 € brutto rund ${eur2(januar3000)} € netto und bei 5.000 € rund ${eur2(januar5000)} €. Kommt das Gesetz später, kann es rückwirkend gelten; der Arbeitgeber korrigiert dann in der Regel die Lohnsteuer.`,
   },
   {
     q: "Wie berechnet man Netto aus Brutto?",
@@ -127,7 +127,7 @@ const faqs = [
   },
   {
     q: "Wie viel mehr Netto bringt die Steuerreform 2027?",
-    a: `Wenig: Nach dem Gesetzentwurf bleiben bei 3.000 € brutto in Steuerklasse I rund ${eur2(reform3000)} € und bei 5.000 € rund ${eur2(reform5000)} € mehr netto im Monat (kinderlos, ohne Kirchensteuer, nur der Steuereffekt). Dagegen stehen höhere Sozialabgaben: Die Beitragsbemessungsgrenzen steigen (Bundesrat, 20. November 2026), und Kinderlose zahlen 0,9 statt 0,6 Punkte Pflegezuschlag (Bundestag, 11. Dezember 2026; der Bundesrat steht noch aus). Kinderlose haben deshalb ab rund ${svKippBrutto.toLocaleString("de-DE")} € brutto insgesamt weniger netto als 2026.`,
+    a: `Wenig: Nach dem Gesetzentwurf bleiben bei 3.000 € brutto in Steuerklasse I rund ${eur2(reform3000)} € und bei 5.000 € rund ${eur2(reform5000)} € mehr netto im Monat (kinderlos, ohne Kirchensteuer, nur der Steuereffekt). Dagegen stehen höhere Sozialabgaben: Die Beitragsbemessungsgrenzen steigen (Bundesrat, 20. November 2026), und Kinderlose zahlen 0,9 statt 0,6 Punkte Pflegezuschlag (Bundestag 11. Dezember, Bundesrat 18. Dezember 2026). Kinderlose haben deshalb ab rund ${svKippBrutto.toLocaleString("de-DE")} € brutto insgesamt weniger netto als 2026.`,
   },
   {
     q: "Wie viel netto sind 2.027 € brutto?",
@@ -533,7 +533,7 @@ export default function HomePage() {
           <p className="text-xs text-black/50 mt-3 leading-relaxed">
             Beträge in Euro pro Monat, Steuerklasse I, kinderlos, ohne Kirchensteuer; darunter die Differenz zu 2026.
             Lohnsteuer 2027 bei ¹ und ² nach dem Gesetzentwurf. ¹ Nur die Steuerreform: Sozialabgaben mit den amtlichen Werten 2026.
-            ² So rechnet der Rechner 2027: Sozialabgaben wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf des BMF) — Beitragsbemessungsgrenzen 2027 (vom Bundesrat am 20.11.2026 beschlossen), Pflegezuschlag für Kinderlose 0,9 % (Bundestag 11.12.2026, Bundesrat steht aus), Ø-Zusatzbeitrag 2,9 %.
+            ² So rechnet der Rechner 2027: Sozialabgaben wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf des BMF) — Beitragsbemessungsgrenzen 2027 (vom Bundesrat am 20.11.2026 beschlossen), Pflegezuschlag für Kinderlose 0,9 % (Bundestag 11.12.2026, Bundesrat 18.12.2026), Ø-Zusatzbeitrag 2,9 %.
             ³ Lohnsteuer wie 2026, Sozialabgaben wie ².
             Wie viel mehr Netto die Reform über alle Gehälter bringt und wie weit das Verfahren ist, zeigt der{" "}
             <Link href="/brutto-netto-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">

@@ -35,7 +35,7 @@ import { ENTWURF, SV_RECHENGROESSEN_2027_ENTWURF } from "@/lib/taxCalculator";
  * Geprüft an https://www.bundestag.de/parlament/plenum/tagesordnungen
  */
 const VERFAHRENSSCHRITT =
-  "die 2./3. Lesung im Bundestag steht aus und ist für 2026 nicht mehr angesetzt (letzte Sitzungen des Jahres: 16. bis 18. Dezember); die Lohnsteuer wird ab Januar 2027 vorerst nach den Regeln 2026 berechnet";
+  "die 2./3. Lesung im Bundestag steht aus — 2026 wurde das Gesetz nicht mehr beschlossen, ein Termin im Jahr 2027 ist noch nicht bekannt; die Lohnsteuer wird ab Januar 2027 vorerst nach den Regeln 2026 berechnet";
 
 /**
  * Übergangsregelung für den Lohnsteuerabzug ab Januar 2027.
@@ -56,13 +56,15 @@ export const LOHNSTEUER_AB_JANUAR_2027 = {
 /**
  * Pflegeversicherung: Der Bundestag hat das Pflegeneuordnungsgesetz am
  * 11.12.2026 beschlossen (Kinderlosenzuschlag 0,9 statt 0,6 Punkte ab
- * 1.1.2027); der Bundesrat muss sich noch damit befassen (Sitzung 18.12.2026).
+ * 1.1.2027), der Bundesrat hat es am 18.12.2026 passieren lassen (1071. Sitzung,
+ * TOP 50; BundesratKOMPAKT: Kinderlose zahlen damit 4,5 % statt 4,2 %).
+ * Nächster Schritt: Verkündung im BGBl. — dann kurz/satz um die Fundstelle ergänzen.
  */
 export const PFLEGE_2027_STATUS = {
-  kurz: "Bundestag 11.12.2026, Bundesrat steht aus",
-  satz: "Der Bundestag hat das Pflegeneuordnungsgesetz am 11. Dezember 2026 beschlossen, der Bundesrat befasst sich noch damit",
-  quelle: "https://www.bundesregierung.de/breg-de/aktuelles/pflegeneuordnungsgesetz-2454862",
-  quelleName: "Bundesregierung — Pflegeneuordnungsgesetz",
+  kurz: "beschlossen (Bundesrat 18.12.2026)",
+  satz: "Das Pflegeneuordnungsgesetz ist beschlossen: Der Bundestag hat es am 11. Dezember 2026 verabschiedet, der Bundesrat hat es am 18. Dezember 2026 passieren lassen",
+  quelle: "https://www.bundesrat.de/DE/plenum/bundesrat-kompakt/26/1071/1071-node.html",
+  quelleName: "Bundesrat — BundesratKOMPAKT, 1071. Sitzung am 18.12.2026",
 } as const;
 
 /**

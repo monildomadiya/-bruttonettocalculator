@@ -18,23 +18,23 @@
 import { siteConfig } from "@/lib/authors";
 
 export const PAGE_LAST_UPDATED: Record<string, string> = {
-  "/": "2026-12-16",
-  "/brutto-netto-rechner-2027": "2026-12-16",
+  "/": "2026-12-19",
+  "/brutto-netto-rechner-2027": "2026-12-19",
   "/weihnachtsgeld-rechner": "2026-12-17",
   "/bonus-steuerrechner": "2026-10-05",
-  "/brutto-netto-rechner-krankenkasse": "2026-12-18",
-  "/sozialabgaben-rechner-2027": "2026-12-17",
+  "/brutto-netto-rechner-krankenkasse": "2026-12-19",
+  "/sozialabgaben-rechner-2027": "2026-12-19",
   "/mindestlohn": "2026-10-23",
   "/abfindungsrechner": "2026-10-06",
   "/firmenwagenrechner": "2026-10-05",
   "/steuerklassenwechsel-rechner": "2026-10-05",
   "/steuerklasse-4-mit-faktor": "2026-12-18",
   "/beitragsbemessungsgrenze-2027": "2026-12-16",
-  "/zusatzbeitrag-2027": "2026-12-18",
+  "/zusatzbeitrag-2027": "2026-12-19",
   "/pfaendungstabelle": "2026-10-25",
   "/steuerklassen": "2026-10-25",
   "/bafoeg-rechner": "2026-10-25",
-  "/buergergeld-rechner": "2026-12-17",
+  "/buergergeld-rechner": "2026-12-19",
   "/schonvermoegen-rechner": "2026-10-25",
   "/welche-steuerklasse-bin-ich": "2026-10-25",
   "/feiertage-2027": "2026-12-08",
@@ -80,9 +80,9 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/en/tax-classes-germany": "2026-12-18",
   "/lehrer-gehalt-oesterreich": "2026-12-16",
   "/unterhaltsrechner": "2026-12-17",
-  "/grundsicherung-rechner": "2026-12-17",
+  "/grundsicherung-rechner": "2026-12-19",
   "/einkommensteuer-rechner": "2026-12-17",
-  "/lexikon": "2026-12-17",
+  "/lexikon": "2026-12-19",
   "/tvoed-rechner": "2026-12-07",
 };
 
@@ -91,7 +91,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
  * „Zusatzbeitrag 2027“). Der Datenstand der Kassensätze bleibt davon getrennt
  * (ZUSATZBEITRAG_STAND in data/krankenkassen.ts).
  */
-export const KRANKENKASSE_SEITEN_STAND = "2026-12-18";
+export const KRANKENKASSE_SEITEN_STAND = "2026-12-19";
 
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 

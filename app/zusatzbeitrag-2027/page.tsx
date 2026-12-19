@@ -139,7 +139,7 @@ const faqs = [
   },
   {
     q: "Wann veröffentlichen die Krankenkassen ihren Zusatzbeitrag 2027?",
-    a: "Im Dezember, meist zwischen dem 15. und 19. Bis zum 17. Dezember 2026 haben unter anderem hkk, DAK, AOK Baden-Württemberg und AOK Hessen beschlossen; am 18. Dezember entscheiden TK, BARMER und AOK PLUS, am 19. Dezember die KKH. Wir tragen jeden Satz in die Tabelle ein, sobald die Kasse ihn veröffentlicht hat. Schätzungen zeigen wir nicht.",
+    a: "Im Dezember, meist zwischen dem 15. und 19. Bis zum 18. Dezember 2026 haben unter anderem TK (2,69 %), BARMER (3,29 %), DAK (3,2 %), hkk (2,59 %) und AOK PLUS (3,38 %) beschlossen; als letzte große Kasse entscheidet am 19. Dezember die KKH. Wir tragen jeden Satz in die Tabelle ein, sobald die Kasse ihn veröffentlicht hat. Schätzungen zeigen wir nicht.",
   },
   {
     q: "Was kostet mich der Zusatzbeitrag?",

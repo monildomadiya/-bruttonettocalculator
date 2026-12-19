@@ -15,7 +15,8 @@
  * Regelsatz 2027 (geprüft 17.12.2026 in BR-Drs. 688/26, Haushaltsbegleitgesetz
  * 2027, vom Bundestag am 27.11.2026 beschlossen): § 134 SGB XII neu — die am
  * 31.12.2026 geltenden Beträge gelten weiter bis 30.06.2028, nächste
- * Fortschreibung zum 1.7.2028. Bundesrat: 18.12.2026 (Einspruchsgesetz).
+ * Fortschreibung zum 1.7.2028. Bundesrat hat das Gesetz am 18.12.2026 passieren
+ * lassen (1071. Sitzung, TOP 1b). Nächster Schritt: Verkündung im BGBl.
  * Danach nur REGELSATZ_2027_STATUS anpassen.
  */
 
@@ -34,7 +35,7 @@ export const GRUNDSICHERUNGSGELD = {
 
 /** Verfahrensstand der Regelsätze 2027 — eine Stelle für alle Seiten. */
 export const REGELSATZ_2027_STATUS =
-  "Der Bundestag hat das Haushaltsbegleitgesetz 2027 am 27. November 2026 beschlossen, der Bundesrat berät am 18. Dezember darüber";
+  "Das ist beschlossen: Der Bundestag hat das Haushaltsbegleitgesetz 2027 am 27. November 2026 verabschiedet, der Bundesrat hat es am 18. Dezember 2026 passieren lassen";
 
 const eur = (n: number) => n.toLocaleString("de-DE") + " €";
 const R = GRUNDSICHERUNGSGELD.regelsatz;
@@ -51,7 +52,7 @@ export const GRUNDSICHERUNGSGELD_FAQS = [
   },
   {
     q: "Steigt der Regelsatz 2027?",
-    a: `Nein. Für Alleinstehende bleibt es bei ${eur(R.single)} im Monat, für Partner bei je ${eur(R.partner)}. Die Beträge von 2026 sollen bis zum 30. Juni 2028 weitergelten, die nächste Anpassung ist zum 1. Juli 2028 vorgesehen (§ 134 SGB XII neu). ${REGELSATZ_2027_STATUS}.`,
+    a: `Nein. Für Alleinstehende bleibt es bei ${eur(R.single)} im Monat, für Partner bei je ${eur(R.partner)}. Die Beträge von 2026 gelten bis zum 30. Juni 2028 weiter, die nächste Anpassung ist zum 1. Juli 2028 vorgesehen (§ 134 SGB XII neu). ${REGELSATZ_2027_STATUS}.`,
   },
   // Google Trends DE (7 Tage bis 17.12.2026): „wann kommt bürgergeld“, „bürgergeld
   // auszahlung dezember 2026“ +50–110 %, „wie hoch ist das bürgergeld für eine person“ +130 %.

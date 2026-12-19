@@ -159,11 +159,11 @@ const FAQS = [
   {
     q: "Zahlen Kinderlose 2027 mehr für die Pflegeversicherung?",
     a:
-      "Ja, nach dem Pflegeneuordnungsgesetz, das der Bundestag am 11. Dezember 2026 beschlossen hat: Der Zuschlag für Kinderlose ab 23 steigt zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte, ihr Arbeitnehmeranteil damit von 2,4 auf 2,7 % (Sachsen: 3,2 %). Bei " +
+      "Ja, nach dem Pflegeneuordnungsgesetz, das Bundestag (11. Dezember) und Bundesrat (18. Dezember 2026) beschlossen haben: Der Zuschlag für Kinderlose ab 23 steigt zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte, ihr Arbeitnehmeranteil damit von 2,4 auf 2,7 % (Sachsen: 3,2 %). Bei " +
       formatEUR(BEISPIEL_3000.monat) +
       " brutto sind das " +
       formatEUR(BEISPIEL_3000.monat * 0.003) +
-      " mehr im Monat. Den Zuschlag zahlt der Arbeitnehmer allein. Der Bundesrat befasst sich noch mit dem Gesetz.",
+      " mehr im Monat. Den Zuschlag zahlt der Arbeitnehmer allein. Der Bundesrat hat das Gesetz am 18. Dezember 2026 passieren lassen.",
   },
   // Google Trends DE (7 Tage bis 17.12.2026), Thema „pflegeversicherung“: Breakout.
   {
@@ -392,7 +392,7 @@ export default function SozialabgabenRechner2027Page() {
                   </td>
                   <td className="px-4 py-3 text-right">0,6 Pp.</td>
                   <td className="px-4 py-3 text-right font-bold">0,9 Pp.</td>
-                  <td className="px-4 py-3 text-black/60">Bundestag 11.12.2026, Bundesrat steht aus</td>
+                  <td className="px-4 py-3 text-black/60">Bundestag 11.12.2026, Bundesrat 18.12.2026</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-3">Pflege-Grundbeitrag / Arbeitslosenversicherung</td>
