@@ -178,6 +178,7 @@ export default function Page() {
 
           <Section id="mehr" variant="muted" title="Pflege der Eltern: weitere Rechner" prose>
             <p>
+              <Link href="/pflegegeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Pflegegeld bei häuslicher Pflege</Link>,{" "}
               <Link href="/grundsicherung-rechner" className="text-[#E60A1C] font-semibold hover:underline">Grundsicherung im Alter</Link>,{" "}
               <Link href="/rente-brutto-netto-rechner" className="text-[#E60A1C] font-semibold hover:underline">Rente brutto netto</Link>,{" "}
               <Link href="/unterhaltsrechner" className="text-[#E60A1C] font-semibold hover:underline">Kindesunterhalt</Link> und{" "}

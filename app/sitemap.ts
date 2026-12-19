@@ -146,6 +146,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/muetterrente-rechner",
     "/altersteilzeit-rechner",
     "/kinderkrankengeld-rechner",
+    "/pflegegeld-rechner",
     "/rentenbesteuerung-rechner",
     "/erwerbsminderungsrente-rechner",
     "/grenzsteuersatz-rechner",

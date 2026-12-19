@@ -125,6 +125,7 @@ export default function SiteFooter() {
               <li><Link href="/uebergangsgebuehrnisse-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Übergangsgebührnisse-Rechner</Link></li>
               <li><Link href="/uebergangsgeld-beamte-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Übergangsgeld Beamte</Link></li>
               <li><Link href="/kinderkrankengeld-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Kinderkrankengeld-Rechner</Link></li>
+              <li><Link href="/pflegegeld-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Pflegegeld-Rechner</Link></li>
               <li><Link href="/private-krankenversicherung-vs-gesetzlich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">PKV vs GKV Vergleich</Link></li>
               <li><Link href="/pendlerpauschale-rechner"   className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Pendlerpauschale-Rechner</Link></li>
               <li><Link href="/verpflegungsmehraufwand-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Verpflegungsmehraufwand</Link></li>

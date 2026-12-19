@@ -87,6 +87,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/uebergangsgebuehrnisse-rechner", label: "Übergangsgebührnisse (Bundeswehr)", icon: HeartPulse, description: "SaZ: 75 %, bis 60 Monate" },
       { href: "/uebergangsgeld-beamte-rechner", label: "Übergangsgeld Beamte", icon: HeartPulse, description: "Entlassung: bis 6-fach" },
       { href: "/kinderkrankengeld-rechner", label: "Kinderkrankengeld-Rechner", icon: HeartPulse, description: "Höhe & Tage 2026/2027" },
+      { href: "/pflegegeld-rechner", label: "Pflegegeld-Rechner", icon: HeartHandshake, description: "Pflegegrad 2–5 · Reform 2027" },
       { href: "/pfaendungstabelle", label: "Pfändungstabelle", icon: Scale, description: "Freigrenzen 2026" },
     ],
   },

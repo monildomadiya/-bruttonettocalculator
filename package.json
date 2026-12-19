@@ -26,6 +26,7 @@
     "test:uebergangsgeld-beamte": "node --experimental-strip-types --no-warnings scripts/uebergangsgeldBeamte.test.mts",
     "test:uebergangsgebuehrnisse": "node --experimental-strip-types --no-warnings scripts/uebergangsgebuehrnisse.test.mts",
     "test:verpflegung": "node --experimental-strip-types --no-warnings scripts/verpflegung.test.mts",
+    "test:pflegegeld": "node --experimental-strip-types --no-warnings scripts/pflegegeld.test.mts",
     "test:zuschlaege": "node --experimental-strip-types --no-warnings scripts/zuschlaege.test.mts",
     "test:rentenabschlag": "node --experimental-strip-types --no-warnings scripts/rentenabschlag.test.mts",
     "test:witwenpension-at": "node --experimental-strip-types --no-warnings scripts/witwenpensionAT.test.mts",
