@@ -74,6 +74,7 @@ export default function SiteFooter() {
               <li><Link href="/brutto-netto-rechner-oesterreich-2027" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Brutto-Netto-Rechner Österreich 2027</Link></li>
               <li><Link href="/pension-brutto-netto-rechner-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Pensionsrechner Österreich</Link></li>
               <li><Link href="/witwenpension-rechner-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Witwenpension Österreich</Link></li>
+              <li><Link href="/uebergangsgeld-rechner-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Übergangsgeld Österreich</Link></li>
               <li><Link href="/lohnsteuer-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Lohnsteuer Österreich</Link></li>
               <li><Link href="/teilzeit-rechner-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Teilzeit-Rechner Österreich</Link></li>
               <li><Link href="/lehrer-gehalt-oesterreich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Lehrer-Gehalt Österreich</Link></li>

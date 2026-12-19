@@ -22,6 +22,7 @@
     "test:erbschaft-at": "node --experimental-strip-types --no-warnings scripts/erbschaftAT.test.mts",
     "test:pendler-at": "node --experimental-strip-types --no-warnings scripts/pendlerAT.test.mts",
     "test:fbh-at": "node --experimental-strip-types --no-warnings scripts/familienbeihilfeAT.test.mts",
+    "test:uebergangsgeld-at": "node --experimental-strip-types --no-warnings scripts/uebergangsgeldAT.test.mts",
     "test:uebergangsgeld-beamte": "node --experimental-strip-types --no-warnings scripts/uebergangsgeldBeamte.test.mts",
     "test:uebergangsgebuehrnisse": "node --experimental-strip-types --no-warnings scripts/uebergangsgebuehrnisse.test.mts",
     "test:rentenabschlag": "node --experimental-strip-types --no-warnings scripts/rentenabschlag.test.mts",

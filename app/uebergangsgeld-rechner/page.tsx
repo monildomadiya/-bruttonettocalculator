@@ -93,6 +93,10 @@ const faqs = [
     q: "Ist das Übergangsgeld der Bundeswehr dasselbe?",
     a: "Nein. Soldatinnen und Soldaten auf Zeit bekommen nach dem Dienstzeitende Übergangsgebührnisse (75 % der letzten Dienstbezüge für bis zu 60 Monate) und eine Übergangsbeihilfe nach dem Soldatenversorgungsgesetz. Das hat mit dem Reha-Übergangsgeld nichts zu tun; dafür gibt es unseren Übergangsgebührnisse-Rechner.",
   },
+  {
+    q: "Wie ist das Übergangsgeld in Österreich geregelt?",
+    a: "Anders: Dort richtet es sich nach der Invaliditäts- oder Berufsunfähigkeitspension, die zustehen würde, plus 10 % für den Partner und 5 % je Kind, mindestens dem Ausgleichszulagen-Richtsatz (§ 306 ASVG). Es gibt es nur, wenn kein Rehabilitations- oder Umschulungsgeld zusteht. Dafür gibt es unseren Übergangsgeld-Rechner für Österreich.",
+  },
 ];
 
 export default function Page() {
@@ -181,7 +185,8 @@ export default function Page() {
               <Link href="/kinderkrankengeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Kinderkrankengeld</Link>,{" "}
               <Link href="/erwerbsminderungsrente-rechner" className="text-[#E60A1C] font-semibold hover:underline">Erwerbsminderungsrente</Link> und{" "}
               <Link href="/arbeitslosengeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Arbeitslosengeld</Link>. Übergangsgeld nach der Bundeswehr:{" "}
-              <Link href="/uebergangsgebuehrnisse-rechner" className="text-[#E60A1C] font-semibold hover:underline">Übergangsgebührnisse-Rechner</Link>.
+              <Link href="/uebergangsgebuehrnisse-rechner" className="text-[#E60A1C] font-semibold hover:underline">Übergangsgebührnisse-Rechner</Link>. Österreich:{" "}
+              <Link href="/uebergangsgeld-rechner-oesterreich" className="text-[#E60A1C] font-semibold hover:underline">Übergangsgeld nach § 306 ASVG</Link>.
             </p>
           </Section>
 
