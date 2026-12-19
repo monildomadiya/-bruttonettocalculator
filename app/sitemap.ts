@@ -173,6 +173,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/stundenlohn-rechner",
     "/en/tax-calculator-germany",
     "/en/tax-classes-germany",
+    "/en/average-salary-germany",
     "/pl/kalkulator-brutto-netto-niemcy",
     "/ro/calculator-salariu-germania",
     "/ro/clase-de-impozitare-germania",

@@ -355,6 +355,11 @@ export default function GermanyTaxCalculatorPage() {
           <Link href="/en/tax-classes-germany" className="text-[#E60A1C] font-semibold hover:underline">all six tax classes explained</Link>). If too much was withheld, you get it back through your
           annual tax return (Steuererklärung), which is worth filing for most employees.
         </p>
+        <p>
+          How does your pay compare? See the{" "}
+          <Link href="/en/average-salary-germany" className="text-[#E60A1C] font-semibold hover:underline">average salary in Germany</Link>{" "}
+          with median, percentiles and sectors.
+        </p>
       </section>
 
       <section>

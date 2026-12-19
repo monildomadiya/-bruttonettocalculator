@@ -83,6 +83,7 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/pension-brutto-netto-rechner-oesterreich": "2026-12-18",
   "/netto-brutto-rechner-oesterreich": "2026-12-18",
   "/en/tax-classes-germany": "2026-12-18",
+  "/en/average-salary-germany": "2026-12-19",
   "/lehrer-gehalt-oesterreich": "2026-12-16",
   "/unterhaltsrechner": "2026-12-17",
   "/grundsicherung-rechner": "2026-12-19",
