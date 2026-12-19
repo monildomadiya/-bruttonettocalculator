@@ -150,6 +150,7 @@ export default function SiteFooter() {
               <li><Link href="/bonus-steuerrechner"       className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Bonus-Steuerrechner</Link></li>
               <li><Link href="/stundenlohn-rechner"       className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Stundenlohn-Rechner</Link></li>
               <li><Link href="/ueberstunden-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Überstunden-Rechner</Link></li>
+              <li><Link href="/zuschlaege-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Zuschläge-Rechner</Link></li>
               <li><Link href="/urlaubsgeld-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Urlaubsgeld-Rechner</Link></li>
               <li><Link href="/urlaubsanspruch-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Urlaubsanspruch-Rechner</Link></li>
               <li><Link href="/urlaubsabgeltung-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Urlaubsabgeltung-Rechner</Link></li>

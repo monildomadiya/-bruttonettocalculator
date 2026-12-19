@@ -167,6 +167,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/weihnachtsgeld-rechner",
     "/urlaubsgeld-rechner",
     "/ueberstunden-rechner",
+    "/zuschlaege-rechner",
     "/urlaubsanspruch-rechner",
     "/brueckentage-rechner",
     "/bonus-steuerrechner",

@@ -121,6 +121,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/arbeitstage-2027", label: "Arbeitstage 2027", icon: CalendarCheck, description: "Je Bundesland und Monat" },
       { href: "/kalenderwochen-2027", label: "Kalenderwochen 2027", icon: CalendarRange, description: "52 KW nach ISO 8601" },
       { href: "/ueberstunden-rechner", label: "Überstunden-Rechner", icon: Timer, description: "Netto von ausgezahlten Überstunden" },
+      { href: "/zuschlaege-rechner", label: "Zuschläge-Rechner", icon: Timer, description: "Nacht, Sonntag, Feiertag § 3b" },
       { href: "/bonus-steuerrechner", label: "Bonus-Steuerrechner", icon: Gift, description: "Bonus & Sonderzahlungen" },
       { href: "/stundenlohn-rechner", label: "Stundenlohn-Rechner", icon: Clock3, description: "Netto pro Stunde" },
       { href: "/teilzeitrechner", label: "Teilzeitrechner", icon: Timer, description: "Netto bei Teilzeit" },

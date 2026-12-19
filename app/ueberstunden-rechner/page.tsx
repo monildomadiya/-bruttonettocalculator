@@ -165,7 +165,8 @@ function Content() {
           Grundlohn pro Stunde. Für die <strong className="text-[#16181D]">Beitragsfreiheit</strong> in der
           Sozialversicherung liegt sie deutlich niedriger bei 25 €. Wer 40 € Grundlohn hat, bekommt seinen
           Zuschlag also steuerfrei, zahlt darauf aber Sozialabgaben. Der Rechner oben berücksichtigt beide
-          Grenzen getrennt.
+          Grenzen getrennt. Für einen ganzen Schichtplan mit Nacht-, Sonntags- und Feiertagsstunden zugleich gibt es den{" "}
+          <Link href="/zuschlaege-rechner" className="text-[#E60A1C] font-semibold hover:underline">Zuschläge-Rechner</Link>.
         </p>
       </section>
 
