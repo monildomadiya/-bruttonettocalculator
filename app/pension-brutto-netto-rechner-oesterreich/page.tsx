@@ -231,7 +231,11 @@ export default function Page() {
             <Link href="/brutto-netto-rechner-oesterreich" className="text-[#E60A1C] font-semibold hover:underline">
               Brutto-Netto-Rechner Österreich
             </Link>{" "}
-            das Gehalt; beide Einkünfte werden in der Arbeitnehmerveranlagung gemeinsam versteuert.
+            das Gehalt; beide Einkünfte werden in der Arbeitnehmerveranlagung gemeinsam versteuert. Wie hoch eine Hinterbliebenenpension
+            ausfällt, zeigt der{" "}
+            <Link href="/witwenpension-rechner-oesterreich" className="text-[#E60A1C] font-semibold hover:underline">
+              Witwenpension-Rechner
+            </Link>.
           </p>
         </Section>
 

@@ -87,6 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/erbschaftssteuer-rechner-oesterreich",
     "/pendlerpauschale-rechner-oesterreich",
     "/familienbeihilfe-rechner-oesterreich",
+    "/witwenpension-rechner-oesterreich",
     "/kuendigungsfrist-rechner",
     "/lohnsteuerrechner",
     "/einkommensteuer-rechner",

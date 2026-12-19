@@ -146,6 +146,7 @@ export const regionalGroups: NavGroup[] = [
       { href: "/netto-brutto-rechner-oesterreich", label: "Netto-Brutto-Rechner Österreich", icon: Calculator, description: "Wunsch-Netto in Brutto umrechnen" },
       { href: "/brutto-netto-rechner-oesterreich-2027", label: "Brutto-Netto-Rechner Österreich 2027", icon: Calendar, description: "Neue Steuerstufen ab Jänner 2027" },
       { href: "/pension-brutto-netto-rechner-oesterreich", label: "Pensionsrechner Österreich", icon: PiggyBank, description: "Nettopension 2026 & 2027" },
+      { href: "/witwenpension-rechner-oesterreich", label: "Witwenpension Österreich", icon: PiggyBank, description: "0–60 % nach § 264 ASVG" },
       { href: "/kinderbetreuungsgeld-rechner", label: "Kinderbetreuungsgeld-Rechner", icon: Baby, description: "KBG-Konto oder einkommensabhängig" },
       { href: "/schenkungssteuer-rechner-oesterreich", label: "Schenkung Österreich", icon: Gift, description: "Grunderwerbsteuer & Meldepflicht" },
       { href: "/erbschaftssteuer-rechner-oesterreich", label: "Erbschaft Österreich", icon: Users, description: "Erbteil, Pflichtteil, Grunderwerbsteuer" },
