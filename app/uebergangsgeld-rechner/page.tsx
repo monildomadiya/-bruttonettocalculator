@@ -19,7 +19,7 @@ const URL = `https://bruttonettocalculator.com${PATH}`;
 const TITLE = "Übergangsgeld-Rechner 2026: Höhe bei Reha (68 % / 75 %)";
 const DESCRIPTION =
   "Übergangsgeld berechnen: 68 % bzw. 75 % von 80 % des Bruttos, höchstens das Netto, ohne Abzüge. Mit Tabelle nach Gehalt und Vergleich zum Krankengeld.";
-const STAND = "18. Dezember 2026";
+const STAND = "19. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -89,6 +89,10 @@ const faqs = [
     q: "Wie viel Übergangsgeld gibt es nach Arbeitslosengeld?",
     a: "Wer unmittelbar vor der Reha Arbeitslosengeld bezogen hat, bekommt Übergangsgeld in Höhe des bisherigen Arbeitslosengeldes (§ 21 Abs. 4 SGB VI). Für Selbstständige wird es aus dem Arbeitseinkommen des letzten Kalenderjahres berechnet. Beides deckt dieser Rechner nicht ab.",
   },
+  {
+    q: "Ist das Übergangsgeld der Bundeswehr dasselbe?",
+    a: "Nein. Soldatinnen und Soldaten auf Zeit bekommen nach dem Dienstzeitende Übergangsgebührnisse (75 % der letzten Dienstbezüge für bis zu 60 Monate) und eine Übergangsbeihilfe nach dem Soldatenversorgungsgesetz. Das hat mit dem Reha-Übergangsgeld nichts zu tun; dafür gibt es unseren Übergangsgebührnisse-Rechner.",
+  },
 ];
 
 export default function Page() {
@@ -100,7 +104,7 @@ export default function Page() {
         breadcrumbLabel="Übergangsgeld-Rechner"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-18"
+        dateModified="2026-12-19"
       />
       <UebergangsgeldRechner />
 
@@ -176,7 +180,8 @@ export default function Page() {
               <Link href="/krankengeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Krankengeld</Link>,{" "}
               <Link href="/kinderkrankengeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Kinderkrankengeld</Link>,{" "}
               <Link href="/erwerbsminderungsrente-rechner" className="text-[#E60A1C] font-semibold hover:underline">Erwerbsminderungsrente</Link> und{" "}
-              <Link href="/arbeitslosengeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Arbeitslosengeld</Link>.
+              <Link href="/arbeitslosengeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Arbeitslosengeld</Link>. Übergangsgeld nach der Bundeswehr:{" "}
+              <Link href="/uebergangsgebuehrnisse-rechner" className="text-[#E60A1C] font-semibold hover:underline">Übergangsgebührnisse-Rechner</Link>.
             </p>
           </Section>
 

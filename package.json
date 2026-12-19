@@ -22,6 +22,7 @@
     "test:erbschaft-at": "node --experimental-strip-types --no-warnings scripts/erbschaftAT.test.mts",
     "test:pendler-at": "node --experimental-strip-types --no-warnings scripts/pendlerAT.test.mts",
     "test:fbh-at": "node --experimental-strip-types --no-warnings scripts/familienbeihilfeAT.test.mts",
+    "test:uebergangsgebuehrnisse": "node --experimental-strip-types --no-warnings scripts/uebergangsgebuehrnisse.test.mts",
     "test:rentenabschlag": "node --experimental-strip-types --no-warnings scripts/rentenabschlag.test.mts",
     "test:witwenpension-at": "node --experimental-strip-types --no-warnings scripts/witwenpensionAT.test.mts",
     "test:steuerklassen": "node --experimental-strip-types --no-warnings scripts/steuerklassen.test.mts",

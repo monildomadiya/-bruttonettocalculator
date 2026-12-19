@@ -84,6 +84,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/kurzarbeitergeld-rechner", label: "Kurzarbeitergeld-Rechner", icon: TrendingDown, description: "KUG 60 % / 67 %" },
       { href: "/krankengeld-rechner", label: "Krankengeld-Rechner", icon: HeartPulse, description: "70 % vom Brutto" },
       { href: "/uebergangsgeld-rechner", label: "Übergangsgeld-Rechner", icon: HeartPulse, description: "Reha: 68 % / 75 %" },
+      { href: "/uebergangsgebuehrnisse-rechner", label: "Übergangsgebührnisse (Bundeswehr)", icon: HeartPulse, description: "SaZ: 75 %, bis 60 Monate" },
       { href: "/kinderkrankengeld-rechner", label: "Kinderkrankengeld-Rechner", icon: HeartPulse, description: "Höhe & Tage 2026/2027" },
       { href: "/pfaendungstabelle", label: "Pfändungstabelle", icon: Scale, description: "Freigrenzen 2026" },
     ],
