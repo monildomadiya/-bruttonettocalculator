@@ -128,6 +128,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/werkstudent-rechner", label: "Werkstudent-Rechner", icon: GraduationCap, description: "Nur 9,3 % Rentenbeitrag" },
       { href: "/ausbildung-brutto-netto-rechner", label: "Azubi-Rechner", icon: GraduationCap, description: "Ausbildungsvergütung netto" },
       { href: "/pendlerpauschale-rechner", label: "Pendlerpauschale-Rechner", icon: Route, description: "Entfernungspauschale" },
+      { href: "/verpflegungsmehraufwand-rechner", label: "Verpflegungsmehraufwand", icon: Route, description: "Pauschalen & Sachbezug 2027" },
       { href: "/en/tax-calculator-germany", label: "Tax Calculator (EN)", icon: Globe, description: "German salary in English" },
     ],
   },

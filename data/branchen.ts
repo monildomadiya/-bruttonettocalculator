@@ -159,6 +159,7 @@ export const BRANCHEN: Branche[] = [
     verwandteRechner: [
       { href: "/", label: "Brutto-Netto-Rechner" },
       { href: "/pendlerpauschale-rechner", label: "Pendlerpauschale-Rechner" },
+      { href: "/verpflegungsmehraufwand-rechner", label: "Verpflegungsmehraufwand-Rechner" },
       { href: "/steuerrueckerstattung-rechner", label: "Steuererstattungsrechner" },
       { href: "/ueberstunden-rechner", label: "Überstundenrechner" },
     ],

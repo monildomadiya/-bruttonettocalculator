@@ -73,6 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/uebergangsgeld-beamte-rechner",
     "/kurzarbeitergeld-rechner",
     "/pendlerpauschale-rechner",
+    "/verpflegungsmehraufwand-rechner",
     "/werkstudent-rechner",
     "/ausbildung-brutto-netto-rechner",
     "/jahressonderzahlung-rechner",
