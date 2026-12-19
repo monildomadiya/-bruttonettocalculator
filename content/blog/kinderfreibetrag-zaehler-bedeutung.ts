@@ -3,7 +3,7 @@ import type { BlogPost } from "@/lib/blog";
 export const post: BlogPost = {
   slug: "kinderfreibetrag-zaehler-bedeutung",
   headline: "Kinderfreibetrag 0,5 · 1,0 · 2,0: Was der Zähler auf der Lohnabrechnung bedeutet",
-  metaTitle: "Kinderfreibetrag 0,5 oder 1,0 — was bedeutet der Zähler?",
+  metaTitle: "Kinderfreibetrag 0,5 oder 1? Zähler je Kind & Steuerklasse",
   metaDescription:
     "Kinderfreibetragszähler 0,5, 1,0 oder 2,0 auf der Lohnabrechnung erklärt: Wer welchen Wert bekommt, was er im Netto bewirkt und wann Sie ihn ändern sollten.",
   excerpt:

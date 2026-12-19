@@ -45,7 +45,7 @@ const midiZeilen = [700, 800, 1000, 1200]
 export const post: BlogPost = {
   slug: "minijob-2027",
   headline: "Minijob 2027: 633-€-Grenze, 5 % Pauschsteuer & alle Änderungen",
-  metaTitle: "Minijob Grenze 2027: 633 € – und Rentenpflicht ab 2028?",
+  metaTitle: "Minijob-Grenze 2027: 633 € im Monat, 7.596 € im Jahr",
   metaDescription:
     "Minijob 2027: Grenze 633 €, rund 43 Stunden bei Mindestlohn. Neue Abgaben, 5 % Pauschsteuer und was der Rentenreform-Entwurf ab 2028 vorsieht.",
   excerpt:

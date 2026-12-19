@@ -9,9 +9,11 @@ import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
-  title: "Teilzeitrechner 2026 — Brutto Netto Gehalt berechnen",
+  // GSC 20.11.–17.12.2026: "vollzeit teilzeit rechner" (2.007 Impr.) landet auf der
+  // Österreich-Seite, weil nur die das Wort im Titel hatte.
+  title: "Vollzeit-Teilzeit-Rechner 2027: Teilzeit brutto netto",
   description:
-    "Teilzeitrechner 2026: Nettogehalt bei Teilzeit berechnen — Brutto in Netto für 10, 20, 30 oder beliebige Wochenstunden, alle Steuerklassen.",
+    "Vollzeit auf Teilzeit: Nettogehalt bei 20, 25, 30 oder beliebigen Wochenstunden berechnen, 2026 und 2027, alle Steuerklassen. Teilzeitrechner für Deutschland.",
   keywords: [
     "teilzeitrechner",
     "teilzeit rechner",
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://bruttonettocalculator.com/teilzeitrechner" },
   openGraph: {
     images: [pageImageUrl("/teilzeitrechner")],
-    title: "Teilzeitrechner 2026 — Netto-Gehalt bei Teilzeit berechnen",
+    title: "Vollzeit-Teilzeit-Rechner 2027: Teilzeit brutto netto",
     description:
       "Nettogehalt bei Teilzeit berechnen — Brutto in Netto für beliebige Wochenstunden. Kostenloser Teilzeitrechner 2026.",
     url: "https://bruttonettocalculator.com/teilzeitrechner",

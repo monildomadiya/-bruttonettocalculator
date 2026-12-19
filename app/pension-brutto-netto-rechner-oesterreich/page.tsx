@@ -27,7 +27,8 @@ const PATH = "/pension-brutto-netto-rechner-oesterreich";
 // "brutto netto rechner pension" 6.600 (KD 4). Wir standen auf 12–20; Platz 1
 // (finanzrechner.at) bietet Netto→Brutto, Jahresbetrag, Pensionserhöhung und
 // Freibetrag, das haben wir jetzt auch, plus Ausgleichszulagen-Hinweis.
-const TITLE = "Pension Brutto Netto Rechner 2027 Österreich (PVA)";
+// GSC 20.11.–17.12.2026: gesucht wird wörtlich "pva pensionsrechner brutto-netto 2027/2026".
+const TITLE = "PVA Pensionsrechner Brutto-Netto 2027 & 2026 (Österreich)";
 const DESCRIPTION =
   "Pension brutto netto rechnen 2026 und 2027: Erhöhung 2,95 % automatisch, 6 % KV, Lohnsteuer, 13./14. Pension, Netto→Brutto und Ausgleichszulage 1.351,57 €.";
 

@@ -42,7 +42,10 @@ const CANONICAL = "https://bruttonettocalculator.com/zusatzbeitrag-2027";
 // GSC 16.–22.10.2026: 6.353 Impressionen bei 1,9 % CTR auf Pos. 6,6. Die
 // Suchenden fragen, ob ihre Kasse erhöht ("welche krankenkasse erhöht die
 // beiträge 2027" klickt mit 20 %); der alte Titel versprach nur einen Vergleich.
-const TITLE = "Zusatzbeitrag 2027: Welche Krankenkasse erhöht? Alle Sätze";
+// GSC 20.11.–17.12.2026: 83.322 Impressionen, 0,4 % CTR, Pos. 9. Die Frage im Titel
+// ("Welche Krankenkasse erhöht?") ist seit den Dezember-Beschlüssen beantwortet; die
+// Suche, die hier am besten klickt, lautet "zusatzbeitrag krankenkasse 2027 übersicht".
+const TITLE = `Zusatzbeitrag 2027: Übersicht aller Krankenkassen (Ø ${(ZUSATZBEITRAG_DURCHSCHNITT_2027 ?? 2.9).toLocaleString("de-DE")} %)`;
 /*
  * GSC 8.11.–5.12.2026: 52.108 Impressionen, 478 Klicks — 0,9 % CTR auf Pos. 7,7.
  * Die größte einzelne Suche ("welche krankenkassen erhöhen im dezember die
