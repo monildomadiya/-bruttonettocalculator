@@ -229,6 +229,7 @@ export default function Page() {
             <p>
               <Link href="/rentenrechner" className="text-[#E60A1C] font-semibold hover:underline">Rentenrechner</Link>,{" "}
               <Link href="/rentenpunkte-rechner" className="text-[#E60A1C] font-semibold hover:underline">Rentenpunkte</Link>,{" "}
+              <Link href="/teilrente-rechner" className="text-[#E60A1C] font-semibold hover:underline">Teilrente</Link>,{" "}
               <Link href="/erwerbsminderungsrente-rechner" className="text-[#E60A1C] font-semibold hover:underline">Erwerbsminderungsrente</Link>,{" "}
               <Link href="/aktivrente-rechner" className="text-[#E60A1C] font-semibold hover:underline">Aktivrente</Link> und{" "}
               <Link href="/rentenbesteuerung-rechner" className="text-[#E60A1C] font-semibold hover:underline">Rentenbesteuerung</Link>.

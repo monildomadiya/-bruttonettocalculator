@@ -106,6 +106,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/aktivrente-rechner", label: "Aktivrente-Rechner", icon: BadgeEuro, description: "2.000 € steuerfrei weiterarbeiten" },
       { href: "/renteneintrittsalter-rechner", label: "Renteneintrittsalter-Rechner", icon: CalendarRange, description: "Wann kann ich in Rente gehen?" },
       { href: "/rentenabschlag-rechner", label: "Rentenabschlag-Rechner", icon: TrendingDown, description: "Abschlag in €, Ausgleichszahlung" },
+      { href: "/teilrente-rechner", label: "Teilrente-Rechner", icon: TrendingDown, description: "10–99 % · Krankengeld-Grenze 2027" },
       { href: "/altersteilzeit-rechner", label: "Altersteilzeit-Rechner", icon: Hourglass, description: "Netto mit Aufstockung" },
       { href: "/altersvorsorgedepot-rechner", label: "Altersvorsorgedepot-Rechner", icon: PiggyBank, description: "Zulagen ab 2027 · bis 540 €" },
       { href: "/riester-rechner", label: "Riester-Rechner", icon: Landmark, description: "Zulagen & Eigenbeitrag" },

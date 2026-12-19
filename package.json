@@ -28,6 +28,7 @@
     "test:verpflegung": "node --experimental-strip-types --no-warnings scripts/verpflegung.test.mts",
     "test:pflegegeld": "node --experimental-strip-types --no-warnings scripts/pflegegeld.test.mts",
     "test:lohnfortzahlung": "node --experimental-strip-types --no-warnings scripts/lohnfortzahlung.test.mts",
+    "test:teilrente": "node --experimental-strip-types --no-warnings scripts/teilrente.test.mts",
     "test:zuschlaege": "node --experimental-strip-types --no-warnings scripts/zuschlaege.test.mts",
     "test:rentenabschlag": "node --experimental-strip-types --no-warnings scripts/rentenabschlag.test.mts",
     "test:witwenpension-at": "node --experimental-strip-types --no-warnings scripts/witwenpensionAT.test.mts",

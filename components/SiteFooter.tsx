@@ -162,6 +162,7 @@ export default function SiteFooter() {
               <li><Link href="/altersvorsorgedepot-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Altersvorsorgedepot-Rechner</Link></li>
               <li><Link href="/renteneintrittsalter-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Renteneintrittsalter-Rechner</Link></li>
               <li><Link href="/rentenabschlag-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Rentenabschlag-Rechner</Link></li>
+              <li><Link href="/teilrente-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Teilrente-Rechner</Link></li>
               <li><Link href="/rentenpunkte-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Rentenpunkte-Rechner</Link></li>
               <li><Link href="/muetterrente-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Mütterrente-Rechner 2027</Link></li>
               <li><Link href="/altersteilzeit-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Altersteilzeit-Rechner</Link></li>
