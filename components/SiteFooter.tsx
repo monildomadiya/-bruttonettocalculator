@@ -121,6 +121,7 @@ export default function SiteFooter() {
               <li><Link href="/brutto-netto-rechner/bayern" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Rechner Bayern</Link></li>
               <li><Link href="/brutto-netto-rechner/nordrhein-westfalen" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Rechner NRW</Link></li>
               <li><Link href="/krankengeld-rechner"        className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Krankengeld-Rechner</Link></li>
+              <li><Link href="/lohnfortzahlung-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Lohnfortzahlung-Rechner</Link></li>
               <li><Link href="/uebergangsgeld-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Übergangsgeld-Rechner</Link></li>
               <li><Link href="/uebergangsgebuehrnisse-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Übergangsgebührnisse-Rechner</Link></li>
               <li><Link href="/uebergangsgeld-beamte-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Übergangsgeld Beamte</Link></li>

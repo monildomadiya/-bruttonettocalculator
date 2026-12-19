@@ -83,6 +83,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/arbeitslosengeld-rechner", label: "Arbeitslosengeld-Rechner", icon: Umbrella, description: "ALG I Orientierung" },
       { href: "/kurzarbeitergeld-rechner", label: "Kurzarbeitergeld-Rechner", icon: TrendingDown, description: "KUG 60 % / 67 %" },
       { href: "/krankengeld-rechner", label: "Krankengeld-Rechner", icon: HeartPulse, description: "70 % vom Brutto" },
+      { href: "/lohnfortzahlung-rechner", label: "Lohnfortzahlung-Rechner", icon: HeartPulse, description: "6 Wochen, dann Krankengeld" },
       { href: "/uebergangsgeld-rechner", label: "Übergangsgeld-Rechner", icon: HeartPulse, description: "Reha: 68 % / 75 %" },
       { href: "/uebergangsgebuehrnisse-rechner", label: "Übergangsgebührnisse (Bundeswehr)", icon: HeartPulse, description: "SaZ: 75 %, bis 60 Monate" },
       { href: "/uebergangsgeld-beamte-rechner", label: "Übergangsgeld Beamte", icon: HeartPulse, description: "Entlassung: bis 6-fach" },

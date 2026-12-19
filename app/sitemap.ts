@@ -68,6 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/gehaltserhoehung-rechner",
     "/jahresgehalt-rechner",
     "/krankengeld-rechner",
+    "/lohnfortzahlung-rechner",
     "/uebergangsgeld-rechner",
     "/uebergangsgebuehrnisse-rechner",
     "/uebergangsgeld-beamte-rechner",

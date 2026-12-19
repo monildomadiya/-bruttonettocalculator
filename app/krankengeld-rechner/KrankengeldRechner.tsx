@@ -151,7 +151,7 @@ export default function KrankengeldRechner() {
           <p>
             Das <strong className="text-[#16181D]">Krankengeld</strong> der gesetzlichen Krankenkasse springt
             ein, wenn nach <strong className="text-[#16181D]">sechs Wochen</strong> Arbeitsunfähigkeit die
-            Entgeltfortzahlung des Arbeitgebers endet. Es beträgt <strong className="text-[#16181D]">70 % des
+            Entgeltfortzahlung des Arbeitgebers endet (wann genau, zeigt der <Link href="/lohnfortzahlung-rechner" className="text-[#E60A1C] font-semibold hover:underline">Lohnfortzahlung-Rechner</Link>). Es beträgt <strong className="text-[#16181D]">70 % des
             Bruttoentgelts</strong>, höchstens aber <strong className="text-[#16181D]">90 % des Nettoentgelts</strong>.
           </p>
           <p>
