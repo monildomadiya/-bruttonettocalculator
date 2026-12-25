@@ -3,8 +3,10 @@ import {
   ArrowRightLeft, ArrowRight, ArrowLeft, ArrowDown,
   Sparkles, ChevronRight, TrendingUp,
 } from "lucide-react";
-import { calculateNetto, solveBruttoForNetto, formatEUR, Steuerklasse, Steuerjahr } from "@/lib/taxCalculator";
+import { calculateNetto, solveBruttoForNetto, formatEUR, Steuerklasse, Steuerjahr, type Szenario } from "@/lib/taxCalculator";
 import { getCommonGrossSalaryAmounts, getNettoInBruttoAmounts } from "@/data/wage-stats";
+import { SEITENJAHR as J, VORJAHR } from "@/lib/seitenjahr";
+import { NETTO_2027 } from "@/lib/config2027";
 import ReverseCalculator from "@/components/ReverseCalculator";
 import ReviewerByline from "@/components/ReviewerByline";
 
@@ -27,17 +29,18 @@ const SK_NAMES: Record<Steuerklasse, string> = {
 
 const STUNDEN_PRO_MONAT = 173.33; // 40-Stunden-Woche
 
-type Variant = { jahr?: Steuerjahr; steuerklasse?: Steuerklasse; kirche?: boolean; kirchensteuerSatz?: number; kinderlosUeber23?: boolean };
+type Variant = { jahr?: Steuerjahr; szenario?: Szenario; steuerklasse?: Steuerklasse; kirche?: boolean; kirchensteuerSatz?: number; kinderlosUeber23?: boolean };
 
-/** Benötigtes Brutto für ein Monatsnetto — Default: 2026, SK I, ohne Kirche, kinderlos. */
+/** Benötigtes Brutto für ein Monatsnetto — Default: Seitenjahr, SK I, ohne Kirche, kinderlos. */
 export function solveNetto(netto: number, v: Variant = {}) {
   const sk = v.steuerklasse ?? 1;
   return solveBruttoForNetto({
     nettoMonatZiel: netto,
-    jahr: v.jahr ?? 2026,
+    jahr: v.jahr ?? J,
+    szenario: v.szenario,
     steuerklasse: sk,
     verheiratet: sk === 3 || sk === 4 || sk === 5,
-    kinderlosUeber23: v.kinderlosUeber23 ?? true,
+    kinderlosUeber23: v.kinderlosUeber23 ?? sk !== 2, // Klasse II setzt ein Kind voraus
     kirche: v.kirche ?? false,
     kirchensteuerSatz: v.kirchensteuerSatz,
   });
@@ -63,10 +66,12 @@ export default function NettoInBruttoPage({ amount }: { amount: number }) {
     { label: "Mit Kirchensteuer 9 % (14 Bundesländer)", r: solveNetto(amount, { kirche: true, kirchensteuerSatz: 0.09 }) },
     { label: "Mit Kirchensteuer 8 % (Bayern, Baden-Württemberg)", r: solveNetto(amount, { kirche: true, kirchensteuerSatz: 0.08 }) },
     { label: "Mit Kind (kein Pflege-Kinderlosenzuschlag)", r: solveNetto(amount, { kinderlosUeber23: false }) },
-    { label: "Steuerjahr 2027 (laut Gesetzentwurf)", r: solveNetto(amount, { jahr: 2027 }) },
+    { label: `Vorjahr ${VORJAHR}`, r: solveNetto(amount, { jahr: VORJAHR }) },
+    { label: `${J} mit Steuerreform (Entwurf)`, r: solveNetto(amount, { jahr: J, szenario: "entwurf2027" }) },
   ];
   const kirche9 = variants[1].r;
-  const r2027 = variants[4].r;
+  const vorjahr = variants[4].r;
+  const reform = variants[5].r;
 
   // What 100 € more net costs in gross at this level — the progression made tangible.
   const plus100 = solveNetto(amount + 100).bruttoMonat - brutto;
@@ -76,7 +81,7 @@ export default function NettoInBruttoPage({ amount }: { amount: number }) {
   const brutto100 = Math.round(brutto / 100) * 100;
   const bruttoPage = bruttoWhitelist.includes(brutto100) ? brutto100 : null;
   const bruttoPageNetto = bruttoPage
-    ? calculateNetto({ bruttoMonat: bruttoPage, jahr: 2026, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 }).nettoMonat
+    ? calculateNetto({ bruttoMonat: bruttoPage, jahr: J, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 }).nettoMonat
     : null;
 
   const list = getNettoInBruttoAmounts();
@@ -88,7 +93,7 @@ export default function NettoInBruttoPage({ amount }: { amount: number }) {
   const faqs = [
     {
       q: `Wie viel brutto sind ${nf(amount)} € netto?`,
-      a: `Für ${nf(amount)} € netto im Monat brauchen Sie 2026 in Steuerklasse I (ledig, ohne Kirchensteuer, kinderlos) ein Bruttogehalt von rund ${formatEUR(brutto)} im Monat bzw. ${formatEUR(brutto * 12)} im Jahr. Davon gehen ${formatEUR(f.steuer.summeMonat)} Steuern und ${formatEUR(f.sv.summeMonat)} Sozialabgaben ab.`,
+      a: `Für ${nf(amount)} € netto im Monat brauchen Sie ${J} in Steuerklasse I (ledig, ohne Kirchensteuer, kinderlos) ein Bruttogehalt von rund ${formatEUR(brutto)} im Monat bzw. ${formatEUR(brutto * 12)} im Jahr. Davon gehen ${formatEUR(f.steuer.summeMonat)} Steuern und ${formatEUR(f.sv.summeMonat)} Sozialabgaben ab.`,
     },
     {
       q: `Wie viel brutto brauche ich für ${nf(amount)} € netto in Steuerklasse 3?`,
@@ -103,8 +108,8 @@ export default function NettoInBruttoPage({ amount }: { amount: number }) {
       a: `Um von ${nf(amount)} € auf ${nf(amount + 100)} € netto zu kommen, muss das Brutto in Steuerklasse I um rund ${formatEUR(plus100)} steigen. Der Grund ist der progressive Steuertarif nach § 32a EStG: Jeder zusätzliche Euro wird mit dem Grenzsteuersatz belastet, nicht mit dem Durchschnittssatz.`,
     },
     {
-      q: `Brauche ich 2027 weniger Brutto für ${nf(amount)} € netto?`,
-      a: `Nach dem Gesetzentwurf zur Einkommensteuerreform 2027 reichen in Steuerklasse I rund ${formatEUR(r2027.bruttoMonat)} brutto für ${nf(amount)} € netto — ${formatEUR(Math.abs(brutto - r2027.bruttoMonat))} ${r2027.bruttoMonat <= brutto ? "weniger" : "mehr"} als 2026. Die Sozialabgaben 2027 sind dabei wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf) gerechnet; das Gesetz ist noch nicht verabschiedet.`,
+      q: `Brauche ich ${J} mehr Brutto für ${nf(amount)} € netto als ${VORJAHR}?`,
+      a: `${Math.abs(brutto - vorjahr.bruttoMonat) < 1 ? "Praktisch nicht" : brutto > vorjahr.bruttoMonat ? "Ja, etwas" : "Nein"}: ${VORJAHR} genügten in Steuerklasse I ${formatEUR(vorjahr.bruttoMonat)} brutto, ab Januar ${J} sind es ${formatEUR(brutto)}. ${NETTO_2027.satz} Kommt die geplante Steuerreform wie im Gesetzentwurf, reichen ${formatEUR(reform.bruttoMonat)}.`,
     },
   ];
 
@@ -125,8 +130,8 @@ export default function NettoInBruttoPage({ amount }: { amount: number }) {
         "@type": "WebPage",
         "@id": `${canonicalUrl}#webpage`,
         url: canonicalUrl,
-        name: `${fmtNetto} Netto in Brutto 2026`,
-        description: `Für ${fmtNetto} netto im Monat sind 2026 in Steuerklasse I rund ${formatEUR(brutto)} brutto nötig.`,
+        name: `${fmtNetto} Netto in Brutto ${J}`,
+        description: `Für ${fmtNetto} netto im Monat sind ${J} in Steuerklasse I rund ${formatEUR(brutto)} brutto nötig.`,
         isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
         breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
       },
@@ -157,12 +162,12 @@ export default function NettoInBruttoPage({ amount }: { amount: number }) {
           <ArrowRightLeft size={14} /> Umkehrrechnung nach § 32a EStG
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-black text-[#16181D] mb-4 tracking-tight leading-tight">
-          <span className="text-gradient-accent">{fmtNetto} Netto</span> in Brutto 2026
+          <span className="text-gradient-accent">{fmtNetto} Netto</span> in Brutto {J}
         </h1>
         <p className="text-lg sm:text-xl text-black/80 w-full max-w-4xl leading-relaxed mb-6">
-          Für {fmtNetto} netto im Monat brauchen Sie in Steuerklasse 1 (ledig, ohne Kirchensteuer) 2026 ein Bruttogehalt von rund{" "}
+          Für {fmtNetto} netto im Monat brauchen Sie in Steuerklasse 1 (ledig, ohne Kirchensteuer) {J} ein Bruttogehalt von rund{" "}
           <strong className="text-[#E60A1C] font-extrabold bg-[#E60A1C]/10 px-2 py-0.5 rounded border border-[#E60A1C]/40">{formatEUR(brutto)}</strong>{" "}
-          im Monat — das sind {formatEUR(brutto * 12)} im Jahr. Unten sehen Sie alle 6 Steuerklassen, die Abzüge und den Wert für 2027.
+          im Monat — das sind {formatEUR(brutto * 12)} im Jahr. Unten sehen Sie alle 6 Steuerklassen, die Abzüge und den Vergleich zu {VORJAHR}.
         </p>
         <a
           href="#rechner"
@@ -179,7 +184,7 @@ export default function NettoInBruttoPage({ amount }: { amount: number }) {
           {fmtNetto} netto: Das nötige Brutto in Zahlen
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6">
-          Steuerklasse I, Steuerjahr 2026, kinderlos ab 23, ohne Kirchensteuer, durchschnittlicher Krankenkassen-Zusatzbeitrag.
+          Steuerklasse I, Steuerjahr {J}, kinderlos ab 23, ohne Kirchensteuer, durchschnittlicher Krankenkassen-Zusatzbeitrag.
         </p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[
@@ -206,7 +211,7 @@ export default function NettoInBruttoPage({ amount }: { amount: number }) {
           {fmtNetto} netto: Benötigtes Brutto in allen 6 Steuerklassen
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6">
-          Steuerjahr 2026, ohne Kirchensteuer, kinderlos ab 23 Jahren.
+          Steuerjahr {J}, ohne Kirchensteuer, kinderlos ab 23, Klasse II mit Kind.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[650px]">
@@ -242,7 +247,7 @@ export default function NettoInBruttoPage({ amount }: { amount: number }) {
       {/* Variants */}
       <div className="mb-14">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-1">
-          Kirchensteuer, Kind und 2027: So ändert sich das Brutto
+          Kirchensteuer, Kind und Jahr: So ändert sich das Brutto
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6">
           Benötigtes Monatsbrutto für {fmtNetto} netto in Steuerklasse I.
@@ -271,7 +276,7 @@ export default function NettoInBruttoPage({ amount }: { amount: number }) {
           </table>
         </div>
         <p className="mt-3 text-xs sm:text-sm text-black/55">
-          2027: Tarif nach dem Regierungsentwurf zur Einkommensteuerreform, Sozialabgaben wie im Lohnsteuer-PAP-2027-Entwurf (Beitragsbemessungsgrenzen 2027, Pflegezuschlag für Kinderlose 0,9 %) — das Gesetz ist noch nicht beschlossen.
+          {NETTO_2027.fussnote} Die letzte Zeile zeigt, was mit dem Regierungsentwurf nötig wäre.
         </p>
       </div>
 

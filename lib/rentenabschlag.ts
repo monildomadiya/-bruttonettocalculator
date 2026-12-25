@@ -29,8 +29,8 @@ export const RENTENABSCHLAG = {
   beitragssatz: { 2026: 0.186, 2027: 0.186 } as Record<ZahlungsJahr, number>,
   durchschnittsentgelt: { 2026: DURCHSCHNITTSENTGELT_2026, 2027: SV_RECHENGROESSEN_2027_ENTWURF.durchschnittsentgeltVorlaeufig2027 } as Record<ZahlungsJahr, number>,
   rentenwert: AKTUELLER_RENTENWERT_2026,
-  /** BBG RV 2026 im Jahr, kappt die Entgeltpunkte aus Weiterarbeit. */
-  bbgRvJahr: 101400,
+  /** BBG RV 2027 im Jahr, kappt die Entgeltpunkte aus Weiterarbeit. */
+  bbgRvJahr: SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgJahr,
 } as const;
 
 export type ZahlungsJahr = 2026 | 2027;
@@ -104,7 +104,7 @@ export function berechneRentenabschlag(e: EingabeRentenabschlag): ErgebnisRenten
 
   const epOhne = Math.max(0, e.renteOhneAbschlag) / rw;
   const gehalt = Math.min(Math.max(0, e.gehaltJahr ?? 0), RENTENABSCHLAG.bbgRvJahr);
-  const epLuecke = Math.min(epOhne, ((gehalt / 12) * monate) / DURCHSCHNITTSENTGELT_2026);
+  const epLuecke = Math.min(epOhne, ((gehalt / 12) * monate) / RENTENABSCHLAG.durchschnittsentgelt[2027]);
   const epMit = epOhne - epLuecke;
 
   const renteOhne = r2(epOhne * rw);

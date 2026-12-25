@@ -20,7 +20,7 @@ export const post: BlogPost = {
   category: "Job & Sonderfälle",
   tags: ["Weihnachtsgeld", "Urlaubsgeld", "Sonderzahlung", "Arbeitsrecht", "Lohnsteuer"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
     "Urlaubsgeld ist eine zusätzliche Zahlung zum Urlaubsentgelt und honoriert in der Regel allein die geleistete Arbeit. Weihnachtsgeld hat oft einen doppelten Zweck: Vergütung der Arbeit und Belohnung der Betriebstreue — deshalb darf es unter engen Voraussetzungen an Stichtage geknüpft und zurückgefordert werden, Urlaubsgeld dagegen meist nicht. Steuerlich werden beide identisch als sonstiger Bezug behandelt.",
   keyFacts: [
@@ -93,7 +93,7 @@ export const post: BlogPost = {
   <li><strong>Krankheit:</strong> Während der Entgeltfortzahlung läuft der Anspruch normal weiter. Bei längerer Krankheit ohne Entgeltfortzahlung darf eine Sonderzahlung mit Entgeltcharakter anteilig gekürzt werden — sofern das ausdrücklich vereinbart ist.</li>
   <li><strong>Elternzeit:</strong> Ruht das Arbeitsverhältnis, darf eine arbeitsleistungsbezogene Sonderzahlung anteilig gekürzt werden. Eine Zahlung, die reine Betriebstreue honoriert, dagegen nicht.</li>
   <li><strong>Teilzeit:</strong> Der Anspruch besteht anteilig zur Arbeitszeit. Ein vollständiger Ausschluss von Teilzeitkräften verstößt gegen das Teilzeit- und Befristungsgesetz.</li>
-  <li><strong>Minijob:</strong> Auch Minijobber haben Anspruch — allerdings zählt die Sonderzahlung zur Jahresverdienstgrenze von 7.236 € (2026). Wer sie nicht einplant, rutscht ungewollt in die Sozialversicherungspflicht. Details im Beitrag zur <a href="/blog/minijob-grenze-2026">Minijob-Grenze 2026</a>.</li>
+  <li><strong>Minijob:</strong> Auch Minijobber haben Anspruch. Die Sonderzahlung zählt aber zur Jahresgrenze von 7.596 € (2026: 7.236 €). Wer sie nicht einplant, wird ungewollt sozialversicherungspflichtig. Details im Beitrag zum <a href="/blog/minijob-2027">Minijob 2027</a>.</li>
 </ul>
 
 <h2>Was bleibt netto?</h2>
@@ -108,7 +108,7 @@ export const post: BlogPost = {
 <p>Als Faustregel bleiben von einer Sonderzahlung <strong>rund 50 bis 60 % netto</strong> übrig — deutlich weniger als die durchschnittliche Netto-Quote des laufenden Gehalts. Genau das überrascht jedes Jahr im November aufs Neue. Ihren konkreten Betrag rechnet der <a href="/weihnachtsgeld-rechner">Weihnachtsgeld-Rechner</a> aus; für Boni und Urlaubsgeld nutzen Sie den <a href="/bonus-steuerrechner">Bonus-Steuerrechner</a>.</p>
 
 <h3>Warum die Abzüge so hoch wirken</h3>
-<p>Ein Beispiel: Bei 3.500 € Monatsbrutto in Steuerklasse I liegt die Netto-Quote bei rund 67 %. Ein Weihnachtsgeld von 3.500 € erhöht das Jahresbrutto auf 45.500 € — und wird komplett mit dem Grenzsteuersatz besteuert, der dort bereits deutlich über dem Durchschnitt liegt. Zusammen mit den Sozialabgaben von 21,8 % landet die Netto-Quote der Sonderzahlung entsprechend niedriger. Wie der Grenzsteuersatz wirkt, erklärt der Beitrag <a href="/blog/wie-viel-prozent-brutto-netto">Wie viel Prozent bleiben vom Brutto</a>.</p>
+<p>Ein Beispiel: Bei 3.500 € Monatsbrutto in Steuerklasse I bleiben rund zwei Drittel des laufenden Gehalts netto. Vom Weihnachtsgeld in gleicher Höhe bleibt deutlich weniger, denn auf jeden zusätzlichen Euro fällt der höhere Grenzsteuersatz an, dazu rund 22 % Sozialabgaben. Wie der Grenzsteuersatz wirkt, erklärt der Beitrag <a href="/blog/wie-viel-prozent-brutto-netto">Wie viel Prozent bleiben vom Brutto</a>.</p>
 
 <h2>Steuerlich günstigere Alternativen</h2>
 <p>Wenn Verhandlungsspielraum besteht, sind diese Bausteine netto ergiebiger als eine Sonderzahlung:</p>
@@ -143,12 +143,12 @@ export const post: BlogPost = {
     {
       question: "Wie viel bleibt vom Weihnachtsgeld netto?",
       answer:
-        "In der Regel rund 50 bis 60 %. Sonderzahlungen werden als sonstiger Bezug voll versteuert und treffen dabei den Grenzsteuersatz statt des Durchschnittssteuersatzes. Hinzu kommen Sozialabgaben von etwa 21,8 %, soweit die Beitragsbemessungsgrenze nicht überschritten ist.",
+        "In der Regel rund 50 bis 60 %. Sonderzahlungen werden als sonstiger Bezug voll versteuert und treffen dabei den Grenzsteuersatz statt des Durchschnittssteuersatzes. Hinzu kommen Sozialabgaben von etwa 22 %, soweit die Beitragsbemessungsgrenze nicht überschritten ist.",
     },
     {
       question: "Bekommen Teilzeitkräfte und Minijobber Weihnachtsgeld?",
       answer:
-        "Ja, anteilig zur Arbeitszeit — ein vollständiger Ausschluss verstößt gegen das Teilzeit- und Befristungsgesetz. Bei Minijobs zählt die Sonderzahlung allerdings zur Jahresverdienstgrenze von 7.236 € (2026) und kann zur Sozialversicherungspflicht führen.",
+        "Ja, anteilig zur Arbeitszeit. Ein vollständiger Ausschluss verstößt gegen das Teilzeit- und Befristungsgesetz. Bei Minijobs zählt die Sonderzahlung zur Jahresgrenze von 7.596 € (2026: 7.236 €) und kann zur Sozialversicherungspflicht führen.",
     },
     {
       question: "Wann wird Urlaubsgeld ausgezahlt?",

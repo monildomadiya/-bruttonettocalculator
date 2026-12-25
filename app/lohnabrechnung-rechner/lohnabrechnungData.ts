@@ -22,7 +22,7 @@ export const LOHNABRECHNUNG_FAQS = [
   },
   {
     q: "Warum weicht meine echte Lohnabrechnung leicht vom Rechner ab?",
-    a: "Arbeitgeber berechnen die Lohnsteuer nach dem amtlichen Programmablaufplan, inklusive Vorsorgepauschale und Rundungsregeln; dieser Rechner nutzt eine vereinfachte Berechnung nach § 32a EStG. Dazu kommen individuelle Werte wie Freibeträge, Faktorverfahren, Kinderfreibeträge, Zuschläge oder Sachbezüge. Abweichungen von einigen Euro sind deshalb normal.",
+    a: "Der Rechner folgt demselben amtlichen Programmablaufplan wie die Lohnprogramme der Arbeitgeber, einschließlich Vorsorgepauschale und Rundung. Unterschiede entstehen durch Angaben, die hier fehlen: ein eingetragener Freibetrag, das Faktorverfahren, Kinderfreibeträge bei Soli und Kirchensteuer, Zuschläge, Sachbezüge, Einmalzahlungen oder ein angefangener Monat. Prüfen Sie zuerst Steuerklasse und Zusatzbeitrag Ihrer Krankenkasse.",
   },
 ];
 

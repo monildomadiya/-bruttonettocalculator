@@ -14,15 +14,20 @@ const near = (name: string, got: number, want: number, tol = 0.01) => {
 };
 const base = { bruttoMonat: 4000, jahr: 2026 as const, verheiratet: false, kinderlosUeber23: false, kirche: true };
 
+// Jahressteuer in vollen Euro, Monatsbeträge auf Cent abgerundet (Programmablaufplan).
+const ab = (n: number) => Math.floor(n * 100 + 1e-7) / 100;
+const lstJahr = (zvE: number) => 12 * ab(Math.floor(estFormel2026(zvE)) / 12);
+const kist = (zvE: number, satz = 0.09) => 12 * ab(ab(Math.floor(estFormel2026(zvE)) / 12) * satz);
+
 // ── Kinderfreibeträge: nur Soli/KiSt ────────────────────────────────────────
 const ohne = calculateNetto({ ...base, steuerklasse: 1 });
 const mit = calculateNetto({ ...base, steuerklasse: 1, kinderfreibetraege: 0.5 });
 near("Lohnsteuer bleibt gleich", mit.steuer.einkommensteuerJahr, ohne.steuer.einkommensteuerJahr);
 // Klasse I, Zähler 0,5: doppelt → 0,5 × 2 × (3.414 + 1.464) = 4.878 €
-near("KiSt SK I, 1 Kind (0,5)", mit.steuer.kirchensteuerJahr, estFormel2026(mit.steuer.zvE - 4878) * 0.09);
+near("KiSt SK I, 1 Kind (0,5)", mit.steuer.kirchensteuerJahr, kist(mit.steuer.zvE - 4878), 0.001);
 const iv = calculateNetto({ ...base, verheiratet: true, steuerklasse: 4, kinderfreibetraege: 1 });
 // Klasse IV, Zähler 1,0: einfach → 4.878 €
-near("KiSt SK IV, 1 Kind (1,0)", iv.steuer.kirchensteuerJahr, estFormel2026(iv.steuer.zvE - 4878) * 0.09);
+near("KiSt SK IV, 1 Kind (1,0)", iv.steuer.kirchensteuerJahr, kist(iv.steuer.zvE - 4878), 0.001);
 const iii = calculateNetto({ ...base, verheiratet: true, steuerklasse: 3, kinderfreibetraege: 2 });
 // Klasse III, Zähler 2,0: doppelt → 19.512 €, Splitting
 near("KiSt SK III, 2 Kinder", iii.steuer.kirchensteuerJahr, 2 * estFormel2026((iii.steuer.zvE - 19512) / 2) * 0.09);
@@ -53,7 +58,7 @@ near("Ohne PKV kein Zuschussfeld", gkv.sv.pkvZuschussMonat === undefined ? 0 : 1
 const fb0 = calculateNetto({ ...base, steuerklasse: 1, kirche: false });
 const fb = calculateNetto({ ...base, steuerklasse: 1, kirche: false, freibetragJahr: 3000 });
 near("Freibetrag mindert zvE um 3.000 €", fb0.steuer.zvE - fb.steuer.zvE, 3000);
-near("Freibetrag: Lohnsteuer auf zvE − 3.000 €", fb.steuer.einkommensteuerJahr, estFormel2026(fb0.steuer.zvE - 3000));
+near("Freibetrag: Lohnsteuer auf zvE − 3.000 €", fb.steuer.einkommensteuerJahr, lstJahr(fb0.steuer.zvE - 3000), 0.001);
 near("Freibetrag: Sozialabgaben unverändert", fb.sv.summeJahr, fb0.sv.summeJahr);
 const fb6 = calculateNetto({ ...base, steuerklasse: 6, kirche: false, freibetragJahr: 3000 });
 const fb60 = calculateNetto({ ...base, steuerklasse: 6, kirche: false });

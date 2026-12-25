@@ -16,9 +16,9 @@ import { berechneTeilrente } from "@/lib/teilrente";
 
 const PATH = "/teilrente-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Teilrente-Rechner 2027: Teilrente oder Vollrente neben dem Job?";
+const TITLE = "Teilrente-Rechner 2027: Abschlag, Netto & Krankengeld";
 const DESCRIPTION =
-  "Teilrente berechnen: 10 bis 99 % der Altersrente, weniger Abschlag auf den Rest, netto neben dem Gehalt und Break-even. Neu ab 2027: Über ⅔ Teilrente gibt es kein Krankengeld mehr.";
+  "Teilrente von 10 bis 99 % berechnen: Abschlag, Netto neben dem Gehalt und Break-even. Neu ab 2027: Über zwei Dritteln Teilrente gibt es kein Krankengeld.";
 const STAND = "19. Dezember 2026";
 
 export const metadata: Metadata = {
@@ -105,7 +105,7 @@ export default function Page() {
         breadcrumbLabel="Teilrente-Rechner"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-19"
+        dateModified="2026-12-25"
       />
       <TeilrenteRechner />
 

@@ -5,16 +5,16 @@ import Link from "next/link";
 import { GraduationCap, Calculator, Info, ChevronDown, ArrowRight, CalendarClock } from "lucide-react";
 import { formatEUR } from "@/lib/taxCalculator";
 
-// BAföG-Rückzahlung (Darlehensanteil), Stand 2026
+// BAföG-Rückzahlung (Darlehensanteil); die Regeln gelten 2027 unverändert
 const MAX_SCHULD = 10010;  // Höchstbetrag der Rückzahlung: 77 Raten × 130 €
 const MIN_RATE = 130;      // Mindest-Monatsrate (vierteljährlich 390 €)
 const MAX_RATEN = 77;
 
 const faqs = [
-  { q: "Wie viel BAföG muss ich zurückzahlen?", a: "Studierende erhalten ihr BAföG zur Hälfte als Zuschuss und zur Hälfte als zinsloses Staatsdarlehen. Wer erstmals ab August 2019 gefördert wurde, zahlt maximal 77 Raten zu je 130 € zurück — also höchstens 10.010 €. Alles darüber wird erlassen." },
+  { q: "Wie viel BAföG muss ich zurückzahlen?", a: "Studierende erhalten ihr BAföG zur Hälfte als Zuschuss und zur Hälfte als zinsloses Staatsdarlehen. Wer erstmals ab August 2019 gefördert wurde, zahlt maximal 77 Raten zu je 130 € zurück, also höchstens 10.010 €. Alles darüber wird erlassen." },
   { q: "Wann beginnt die Rückzahlung?", a: "Die Rückzahlung startet 5 Jahre nach dem Ende der Förderungshöchstdauer. Das Bundesverwaltungsamt (BVA) schickt Ihnen rechtzeitig einen Feststellungs- und Rückzahlungsbescheid. Gezahlt wird vierteljährlich (3 × 130 € = 390 € pro Quartal)." },
   { q: "Wie hoch ist die monatliche Rate?", a: "Die Regelrate beträgt 130 € pro Monat (390 € pro Quartal). Sie können freiwillig mehr zahlen, um schneller schuldenfrei zu sein. Bei geringem Einkommen können Sie eine Freistellung von der Rückzahlung beantragen." },
-  { q: "Lohnt sich die vorzeitige Rückzahlung?", a: "Ja, bei einer Ablösung auf einen Schlag gewährt das BVA einen Nachlass. Bei der Höchstschuld von 10.010 € werden bei sofortiger Volltilgung 21,5 % erlassen — Sie zahlen dann nur 7.857,85 €. Der genaue Nachlass hängt vom Ablösebetrag ab und wird nach der amtlichen Tabelle (§ 18b BAföG) berechnet." },
+  { q: "Lohnt sich die vorzeitige Rückzahlung?", a: "Ja, bei einer Ablösung auf einen Schlag gewährt das BVA einen Nachlass. Bei der Höchstschuld von 10.010 € werden bei sofortiger Volltilgung 21,5 % erlassen, Sie zahlen dann nur 7.857,85 €. Der genaue Nachlass hängt vom Ablösebetrag ab und wird nach der amtlichen Tabelle (§ 18b BAföG) berechnet." },
 ];
 
 export default function BafoegRueckzahlungRechner() {
@@ -38,16 +38,16 @@ export default function BafoegRueckzahlungRechner() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-48 bg-[#E60A1C]/10 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <GraduationCap size={14} /> BAföG · Rückzahlung · 2026
+            <GraduationCap size={14} /> BAföG · Rückzahlung · 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             BAföG-Rückzahlung{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2026</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Wie viel BAföG-Darlehen zahlen Sie zurück und wie lange? Der Rechner ermittelt aus Ihrer
             <strong className="text-[#16181D]"> Darlehensschuld</strong> die <strong className="text-[#16181D]">Anzahl der Raten</strong>
-            {" "}und die <strong className="text-[#16181D]">Rückzahlungsdauer</strong> — Höchstbetrag 10.010 €.
+            {" "}und die <strong className="text-[#16181D]">Rückzahlungsdauer</strong>. Höchstbetrag: 10.010 €.
           </p>
         </div>
       </section>
@@ -117,10 +117,10 @@ export default function BafoegRueckzahlungRechner() {
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">BAföG-Rückzahlung 2026: Das müssen Sie wissen</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">BAföG-Rückzahlung 2027: Das müssen Sie wissen</h2>
           <p>
             Studierende bekommen BAföG zur Hälfte als <strong className="text-[#16181D]">Zuschuss</strong> und zur Hälfte als
-            <strong className="text-[#16181D]"> zinsloses Darlehen</strong>. Zurückgezahlt wird nur der Darlehensanteil — und das
+            <strong className="text-[#16181D]"> zinsloses Darlehen</strong>. Zurückgezahlt wird nur der Darlehensanteil, und der ist
             gedeckelt: Wer erstmals ab August 2019 gefördert wurde, zahlt höchstens <strong className="text-[#16181D]">77 Raten
             zu 130 €</strong>, also maximal <strong className="text-[#16181D]">10.010 €</strong>. Ein darüber hinausgehender Betrag
             wird vollständig erlassen.

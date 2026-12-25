@@ -1,4 +1,4 @@
-import { eur, pct, netto } from "@/data/tool-content-shared";
+import { eur, pct, netto, RG27, STAND_2027 } from "@/data/tool-content-shared";
 import type { ToolContentConfig } from "@/components/ToolContent";
 import { AKTIVRENTE_FREIBETRAG_MONAT, calculateAktivrente } from "@/lib/aktivrente";
 
@@ -16,21 +16,20 @@ import { AKTIVRENTE_FREIBETRAG_MONAT, calculateAktivrente } from "@/lib/aktivren
 const TABELLE_STUFEN = [2000, 2500, 3000, 3500, 4000, 5000, 6000];
 
 const gehaltstabelle: ToolContentConfig = {
-  heading: "Brutto-Netto-Tabelle 2026: Nettogehalt je Bruttobetrag",
-  answer:
-    "Von 3.000 € brutto im Monat bleiben 2026 in Steuerklasse 1 rund 2.065 € netto. Die Nettoquote sinkt mit steigendem Bruttogehalt, weil der Einkommensteuertarif progressiv verläuft — von rund 74 % bei 2.000 € auf gut 61 % bei 6.000 € brutto. Ab den Beitragsbemessungsgrenzen flacht der Rückgang wieder ab.",
+  heading: "Brutto-Netto-Tabelle 2027: Nettogehalt je Bruttobetrag",
+  answer: `Von 3.000 € brutto im Monat bleiben ab Januar 2027 in Steuerklasse 1 ${eur(netto(3000).nettoMonat)} netto (2026: ${eur(netto(3000, { jahr: 2026 }).nettoMonat)}). Die Nettoquote sinkt mit steigendem Bruttogehalt, weil der Einkommensteuertarif progressiv verläuft — von ${pct((netto(2000).nettoMonat / 2000) * 100, 0)} bei 2.000 € auf ${pct((netto(6000).nettoMonat / 6000) * 100, 0)} bei 6.000 € brutto. Ab den Beitragsbemessungsgrenzen flacht der Rückgang wieder ab.`,
   facts: [
     { label: "Sozialabgaben Arbeitnehmer", value: "21,15 % bis BBG" },
-    { label: "Grundfreibetrag 2026", value: "12.348 €" },
-    { label: "BBG Kranken-/Pflegeversicherung", value: "5.812,50 € / Monat" },
-    { label: "BBG Renten-/Arbeitslosenvers.", value: "8.450 € / Monat" },
+    { label: "Grundfreibetrag Lohnsteuer", value: RG27.grundfreibetrag },
+    { label: "BBG Kranken-/Pflegeversicherung 2027", value: RG27.kvMonat + " / Monat" },
+    { label: "BBG Renten-/Arbeitslosenvers. 2027", value: RG27.rvMonat + " / Monat" },
     { label: "Durchschnittlicher Zusatzbeitrag", value: "2,9 %" },
-    { label: "Berechnungsgrundlage", value: "§ 32a EStG" },
+    { label: "Berechnungsgrundlage", value: "Programmablaufplan des BMF" },
   ],
   steps: [
     {
       title: "Sozialabgaben abziehen",
-      text: "21,15 % Arbeitnehmeranteil, jedoch nur bis zu den Beitragsbemessungsgrenzen von 5.812,50 € beziehungsweise 8.450 € im Monat.",
+      text: "21,15 % Arbeitnehmeranteil, jedoch nur bis zu den Beitragsbemessungsgrenzen von 6.375 € beziehungsweise 8.850 € im Monat (2027).",
     },
     {
       title: "Zu versteuerndes Einkommen bilden",
@@ -46,7 +45,7 @@ const gehaltstabelle: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Brutto-Netto-Tabelle 2026 nach Steuerklasse (Monatswerte)",
+    caption: "Brutto-Netto-Tabelle 2027 nach Steuerklasse (Monatswerte)",
     head: ["Brutto", "Klasse 1", "Klasse 3", "Klasse 4", "Klasse 5", "Nettoquote (Kl. 1)"],
     rows: TABELLE_STUFEN.map((b) => {
       const k1 = netto(b, { steuerklasse: 1 }).nettoMonat;
@@ -59,14 +58,14 @@ const gehaltstabelle: ToolContentConfig = {
         pct((k1 / b) * 100, 1),
       ];
     }),
-    note: "Kinderlos über 23 Jahre, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. Für jeden einzelnen Betrag gibt es eine Detailseite mit allen sechs Steuerklassen, Stundenlohn und der vollständigen Aufschlüsselung der Abzüge.",
+    note: STAND_2027 + ". Kinderlos über 23 Jahre, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. Für jeden einzelnen Betrag gibt es eine Detailseite mit allen sechs Steuerklassen, Stundenlohn und der vollständigen Aufschlüsselung der Abzüge.",
   },
   sections: [
     {
       h3: "Warum die Nettoquote mit dem Gehalt sinkt",
       body: [
         "Bei 2.000 € brutto bleiben anteilig deutlich mehr Prozent übrig als bei 6.000 €. Ursache ist der **progressive Tarif**: Der Grundfreibetrag von 12.348 € wirkt bei niedrigen Einkommen relativ stark, und jeder weitere Euro wird höher besteuert als der vorherige. Der Unterschied zwischen Durchschnitts- und Grenzsteuersatz lässt sich am [Einkommensteuer-Rechner](/einkommensteuer-rechner) ablesen.",
-        "Oberhalb der [Beitragsbemessungsgrenzen](/beitragsbemessungsgrenze-2026) kehrt sich der Trend teilweise um: Ab 5.812,50 € entfallen weitere Beiträge zur Kranken- und Pflegeversicherung, ab 8.450 € auch zur Renten- und Arbeitslosenversicherung. Die Nettoquote fällt dort langsamer, weil nur noch die Steuer wächst.",
+        "Oberhalb der [Beitragsbemessungsgrenzen](/beitragsbemessungsgrenze-2027) kehrt sich der Trend teilweise um: Ab 6.375 € entfallen weitere Beiträge zur Kranken- und Pflegeversicherung, ab 8.850 € auch zur Renten- und Arbeitslosenversicherung. Die Nettoquote fällt dort langsamer, weil nur noch die Steuer wächst.",
       ],
     },
     {
@@ -137,8 +136,8 @@ const bbg: ToolContentConfig = {
     {
       h3: "Wirkung auf Rente und Lohnersatzleistungen",
       body: [
-        "Was oberhalb der Grenze verdient wird, erzeugt **keine Entgeltpunkte** mehr. Das Maximum liegt deshalb bei rund 1,95 Punkten im Jahr — nachzuvollziehen im [Rentenpunkte-Rechner](/rentenpunkte-rechner). Aus demselben Grund sind auch [Arbeitslosengeld](/arbeitslosengeld-rechner), [Krankengeld](/krankengeld-rechner) und [Elterngeld](/elterngeld-rechner) nach oben begrenzt.",
-        "Für die private Vorsorge ist die Rentenversicherungsgrenze doppelt relevant: Die steuer- und sozialabgabenfreien Höchstbeträge der [betrieblichen Altersvorsorge](/bav-rechner) leiten sich mit 8 % und 4 % direkt aus ihr ab — 676 € beziehungsweise 338 € im Monat.",
+        "Was oberhalb der Grenze verdient wird, erzeugt **keine Entgeltpunkte** mehr. Das Maximum liegt deshalb bei rund 1,95 Punkten im Jahr (2027: 1,99), nachzuvollziehen im [Rentenpunkte-Rechner](/rentenpunkte-rechner). Aus demselben Grund sind auch [Arbeitslosengeld](/arbeitslosengeld-rechner), [Krankengeld](/krankengeld-rechner) und [Elterngeld](/elterngeld-rechner) nach oben begrenzt.",
+        "Für die private Vorsorge ist die Rentenversicherungsgrenze doppelt relevant: Die steuer- und sozialabgabenfreien Höchstbeträge der [betrieblichen Altersvorsorge](/bav-rechner) leiten sich mit 8 % und 4 % direkt aus ihr ab: 2026 sind das 676 € und 338 € im Monat, 2027 708 € und 354 €.",
       ],
     },
   ],
@@ -148,16 +147,16 @@ const bbg: ToolContentConfig = {
 /* ── /brutto-netto-rechner-krankenkasse ──────────────────────────────── */
 
 const krankenkasse: ToolContentConfig = {
-  heading: "Zusatzbeitrag 2026: Warum die Krankenkasse das Netto verändert",
+  heading: "Zusatzbeitrag 2027: Warum die Krankenkasse das Netto verändert",
   answer:
-    "Der allgemeine Beitragssatz zur gesetzlichen Krankenversicherung liegt bei 14,6 %, dazu kommt ein kassenindividueller Zusatzbeitrag — im Durchschnitt 2,9 % für 2026. Beide werden paritätisch getragen. Weil der Zusatzbeitrag je Kasse um mehrere Zehntelprozentpunkte abweicht, unterscheidet sich das Nettogehalt bei identischem Brutto von Kasse zu Kasse.",
+    "Alle gesetzlichen Krankenkassen verlangen 2027 denselben allgemeinen Beitragssatz von 14,6 %. Dazu kommt der Zusatzbeitrag der einzelnen Kasse, im Durchschnitt 2,9 %. Von beidem zahlen Sie die Hälfte. Wählbare Kassen liegen zwischen 2,48 % und 4,30 %, deshalb bleibt bei gleichem Brutto je nach Kasse unterschiedlich viel Netto.",
   facts: [
     { label: "Allgemeiner Beitragssatz", value: "14,6 %" },
-    { label: "Durchschnittlicher Zusatzbeitrag 2026", value: "2,9 %" },
+    { label: "Durchschnittlicher Zusatzbeitrag 2027", value: "2,9 %" },
     { label: "Arbeitnehmeranteil KV (Durchschnitt)", value: "8,75 %" },
-    { label: "TK Zusatzbeitrag 2026", value: "2,69 %" },
-    { label: "AOK-Spanne 2026", value: "ab 2,47 %" },
-    { label: "Beitragsbemessungsgrenze KV/PV", value: "5.812,50 € / Monat" },
+    { label: "TK Zusatzbeitrag 2027", value: "2,69 % (unverändert)" },
+    { label: "AOK-Spanne 2027", value: "2,68 % bis 3,50 %" },
+    { label: "Beitragsbemessungsgrenze KV/PV 2027", value: RG27.kvMonat + " / Monat" },
   ],
   steps: [
     {
@@ -170,32 +169,32 @@ const krankenkasse: ToolContentConfig = {
     },
     {
       title: "Auf das beitragspflichtige Entgelt anwenden",
-      text: "Berechnet wird auf das Bruttoentgelt, höchstens jedoch auf 5.812,50 € im Monat.",
+      text: "Berechnet wird auf das Bruttoentgelt, 2027 höchstens jedoch auf 6.375 € im Monat.",
     },
     {
       title: "Pflegeversicherung ergänzen",
-      text: "3,6 % paritätisch, zuzüglich 0,6 Prozentpunkte für Kinderlose ab 23 Jahren, die der Arbeitnehmer allein trägt.",
+      text: "3,6 % paritätisch, zuzüglich 0,9 Prozentpunkte (2026: 0,6) für Kinderlose ab 23 Jahren, die der Arbeitnehmer allein trägt.",
     },
   ],
   sections: [
     {
       h3: "Warum ein Standardrechner ein anderes Netto zeigt als die Abrechnung",
       body: [
-        "Die meisten Brutto-Netto-Rechner rechnen mit dem **amtlichen Durchschnitts-Zusatzbeitrag** von 2,9 %. Die eigene Kasse kann darüber oder darunter liegen — die Spanne reicht 2026 von unter 2,5 % bis deutlich über 3 %. Genau diese Differenz erklärt die wenigen Euro Abweichung zwischen Rechner und Gehaltsabrechnung, die viele irritiert.",
-        "Rechnerisch ist der Effekt überschaubar, aber nicht null: Ein halber Prozentpunkt Unterschied bedeutet bei 4.000 € brutto rund 10 € netto im Monat, also gut 120 € im Jahr. Der Rechner auf dieser Seite lässt den Zusatzbeitrag deshalb direkt auswählen.",
+        "Die meisten Brutto-Netto-Rechner rechnen mit dem **amtlichen Durchschnitts-Zusatzbeitrag** von 2,9 %. Die eigene Kasse kann darüber oder darunter liegen: 2027 reicht die Spanne von 2,48 % bis 4,30 %. Alle Sätze stehen in der [Übersicht der Zusatzbeiträge 2027](/zusatzbeitrag-2027). Genau diese Differenz erklärt die wenigen Euro Abweichung zwischen Rechner und Gehaltsabrechnung, die viele irritiert.",
+        "Rechnerisch ist der Effekt überschaubar, aber nicht null: Ein halber Prozentpunkt kostet bei 4.000 € brutto 10 € Beitrag im Monat, nach Steuern rund 7 € netto, also gut 80 € im Jahr. Der Rechner auf dieser Seite lässt den Zusatzbeitrag deshalb direkt auswählen.",
       ],
     },
     {
       h3: "Lohnt sich ein Kassenwechsel?",
       body: [
         "Der Beitragssatz ist der einzige Preisunterschied — die **Regelleistungen sind gesetzlich identisch**. Unterschiede gibt es nur bei Satzungs- und Zusatzleistungen wie Bonusprogrammen, Osteopathie-Zuschüssen oder professioneller Zahnreinigung. Wer allein auf den Beitrag schaut, sollte den Wechsel rechnen; wer bestimmte Zusatzleistungen nutzt, sollte gegenrechnen.",
-        "Ein Wechsel ist nach zwölf Monaten Bindungsfrist mit zwei Monaten Kündigungsfrist möglich; bei einer Beitragserhöhung besteht ein Sonderkündigungsrecht. Oberhalb der Versicherungspflichtgrenze steht zusätzlich der Wechsel in die private Krankenversicherung offen — der Systemvergleich steht unter [PKV vs. GKV](/private-krankenversicherung-vs-gesetzlich).",
+        "Nach zwölf Monaten Mitgliedschaft können Sie jederzeit wechseln, wirksam wird das nach zwei vollen Monaten. Erhöht die Kasse zum 1. Januar 2027, geht es bis zum 31. Januar auch ohne die zwölf Monate. Oberhalb der Versicherungspflichtgrenze steht zusätzlich der Wechsel in die private Krankenversicherung offen — der Systemvergleich steht unter [PKV vs. GKV](/private-krankenversicherung-vs-gesetzlich).",
       ],
     },
     {
       h3: "Wo der Beitrag gedeckelt ist",
       body: [
-        "Oberhalb von 5.812,50 € im Monat steigt der Krankenversicherungsbeitrag nicht weiter — das ist die [Beitragsbemessungsgrenze](/beitragsbemessungsgrenze-2026) für Kranken- und Pflegeversicherung. Der Zusatzbeitrag wirkt sich damit nur unterhalb dieser Schwelle in voller Höhe aus.",
+        "Oberhalb von 6.375 € im Monat (2026: 5.812,50 €) steigt der Krankenversicherungsbeitrag nicht weiter — das ist die [Beitragsbemessungsgrenze](/beitragsbemessungsgrenze-2027) für Kranken- und Pflegeversicherung. Der Zusatzbeitrag wirkt sich damit nur unterhalb dieser Schwelle in voller Höhe aus.",
         "Für die vollständige Abrechnung mit allen Stellschrauben ist der [Brutto-Netto-Rechner](/) zuständig; wer wissen will, was die Stelle den Arbeitgeber kostet, nutzt den [Arbeitgeber-Rechner](/arbeitgeber-brutto-netto-rechner), in den derselbe Zusatzbeitrag zur Hälfte einfließt.",
       ],
     },
@@ -214,10 +213,10 @@ const durchschnittsgehalt: ToolContentConfig = {
   facts: [
     { label: "Median Bruttojahresgehalt", value: "54.066 €" },
     { label: "Median monatlich", value: eur(MEDIAN_JAHR / 12) },
-    { label: "Netto daraus (Klasse 1)", value: eur(netto(MEDIAN_JAHR / 12).nettoMonat) + " / Monat" },
+    { label: "Netto daraus 2027 (Klasse 1)", value: eur(netto(MEDIAN_JAHR / 12).nettoMonat) + " / Monat" },
     { label: "Quelle", value: "Destatis, Verdiensterhebung" },
     { label: "Median teilt", value: "50 % darüber, 50 % darunter" },
-    { label: "Durchschnittsentgelt RV 2026", value: "51.944 €" },
+    { label: "Durchschnittsentgelt RV 2027", value: "53.452 €" },
   ],
   steps: [
     {
@@ -242,7 +241,7 @@ const durchschnittsgehalt: ToolContentConfig = {
       h3: "Warum der Durchschnitt fast immer zu hoch wirkt",
       body: [
         "Der arithmetische Durchschnitt wird von wenigen sehr hohen Einkommen nach oben gezogen; der **Median** nicht. Deshalb liegt der Durchschnitt regelmäßig über dem Median, und wer sich am Durchschnitt misst, kommt zu einem verzerrten Bild. Für die Frage „verdiene ich mehr oder weniger als die Hälfte der Beschäftigten?\" ist ausschließlich der Median die richtige Größe.",
-        "Eine dritte Größe stiftet zusätzlich Verwirrung: das **Durchschnittsentgelt der Rentenversicherung** von 51.944 € für 2026. Es ist eine reine Rechengröße für die Entgeltpunkte und keine Gehaltsstatistik — nachzulesen im [Rentenpunkte-Rechner](/rentenpunkte-rechner).",
+        "Eine dritte Größe stiftet zusätzlich Verwirrung: das **Durchschnittsentgelt der Rentenversicherung** von 53.452 € für 2027 (2026: 51.944 €). Es ist eine reine Rechengröße für die Entgeltpunkte und keine Gehaltsstatistik, nachzulesen im [Rentenpunkte-Rechner](/rentenpunkte-rechner).",
       ],
     },
     {
@@ -255,7 +254,7 @@ const durchschnittsgehalt: ToolContentConfig = {
     {
       h3: "Vom Vergleichswert zur Verhandlung",
       body: [
-        "Ein belastbarer Vergleichswert ist das Fundament jeder Gehaltsverhandlung. Was von einer Erhöhung tatsächlich ankommt, zeigt der [Gehaltserhöhung-Rechner](/gehaltserhoehung-rechner) — durch die Steuerprogression sind es meist deutlich weniger als die Hälfte.",
+        "Ein belastbarer Vergleichswert ist das Fundament jeder Gehaltsverhandlung. Was von einer Erhöhung tatsächlich ankommt, zeigt der [Gehaltserhöhung-Rechner](/gehaltserhoehung-rechner) — durch Steuerprogression und Sozialabgaben sind es meist 45 bis 60 Prozent.",
         "Für die Zielformulierung ist die Rückwärtsrechnung praktischer: Welches Brutto ergibt ein bestimmtes Netto? Das löst der [Netto-zu-Brutto-Rechner](/rechner/netto-zu-brutto). Die vollständige Nettoübersicht je Bruttostufe steht in der [Brutto-Netto-Tabelle](/brutto-netto-gehaltstabelle).",
       ],
     },
@@ -266,7 +265,7 @@ const durchschnittsgehalt: ToolContentConfig = {
 /* ── /arbeitslosengeld-rechner ───────────────────────────────────────── */
 
 const arbeitslosengeld: ToolContentConfig = {
-  heading: "Arbeitslosengeld I 2026: 60 % oder 67 % vom Nettoentgelt",
+  heading: "Arbeitslosengeld I 2027: 60 % oder 67 % vom Nettoentgelt",
   answer:
     "Das Arbeitslosengeld I beträgt 60 % des pauschalierten Nettoentgelts der letzten zwölf Monate, mit mindestens einem Kind 67 %. Die Bezugsdauer richtet sich nach Alter und Versicherungszeit und liegt zwischen 6 und 24 Monaten. Es ist eine Versicherungsleistung und damit unabhängig von Vermögen oder Bedürftigkeit.",
   facts: [
@@ -280,7 +279,7 @@ const arbeitslosengeld: ToolContentConfig = {
   steps: [
     {
       title: "Bemessungsentgelt bestimmen",
-      text: "Das beitragspflichtige Bruttoentgelt der letzten zwölf Monate, geteilt durch 365 Tage, ergibt das tägliche Bemessungsentgelt — begrenzt durch die Beitragsbemessungsgrenze.",
+      text: "Das beitragspflichtige Bruttoentgelt der letzten zwölf Monate, geteilt durch 365 Tage, ergibt das tägliche Bemessungsentgelt — begrenzt durch die Beitragsbemessungsgrenze von 8.850 € im Monat (2027).",
     },
     {
       title: "Pauschaliertes Netto ermitteln",
@@ -314,7 +313,7 @@ const arbeitslosengeld: ToolContentConfig = {
       h3: "Progressionsvorbehalt und was danach kommt",
       body: [
         "Arbeitslosengeld ist **steuerfrei**, erhöht aber über den Progressionsvorbehalt den Steuersatz auf das übrige Jahreseinkommen. Ab 410 € Lohnersatzleistungen im Jahr besteht Pflicht zur Steuererklärung, und eine Nachzahlung ist häufig — besonders, wenn im selben Jahr noch Arbeitslohn bezogen wurde. Die Mehrsteuer rechnet der [Grenzsteuersatz-Rechner](/grenzsteuersatz-rechner) mit dem Progressionsvorbehalt nach § 32b EStG.",
-        "Läuft der Anspruch aus, folgt das bedarfsabhängige [Bürgergeld](/buergergeld-rechner), bei dem zusätzlich Vermögen geprüft wird ([Schonvermögen-Rechner](/schonvermoegen-rechner)). Während des Bezugs von Arbeitslosengeld I werden weiterhin Rentenbeiträge gezahlt, allerdings auf reduzierter Grundlage — die Wirkung zeigt der [Rentenpunkte-Rechner](/rentenpunkte-rechner).",
+        "Läuft der Anspruch aus, folgt das bedarfsabhängige [Grundsicherungsgeld (früher Bürgergeld)](/buergergeld-rechner), bei dem zusätzlich Vermögen geprüft wird ([Schonvermögen-Rechner](/schonvermoegen-rechner)). Während des Bezugs von Arbeitslosengeld I werden weiterhin Rentenbeiträge gezahlt, allerdings auf reduzierter Grundlage — die Wirkung zeigt der [Rentenpunkte-Rechner](/rentenpunkte-rechner).",
       ],
     },
   ],
@@ -325,18 +324,20 @@ const arbeitslosengeld: ToolContentConfig = {
 
 const MINDESTLOHN_2026 = 13.9;
 const MINDESTLOHN_2027 = 14.6;
+/** Monatsbrutto bei 40 Wochenstunden (173,33 Stunden im Monat). */
+const ML_26 = (MINDESTLOHN_2026 * 40 * 52) / 12;
+const ML_27 = (MINDESTLOHN_2027 * 40 * 52) / 12;
 
 const mindestlohn: ToolContentConfig = {
-  heading: "Mindestlohn 2026 und 2027: 13,90 € und 14,60 € pro Stunde",
-  answer:
-    "Der gesetzliche Mindestlohn ist zum 1. Januar 2026 auf 13,90 € brutto pro Stunde gestiegen, von zuvor 12,82 €. Zum 1. Januar 2027 steigt er auf 14,60 €. Bei einer 40-Stunden-Woche entspricht der Mindestlohn 2026 einem Bruttogehalt von rund 2.409 € im Monat.",
+  heading: "Mindestlohn 2027: 14,60 € pro Stunde, brutto und netto",
+  answer: `Der gesetzliche Mindestlohn steigt zum 1. Januar 2027 von 13,90 € auf 14,60 € brutto pro Stunde. Bei einer 40-Stunden-Woche sind das ${eur(ML_27)} brutto im Monat. In Steuerklasse 1 bleiben davon ${eur(netto(ML_27).nettoMonat)} netto, ${eur(netto(ML_27).nettoMonat - netto(ML_26, { jahr: 2026 }).nettoMonat)} mehr als 2026.`,
   facts: [
-    { label: "Mindestlohn seit 1.1.2026", value: "13,90 € / Stunde" },
     { label: "Mindestlohn ab 1.1.2027", value: "14,60 € / Stunde" },
-    { label: "Vorher (2025)", value: "12,82 € / Stunde" },
-    { label: "Vollzeit 40 Std. (2026)", value: "rund 2.409 € brutto" },
-    { label: "Netto daraus (Klasse 1)", value: "rund 1.724 €" },
-    { label: "Minijob-Grenze 2026", value: "603 € / Monat" },
+    { label: "Mindestlohn 2026", value: "13,90 € / Stunde" },
+    { label: "Vollzeit 40 Std. 2027", value: eur(ML_27) + " brutto" },
+    { label: "Netto daraus 2027 (Klasse 1)", value: eur(netto(ML_27).nettoMonat) },
+    { label: "Netto 2026 (Klasse 1)", value: eur(netto(ML_26, { jahr: 2026 }).nettoMonat) },
+    { label: "Minijob-Grenze 2027", value: "633 € / Monat" },
   ],
   steps: [
     {
@@ -345,7 +346,7 @@ const mindestlohn: ToolContentConfig = {
     },
     {
       title: "Mit dem Stundensatz multiplizieren",
-      text: "13,90 € für 2026, 14,60 € ab 2027. Zuschläge für Nacht-, Sonn- und Feiertagsarbeit kommen gegebenenfalls hinzu.",
+      text: "14,60 € ab Januar 2027, 13,90 € für 2026. Zuschläge für Nacht-, Sonn- und Feiertagsarbeit kommen gegebenenfalls hinzu.",
     },
     {
       title: "Netto berechnen",
@@ -353,31 +354,27 @@ const mindestlohn: ToolContentConfig = {
     },
     {
       title: "Schwellen prüfen",
-      text: "Unterhalb von 603 € im Monat liegt ein [Minijob](/minijob-rechner), zwischen 603,01 € und 2.000 € der [Übergangsbereich](/midijob-rechner) mit reduzierten Beiträgen.",
+      text: "Bis 633 € im Monat (2027) liegt ein [Minijob](/minijob-rechner) vor, zwischen 633,01 € und 2.000 € der [Übergangsbereich](/midijob-rechner) mit reduzierten Beiträgen.",
     },
   ],
   table: {
-    caption: "Mindestlohn 2026 und 2027 nach Wochenstunden",
-    head: ["Wochenstunden", "Brutto 2026", "Netto 2026", "Brutto 2027", "Plus brutto"],
-    rows: [10, 20, 30, 40].map((h) => {
+    caption: "Mindestlohn 2027 und 2026 nach Wochenstunden: brutto und netto",
+    head: ["Wochenstunden", "Brutto 2027", "Netto 2027", "Brutto 2026", "Netto 2026", "Plus netto"],
+    rows: [15, 20, 25, 30, 35, 40].map((h) => {
       const std = (h * 52) / 12;
       const b26 = std * MINDESTLOHN_2026;
       const b27 = std * MINDESTLOHN_2027;
-      return [
-        h + " Std.",
-        eur(b26),
-        eur(netto(b26).nettoMonat),
-        eur(b27),
-        "+" + eur(b27 - b26),
-      ];
+      const n26 = netto(b26, { jahr: 2026 }).nettoMonat;
+      const n27 = netto(b27).nettoMonat;
+      return [h + " Std.", eur(b27), eur(n27), eur(b26), eur(n26), "+" + eur(n27 - n26)];
     }),
-    note: "Monatsstunden gerechnet mit 52 Wochen / 12 Monaten. Netto in Steuerklasse 1, kinderlos, ohne Kirchensteuer; bei 10 Wochenstunden greifen Minijob- beziehungsweise Übergangsbereichsregeln, die hier nicht berücksichtigt sind.",
+    note: "Monatsstunden gerechnet mit 52 Wochen / 12 Monaten. Netto in Steuerklasse 1, kinderlos, ohne Kirchensteuer; bis 2.000 € brutto mit den reduzierten Beiträgen im Übergangsbereich (Midijob). Rund 10 Wochenstunden sind ein Minijob.",
   },
   sections: [
     {
       h3: "Der Mindestlohn steuert auch die Minijob-Grenze",
       body: [
-        "Seit 2022 ist die [Minijob-Grenze](/minijob-rechner) dynamisch an den Mindestlohn gekoppelt: Sie entspricht dem Verdienst aus zehn Wochenstunden zum jeweiligen Mindestlohn. Aus 13,90 € folgen deshalb 603 € im Monat, aus 14,60 € ab 2027 entsprechend 633 €.",
+        "Seit 2022 ist die [Minijob-Grenze](/minijob-rechner) dynamisch an den Mindestlohn gekoppelt: Sie entspricht dem Verdienst aus zehn Wochenstunden zum jeweiligen Mindestlohn. Aus 14,60 € folgen deshalb 633 € im Monat (2026: 603 € bei 13,90 €).",
         "Diese Kopplung hat einen praktischen Vorteil: Wer einen Minijob bis zur Grenze ausübt, muss die Arbeitszeit nach einer Mindestlohnerhöhung nicht mehr reduzieren, um im Minijob zu bleiben. Direkt oberhalb beginnt der [Übergangsbereich](/midijob-rechner) mit gleitend steigenden Beiträgen.",
       ],
     },
@@ -391,8 +388,8 @@ const mindestlohn: ToolContentConfig = {
     {
       h3: "Was netto vom Mindestlohn bleibt",
       body: [
-        "Bei Vollzeit mit 40 Wochenstunden ergeben sich 2026 rund 2.409 € brutto und in Steuerklasse 1 etwa 1.724 € netto. In den Steuerklassen 3 und 4 fällt das Netto höher aus — die vollständige Aufschlüsselung liefert der [Brutto-Netto-Rechner](/), die Übersicht je Bruttostufe die [Brutto-Netto-Tabelle](/brutto-netto-gehaltstabelle).",
-        "Wer in Teilzeit arbeitet, findet die anteilige Rechnung im [Teilzeitrechner](/teilzeitrechner). Reicht das Einkommen nicht aus, kommen aufstockendes [Bürgergeld](/buergergeld-rechner) oder Wohngeld in Betracht.",
+        `Bei Vollzeit mit 40 Wochenstunden ergeben sich 2027 ${eur(ML_27)} brutto und in Steuerklasse 1 ${eur(netto(ML_27).nettoMonat)} netto. In Steuerklasse 4 ist es derselbe Betrag, in Steuerklasse 3 sind es ${eur(netto(ML_27, { steuerklasse: 3 }).nettoMonat)}, in Steuerklasse 5 nur ${eur(netto(ML_27, { steuerklasse: 5 }).nettoMonat)} — die vollständige Aufschlüsselung liefert der [Brutto-Netto-Rechner](/), die Übersicht je Bruttostufe die [Brutto-Netto-Tabelle](/brutto-netto-gehaltstabelle).`,
+        "Wer in Teilzeit arbeitet, findet die anteilige Rechnung im [Teilzeitrechner](/teilzeitrechner). Reicht das Einkommen nicht aus, kommen aufstockendes [Grundsicherungsgeld](/buergergeld-rechner) oder [Wohngeld](/wohngeld-rechner) in Betracht.",
       ],
     },
   ],
@@ -401,13 +398,14 @@ const mindestlohn: ToolContentConfig = {
 
 /* ── /aktivrente-rechner ─────────────────────────────────────────────── */
 
-const AR_BASIS = { renteMonat: 1500, rentenbeginn: 2026, jahr: 2026 as const, kinderlos: false };
+const AR_BASIS = { renteMonat: 1500, rentenbeginn: 2026, jahr: 2027 as const, kinderlos: false };
 const AR_STUFEN = [500, 1000, 1500, 2000, 2500, 3000];
-const AR_2000 = calculateAktivrente({ ...AR_BASIS, lohnMonat: 2000 });
+const AR_2000 = calculateAktivrente({ ...AR_BASIS, jahr: 2026, lohnMonat: 2000 });
+const AR_2000_27 = calculateAktivrente({ ...AR_BASIS, lohnMonat: 2000 });
 
 const aktivrente: ToolContentConfig = {
   heading: "Aktivrente: 2.000 € steuerfrei neben der Rente",
-  answer: `Wer die Regelaltersgrenze erreicht hat und als Arbeitnehmer weiterarbeitet, verdient bis zu ${eur(AKTIVRENTE_FREIBETRAG_MONAT)} im Monat steuerfrei (§ 3 Nr. 21 EStG, seit 1. Januar 2026). Bei 1.500 € Bruttorente und ${eur(2000)} Monatslohn spart das ${eur(AR_2000.ersparnisJahr)} Steuern im Jahr. Sozialabgaben befreit die Aktivrente nicht: Kranken- und Pflegebeiträge fallen auf den gesamten Lohn weiter an, Arbeitnehmerbeiträge zur Renten- und Arbeitslosenversicherung entfallen bei Vollrente ohnehin.`,
+  answer: `Wer die Regelaltersgrenze erreicht hat und als Arbeitnehmer weiterarbeitet, verdient bis zu ${eur(AKTIVRENTE_FREIBETRAG_MONAT)} im Monat steuerfrei (§ 3 Nr. 21 EStG, seit 1. Januar 2026). Bei 1.500 € Bruttorente und ${eur(2000)} Monatslohn spart das 2026 ${eur(AR_2000.ersparnisJahr)} Steuern im Jahr und 2027 mit dem geplanten Tarif ${eur(AR_2000_27.ersparnisJahr)}. Von Sozialabgaben befreit die Aktivrente nicht: Kranken- und Pflegebeiträge fallen auf den gesamten Lohn weiter an, Arbeitnehmerbeiträge zur Renten- und Arbeitslosenversicherung entfallen bei Vollrente ohnehin.`,
   facts: [
     { label: "Steuerfrei pro Monat", value: eur(AKTIVRENTE_FREIBETRAG_MONAT) },
     { label: "Rechtsgrundlage", value: "§ 3 Nr. 21 EStG" },
@@ -435,8 +433,8 @@ const aktivrente: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Aktivrente 2026: Steuerersparnis nach Monatslohn (bei 1.500 € Bruttorente, Rentenbeginn 2026)",
-    head: ["Lohn / Monat", "davon steuerfrei", "Steuer ohne", "Steuer mit", "Ersparnis / Jahr"],
+    caption: "Aktivrente 2027 und 2026: Steuerersparnis nach Monatslohn (bei 1.500 € Bruttorente, Rentenbeginn 2026)",
+    head: ["Lohn / Monat", "davon steuerfrei", "Steuer 2027 ohne", "Steuer 2027 mit", "Ersparnis 2027", "Ersparnis 2026"],
     rows: AR_STUFEN.map((lohnMonat) => {
       const r = calculateAktivrente({ ...AR_BASIS, lohnMonat });
       return [
@@ -445,15 +443,16 @@ const aktivrente: ToolContentConfig = {
         eur(r.ohne.steuerJahr),
         eur(r.mit.steuerJahr),
         eur(r.ersparnisJahr),
+        eur(calculateAktivrente({ ...AR_BASIS, jahr: 2026, lohnMonat }).ersparnisJahr),
       ];
     }),
-    note: "Einzelveranlagung, mit Kindern, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. Gerechnet mit dem ermäßigten Krankenversicherungssatz, weil bei Vollrente kein Krankengeldanspruch besteht.",
+    note: "Einzelveranlagung, mit Kindern, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. 2027 mit dem Tarif aus dem Entwurf der Steuerreform. Gerechnet mit dem ermäßigten Krankenversicherungssatz, weil bei Vollrente kein Krankengeldanspruch besteht.",
   },
   sections: [
     {
       h3: "Warum die Ersparnis größer ist als der Freibetrag",
       body: [
-        `2.000 € im Monat ergeben bis zu **24.000 € steuerfreien Jahreslohn** — und zwar an der Spitze des Einkommens. Rente und Lohn addieren sich im progressiven Tarif nach § 32a EStG; fällt der Lohn als steuerpflichtiges Einkommen weg, entfällt der am höchsten besteuerte Teil. Deshalb liegt die Ersparnis im Beispiel bei ${eur(AR_2000.ersparnisJahr)} und nicht bei einem festen Prozentsatz. Den Effekt zeigt auch der [Einkommensteuer-Rechner](/einkommensteuer-rechner).`,
+        `2.000 € im Monat ergeben bis zu **24.000 € steuerfreien Jahreslohn** — und zwar an der Spitze des Einkommens. Rente und Lohn addieren sich im progressiven Tarif nach § 32a EStG; fällt der Lohn als steuerpflichtiges Einkommen weg, entfällt der am höchsten besteuerte Teil. Deshalb liegt die Ersparnis im Beispiel 2026 bei ${eur(AR_2000.ersparnisJahr)} und nicht bei einem festen Prozentsatz. Den Effekt zeigt auch der [Einkommensteuer-Rechner](/einkommensteuer-rechner).`,
         "Wer wenig verdient, profitiert dagegen kaum: Liegt das Gesamteinkommen schon unter dem Grundfreibetrag, war ohnehin keine Steuer fällig. Die Aktivrente ist damit vor allem für Rentner mit ordentlicher Rente **und** nennenswertem Lohn interessant.",
       ],
     },

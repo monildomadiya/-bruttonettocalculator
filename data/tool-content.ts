@@ -1,5 +1,7 @@
-import { eur, eur2, pct, netto, LADDER } from "@/data/tool-content-shared";
+import { calculateWerkstudentNetto } from "@/lib/taxCalculator";
+import { eur, eur2, pct, netto, LADDER, RG27, STAND_2027 } from "@/data/tool-content-shared";
 import { krankengeldTag } from "@/lib/krankengeld";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 import { TOOL_CONTENT_EXTRA } from "@/data/tool-content-extra";
 import { TOOL_CONTENT_MORE } from "@/data/tool-content-more";
 import { TOOL_CONTENT_FINAL } from "@/data/tool-content-final";
@@ -33,13 +35,13 @@ const RAISE = 200;
 const gehaltserhoehung: ToolContentConfig = {
   heading: "Gehaltserhöhung netto berechnen: Was von der Erhöhung wirklich ankommt",
   answer:
-    "Von einer Bruttogehaltserhöhung bleiben 2026 je nach Einkommen zwischen gut 40 und rund 60 Prozent netto übrig. Ausschlaggebend ist der Grenzsteuersatz — der Steuersatz auf den zuletzt verdienten Euro — zuzüglich 21,15 Prozent Arbeitnehmer-Sozialabgaben, solange die Beitragsbemessungsgrenzen noch nicht erreicht sind.",
+    "Von einer Bruttogehaltserhöhung bleiben 2027 je nach Einkommen zwischen gut 40 und knapp 60 Prozent netto übrig. Ausschlaggebend ist der Grenzsteuersatz — der Steuersatz auf den zuletzt verdienten Euro — zuzüglich 21,15 Prozent Arbeitnehmer-Sozialabgaben, solange die Beitragsbemessungsgrenzen noch nicht erreicht sind.",
   facts: [
     { label: "Sozialabgaben Arbeitnehmer (bis BBG)", value: "21,15 %" },
-    { label: "Grundfreibetrag 2026", value: "12.348 €" },
+    { label: "Grundfreibetrag Lohnsteuer", value: RG27.grundfreibetrag },
     { label: "Spitzensteuersatz 42 % ab zvE", value: "69.878 €" },
-    { label: "BBG Kranken-/Pflegeversicherung", value: "5.812,50 € / Monat" },
-    { label: "BBG Renten-/Arbeitslosenversicherung", value: "8.450 € / Monat" },
+    { label: "BBG Kranken-/Pflegeversicherung 2027", value: RG27.kvMonat + " / Monat" },
+    { label: "BBG Renten-/Arbeitslosenversicherung 2027", value: RG27.rvMonat + " / Monat" },
     { label: "Soli-Freigrenze (Einzelveranlagung)", value: "20.350 € ESt" },
   ],
   steps: [
@@ -57,11 +59,11 @@ const gehaltserhoehung: ToolContentConfig = {
     },
     {
       title: "Beitragsbemessungsgrenzen prüfen",
-      text: "Oberhalb von 5.812,50 € beziehungsweise 8.450 € brutto im Monat fallen auf den übersteigenden Teil keine weiteren Sozialabgaben an — die Behaltensquote steigt dort wieder spürbar an.",
+      text: "Oberhalb von 6.375 € beziehungsweise 8.850 € brutto im Monat (2027) fallen auf den übersteigenden Teil keine weiteren Sozialabgaben an — die Behaltensquote steigt dort wieder spürbar an.",
     },
   ],
   table: {
-    caption: "Beispiel: 200 € mehr brutto im Monat (Steuerklasse 1, 2026)",
+    caption: "Beispiel: 200 € mehr brutto im Monat (Steuerklasse 1, 2027)",
     head: ["Brutto / Monat", "Netto vorher", "Netto nachher", "Netto-Plus", "davon behalten"],
     rows: LADDER.map((b) => {
       const a = netto(b);
@@ -75,21 +77,21 @@ const gehaltserhoehung: ToolContentConfig = {
         pct((plus / RAISE) * 100, 0),
       ];
     }),
-    note: "Berechnet mit der Steuerformel nach § 32a EStG, Steuerklasse 1, ohne Kirchensteuer, mit Kinderlosenzuschlag in der Pflegeversicherung und dem durchschnittlichen Zusatzbeitrag von 2,9 %.",
+    note: STAND_2027 + ". Steuerklasse 1, ohne Kirchensteuer, mit Kinderlosenzuschlag in der Pflegeversicherung und dem durchschnittlichen Zusatzbeitrag von 2,9 %.",
   },
   sections: [
     {
       h3: "Warum der Grenzsteuersatz und nicht der Durchschnittssteuersatz zählt",
       body: [
         "Der deutsche Einkommensteuertarif ist ein **Progressionstarif**: Jeder zusätzlich verdiente Euro wird höher besteuert als der vorherige. Wer 3.000 € brutto verdient, zahlt im Durchschnitt vielleicht 15 Prozent Steuern — auf die Erhöhung fallen aber bereits deutlich über 25 Prozent an. Genau diese Differenz erklärt das verbreitete Gefühl, von einer Gehaltserhöhung komme nichts an.",
-        "Ein zweiter, oft übersehener Punkt: Die Erhöhung wird zusätzlich mit den vollen Sozialabgaben belastet, solange die [Beitragsbemessungsgrenzen](/beitragsbemessungsgrenze-2026) nicht überschritten sind. Erst oberhalb dieser Grenzen kehrt sich der Effekt um — dort steigt die Behaltensquote sprunghaft, weil Renten- und Arbeitslosenversicherung nicht weiter mitwachsen.",
+        "Ein zweiter, oft übersehener Punkt: Die Erhöhung wird zusätzlich mit den vollen Sozialabgaben belastet, solange die [Beitragsbemessungsgrenzen](/beitragsbemessungsgrenze-2027) nicht überschritten sind. Erst oberhalb dieser Grenzen kehrt sich der Effekt um — dort steigt die Behaltensquote sprunghaft, weil Renten- und Arbeitslosenversicherung nicht weiter mitwachsen.",
       ],
     },
     {
       h3: "Gehaltsverhandlung: brutto fordern, netto rechnen",
       body: [
         "Für eine Verhandlung ist die interessantere Frage meist die umgekehrte: Welches Brutto brauche ich, damit ein bestimmter Nettobetrag herauskommt? Diese Richtung rechnet der [Netto-zu-Brutto-Rechner](/rechner/netto-zu-brutto), der die Steuerformel iterativ auflöst.",
-        "Lohnend ist außerdem der Blick auf Gehaltsbestandteile, die nicht dem vollen Steuer- und Abgabenzugriff unterliegen. Eine [betriebliche Altersvorsorge per Entgeltumwandlung](/bav-rechner) ist bis 676 € monatlich steuerfrei und bis 338 € sozialabgabenfrei; ein [Firmenwagen](/firmenwagenrechner) wird nach der 1-%-Regelung bewertet. Beides verschiebt das Verhältnis von Bruttoaufwand zu Nettonutzen oft deutlich günstiger als eine reine Gehaltserhöhung.",
+        "Lohnend ist außerdem der Blick auf Gehaltsbestandteile, die nicht dem vollen Steuer- und Abgabenzugriff unterliegen. Eine [betriebliche Altersvorsorge per Entgeltumwandlung](/bav-rechner) ist 2027 bis 708 € monatlich steuerfrei und bis 354 € sozialabgabenfrei; ein [Firmenwagen](/firmenwagenrechner) wird nach der 1-%-Regelung bewertet. Beides verschiebt das Verhältnis von Bruttoaufwand zu Nettonutzen oft deutlich günstiger als eine reine Gehaltserhöhung.",
         "Wer die Erhöhung als Einmalzahlung erhält, rechnet mit dem [Bonus-Steuerrechner](/bonus-steuerrechner); wird sie rückwirkend gezahlt, lohnt sich zusätzlich der Blick auf die [Steuerrückerstattung](/steuerrueckerstattung-rechner).",
       ],
     },
@@ -97,7 +99,7 @@ const gehaltserhoehung: ToolContentConfig = {
       h3: "Was die höhere Bruttozahl sonst noch bewirkt",
       body: [
         "Die Behaltensquote ist nicht der ganze Nutzen einer Erhöhung. Ein höheres Bruttoentgelt erhöht die Entgeltpunkte in der gesetzlichen Rentenversicherung und damit die spätere Rente — nachrechnen lässt sich das im [Rentenpunkte-Rechner](/rentenpunkte-rechner). Ebenso steigen die Bemessungsgrundlagen für [Arbeitslosengeld](/arbeitslosengeld-rechner), [Krankengeld](/krankengeld-rechner) und [Elterngeld](/elterngeld-rechner).",
-        "Für die vollständige Aufschlüsselung aller Abzüge auf das neue Gehalt eignet sich der [Brutto-Netto-Rechner 2026](/brutto-netto-rechner-2026); die Werte für das kommende Jahr zeigt die [Vorschau auf 2027](/brutto-netto-rechner-2027).",
+        "Für die vollständige Aufschlüsselung aller Abzüge auf das neue Gehalt eignet sich der [Brutto-Netto-Rechner](/). Für Abrechnungen aus dem Vorjahr gibt es den [Brutto-Netto-Rechner 2026](/brutto-netto-rechner-2026); was die geplante Steuerreform brächte, zeigt der [Rechner zur Steuerreform 2027](/brutto-netto-rechner-2027).",
       ],
     },
   ],
@@ -106,24 +108,24 @@ const gehaltserhoehung: ToolContentConfig = {
 
 /* ── /minijob-rechner ────────────────────────────────────────────────── */
 
-const MINIJOB_LEVELS = [300, 450, 538, 603];
+const MINIJOB_LEVELS = [300, 450, 603, 633];
 
 const minijob: ToolContentConfig = {
-  heading: "Minijob 2026: Verdienstgrenze, Abgaben und Auszahlung",
+  heading: "Minijob 2027: Verdienstgrenze, Abgaben und Auszahlung",
   answer:
-    "Die Minijob-Grenze liegt seit dem 1. Januar 2026 bei 603 € im Monat, also 7.236 € im Jahr; zum 1. Januar 2027 steigt sie auf 633 €. Vom Verdienst geht allein der Rentenversicherungs-Eigenanteil von 3,6 % ab. Lohnsteuer und Beiträge zur Kranken-, Pflege- und Arbeitslosenversicherung fallen für Minijobber nicht an.",
+    "Die Minijob-Grenze steigt zum 1. Januar 2027 auf 633 € im Monat, also 7.596 € im Jahr (2026: 603 € und 7.236 €). Vom Verdienst geht allein der Rentenversicherungs-Eigenanteil von 3,6 % ab. Lohnsteuer und Beiträge zur Kranken-, Pflege- und Arbeitslosenversicherung fallen für Minijobber nicht an.",
   facts: [
+    { label: "Minijob-Grenze 2027", value: "633 € / Monat" },
+    { label: "Jahresgrenze 2027", value: "7.596 €" },
     { label: "Minijob-Grenze 2026", value: "603 € / Monat" },
-    { label: "Jahresgrenze 2026", value: "7.236 €" },
-    { label: "Minijob-Grenze ab 2027", value: "633 € / Monat" },
     { label: "Rentenversicherung Eigenanteil", value: "3,6 %" },
     { label: "Kranken-, Pflege-, Arbeitslosenvers.", value: "0 %" },
-    { label: "Midijob beginnt ab", value: "603,01 € / Monat" },
+    { label: "Midijob beginnt ab", value: "633,01 € / Monat" },
   ],
   steps: [
     {
       title: "Monatsverdienst gegen die Grenze prüfen",
-      text: "Maßgeblich ist der regelmäßige Monatsverdienst. Bis einschließlich 603 € liegt ein Minijob vor; ab 603,01 € beginnt der Übergangsbereich, den der [Midijob-Rechner](/midijob-rechner) abbildet.",
+      text: "Maßgeblich ist der regelmäßige Monatsverdienst. Bis einschließlich 633 € liegt 2027 ein Minijob vor; ab 633,01 € beginnt der Übergangsbereich, den der [Midijob-Rechner](/midijob-rechner) abbildet.",
     },
     {
       title: "Rentenversicherungsbeitrag abziehen",
@@ -139,7 +141,7 @@ const minijob: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Minijob 2026: Auszahlung nach Rentenversicherungsbeitrag",
+    caption: "Minijob 2027: Auszahlung nach Rentenversicherungsbeitrag",
     head: ["Verdienst / Monat", "RV-Eigenanteil 3,6 %", "Auszahlung", "Auszahlung / Jahr"],
     rows: MINIJOB_LEVELS.map((v) => {
       const rv = v * 0.036;
@@ -151,8 +153,8 @@ const minijob: ToolContentConfig = {
     {
       h3: "Minijob, Midijob oder reguläre Beschäftigung?",
       body: [
-        "Die Minijob-Grenze ist seit 2022 an den [gesetzlichen Mindestlohn](/mindestlohn) gekoppelt: Sie entspricht dem Verdienst aus zehn Wochenstunden zum jeweiligen Mindestlohn. Weil dieser zum 1. Januar 2026 auf 13,90 € gestiegen ist, liegt die Grenze bei 603 € — und steigt mit der nächsten Mindestlohnstufe 2027 auf 633 €.",
-        "Direkt oberhalb der Grenze beginnt der **Übergangsbereich** (Midijob) von 603,01 € bis 2.000 €. Dort werden die Arbeitnehmerbeiträge nicht vom vollen Entgelt, sondern von einer reduzierten beitragspflichtigen Einnahme berechnet, sodass die Abgabenlast gleitend ansteigt statt an der Grenze zu springen. Der [Midijob-Rechner](/midijob-rechner) zeigt diesen Verlauf.",
+        "Die Minijob-Grenze ist seit 2022 an den [gesetzlichen Mindestlohn](/mindestlohn) gekoppelt: Sie entspricht dem Verdienst aus zehn Wochenstunden zum jeweiligen Mindestlohn. Weil dieser zum 1. Januar 2027 auf 14,60 € steigt, liegt die Grenze bei 633 € (2026: 13,90 € und 603 €).",
+        "Direkt oberhalb der Grenze beginnt der **Übergangsbereich** (Midijob) von 633,01 € bis 2.000 €. Dort werden die Arbeitnehmerbeiträge nicht vom vollen Entgelt, sondern von einer reduzierten beitragspflichtigen Einnahme berechnet, sodass die Abgabenlast gleitend ansteigt statt an der Grenze zu springen. Der [Midijob-Rechner](/midijob-rechner) zeigt diesen Verlauf.",
       ],
     },
     {
@@ -176,25 +178,25 @@ const minijob: ToolContentConfig = {
 /* ── /midijob-rechner ────────────────────────────────────────────────── */
 
 const midijob: ToolContentConfig = {
-  heading: "Midijob 2026: Übergangsbereich von 603,01 € bis 2.000 €",
+  heading: "Midijob 2027: Übergangsbereich von 633,01 € bis 2.000 €",
   answer:
-    "Im Übergangsbereich — dem Midijob — zahlen Beschäftigte zwischen 603,01 € und 2.000 € Monatsentgelt reduzierte Sozialversicherungsbeiträge. Die Arbeitnehmerbeiträge werden nicht vom vollen Entgelt berechnet, sondern von einer verminderten beitragspflichtigen Einnahme; den Differenzbetrag trägt der Arbeitgeber. Der volle Rentenanspruch bleibt dabei erhalten.",
+    "Im Übergangsbereich — dem Midijob — zahlen Beschäftigte 2027 zwischen 633,01 € und 2.000 € Monatsentgelt reduzierte Sozialversicherungsbeiträge. Die Arbeitnehmerbeiträge werden nicht vom vollen Entgelt berechnet, sondern von einer verminderten beitragspflichtigen Einnahme; den Differenzbetrag trägt der Arbeitgeber. Der volle Rentenanspruch bleibt dabei erhalten.",
   facts: [
-    { label: "Untergrenze Übergangsbereich", value: "603,01 € / Monat" },
+    { label: "Untergrenze Übergangsbereich 2027", value: "633,01 € / Monat" },
     { label: "Obergrenze Übergangsbereich", value: "2.000 € / Monat" },
-    { label: "Faktor F 2026", value: "0,6619" },
-    { label: "Amtlicher Prüfpunkt bei 1.200 €", value: "854,69 € AN-Bemessung" },
+    { label: "Faktor F 2027", value: "0,7683 (2026: 0,6619)" },
+    { label: "Beitragspflichtig bei 1.200 € Lohn", value: "829,55 € (Arbeitnehmer)" },
     { label: "Beitragssatz Arbeitnehmer oberhalb", value: "21,15 %" },
     { label: "Rentenanspruch", value: "aus vollem Entgelt" },
   ],
   steps: [
     {
       title: "Prüfen, ob der Übergangsbereich greift",
-      text: "Er gilt für regelmäßige Monatsentgelte über 603 € und bis einschließlich 2.000 €. Darunter liegt ein [Minijob](/minijob-rechner), darüber die reguläre Beitragspflicht.",
+      text: "Er gilt für regelmäßige Monatsentgelte über 633 € und bis einschließlich 2.000 €. Darunter liegt ein [Minijob](/minijob-rechner), darüber die reguläre Beitragspflicht.",
     },
     {
       title: "Beitragspflichtige Einnahme berechnen",
-      text: "Aus dem tatsächlichen Entgelt wird über die amtliche Formel mit dem Faktor F von 0,6619 eine reduzierte Bemessungsgrundlage abgeleitet. Bei 1.200 € Entgelt sind das 854,69 € für den Arbeitnehmeranteil.",
+      text: "Aus dem tatsächlichen Entgelt wird eine reduzierte Bemessungsgrundlage abgeleitet: 1,46305779 × Entgelt − 926,1155816. Bei 1.200 € sind das 829,55 € für den Arbeitnehmeranteil. Der Faktor F bestimmt nur, wie viel der Arbeitgeber zahlt.",
     },
     {
       title: "Arbeitnehmerbeiträge anwenden",
@@ -209,7 +211,7 @@ const midijob: ToolContentConfig = {
     {
       h3: "Warum der Übergangsbereich überhaupt existiert",
       body: [
-        "Ohne ihn gäbe es an der Minijob-Grenze eine harte Kante: Bei 603 € wären keine Arbeitnehmerbeiträge fällig, bei 604 € sofort die vollen 21,15 %. Netto käme aus dem höheren Brutto weniger heraus als vorher — ein klassischer Fehlanreiz. Der Übergangsbereich glättet diesen Sprung, indem die Belastung von null an der Untergrenze gleitend auf den vollen Satz an der Obergrenze ansteigt.",
+        "Ohne ihn gäbe es an der Minijob-Grenze eine harte Kante: Bei 633 € wären keine Arbeitnehmerbeiträge fällig, bei 634 € sofort die vollen 21,15 %. Netto käme aus dem höheren Brutto weniger heraus als vorher — ein klassischer Fehlanreiz. Der Übergangsbereich glättet diesen Sprung, indem die Belastung von null an der Untergrenze gleitend auf den vollen Satz an der Obergrenze ansteigt.",
         "Wichtig für die Altersvorsorge: Trotz der reduzierten Beiträge werden die Entgeltpunkte aus dem **vollen** Bruttoentgelt ermittelt. Ein Midijob mindert die spätere Rente also nicht — was ihn deutlich attraktiver macht als einen Minijob mit Befreiung. Nachrechnen lässt sich das im [Rentenpunkte-Rechner](/rentenpunkte-rechner).",
       ],
     },
@@ -221,7 +223,7 @@ const midijob: ToolContentConfig = {
       ],
     },
   ],
-  source: "§ 20 Abs. 2a SGB IV · Übergangsbereichsformel 2026",
+  source: "§ 20 Abs. 2a SGB IV · BMAS, Faktor F 2027 (21.12.2026)",
 };
 
 /* ── /werkstudent-rechner ────────────────────────────────────────────── */
@@ -229,16 +231,16 @@ const midijob: ToolContentConfig = {
 const WERKSTUDENT_LEVELS = [600, 800, 1000, 1200, 1500];
 
 const werkstudent: ToolContentConfig = {
-  heading: "Werkstudent 2026: Abgaben, 20-Stunden-Regel und Netto",
+  heading: "Werkstudent 2027: Abgaben, 20-Stunden-Regel und Netto",
   answer:
-    "Werkstudierende zahlen dank des Werkstudentenprivilegs nur den Rentenversicherungsbeitrag von 9,3 %. Beiträge zur Kranken-, Pflege- und Arbeitslosenversicherung entfallen, solange während der Vorlesungszeit höchstens 20 Stunden pro Woche gearbeitet wird. Lohnsteuer fällt erst an, wenn das Jahreseinkommen den Grundfreibetrag von 12.348 € übersteigt.",
+    "Werkstudierende zahlen dank des Werkstudentenprivilegs nur den Rentenversicherungsbeitrag von 9,3 %. Beiträge zur Kranken-, Pflege- und Arbeitslosenversicherung entfallen, solange während der Vorlesungszeit höchstens 20 Stunden pro Woche gearbeitet wird. Lohnsteuer fällt bei ganzjähriger Arbeit in Steuerklasse 1 erst ab rund 1.250 € brutto im Monat an.",
   facts: [
     { label: "Rentenversicherung Arbeitnehmeranteil", value: "9,3 %" },
     { label: "Kranken-, Pflege-, Arbeitslosenvers.", value: "0 %" },
     { label: "Höchstarbeitszeit Vorlesungszeit", value: "20 Std. / Woche" },
-    { label: "Grundfreibetrag 2026", value: "12.348 €" },
+    { label: "Grundfreibetrag Lohnsteuer", value: RG27.grundfreibetrag },
     { label: "Arbeitnehmer-Pauschbetrag", value: "1.230 €" },
-    { label: "Steuerfrei bis rund", value: "1.131 € / Monat" },
+    { label: "Ohne Lohnsteuer bis rund", value: "1.250 € / Monat" },
   ],
   steps: [
     {
@@ -251,7 +253,7 @@ const werkstudent: ToolContentConfig = {
     },
     {
       title: "Lohnsteuer nach Steuerklasse ermitteln",
-      text: "In den [Steuerklassen](/steuerklassen) 1 und 2 bleibt der Verdienst bis zum Grundfreibetrag steuerfrei. Wird dennoch Lohnsteuer einbehalten, holt die Steuererklärung sie zurück.",
+      text: "In [Steuerklasse](/steuerklassen) 1 bleibt ein Verdienst bis rund 1.250 € im Monat ohne Lohnsteuer. Wird bei höherem Verdienst in einzelnen Monaten Lohnsteuer einbehalten, holt die Steuererklärung sie zurück, wenn das Jahreseinkommen unter dem Grundfreibetrag bleibt.",
     },
     {
       title: "Krankenversicherung klären",
@@ -259,13 +261,13 @@ const werkstudent: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Werkstudent 2026: Netto nach Rentenbeitrag (Steuerklasse 1)",
-    head: ["Brutto / Monat", "RV-Beitrag 9,3 %", "Netto / Monat", "Brutto / Jahr"],
+    caption: "Werkstudent 2027 und 2026: Netto nach Rentenbeitrag und Lohnsteuer (Steuerklasse 1)",
+    head: ["Brutto / Monat", "RV-Beitrag 9,3 %", "Lohnsteuer", "Netto / Monat"],
     rows: WERKSTUDENT_LEVELS.map((b) => {
-      const rv = b * 0.093;
-      return [eur(b), "−" + eur2(rv), eur2(b - rv), eur(b * 12)];
+      const r = calculateWerkstudentNetto(b, 2027);
+      return [eur(b), "−" + eur2(r.rvMonat), "−" + eur2(r.lohnsteuerMonat), eur2(r.netto)];
     }),
-    note: "Ohne Lohnsteuer gerechnet — bis zu einem Jahresbrutto von 12.348 € zuzüglich Arbeitnehmer-Pauschbetrag fällt in Steuerklasse 1 keine Einkommensteuer an. Darüber greift der Tarif nach § 32a EStG.",
+    note: "Ganzjährig beschäftigt, ohne Kirchensteuer. Der Arbeitgeber zieht vom Jahreslohn den Rentenbeitrag, 1.230 € Arbeitnehmer- und 36 € Sonderausgaben-Pauschbetrag ab; erst was dann über 12.348 € liegt, wird besteuert. Ab Januar 2027 gilt derselbe Programmablaufplan weiter.",
   },
   sections: [
     {
@@ -278,7 +280,7 @@ const werkstudent: ToolContentConfig = {
     {
       h3: "Werkstudent, Minijob oder Midijob — was lohnt sich?",
       body: [
-        "Der [Minijob](/minijob-rechner) ist bis 603 € abgabengünstiger, weil dort nur 3,6 % Rentenbeitrag anfallen — dafür ist der Verdienst gedeckelt. Zwischen 603,01 € und 2.000 € greift der [Übergangsbereich](/midijob-rechner) mit gleitend steigenden Beiträgen. Oberhalb davon ist die Werkstudentenstelle mit ihren konstanten 9,3 % klar die günstigste Variante.",
+        "Der [Minijob](/minijob-rechner) ist 2027 bis 633 € abgabengünstiger, weil dort nur 3,6 % Rentenbeitrag anfallen — dafür ist der Verdienst gedeckelt. Zwischen 633,01 € und 2.000 € greift der [Übergangsbereich](/midijob-rechner) mit gleitend steigenden Beiträgen. Oberhalb davon ist die Werkstudentenstelle mit ihren konstanten 9,3 % klar die günstigste Variante.",
         "Wer BAföG bezieht, muss zusätzlich den Anrechnungsfreibetrag beachten — dafür ist der [BAföG-Rechner](/bafoeg-rechner) da, die spätere Tilgung rechnet der [BAföG-Rückzahlungsrechner](/bafoeg-rueckzahlung-rechner).",
       ],
     },
@@ -299,11 +301,11 @@ const PENDLER_KM = [10, 20, 30, 50, 80];
 const PENDLER_TAGE = 220;
 
 const pendlerpauschale: ToolContentConfig = {
-  heading: "Pendlerpauschale 2026: 0,38 € ab dem ersten Kilometer",
+  heading: "Pendlerpauschale 2027 und 2026: 0,38 € ab dem ersten Kilometer",
   answer:
-    "Seit dem 1. Januar 2026 beträgt die Entfernungspauschale einheitlich 0,38 € je Entfernungskilometer — und zwar ab dem ersten Kilometer. Die frühere Staffelung mit 0,30 € für die ersten 20 Kilometer ist entfallen. Angesetzt wird die einfache Strecke pro Arbeitstag, nicht Hin- und Rückweg.",
+    "Die Entfernungspauschale beträgt 2027 wie schon 2026 0,38 € je Entfernungskilometer, und zwar ab dem ersten Kilometer. Die Staffelung mit 0,30 € für die ersten 20 Kilometer galt nur bis 2025. Angesetzt wird die einfache Strecke pro Arbeitstag, nicht Hin- und Rückweg.",
   facts: [
-    { label: "Entfernungspauschale 2026", value: "0,38 € / km" },
+    { label: "Entfernungspauschale 2027 und 2026", value: "0,38 € / km" },
     { label: "Gilt ab", value: "dem 1. Kilometer" },
     { label: "Bis 2025: erste 20 km", value: "0,30 € / km" },
     { label: "Berücksichtigte Strecke", value: "einfache Strecke" },
@@ -329,7 +331,7 @@ const pendlerpauschale: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Entfernungspauschale 2026 bei 220 Arbeitstagen",
+    caption: "Entfernungspauschale 2027 und 2026 bei 220 Arbeitstagen",
     head: ["Entfernung", "Pauschale / Jahr", "über dem Pauschbetrag", "Steuerersparnis bei 30 %"],
     rows: PENDLER_KM.map((km) => {
       const total = km * PENDLER_TAGE * 0.38;
@@ -347,7 +349,7 @@ const pendlerpauschale: ToolContentConfig = {
     {
       h3: "Was sich zum 1. Januar 2026 geändert hat",
       body: [
-        "Bis 2025 galt eine Staffelung: 0,30 € für die ersten 20 Kilometer, 0,38 € ab dem 21. Kilometer. Seit 2026 gilt der höhere Satz **einheitlich ab dem ersten Kilometer**. Die Reform begünstigt vor allem Kurz- und Mittelstreckenpendler — bei 20 Kilometern Entfernung und 220 Arbeitstagen steigt die Pauschale um 352 € im Jahr.",
+        "Bis 2025 galt eine Staffelung: 0,30 € für die ersten 20 Kilometer, 0,38 € ab dem 21. Kilometer. Seit 2026 gilt der höhere Satz **einheitlich ab dem ersten Kilometer**. Davon profitieren vor allem kurze und mittlere Strecken: Bei 20 Kilometern Entfernung und 220 Arbeitstagen steigt die Pauschale um 352 € im Jahr.",
         "Unverändert bleibt: Es zählt die einfache Strecke, nicht die Gesamtfahrleistung. Wer 30 Kilometer zur Arbeit und wieder zurück fährt, setzt 30 Kilometer an, nicht 60.",
       ],
     },
@@ -361,7 +363,7 @@ const pendlerpauschale: ToolContentConfig = {
     {
       h3: "Wann sich der Aufwand steuerlich wirklich lohnt",
       body: [
-        "Weil der Arbeitnehmer-Pauschbetrag von 1.230 € automatisch angesetzt wird, wirkt sich die Pendlerpauschale erst darüber hinaus aus. Diese Schwelle ist 2026 bei rund 15 Kilometern und 220 Arbeitstagen erreicht. Wer darunter liegt, profitiert nur, wenn weitere Werbungskosten hinzukommen — Fachliteratur, Arbeitsmittel, Fortbildungen oder ein Arbeitszimmer.",
+        "Weil der Arbeitnehmer-Pauschbetrag von 1.230 € automatisch angesetzt wird, wirkt sich die Pendlerpauschale erst darüber hinaus aus. Diese Schwelle ist bei rund 15 Kilometern und 220 Arbeitstagen erreicht. Steigt der Pauschbetrag wie in der Steuerreform geplant auf 1.430 €, sind es 18 Kilometer; beschlossen ist das noch nicht. Wer darunter liegt, profitiert nur, wenn weitere Werbungskosten hinzukommen, etwa Fachliteratur, Arbeitsmittel, Fortbildungen oder ein Arbeitszimmer.",
         "Wie stark sich zusätzliche Werbungskosten auf die Erstattung auswirken, schätzt der [Steuerrückerstattung-Rechner](/steuerrueckerstattung-rechner). Die Jahressteuer insgesamt rechnet der [Einkommensteuer-Rechner](/einkommensteuer-rechner); wer stattdessen einen [Firmenwagen](/firmenwagenrechner) nutzt, rechnet nach der 1-%-Regelung und setzt den Arbeitsweg gesondert an.",
       ],
     },
@@ -372,14 +374,14 @@ const pendlerpauschale: ToolContentConfig = {
 /* ── /krankengeld-rechner ────────────────────────────────────────────── */
 
 const krankengeld: ToolContentConfig = {
-  heading: "Krankengeld 2026: Höhe, Dauer und Abzüge",
+  heading: "Krankengeld 2027: Höhe, Dauer und Abzüge",
   answer:
-    "Das Krankengeld beträgt 70 % des Bruttoarbeitsentgelts, höchstens jedoch 90 % des Nettoarbeitsentgelts. Berücksichtigt wird das Brutto nur bis zur Beitragsbemessungsgrenze der Krankenversicherung, 2026 also höchstens 135,63 € Krankengeld am Tag. Davon gehen noch die Arbeitnehmeranteile zur Renten-, Arbeitslosen- und Pflegeversicherung ab — zusammen rund 12,4 %, kinderlos 13 %. Gezahlt wird es ab der siebten Woche der Arbeitsunfähigkeit, wenn die Entgeltfortzahlung des Arbeitgebers endet.",
+    "Das Krankengeld beträgt 70 % des Bruttoarbeitsentgelts, höchstens jedoch 90 % des Nettoarbeitsentgelts. Berücksichtigt wird das Brutto nur bis zur Beitragsbemessungsgrenze der Krankenversicherung, 2027 also höchstens 148,75 € Krankengeld am Tag (2026: 135,63 €). Davon gehen noch die Arbeitnehmeranteile zur Renten-, Arbeitslosen- und Pflegeversicherung ab — zusammen 12,4 %, kinderlos 13,3 %. Gezahlt wird es ab der siebten Woche der Arbeitsunfähigkeit, wenn die Entgeltfortzahlung des Arbeitgebers endet.",
   facts: [
     { label: "Krankengeld", value: "70 % vom Brutto" },
     { label: "Obergrenze", value: "90 % vom Netto" },
-    { label: "Höchstkrankengeld 2026", value: "135,63 € pro Tag" },
-    { label: "Abzüge vom Krankengeld", value: "12,4 % (kinderlos 13 %)" },
+    { label: "Höchstkrankengeld 2027", value: "148,75 € pro Tag" },
+    { label: "Abzüge vom Krankengeld", value: "12,4 % (kinderlos 13,3 %)" },
     { label: "Entgeltfortzahlung Arbeitgeber", value: "6 Wochen" },
     { label: "Höchstdauer je Krankheit", value: "78 Wochen in 3 Jahren" },
     { label: "Steuerpflicht", value: "steuerfrei, Progressionsvorbehalt" },
@@ -403,15 +405,15 @@ const krankengeld: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Krankengeld 2026 im Beispiel (Steuerklasse 1, kinderlos)",
+    caption: "Krankengeld 2027 im Beispiel (Steuerklasse 1, kinderlos)",
     head: ["Brutto / Monat", "Netto / Monat", "Krankengeld brutto", "Auszahlung / Monat"],
     rows: [2000, 3000, 4000, 5000].map((b) => {
       const n = netto(b).nettoMonat;
-      // Dieselbe Logik wie der Rechner (BBG-Kappung, PV-Anteil kinderlos 2,4 %).
-      const kg = krankengeldTag(b, n, true);
+      // Dieselbe Logik wie der Rechner (BBG-Kappung, PV-Anteil kinderlos 2,7 %).
+      const kg = krankengeldTag(b, n, true, SEITENJAHR);
       return [eur(b), eur(n), eur(kg.bruttoKg * 30), eur(kg.nettoKg * 30)];
     }),
-    note: "Die Auszahlung ist das Brutto-Krankengeld abzüglich der Arbeitnehmeranteile zur Renten-, Arbeitslosen- und Pflegeversicherung (kinderlos 13 %).",
+    note: "Die Auszahlung ist das Brutto-Krankengeld abzüglich der Arbeitnehmeranteile zur Renten-, Arbeitslosen- und Pflegeversicherung (kinderlos 13,3 %).",
   },
   sections: [
     {
@@ -435,14 +437,14 @@ const krankengeld: ToolContentConfig = {
 /* ── /kurzarbeitergeld-rechner ───────────────────────────────────────── */
 
 const kurzarbeitergeld: ToolContentConfig = {
-  heading: "Kurzarbeitergeld 2026: 60 % oder 67 % der Nettoentgeltdifferenz",
+  heading: "Kurzarbeitergeld 2027: 60 % oder 67 % der Nettoentgeltdifferenz",
   answer:
     "Kurzarbeitergeld ersetzt 60 % der Nettoentgeltdifferenz, mit mindestens einem Kind im Haushalt 67 %. Die Nettoentgeltdifferenz ist der Unterschied zwischen dem pauschalierten Netto beim vollen Soll-Entgelt und dem Netto beim tatsächlich gezahlten Ist-Entgelt. Gezahlt wird die Leistung von der Bundesagentur für Arbeit über den Arbeitgeber.",
   facts: [
     { label: "Leistungssatz ohne Kind", value: "60 %" },
     { label: "Leistungssatz mit Kind", value: "67 %" },
     { label: "Bemessungsgrundlage", value: "Nettoentgeltdifferenz" },
-    { label: "Auszahlung durch", value: "Arbeitgeber" },
+    { label: "Höchstdauer ab 1.1.2027", value: "12 Monate (§ 104 SGB III)" },
     { label: "Steuerpflicht", value: "steuerfrei, Progressionsvorbehalt" },
     { label: "Sozialabgaben", value: "keine auf das KUG" },
   ],
@@ -465,7 +467,7 @@ const kurzarbeitergeld: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Kurzarbeitergeld bei 50 % Arbeitsausfall (Steuerklasse 1, 2026)",
+    caption: "Kurzarbeitergeld bei 50 % Arbeitsausfall (Steuerklasse 1, 2027)",
     head: ["Soll-Brutto", "Netto voll", "Netto bei 50 %", "KUG 60 %", "Gesamt netto"],
     rows: [2500, 3000, 3500, 4500].map((b) => {
       const voll = netto(b).nettoMonat;
@@ -497,15 +499,15 @@ const kurzarbeitergeld: ToolContentConfig = {
 /* ── /jahresgehalt-rechner ───────────────────────────────────────────── */
 
 const jahresgehalt: ToolContentConfig = {
-  heading: "Jahresgehalt 2026: von brutto zu netto im Jahr",
+  heading: "Jahresgehalt 2027: von brutto zu netto im Jahr",
   answer:
-    "Das Bruttojahresgehalt ist die Summe aller Bruttobezüge eines Kalenderjahres — einschließlich Weihnachts- und Urlaubsgeld sowie Boni. Netto bleiben davon 2026 je nach Steuerklasse und Einkommenshöhe rund 55 bis 70 Prozent. Bei zwölf gleichen Monatsgehältern entspricht das Jahresbrutto dem Zwölffachen des Monatsbruttos.",
+    "Das Bruttojahresgehalt ist die Summe aller Bruttobezüge eines Kalenderjahres — einschließlich Weihnachts- und Urlaubsgeld sowie Boni. Netto bleiben davon 2027 je nach Steuerklasse und Einkommenshöhe rund 55 bis 75 Prozent. Bei zwölf gleichen Monatsgehältern entspricht das Jahresbrutto dem Zwölffachen des Monatsbruttos.",
   facts: [
-    { label: "Grundfreibetrag 2026", value: "12.348 €" },
+    { label: "Grundfreibetrag Lohnsteuer", value: RG27.grundfreibetrag },
     { label: "Arbeitnehmer-Pauschbetrag", value: "1.230 €" },
     { label: "Sozialabgaben Arbeitnehmer", value: "21,15 % bis BBG" },
-    { label: "BBG Kranken-/Pflegeversicherung", value: "69.750 € / Jahr" },
-    { label: "BBG Renten-/Arbeitslosenvers.", value: "101.400 € / Jahr" },
+    { label: "BBG Kranken-/Pflegeversicherung 2027", value: RG27.kvJahr + " / Jahr" },
+    { label: "BBG Renten-/Arbeitslosenvers. 2027", value: RG27.rvJahr + " / Jahr" },
     { label: "Spitzensteuersatz 42 % ab zvE", value: "69.878 €" },
   ],
   steps: [
@@ -515,7 +517,7 @@ const jahresgehalt: ToolContentConfig = {
     },
     {
       title: "Sozialabgaben ermitteln",
-      text: "21,15 % Arbeitnehmeranteil, jedoch nur bis zu den Beitragsbemessungsgrenzen von 69.750 € beziehungsweise 101.400 € im Jahr.",
+      text: "21,15 % Arbeitnehmeranteil, jedoch nur bis zu den Beitragsbemessungsgrenzen von 76.500 € beziehungsweise 106.200 € im Jahr (2027).",
     },
     {
       title: "Zu versteuerndes Einkommen bilden",
@@ -527,14 +529,14 @@ const jahresgehalt: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Jahresgehalt brutto zu netto 2026 (Steuerklasse 1, ohne Kirchensteuer)",
+    caption: "Jahresgehalt brutto zu netto 2027 (Steuerklasse 1, ohne Kirchensteuer)",
     head: ["Brutto / Jahr", "Netto / Jahr", "Netto / Monat", "Abgabenquote"],
     rows: LADDER.map((m) => {
       const r = netto(m);
       const quote = (1 - r.nettoJahr / r.bruttoJahr) * 100;
       return [eur(r.bruttoJahr), eur(r.nettoJahr), eur(r.nettoMonat), pct(quote, 1)];
     }),
-    note: "Steuerklasse 1, kinderlos über 23 Jahre, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. Die Abgabenquote umfasst Lohnsteuer, Solidaritätszuschlag und Arbeitnehmer-Sozialabgaben.",
+    note: STAND_2027 + ". Steuerklasse 1, kinderlos über 23 Jahre, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. Die Abgabenquote umfasst Lohnsteuer, Solidaritätszuschlag und Arbeitnehmer-Sozialabgaben.",
   },
   sections: [
     {
@@ -547,7 +549,7 @@ const jahresgehalt: ToolContentConfig = {
     {
       h3: "Wo das Jahresbrutto sonst noch gebraucht wird",
       body: [
-        "Das Bruttojahresgehalt ist die Bezugsgröße für zahlreiche Schwellen: die Versicherungspflichtgrenze für den Wechsel in die [private Krankenversicherung](/private-krankenversicherung-vs-gesetzlich), die Beitragsbemessungsgrenzen der [Sozialversicherung](/beitragsbemessungsgrenze-2026), die steuerfreien Höchstbeträge der [betrieblichen Altersvorsorge](/bav-rechner) und die Bonitätsprüfung bei einer Immobilienfinanzierung.",
+        "Das Bruttojahresgehalt ist die Bezugsgröße für zahlreiche Schwellen: die Versicherungspflichtgrenze für den Wechsel in die [private Krankenversicherung](/private-krankenversicherung-vs-gesetzlich), die Beitragsbemessungsgrenzen der [Sozialversicherung](/beitragsbemessungsgrenze-2027), die steuerfreien Höchstbeträge der [betrieblichen Altersvorsorge](/bav-rechner) und die Bonitätsprüfung bei einer Immobilienfinanzierung.",
         "Zur Einordnung des eigenen Gehalts im Bundesvergleich dient die Übersicht [Durchschnittsgehalt Deutschland](/durchschnittsgehalt-deutschland); wie sich die Zahlen zwischen den Steuerklassen unterscheiden, zeigt die [Brutto-Netto-Tabelle](/brutto-netto-gehaltstabelle).",
       ],
     },
@@ -558,14 +560,14 @@ const jahresgehalt: ToolContentConfig = {
 /* ── /teilzeitrechner ────────────────────────────────────────────────── */
 
 const teilzeit: ToolContentConfig = {
-  heading: "Teilzeit 2026: Netto bei reduzierter Arbeitszeit",
+  heading: "Teilzeit 2027: Netto bei reduzierter Arbeitszeit",
   answer:
     "Bei Teilzeit sinkt das Bruttogehalt proportional zur Arbeitszeit, das Netto jedoch unterproportional. Grund ist der progressive Steuertarif: Ein halbiertes Bruttogehalt wird mit einem deutlich niedrigeren Durchschnittssteuersatz belastet, sodass anteilig mehr netto übrig bleibt als bei Vollzeit.",
   facts: [
-    { label: "Grundfreibetrag 2026", value: "12.348 €" },
+    { label: "Grundfreibetrag Lohnsteuer", value: RG27.grundfreibetrag },
     { label: "Sozialabgaben Arbeitnehmer", value: "21,15 %" },
-    { label: "Minijob-Grenze", value: "603 € / Monat" },
-    { label: "Übergangsbereich (Midijob)", value: "603,01 – 2.000 €" },
+    { label: "Minijob-Grenze 2027", value: "633 € / Monat" },
+    { label: "Übergangsbereich (Midijob)", value: "633,01 – 2.000 €" },
     { label: "Anspruch auf Teilzeit ab", value: "6 Monaten Betriebszugehörigkeit" },
     { label: "Betriebsgröße für Rechtsanspruch", value: "über 15 Beschäftigte" },
   ],
@@ -584,7 +586,7 @@ const teilzeit: ToolContentConfig = {
     },
     {
       title: "Schwellenwerte prüfen",
-      text: "Unterhalb von 2.000 € greift der [Übergangsbereich](/midijob-rechner) mit reduzierten Arbeitnehmerbeiträgen, unterhalb von 603 € die [Minijob-Regelung](/minijob-rechner).",
+      text: "Unterhalb von 2.000 € greift der [Übergangsbereich](/midijob-rechner) mit reduzierten Arbeitnehmerbeiträgen, bis 633 € die [Minijob-Regelung](/minijob-rechner).",
     },
   ],
   sections: [
@@ -616,11 +618,11 @@ const teilzeit: ToolContentConfig = {
 /* ── /lohnsteuerrechner ──────────────────────────────────────────────── */
 
 const lohnsteuer: ToolContentConfig = {
-  heading: "Lohnsteuer 2026 berechnen: Tarif, Steuerklassen und Abzüge",
+  heading: "Lohnsteuer 2027 berechnen: Tarif, Steuerklassen und Abzüge",
   answer:
-    "Die Lohnsteuer ist keine eigene Steuerart, sondern die Vorauszahlung auf die Einkommensteuer, die der Arbeitgeber direkt vom Bruttolohn einbehält. Ihre Höhe folgt dem Tarif nach § 32a EStG und hängt von Bruttolohn, Steuerklasse, Kinderfreibeträgen und Kirchensteuerpflicht ab. Der Grundfreibetrag liegt 2026 bei 12.348 €.",
+    "Die Lohnsteuer ist keine eigene Steuerart, sondern die Vorauszahlung auf die Einkommensteuer, die der Arbeitgeber direkt vom Bruttolohn einbehält. Ihre Höhe folgt dem Tarif nach § 32a EStG und hängt von Bruttolohn, Steuerklasse, Kinderfreibeträgen und Kirchensteuerpflicht ab. Ab Januar 2027 rechnen Arbeitgeber vorerst mit den Werten 2026 weiter: Der Grundfreibetrag bleibt bei 12.348 €, bis die Steuerreform beschlossen ist.",
   facts: [
-    { label: "Grundfreibetrag 2026", value: "12.348 €" },
+    { label: "Grundfreibetrag Lohnsteuer", value: RG27.grundfreibetrag },
     { label: "Eingangssteuersatz", value: "14 %" },
     { label: "Spitzensteuersatz 42 % ab zvE", value: "69.878 €" },
     { label: "Reichensteuer 45 % ab zvE", value: "277.825 €" },
@@ -664,7 +666,7 @@ const lohnsteuer: ToolContentConfig = {
       h3: "Was die Lohnsteuer wirksam senkt",
       body: [
         "Ein beim Finanzamt eingetragener **Lohnsteuerfreibetrag** wirkt sofort im Monatsnetto, statt erst über die Erstattung im Folgejahr. Eintragen lassen sich hohe Werbungskosten — etwa eine große Entfernung zur Arbeit, die der [Pendlerpauschale-Rechner](/pendlerpauschale-rechner) beziffert —, außergewöhnliche Belastungen oder Unterhaltsleistungen. Welche Freibeträge es gibt, führt die Übersicht [Steuerfreibetrag 2026](/steuerfreibetrag-2026) auf.",
-        "Steuerlich günstiger als eine reine Gehaltserhöhung sind oft Entgeltbestandteile mit eigener Begünstigung: die [betriebliche Altersvorsorge](/bav-rechner) mit 676 € steuerfrei und 338 € sozialabgabenfrei im Monat oder ein [Firmenwagen](/firmenwagenrechner) nach der 1-%-Regelung.",
+        "Steuerlich günstiger als eine reine Gehaltserhöhung sind oft Entgeltbestandteile mit eigener Begünstigung: die [betriebliche Altersvorsorge](/bav-rechner) mit 708 € steuerfrei und 354 € sozialabgabenfrei im Monat (2027) oder ein [Firmenwagen](/firmenwagenrechner) nach der 1-%-Regelung.",
       ],
     },
   ],
@@ -677,7 +679,7 @@ const SK_PAAR_A = 4500;
 const SK_PAAR_B = 2000;
 
 const steuerklassenwechsel: ToolContentConfig = {
-  heading: "Steuerklassenwechsel 2026: 3/5, 4/4 oder Faktorverfahren",
+  heading: "Steuerklassenwechsel 2027: 3/5, 4/4 oder Faktorverfahren",
   answer:
     "Ehepaare und eingetragene Lebenspartner können zwischen den Kombinationen 4/4, 3/5 und 4/4 mit Faktor wählen. Die Wahl ändert nicht die Jahressteuer, sondern nur deren Verteilung über das Jahr und zwischen den Partnern. Ein Wechsel ist mehrfach im Jahr möglich; maßgeblich für das Folgejahr ist der Stand zum 30. November.",
   facts: [
@@ -707,7 +709,7 @@ const steuerklassenwechsel: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Beispiel: 4.500 € und 2.000 € Monatsbrutto im Vergleich (2026)",
+    caption: "Beispiel: 4.500 € und 2.000 € Monatsbrutto im Vergleich (2027)",
     head: ["Kombination", "Netto Partner A", "Netto Partner B", "Gemeinsam / Monat"],
     rows: (() => {
       const v44a = netto(SK_PAAR_A, { steuerklasse: 4 }).nettoMonat;

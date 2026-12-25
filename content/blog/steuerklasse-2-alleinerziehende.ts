@@ -1,13 +1,25 @@
 import type { BlogPost } from "@/lib/blog";
+import { eur0, eur2, eurPlus, werteNetto } from "@/lib/ratgeberWerte";
+
+/*
+ * Alle Beträge kommen aus der Engine (lib/ratgeberWerte): mit einem Kind, ohne
+ * Kirchensteuer, ab Januar 2027. Weil Eltern vom höheren Pflegezuschlag nicht
+ * betroffen sind und der Tarif 2026 vorerst weiter gilt, sind die Werte bis zur
+ * alten Beitragsbemessungsgrenze dieselben wie 2026.
+ */
+const zeilen = [2000, 2500, 3000, 3500, 4000, 5000].map((brutto) => {
+  const eins = werteNetto(brutto, 2027, { steuerklasse: 1, kinderlos: false }).nettoMonat;
+  const zwei = werteNetto(brutto, 2027, { steuerklasse: 2, kinderlos: false }).nettoMonat;
+  return { brutto, eins, zwei, plus: zwei - eins };
+});
+const plus = (brutto: number) => zeilen.find((x) => x.brutto === brutto)!.plus;
 
 export const post: BlogPost = {
   slug: "steuerklasse-2-alleinerziehende",
   headline: "Steuerklasse 2: Was der Entlastungsbetrag für Alleinerziehende wirklich bringt",
   metaTitle: "Steuerklasse 2: 4.260 € Entlastungsbetrag — was bleibt?",
-  metaDescription:
-    "Steuerklasse 2 bringt Alleinerziehenden 2026 rund 94 € mehr netto im Monat. Voraussetzungen, der 240-€-Fehler bei mehreren Kindern und wie Sie wechseln.",
-  excerpt:
-    "Der Entlastungsbetrag von 4.260 € bringt bei 3.000 € Brutto rund 1.127 € mehr netto im Jahr. Wer Anspruch hat, warum die 240 € je weiterem Kind fast immer verschenkt werden und was den Anspruch sofort kippen lässt.",
+  metaDescription: `Steuerklasse 2 bringt Alleinerziehenden bei 3.000 € Brutto rund ${eur0(plus(3000))} mehr netto im Monat. Voraussetzungen, der 240-€-Fehler ab zwei Kindern und der Wechsel.`,
+  excerpt: `Der Entlastungsbetrag von 4.260 € bringt bei 3.000 € Brutto rund ${eur0(plus(3000) * 12)} mehr netto im Jahr. Wer Anspruch hat, warum die 240 € je weiterem Kind fast immer verschenkt werden und was den Anspruch sofort kippen lässt.`,
   focusKeyword: "lohnt sich steuerklasse 2",
   secondaryKeywords: [
     "was ist lohnsteuerklasse 2",
@@ -20,14 +32,13 @@ export const post: BlogPost = {
   category: "Steuerklassen & Gehalt",
   tags: ["Steuerklasse 2", "Alleinerziehende", "Entlastungsbetrag", "Freibeträge", "Familie"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
-  answer:
-    "Steuerklasse II ist die Klasse für Alleinerziehende. Sie enthält den Entlastungsbetrag von 4.260 € pro Jahr und senkt — anders als der Kinderfreibetragszähler — tatsächlich die monatliche Lohnsteuer. Bei 3.000 € Bruttogehalt sind das rund 94 € mehr netto im Monat, also etwa 1.127 € im Jahr. Voraussetzung: mindestens ein Kind mit Kindergeldanspruch ist bei Ihnen gemeldet und es lebt keine weitere volljährige Person im Haushalt.",
+  updatedISO: "2026-12-25",
+  answer: `Steuerklasse II ist die Klasse für Alleinerziehende. Sie enthält den Entlastungsbetrag von 4.260 € pro Jahr und senkt — anders als der Kinderfreibetragszähler — tatsächlich die monatliche Lohnsteuer. Bei 3.000 € Bruttogehalt sind das rund ${eur0(plus(3000))} mehr netto im Monat, also etwa ${eur0(plus(3000) * 12)} im Jahr. Voraussetzung: mindestens ein Kind mit Kindergeldanspruch ist bei Ihnen gemeldet und es lebt keine weitere volljährige Person im Haushalt.`,
   keyFacts: [
-    { label: "Entlastungsbetrag 2026", value: "4.260 € für das erste Kind" },
+    { label: "Entlastungsbetrag", value: "4.260 € für das erste Kind" },
     { label: "Je weiterem Kind", value: "+ 240 € — nur auf Antrag" },
-    { label: "Vorteil bei 3.000 € brutto", value: "ca. 94 € / Monat" },
-    { label: "Vorteil bei 4.000 € brutto", value: "ca. 106 € / Monat" },
+    { label: "Vorteil bei 3.000 € brutto", value: `${eur2(plus(3000))} / Monat` },
+    { label: "Vorteil bei 4.000 € brutto", value: `${eur2(plus(4000))} / Monat` },
     { label: "Wirkt auf", value: "die Lohnsteuer selbst, nicht nur Soli" },
     { label: "Rechtsgrundlage", value: "§ 24b EStG, § 38b Abs. 1 Nr. 2 EStG" },
   ],
@@ -35,21 +46,20 @@ export const post: BlogPost = {
 <p>Steuerklasse II ist die einzige Steuerklasse, in der Kinder die monatliche Lohnsteuer tatsächlich senken. Der Kinderfreibetragszähler tut das nämlich nicht — er wirkt nur auf Soli und Kirchensteuer. Der Entlastungsbetrag für Alleinerziehende dagegen fließt direkt in den Lohnsteuerabzug ein.</p>
 
 <h2>Was Steuerklasse 2 konkret bringt</h2>
-<p>Der Entlastungsbetrag beträgt 2026 <strong>4.260 € im Jahr</strong> und mindert das zu versteuernde Einkommen. Berechnet mit dem amtlichen Tarif 2026 ergibt sich gegenüber Steuerklasse I:</p>
+<p>Der Entlastungsbetrag beträgt <strong>4.260 € im Jahr</strong> und mindert das zu versteuernde Einkommen. Gegenüber Steuerklasse I ergibt das mit einem Kind, ohne Kirchensteuer:</p>
 
 <table>
   <thead>
     <tr><th>Brutto / Monat</th><th>Netto Steuerklasse I</th><th>Netto Steuerklasse II</th><th>Vorteil / Monat</th><th>Vorteil / Jahr</th></tr>
   </thead>
   <tbody>
-    <tr><td>2.000 €</td><td>1.493,56 €</td><td>1.563,91 €</td><td>+70,35 €</td><td>844,17 €</td></tr>
-    <tr><td>2.500 €</td><td>1.790,29 €</td><td>1.878,40 €</td><td>+88,12 €</td><td>1.057,40 €</td></tr>
-    <tr><td>3.000 €</td><td>2.080,54 €</td><td>2.174,47 €</td><td>+93,93 €</td><td>1.127,18 €</td></tr>
-    <tr><td>3.500 €</td><td>2.364,34 €</td><td>2.464,08 €</td><td>+99,75 €</td><td>1.196,95 €</td></tr>
-    <tr><td>4.000 €</td><td>2.641,68 €</td><td>2.747,24 €</td><td>+105,56 €</td><td>1.266,72 €</td></tr>
-    <tr><td>5.000 €</td><td>3.176,99 €</td><td>3.294,18 €</td><td>+117,19 €</td><td>1.406,27 €</td></tr>
+${zeilen
+  .map((x) => `    <tr><td>${eur0(x.brutto)}</td><td>${eur2(x.eins)}</td><td>${eur2(x.zwei)}</td><td>${eurPlus(x.plus)}</td><td>${eur0(x.plus * 12)}</td></tr>`)
+  .join("\n")}
   </tbody>
 </table>
+
+<p>Die Werte gelten 2026 und ab Januar 2027: Der Lohnsteuertarif 2026 läuft bis zu einem Beschluss der Steuerreform weiter, und der höhere Pflegezuschlag 2027 trifft nur Kinderlose.</p>
 
 <p>Der Vorteil wächst mit dem Einkommen, weil der Freibetrag mit dem persönlichen Grenzsteuersatz wirkt. Ihr konkretes Ergebnis rechnet der <a href="/lohnsteuerrechner">Lohnsteuerrechner</a> mit Steuerklassenwahl aus.</p>
 
@@ -76,8 +86,8 @@ export const post: BlogPost = {
 <p>Nach § 24b EStG müssen drei Bedingungen gleichzeitig erfüllt sein:</p>
 
 <ol>
-  <li><strong>Sie sind alleinstehend.</strong> Also nicht verheiratet, nicht verpartnert, nicht dauernd getrennt lebend im steuerlichen Sinne, und nicht verwitwet mit Splittingtarif im Jahr des Todes oder Folgejahr.</li>
-  <li><strong>Mindestens ein Kind mit Kindergeldanspruch ist in Ihrer Wohnung gemeldet.</strong> Die Meldung zählt, nicht der tatsächliche Aufenthalt — bei gemeinsamer Meldung bei beiden Eltern steht der Betrag dem zu, der das Kindergeld erhält.</li>
+  <li><strong>Sie sind alleinstehend.</strong> Sie dürfen die Voraussetzungen für das Ehegattensplitting nicht erfüllen, sind also ledig, geschieden oder dauernd getrennt — oder Sie sind verwitwet (§ 24b Abs. 3 EStG).</li>
+  <li><strong>Mindestens ein Kind mit Kindergeldanspruch gehört zu Ihrem Haushalt.</strong> Ist das Kind in Ihrer Wohnung gemeldet, wird das angenommen. Bei Meldung bei beiden Eltern steht der Betrag dem zu, der das Kindergeld erhält.</li>
   <li><strong>Keine weitere volljährige Person lebt im Haushalt.</strong> Das ist die Bedingung, an der es am häufigsten scheitert.</li>
 </ol>
 
@@ -93,18 +103,18 @@ export const post: BlogPost = {
 
 <p><strong>Schädlich</strong> ist dagegen:</p>
 <ul>
-  <li>ein neuer Partner, der einzieht — ab dem Monat des Einzugs entfällt der Betrag,</li>
+  <li>ein neuer Partner, der einzieht — ab dem folgenden Monat entfällt der Betrag,</li>
   <li>ein volljähriges Kind ohne Kindergeldanspruch, das noch zu Hause wohnt,</li>
   <li>ein Elternteil oder Geschwisterteil im gemeinsamen Haushalt (ohne Pflegegrad),</li>
   <li>eine Wohngemeinschaft mit einer nicht verwandten erwachsenen Person.</li>
 </ul>
 
-<p>Die gemeinsame Meldung an derselben Adresse begründet dabei eine Vermutung für die Haushaltsgemeinschaft. Widerlegen lässt sie sich, ist aber aufwendig — etwa bei baulich getrennten Wohnungen mit eigenem Zugang und getrennter Wirtschaftsführung.</p>
+<p>Ist die andere Person in Ihrer Wohnung gemeldet, vermutet das Finanzamt eine Haushaltsgemeinschaft. Die Vermutung lässt sich widerlegen, etwa mit getrennter Wirtschaftsführung — nicht aber, wenn Sie in einer eheähnlichen Gemeinschaft leben (§ 24b Abs. 3 Satz 3 EStG).</p>
 
 <h2>Zeitanteilige Berechnung</h2>
-<p>Der Entlastungsbetrag wird <strong>monatsweise</strong> gewährt. Für jeden vollen Monat, in dem die Voraussetzungen vorlagen, steht ein Zwölftel zu.</p>
+<p>Der Entlastungsbetrag sinkt um ein Zwölftel für <strong>jeden vollen Kalendermonat</strong>, in dem die Voraussetzungen nicht vorgelegen haben (§ 24b Abs. 4 EStG). Angebrochene Monate zählen also noch mit.</p>
 
-<p>Zieht ein Partner im August ein, bestehen für Januar bis Juli Anspruch — also 7/12 von 4.260 € = 2.485 €. Umgekehrt gilt bei einer Trennung im März: ab März steht der anteilige Betrag zu. Im Jahr der Trennung ist das oft die einzige Möglichkeit, überhaupt etwas zu bekommen, weil im Trennungsjahr noch die Zusammenveranlagung möglich ist.</p>
+<p>Zieht ein Partner Mitte August ein, fehlen die Voraussetzungen in den vier vollen Monaten September bis Dezember — es bleiben 8/12 von 4.260 €, also 2.840 €. Umgekehrt genauso: Trennen Sie sich im März und leben danach allein mit Ihrem Kind, zählen März bis Dezember. Im Trennungsjahr steht Ihnen der zeitanteilige Betrag bei Einzelveranlagung zu (BFH, Urteil vom 28.10.2021, III R 17/20).</p>
 
 <h2>So wechseln Sie in Steuerklasse 2</h2>
 <ol>
@@ -136,7 +146,7 @@ export const post: BlogPost = {
     {
       question: "Lohnt sich Steuerklasse 2?",
       answer:
-        "Ja, sofern Sie die Voraussetzungen erfüllen — sie ist gegenüber Steuerklasse I immer günstiger. Der Entlastungsbetrag von 4.260 € bringt 2026 bei 3.000 € Brutto rund 94 € mehr netto im Monat, bei 4.000 € rund 106 €.",
+        `Ja, sofern Sie die Voraussetzungen erfüllen — sie ist gegenüber Steuerklasse I immer günstiger. Der Entlastungsbetrag von 4.260 € bringt bei 3.000 € Brutto rund ${eur0(plus(3000))} mehr netto im Monat, bei 4.000 € rund ${eur0(plus(4000))}.`,
     },
     {
       question: "Was ist Lohnsteuerklasse 2?",
@@ -156,7 +166,7 @@ export const post: BlogPost = {
     {
       question: "Verliere ich Steuerklasse 2, wenn mein Partner einzieht?",
       answer:
-        "Ja, ab dem Monat des Einzugs. Eine weitere volljährige Person im Haushalt lässt den Anspruch entfallen, unabhängig davon, ob eine Partnerschaft besteht. Sie sind verpflichtet, das dem Finanzamt zu melden — sonst wird die Differenz später zurückgefordert.",
+        "Ja, ab dem Monat nach dem Einzug. Eine weitere volljährige Person im Haushalt lässt den Anspruch entfallen, unabhängig davon, ob eine Partnerschaft besteht. Sie sind verpflichtet, das dem Finanzamt zu melden — sonst wird die Differenz später zurückgefordert.",
     },
     {
       question: "Wie beantrage ich Steuerklasse 2?",

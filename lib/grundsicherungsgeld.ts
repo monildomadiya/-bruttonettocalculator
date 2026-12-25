@@ -7,7 +7,8 @@
  *    Grundsicherungsgeld." 13. SGB-II-ÄndG, BGBl. 2026 I Nr. 107 (verkündet
  *    22.04.2026), Kern ab 1.7.2026.
  *  - § 11b Abs. 2, 3: Freibeträge auf Erwerbseinkommen unverändert (100 €,
- *    20 % bis 520 €, 30 % bis 1.000 €, 10 % bis 1.200/1.500 €).
+ *    20 % bis 520 €, 30 % bis 1.000 €, 10 % bis 1.200/1.500 €), bemessen am
+ *    Bruttolohn. Rechnung: lib/grundsicherungsgeldRechner.ts.
  *  - § 12 Abs. 2: Vermögensfreibetrag je Person nach Alter 5.000 / 10.000 /
  *    12.500 / 20.000 € (bis zur Vollendung des 30. Lebensjahres / ab dem 31. / 41. / 51. Lebensjahr, d. h. ab dem 30. / 40. / 50. Geburtstag).
  *  - § 22 Abs. 1 Sätze 2–4: Karenzzeit Unterkunft ein Jahr, tatsächliche
@@ -47,8 +48,8 @@ export const GRUNDSICHERUNGSGELD_FAQS = [
     a: `Ja. Seit dem ${GRUNDSICHERUNGSGELD.umbenanntAb} heißt die Leistung nach dem SGB II Grundsicherungsgeld (13. Gesetz zur Änderung des SGB II, ${GRUNDSICHERUNGSGELD.bgbl}). Wer schon Bürgergeld bezog, muss deshalb keinen neuen Antrag stellen. Regelsätze und Freibeträge auf Erwerbseinkommen sind gleich geblieben; geändert haben sich vor allem die Regeln für Vermögen und Pflichtverletzungen.`,
   },
   {
-    q: "Wie hoch ist der Regelsatz 2026?",
-    a: `${eur(R.single)} im Monat für Alleinstehende, je ${eur(R.partner)} für Partner in einer Bedarfsgemeinschaft und für Kinder je nach Alter ${eur(R.child0_5)} (0–5 Jahre), ${eur(R.child6_13)} (6–13) bzw. ${eur(R.child14_17)} (14–17). Hinzu kommen die angemessenen Kosten für Unterkunft und Heizung. Die Beträge gelten unverändert seit 2024.`,
+    q: "Wie hoch ist der Regelsatz 2027?",
+    a: `${eur(R.single)} im Monat für Alleinstehende, je ${eur(R.partner)} für Partner in einer Bedarfsgemeinschaft und für Kinder je nach Alter ${eur(R.child0_5)} (0–5 Jahre), ${eur(R.child6_13)} (6–13) bzw. ${eur(R.child14_17)} (14–17). Hinzu kommen die angemessenen Kosten für Unterkunft und Heizung. Die Beträge gelten unverändert seit 2024 und bleiben bis zum 30. Juni 2028.`,
   },
   {
     q: "Steigt der Regelsatz 2027?",
@@ -66,7 +67,11 @@ export const GRUNDSICHERUNGSGELD_FAQS = [
   },
   {
     q: "Wird mein Einkommen angerechnet?",
-    a: "Ja, Erwerbseinkommen wird angerechnet, aber mit Freibeträgen (§ 11b SGB II): Die ersten 100 € bleiben frei, vom Teil bis 520 € 20 %, bis 1.000 € 30 % und darüber bis 1.200 € (mit minderjährigem Kind 1.500 €) 10 %. Nur der Rest mindert den Anspruch. Diese Freibeträge hat die Reform nicht geändert.",
+    a: "Ja, aber mit Freibeträgen (§ 11b SGB II). Sie richten sich nach dem Bruttolohn: Die ersten 100 € bleiben frei, vom Teil bis 520 € 20 %, bis 1.000 € 30 % und darüber bis 1.200 € (mit minderjährigem Kind 1.500 €) 10 %. Bei 1.000 € brutto sind das 328 €, höchstens bleiben 348 € frei, mit Kind 378 €. Der Freibetrag wird vom Netto abgezogen, nur der Rest mindert den Anspruch.",
+  },
+  {
+    q: "Wird Kindergeld auf das Bürgergeld angerechnet?",
+    a: "Ja. Kindergeld zählt als Einkommen des Kindes (§ 11 Abs. 1 SGB II) und mindert den Anspruch um 259 € je Kind im Monat. Dazu zahlt das Jobcenter für jedes Kind 25 € Sofortzuschlag (§ 72 SGB II), der nicht angerechnet wird.",
   },
   {
     q: "Wie viel Vermögen darf ich haben?",
@@ -78,6 +83,6 @@ export const GRUNDSICHERUNGSGELD_FAQS = [
   },
   {
     q: "Ist dieser Rechner verbindlich?",
-    a: "Nein. Er liefert eine Orientierung auf Basis der Regelsätze 2026 und der Einkommensfreibeträge. Den tatsächlichen Anspruch stellt das Jobcenter fest; Mehrbedarfe (etwa für Alleinerziehende oder Schwangere), Vermögen und örtliche Wohnkostengrenzen können ihn verändern.",
+    a: "Nein. Er liefert eine Orientierung aus Regelsätzen, Warmmiete, Lohnfreibeträgen, Kindergeld und dem Mehrbedarf für Alleinerziehende. Den tatsächlichen Anspruch stellt das Jobcenter fest. Vermögen, Unterhalt, weitere Mehrbedarfe (etwa in der Schwangerschaft) und örtliche Wohnkostengrenzen können ihn verändern.",
   },
 ];

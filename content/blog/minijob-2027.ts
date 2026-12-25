@@ -2,11 +2,13 @@ import type { BlogPost } from "@/lib/blog";
 import { calculateNetto } from "@/lib/taxCalculator";
 
 /*
- * Stand 05.10.2026. Status der Vorhaben laut Minijob-Zentrale ("Rund um Minijobs:
+ * Stand 25.12.2026: Grenze, Faktor F und RV-Satz 18,6 % vom BMAS bestätigt (21.12.2026);
+ * Pauschsteuer bleibt ab Januar bei 2 %, weil das EStRefG 2027 nicht beschlossen ist.
+ * Status der Vorhaben laut Minijob-Zentrale ("Rund um Minijobs:
  * Chronologie der aktuellen Vorhaben", Stand 01.10.2026):
  *  - KV-Pauschale 14,6 % + Ø-Zusatzbeitrag: beschlossen (GKV-Beitragssatz-
  *    stabilisierungsgesetz, BGBl. 29.07.2026), ab 1.1.2027
- *  - Pauschsteuer 2 % → 5 %: Regierungsentwurf EStRefG 2027 (02.09.2026)
+ *  - Pauschsteuer 2 % → 5 %: Regierungsentwurf EStRefG 2027 (02.09.2026), 2026 nicht mehr beschlossen
  *  - PV-Pauschale 3,6 % (gewerblich) ab 1.1.2028: Regierungsentwurf
  *    Pflegeneuordnungsgesetz (30.09.2026)
  *  - Abschaffung des Sonderstatus: Empfehlung der Alterssicherungskommission (23.06.2026)
@@ -22,7 +24,9 @@ const ML_2026 = 13.9;
 const ML_2027 = 14.6;
 const RV_EIGEN = 0.036;
 const AG_2026 = { kv: 0.13, rv: 0.15, st: 0.02 };
-const AG_2027 = { kv: 0.175, rv: 0.15, st: 0.05 };
+const AG_2027 = { kv: 0.175, rv: 0.15, st: 0.02 };
+/** Mit der geplanten Pauschsteuer von 5 % (Entwurf, nicht beschlossen). */
+const AG_2027_REFORM = { ...AG_2027, st: 0.05 };
 
 const eur = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const std = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 1 });
@@ -34,6 +38,7 @@ const stundenZeilen = [14.6, 15, 16, 18, 20, 25]
 const agKosten = (brutto: number, s: typeof AG_2026) => brutto * (s.kv + s.rv + s.st);
 const ag2026 = agKosten(GRENZE_2026, AG_2026);
 const ag2027 = agKosten(GRENZE_2027, AG_2027);
+const ag2027Reform = agKosten(GRENZE_2027, AG_2027_REFORM);
 
 const netto2027 = (brutto: number) =>
   calculateNetto({ bruttoMonat: brutto, jahr: 2027, steuerklasse: 1, verheiratet: false, kinderlosUeber23: true, kirche: false }).nettoMonat;
@@ -44,10 +49,10 @@ const midiZeilen = [700, 800, 1000, 1200]
 
 export const post: BlogPost = {
   slug: "minijob-2027",
-  headline: "Minijob 2027: 633-€-Grenze, 5 % Pauschsteuer & alle Änderungen",
+  headline: "Minijob 2027: 633-€-Grenze, Stunden & alle Änderungen",
   metaTitle: "Minijob-Grenze 2027: 633 € im Monat, 7.596 € im Jahr",
   metaDescription:
-    "Minijob 2027: Grenze 633 €, rund 43 Stunden bei Mindestlohn. Neue Abgaben, 5 % Pauschsteuer und was der Rentenreform-Entwurf ab 2028 vorsieht.",
+    "Minijob 2027: Grenze 633 €, rund 43 Stunden bei Mindestlohn. Was Arbeitgeber mehr zahlen, was bei der Pauschsteuer gilt und was ab 2028 geplant ist.",
   excerpt:
     "Ab Januar 2027 dürfen Minijobber 633 € im Monat verdienen. Für Beschäftigte ändert sich am Netto kaum etwas, für Arbeitgeber wird der Minijob deutlich teurer. Alle Werte, Stunden und Vorhaben im Überblick.",
   focusKeyword: "minijob grenze 2027",
@@ -64,19 +69,19 @@ export const post: BlogPost = {
   category: "Job & Sonderfälle",
   tags: ["Minijob", "Mindestlohn", "Midijob", "Verdienstgrenze", "2027"],
   publishedISO: "2026-10-05",
-  updatedISO: "2026-12-14",
+  updatedISO: "2026-12-25",
   answer:
-    "Die Minijob-Grenze steigt am 1. Januar 2027 von 603 € auf 633 € im Monat, also 7.596 € im Jahr. Grund ist der Mindestlohn von 14,60 €. Damit sind weiterhin rund 43 Arbeitsstunden im Monat möglich. Für Minijobber bleibt das Netto gleich, für Arbeitgeber steigen die Abgaben: Die Krankenversicherungspauschale wächst von 13 % auf voraussichtlich 17,5 %, die Pauschsteuer soll von 2 % auf 5 % steigen.",
+    "Die Minijob-Grenze steigt am 1. Januar 2027 von 603 € auf 633 € im Monat, also 7.596 € im Jahr. Grund ist der Mindestlohn von 14,60 €. Damit sind weiterhin rund 43 Arbeitsstunden im Monat möglich. Für Minijobber bleibt das Netto gleich, für Arbeitgeber steigen die Abgaben: Die Krankenversicherungspauschale wächst von 13 % auf 17,5 %. Die Pauschsteuer bleibt im Januar bei 2 %; die geplanten 5 % sind noch nicht beschlossen.",
   keyFacts: [
     { label: "Minijob-Grenze 2027", value: "633 € / Monat · 7.596 € / Jahr" },
     { label: "Mindestlohn 2027", value: "14,60 € pro Stunde" },
     { label: "Stunden bei Mindestlohn", value: `ca. ${std(GRENZE_2027 / ML_2027)} pro Monat` },
-    { label: "KV-Pauschale Arbeitgeber", value: "13 % → ca. 17,5 % (beschlossen)" },
-    { label: "Pauschsteuer", value: "2 % → 5 % (Gesetzentwurf)" },
+    { label: "KV-Pauschale Arbeitgeber", value: "17,5 % (2026: 13 %)" },
+    { label: "Pauschsteuer", value: "2 %, geplant 5 % (Entwurf)" },
     { label: "Midijob ab", value: "633,01 €" },
   ],
   content: `
-<p>Der Minijob bleibt 2027 erhalten, wird aber für Arbeitgeber teurer. Drei Dinge ändern sich zum 1. Januar: die Verdienstgrenze, die Pauschalbeiträge und voraussichtlich die Pauschsteuer. Ob und wann der Sonderstatus ganz wegfällt, ist dagegen offen. Für die Werte des laufenden Jahres siehe <a href="/blog/minijob-grenze-2026">Minijob-Grenze 2026</a>.</p>
+<p>Der Minijob bleibt 2027 erhalten, wird aber für Arbeitgeber teurer. Zwei Dinge ändern sich zum 1. Januar: die Verdienstgrenze und der Krankenkassenbeitrag der Arbeitgeber. Eine höhere Pauschsteuer ist geplant, aber nicht beschlossen. Ob und wann der Sonderstatus ganz wegfällt, ist dagegen offen. Für die Werte des Jahres 2026 siehe <a href="/blog/minijob-grenze-2026">Minijob-Grenze 2026</a>.</p>
 
 <h2>Wie hoch ist die Minijob-Grenze 2027?</h2>
 <p>Die Grenze ist seit 2022 an den Mindestlohn gekoppelt: Mindestlohn × 130 ÷ 3, aufgerundet auf volle Euro (§ 8 Abs. 1a SGB IV). Mit 14,60 € ergibt das 632,67 €, aufgerundet <strong>633 €</strong>. Der Wert steht fest, weil der Mindestlohn 2027 bereits per Verordnung beschlossen ist.</p>
@@ -107,10 +112,10 @@ export const post: BlogPost = {
 <p>Wochenwerte mit durchschnittlich 4,33 Wochen pro Monat. Ihren eigenen Verdienst prüfen Sie mit dem <a href="/minijob-rechner">Minijob-Rechner</a>, den Stundenlohn mit dem <a href="/stundenlohn-rechner">Stundenlohn-Rechner</a>.</p>
 
 <h2>Was ändert sich für Arbeitgeber?</h2>
-<p>Minijobs werden 2027 für Arbeitgeber spürbar teurer. Der Stand der einzelnen Vorhaben laut Minijob-Zentrale (1. Oktober 2026):</p>
+<p>Minijobs werden 2027 für Arbeitgeber spürbar teurer. Der Stand der einzelnen Vorhaben:</p>
 <ul>
-  <li><strong>Krankenversicherung, beschlossen:</strong> Der Pauschalbeitrag steigt von 13 % auf den allgemeinen Beitragssatz von 14,6 % plus durchschnittlichen Zusatzbeitrag. Bleibt der Durchschnitt bei 2,9 %, sind das 17,5 %. Grundlage ist das GKV-Beitragssatzstabilisierungsgesetz, verkündet am 29. Juli 2026.</li>
-  <li><strong>Pauschsteuer, geplant:</strong> Die einheitliche Pauschsteuer soll von 2 % auf 5 % steigen (§ 40a Abs. 2 EStG). Das steht im Regierungsentwurf des Einkommensteuerreformgesetzes 2027 vom 2. September 2026; Bundestag und Bundesrat müssen noch zustimmen.</li>
+  <li><strong>Krankenversicherung, beschlossen:</strong> Der Pauschalbeitrag steigt von 13 % auf den allgemeinen Beitragssatz von 14,6 % plus durchschnittlichen Zusatzbeitrag. Das Bundesgesundheitsministerium hat den Durchschnitt für 2027 auf 2,9 % festgelegt, das ergibt 17,5 %. Grundlage ist das GKV-Beitragssatzstabilisierungsgesetz, verkündet am 29. Juli 2026.</li>
+  <li><strong>Pauschsteuer, nur geplant:</strong> Ab Januar 2027 bleibt es bei 2 % (§ 40a Abs. 2 EStG). Der Regierungsentwurf des Einkommensteuerreformgesetzes 2027 vom 2. September 2026 sieht 5 % vor; der Bundestag hat 2026 nicht mehr darüber abgestimmt.</li>
   <li><strong>Pflegeversicherung, geplant ab 2028:</strong> Ein Gesetzentwurf vom 30. September 2026 sieht ab 2028 eine Pauschale von 3,6 % für gewerbliche Minijobs vor.</li>
 </ul>
 <table>
@@ -120,18 +125,18 @@ export const post: BlogPost = {
   <tbody>
     <tr><td>Krankenversicherung</td><td>13 % = ${eur(GRENZE_2026 * AG_2026.kv)}</td><td>17,5 % = ${eur(GRENZE_2027 * AG_2027.kv)}</td></tr>
     <tr><td>Rentenversicherung</td><td>15 % = ${eur(GRENZE_2026 * AG_2026.rv)}</td><td>15 % = ${eur(GRENZE_2027 * AG_2027.rv)}</td></tr>
-    <tr><td>Pauschsteuer</td><td>2 % = ${eur(GRENZE_2026 * AG_2026.st)}</td><td>5 % = ${eur(GRENZE_2027 * AG_2027.st)}</td></tr>
+    <tr><td>Pauschsteuer</td><td>2 % = ${eur(GRENZE_2026 * AG_2026.st)}</td><td>2 % = ${eur(GRENZE_2027 * AG_2027.st)}</td></tr>
     <tr><td><strong>Summe</strong></td><td><strong>${eur(ag2026)}</strong></td><td><strong>${eur(ag2027)}</strong></td></tr>
   </tbody>
 </table>
-<p>Ohne Umlagen U1/U2, Insolvenzgeldumlage und Unfallversicherung. Die Werte für 2027 sind vorläufig: Der Satz der Krankenversicherung hängt am Ø-Zusatzbeitrag 2027, die Pauschsteuer am Gesetzgebungsverfahren. Pro Minijob an der Grenze steigen die Pauschalen damit um rund ${eur(ag2027 - ag2026)} im Monat.</p>
+<p>Ohne Umlagen U1/U2, Insolvenzgeldumlage und Unfallversicherung. Pro Minijob an der Grenze steigen die Pauschalen damit um ${eur(ag2027 - ag2026)} im Monat. Käme die Pauschsteuer von 5 %, wären es ${eur(ag2027Reform)} statt ${eur(ag2027)}.</p>
 
 <h2>Was ändert sich für Minijobber?</h2>
 <p>Am Netto fast nichts. Die Pauschalen trägt der Arbeitgeber. Minijobber zahlen weiterhin nur den Eigenanteil zur Rentenversicherung von 3,6 %, wenn sie sich nicht davon befreien lassen. Bei 633 € sind das ${eur(GRENZE_2027 * RV_EIGEN)}, es bleiben ${eur(minijobNetto)} netto. Wer sich befreien lässt, behält die vollen 633 €, verliert aber Ansprüche etwa auf Erwerbsminderungsrente und Reha-Leistungen.</p>
 <p>Wichtig für alle, die 2026 knapp über der Grenze lagen: Mit 610 € oder 620 € im Monat waren Sie 2026 im Midijob. Ab 2027 ist dasselbe Entgelt ein Minijob, sofern Ihr Arbeitgeber Sie nicht anders anmeldet.</p>
 
 <h2>Minijob oder Midijob: Was bleibt netto?</h2>
-<p>Oberhalb von 633 € beginnt 2027 der Übergangsbereich. Dort zahlen Beschäftigte reduzierte Sozialabgaben, die bis 2.000 € auf den vollen Satz ansteigen. Netto 2027 in Steuerklasse I, kinderlos (vorläufige Werte):</p>
+<p>Oberhalb von 633 € beginnt 2027 der Übergangsbereich. Dort zahlen Beschäftigte reduzierte Sozialabgaben, die bis 2.000 € auf den vollen Satz ansteigen. Netto 2027 in Steuerklasse I, kinderlos:</p>
 <table>
   <thead>
     <tr><th>Brutto</th><th>Art</th><th>Netto 2027</th><th>Mehr als Minijob (${eur(minijobNetto)})</th></tr>
@@ -141,7 +146,7 @@ export const post: BlogPost = {
     ${midiZeilen}
   </tbody>
 </table>
-<p>Berechnet mit unserer Lohnsteuer-Engine (Steuertarif nach dem Regierungsentwurf 2027, Sozialabgaben nach § 20 SGB IV mit den Grenzen 2027). Im Midijob erwerben Sie volle Rentenansprüche und sind kranken- und pflegeversichert. Genauer rechnet der <a href="/midijob-rechner">Midijob-Rechner</a>.</p>
+<p>Gerechnet wie ab Januar 2027 abgerechnet wird: Lohnsteuer nach dem Programmablaufplan 2026, Sozialabgaben nach § 20 SGB IV mit den Grenzen 2027. Im Midijob erwerben Sie volle Rentenansprüche und sind kranken- und pflegeversichert. Genauer rechnet der <a href="/midijob-rechner">Midijob-Rechner</a>.</p>
 
 <h2>Minijob für Rentner</h2>
 <p>Rentnerinnen und Rentner dürfen 2027 genauso 633 € im Monat im Minijob verdienen. Eine Hinzuverdienstgrenze für Altersrenten gibt es seit 2023 nicht mehr, auch nicht bei vorgezogenen Altersrenten. Wer die Regelaltersgrenze erreicht hat und eine volle Altersrente bezieht, zahlt keinen eigenen Rentenbeitrag; der Arbeitgeber zahlt seine Pauschale trotzdem. Wer neben der Rente mehr verdienen möchte, kann seit 2026 die Aktivrente nutzen: bis 2.000 € Arbeitslohn im Monat steuerfrei, allerdings nur in einer sozialversicherungspflichtigen Beschäftigung, nicht im Minijob. Mehr dazu im Beitrag <a href="/blog/aktivrente">Aktivrente</a>.</p>
@@ -161,7 +166,7 @@ export const post: BlogPost = {
 <h2>Grenze überschritten: Was dann?</h2>
 <p>Maßgeblich ist das regelmäßige Entgelt im Jahr: 2027 höchstens 7.596 €. Ein unvorhersehbares Überschreiten ist in bis zu zwei Kalendermonaten innerhalb eines Zeitjahres erlaubt, solange der Verdienst im jeweiligen Monat höchstens doppelt so hoch ist wie die Grenze, 2027 also 1.266 € (§ 8 Abs. 1b SGB IV). Zugesichertes Weihnachts- oder Urlaubsgeld zählt mit, wie der <a href="/weihnachtsgeld-rechner">Weihnachtsgeld-Rechner</a> erklärt. Neben einer sozialversicherungspflichtigen Hauptbeschäftigung bleibt genau ein Minijob abgabenfrei.</p>
 
-<p><em>Stand: 14. Dezember 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</em></p>
+<p><em>Stand: 25. Dezember 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</em></p>
 `,
   faqs: [
     {
@@ -182,7 +187,7 @@ export const post: BlogPost = {
     {
       question: "Was ändert sich beim Minijob 2027 für Arbeitgeber?",
       answer:
-        "Der Krankenversicherungs-Pauschalbeitrag steigt beschlossen von 13 % auf 14,6 % plus Ø-Zusatzbeitrag (bei 2,9 %: 17,5 %), die Pauschsteuer soll von 2 % auf 5 % steigen. An der Grenze von 633 € summieren sich KV, RV und Pauschsteuer dann auf 237,38 € statt 180,90 € bei 603 € im Jahr 2026.",
+        "Der Pauschalbeitrag zur Krankenversicherung steigt von 13 % auf 17,5 % (14,6 % plus 2,9 % durchschnittlicher Zusatzbeitrag). Mit 15 % Rentenversicherung und 2 % Pauschsteuer sind das an der Grenze von 633 € zusammen 218,39 € im Monat, 2026 waren es bei 603 € 180,90 €. Steigt die Pauschsteuer wie geplant auf 5 %, werden es 237,38 €.",
     },
     {
       question: "Werden Minijobs 2027 abgeschafft?",

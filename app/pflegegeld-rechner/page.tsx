@@ -31,9 +31,9 @@ import {
 
 const PATH = "/pflegegeld-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Pflegegeld 2027: Rechner & Tabelle nach Pflegegrad (Pflegereform)";
+const TITLE = "Pflegegeld 2027: Rechner & Tabelle nach Pflegegrad";
 const DESCRIPTION =
-  "Pflegegeld 2027 je Pflegegrad: 347 €, 599 €, 800 €, 990 € — 2028 je 9 € mehr. Rechner für Pflegegeld, Sachleistung und Kombinationsleistung, Entlastungsbetrag 393 € je Quartal, neue Pflegegrad-Schwellen.";
+  "Pflegegeld 2027: 347 € bei Pflegegrad 2, 599 € bei 3, 800 € bei 4 und 990 € bei 5. Rechner für Pflegegeld, Sachleistung und beides zusammen.";
 const STAND = "19. Dezember 2026";
 
 export const metadata: Metadata = {

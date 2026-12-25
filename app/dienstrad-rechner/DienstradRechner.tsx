@@ -140,7 +140,7 @@ export default function DienstradRechner() {
                 <span className="text-black/80 text-sm font-semibold">{lohntSich ? "Leasing günstiger um" : "Kauf günstiger um"}</span>
                 <span className={`text-xl font-mono font-extrabold ml-auto ${lohntSich ? "text-emerald-700" : "text-[#E60A1C]"}`}>{formatEUR(Math.abs(r.vorteilGesamt))}</span>
               </div>
-              {r.renteWeniger > 0.005 && <Zeile label="Spätere Rente (Wert 2026) niedriger um" wert={`${formatEUR(r.renteWeniger)} / Monat`} />}
+              {r.renteWeniger > 0.005 && <Zeile label="Spätere Rente (heutiger Wert) niedriger um" wert={`${formatEUR(r.renteWeniger)} / Monat`} />}
               <p className="flex gap-2 text-xs text-black/60 px-1 leading-relaxed">
                 <Info size={13} className="flex-shrink-0 mt-0.5" />
                 {r.steuerfrei

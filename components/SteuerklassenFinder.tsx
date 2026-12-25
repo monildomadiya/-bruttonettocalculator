@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { calculateNetto, formatEUR, Steuerklasse } from "@/lib/taxCalculator";
 import { getSteuerklasse1Amounts } from "@/data/wage-stats";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /**
  * Interactive Steuerklassen-Finder ("Welche Steuerklasse bin ich?").
@@ -18,7 +19,7 @@ import { getSteuerklasse1Amounts } from "@/data/wage-stats";
  *   Verheiratet             → III/V, IV/IV oder IV/IV mit Faktor
  *   Zweitjob                → VI  (nur für den zweiten Job)
  *
- * The result panel shows a live 2026 netto preview via the shared tax engine
+ * The result panel shows a live netto preview (SEITENJAHR) via the shared tax engine
  * and deep-links into the Steuerklasse pages / Wechsel-Rechner.
  */
 
@@ -181,7 +182,7 @@ export default function SteuerklassenFinder() {
     if (step !== "result" || brutto < 500) return null;
     return calculateNetto({
       bruttoMonat: brutto,
-      jahr: 2026,
+      jahr: SEITENJAHR,
       verheiratet: result.primary === 3 || result.primary === 4 || result.primary === 5,
       // Steuerklasse II setzt ein Kind voraus → kein Kinderlosen-Zuschlag in der PV
       kinderlosUeber23: result.primary !== 2,
@@ -341,7 +342,7 @@ export default function SteuerklassenFinder() {
           <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#16181D] mb-5">
             Haben Sie einen zweiten sozialversicherungspflichtigen Job?
           </h3>
-          <p className="text-sm text-black/60 mb-5 -mt-3">Ein Minijob bis 603 € zählt nicht — der bleibt pauschal besteuert und ohne Steuerklasse.</p>
+          <p className="text-sm text-black/60 mb-5 -mt-3">Ein Minijob bis 633 € zählt nicht — der bleibt pauschal besteuert und ohne Steuerklasse.</p>
           <div className="space-y-3">
             <AnswerButton
               icon={<Briefcase size={20} />}
@@ -396,7 +397,7 @@ export default function SteuerklassenFinder() {
           {/* Live netto preview */}
           <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl p-5 sm:p-6 mb-5">
             <div className="flex items-center gap-2 text-sm font-bold text-[#16181D] mb-4">
-              <Wallet2 size={16} className="text-[#E60A1C]" /> Ihr Netto in Steuerklasse {result.primary} (2026)
+              <Wallet2 size={16} className="text-[#E60A1C]" /> Ihr Netto in Steuerklasse {result.primary} ({SEITENJAHR})
             </div>
             <div className="flex flex-col sm:flex-row sm:items-end gap-4">
               <label className="block flex-1">
@@ -447,7 +448,7 @@ export default function SteuerklassenFinder() {
               </Link>
             )}
             <Link
-              href={`/?brutto=${brutto >= 500 ? brutto : 3000}&jahr=2026&sk=${result.primary}#rechner`}
+              href={`/?brutto=${brutto >= 500 ? brutto : 3000}&jahr=${SEITENJAHR}&sk=${result.primary}#rechner`}
               className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold bg-black/[0.05] hover:bg-black/[0.08] text-[#16181D] border border-black/[0.10] px-4 py-2.5 rounded-xl transition-colors"
             >
               Im Hauptrechner öffnen <ArrowRight size={14} />

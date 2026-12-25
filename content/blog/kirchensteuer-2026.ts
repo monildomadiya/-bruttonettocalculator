@@ -1,4 +1,10 @@
 import type { BlogPost } from "@/lib/blog";
+import { eur0, eur2, werteNetto } from "@/lib/ratgeberWerte";
+
+/** Kirchensteuer im Monat, Steuerklasse I, kinderlos — aus der Engine. */
+const kist = (brutto: number, satz = 0.09) =>
+  werteNetto(brutto, 2026, { kirche: true, kirchensteuerSatz: satz }).steuer.kirchensteuerJahr / 12;
+const STUFEN = [2500, 3000, 3500, 4000, 4500, 5000, 6000];
 
 export const post: BlogPost = {
   slug: "kirchensteuer-2026",
@@ -20,9 +26,8 @@ export const post: BlogPost = {
   category: "Freibeträge & Abzüge",
   tags: ["Kirchensteuer", "Lohnsteuer", "Abzüge", "Bundesländer", "Gehaltsabrechnung"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
-  answer:
-    "Die Kirchensteuer beträgt 2026 in Bayern und Baden-Württemberg 8 % der Lohn- bzw. Einkommensteuer, in allen übrigen 14 Bundesländern 9 %. Sie wird nicht auf das Bruttogehalt erhoben, sondern auf die darauf entfallende Steuer — bei 4.000 € Brutto in Steuerklasse I sind das rund 45 € im Monat. Die gezahlte Kirchensteuer ist in voller Höhe als Sonderausgabe absetzbar.",
+  updatedISO: "2026-12-25",
+  answer: `Die Kirchensteuer beträgt 2026 und 2027 in Bayern und Baden-Württemberg 8 % der Lohn- bzw. Einkommensteuer, in allen übrigen 14 Bundesländern 9 %. Sie wird nicht auf das Bruttogehalt erhoben, sondern auf die darauf entfallende Steuer — bei 4.000 € Brutto in Steuerklasse I sind das mit 9 % rund ${eur0(kist(4000))} im Monat. Die gezahlte Kirchensteuer ist in voller Höhe als Sonderausgabe absetzbar.`,
   keyFacts: [
     { label: "Satz Bayern & Baden-Württemberg", value: "8 % der Lohnsteuer" },
     { label: "Satz übrige 14 Länder", value: "9 % der Lohnsteuer" },
@@ -53,21 +58,18 @@ export const post: BlogPost = {
 <p>Erhoben wird die Steuer von den öffentlich-rechtlich verfassten Religionsgemeinschaften — vor allem der evangelischen und der katholischen Kirche, aber auch von jüdischen Gemeinden, altkatholischen und freireligiösen Gemeinschaften. Der Arbeitgeber behält sie ein und führt sie über das Finanzamt ab; dieses behält dafür eine Verwaltungsgebühr von 2 bis 4 % ein.</p>
 
 <h2>Was kostet die Kirchensteuer im Monat?</h2>
-<p>Weil die Bemessungsgrundlage die Lohnsteuer ist, wächst die Kirchensteuer überproportional mit dem Einkommen — genau wie die Lohnsteuer selbst. Grobe Orientierung für Steuerklasse I, kinderlos, 9 %:</p>
+<p>Weil die Bemessungsgrundlage die Lohnsteuer ist, wächst die Kirchensteuer überproportional mit dem Einkommen — genau wie die Lohnsteuer selbst. Steuerklasse I, kinderlos:</p>
 
 <table>
   <thead>
-    <tr><th>Brutto / Monat</th><th>Kirchensteuer ca. / Monat</th><th>ca. / Jahr</th></tr>
+    <tr><th>Brutto / Monat</th><th>Kirchensteuer 9 % / Monat</th><th>Kirchensteuer 8 % / Monat</th><th>9 % / Jahr</th></tr>
   </thead>
   <tbody>
-    <tr><td>2.500 €</td><td>ca. 15 €</td><td>ca. 180 €</td></tr>
-    <tr><td>3.500 €</td><td>ca. 34 €</td><td>ca. 410 €</td></tr>
-    <tr><td>4.500 €</td><td>ca. 57 €</td><td>ca. 680 €</td></tr>
-    <tr><td>6.000 €</td><td>ca. 92 €</td><td>ca. 1.100 €</td></tr>
+${STUFEN.map((b) => `    <tr><td>${eur0(b)}</td><td>${eur2(kist(b))}</td><td>${eur2(kist(b, 0.08))}</td><td>${eur0(kist(b) * 12)}</td></tr>`).join("\n")}
   </tbody>
 </table>
 
-<p>Die Werte sind Näherungen — Steuerklasse, Kinderfreibeträge und Krankenkassenwahl verschieben sie. Für Ihr konkretes Gehalt liefert der <a href="/">Brutto-Netto-Rechner</a> den exakten Betrag; die Kirchensteuer lässt sich dort einzeln zu- und abschalten, sodass Sie die Differenz direkt sehen.</p>
+<p>Die Werte gelten 2026 und ab Januar 2027, solange der Lohnsteuertarif 2026 weiterläuft. Steuerklasse und Kinderfreibeträge verschieben sie. Für Ihr konkretes Gehalt liefert der <a href="/">Brutto-Netto-Rechner</a> den Betrag; die Kirchensteuer lässt sich dort einzeln zu- und abschalten, sodass Sie die Differenz direkt sehen.</p>
 
 <h2>Kinder senken die Kirchensteuer — anders als die Lohnsteuer</h2>
 <p>Ein Detail, das viele überrascht: Die Kirchensteuer wird nicht aus der tatsächlich einbehaltenen Lohnsteuer berechnet, sondern aus einer <strong>fiktiven Lohnsteuer unter Abzug der Kinderfreibeträge</strong>. Ein eingetragener Kinderfreibetragszähler senkt also die Kirchensteuer sofort im Monat — obwohl er die Lohnsteuer selbst unberührt lässt. Dasselbe gilt für den Solidaritätszuschlag. Mehr dazu im Beitrag zum <a href="/blog/kinderfreibetrag-zaehler-bedeutung">Kinderfreibetragszähler</a>.</p>
@@ -130,7 +132,7 @@ export const post: BlogPost = {
     {
       question: "Wie viel Kirchensteuer zahle ich bei 4.000 € brutto?",
       answer:
-        "In Steuerklasse I und bei 9 % Kirchensteuer sind es rund 45 bis 50 € im Monat. Der genaue Betrag hängt von Steuerklasse, Kinderfreibeträgen und Krankenkasse ab und lässt sich mit dem Brutto-Netto-Rechner exakt bestimmen.",
+        `In Steuerklasse I sind es mit 9 % ${eur2(kist(4000))} im Monat, mit 8 % (Bayern, Baden-Württemberg) ${eur2(kist(4000, 0.08))}. Andere Steuerklassen und Kinderfreibeträge ändern den Betrag; der Brutto-Netto-Rechner bestimmt ihn genau.`,
     },
     {
       question: "Was ist die Kappungsgrenze bei der Kirchensteuer?",

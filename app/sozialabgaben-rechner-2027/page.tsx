@@ -3,21 +3,20 @@ import Link from "next/link";
 import { ChevronRight, Gavel, ArrowRight } from "lucide-react";
 import SozialabgabenRechner2027 from "./SozialabgabenRechner2027";
 import ReviewerByline from "@/components/ReviewerByline";
-import { BBG_2026, formatEUR, SV_RECHENGROESSEN_2027_ENTWURF as E } from "@/lib/taxCalculator";
-import { SV_2026, sv2027, berechneSv, RV_SATZ_2027_ERWARTET, PV_KINDERLOSENZUSCHLAG_2027_ENTWURF } from "@/lib/sozialabgaben2027";
-import { ZUSATZBEITRAG_2027_SCHAETZERKREIS as SK } from "@/data/krankenkassen";
+import { BBG_2026, SV_RECHENGROESSEN_2027_ENTWURF as E } from "@/lib/taxCalculator";
+import { SV_2026, sv2027, berechneSv } from "@/lib/sozialabgaben2027";
 import { pageImageUrl } from "@/lib/pageImage";
 import { pageStand } from "@/lib/pageDates";
 import { BBG_2027_FINAL, BBG_2027_STATUS } from "@/lib/config2027";
-import { nettoFuerJahr, eurDe, eurDeSigned } from "@/lib/vergleich2027";
+import { eurDe, eurDeSigned } from "@/lib/vergleich2027";
+import { KASSENLISTE, aenderung2027 } from "@/data/kassenliste";
 
 /**
  * Sozialabgaben-Rechner 2027 — "Wie viel mehr zahle ich 2027?"
  *
  * Ergänzt /beitragsbemessungsgrenze-2027 (Referenzseite zu den Grenzwerten)
  * um die interaktive Frage, die Suchende eigentlich stellen: Was kostet mich
- * das bei MEINEM Gehalt? Jede 2027-Annahme ist auf der Seite benannt und im
- * Rechner verstellbar — verkündet ist bislang keiner der 2027-Werte.
+ * das bei MEINEM Gehalt? Alle Werte 2027 stehen fest (Stand 25.12.2026).
  */
 
 const BASE = "https://bruttonettocalculator.com";
@@ -43,15 +42,27 @@ const BBG_ZEILEN = [
 ];
 
 /*
- * „Wer zahlt 2027 mehr?“ — Arbeitnehmeranteil Sozialversicherung 2026 vs. 2027
- * aus calculateNetto (Steuerklasse I, kinderlos ab 23, Ø-Zusatzbeitrag 2,9 %).
- * 2027 wie im PAP-2027-Entwurf: Grenzen 2027 und Pflegezuschlag 0,9 %.
+ * „Wer zahlt 2027 mehr?“ — Arbeitnehmeranteil 2026 und 2027 im Monat, kinderlos
+ * ab 23 und mit einem Kind, jeweils mit 2,9 % Zusatzbeitrag.
  */
-const WER_ZAHLT_MEHR = [5000, 5500, 6000, 6500, 7000, 8000, 9000].map((brutto) => {
-  const a = nettoFuerJahr(brutto, 2026).sv.summeMonat;
-  const b = nettoFuerJahr(brutto, 2027, { sv: "entwurf" }).sv.summeMonat;
-  return { brutto, a, b, mehr: b - a };
-});
+const anteil = (monat: number, kinder: number) => {
+  const person = { bruttoJahr: monat * 12, kinder, ueber23: true, sachsen: false };
+  const a = berechneSv(SV_2026, person).an.summe / 12;
+  const b = berechneSv(sv2027(), person).an.summe / 12;
+  return { a, b, diff: b - a };
+};
+const ZEILEN = [2500, 3000, 4000, 5000, 5812.5, 6500, 7000, 8000, 8850, 10000].map((monat) => ({
+  monat,
+  ...anteil(monat, 0),
+  mitKind: anteil(monat, 1).diff,
+}));
+const zeile = (monat: number) => ZEILEN.find((z) => z.monat === monat)!;
+const HOECHST = zeile(10000);
+const BEISPIEL_3000 = zeile(3000);
+const BEISPIEL_4000 = zeile(4000);
+
+const TEURER = KASSENLISTE.filter((k) => (aenderung2027(k) ?? 0) > 0).length;
+const GUENSTIGER = KASSENLISTE.filter((k) => (aenderung2027(k) ?? 0) < 0).length;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -78,92 +89,37 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-/* Beispielrechnung mit den Standardannahmen des Rechners: Grenzen laut
-   Kabinettsbeschluss, Rentenbeitrag 18,6 %, Zusatzbeitrag laut Schätzerkreis,
-   Kinderlosenzuschlag 0,9 % laut Pflegereform-Entwurf. */
-const ZB_BEISPIEL = SK.wert / 100;
-const WERTE_2027 = sv2027({
-  rvSatz: RV_SATZ_2027_ERWARTET,
-  kvZusatzbeitrag: ZB_BEISPIEL,
-  pvKinderlosenzuschlag: PV_KINDERLOSENZUSCHLAG_2027_ENTWURF,
-});
-const BEISPIELE = [3000, 4500, 5812.5, 6500, 8000, 8850, 10000].map((monat) => {
-  const person = { bruttoJahr: monat * 12, kinder: 0, ueber23: true, sachsen: false };
-  const a = berechneSv(SV_2026, person).an.summe / 12;
-  const b = berechneSv(WERTE_2027, person).an.summe / 12;
-  return { monat, a, b, diff: b - a };
-});
-const HOECHST = BEISPIELE[BEISPIELE.length - 1];
-const DURCHSCHNITT = BEISPIELE[1];
-
-const eur0 = (v: number) => v.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " €";
-const BEISPIEL_3000 = BEISPIELE[0];
+/** Ganze Euro ohne ",00", sonst mit Cent (5.812,50 €). */
+const eur0 = (v: number) => (Number.isInteger(v) ? v.toLocaleString("de-DE") + " €" : eurDe(v));
 
 const FAQS = [
   {
     q: "Steigen die Sozialabgaben 2027?",
-    a:
-      "Für Gutverdiener und Kinderlose ja. Die Beitragsbemessungsgrenzen steigen auf " +
-      eur0(E.kvPvBbgJahr) +
-      " (Kranken- und Pflegeversicherung) und " +
-      eur0(E.rvAlvBbgJahr) +
-      " (Renten- und Arbeitslosenversicherung) im Jahr — " +
-      BBG_2027_STATUS.satz +
-      ". Kinderlose ab 23 sollen nach der Pflegereform der Bundesregierung 0,9 statt 0,6 Prozentpunkte Zuschlag zahlen. Die Beitragssätze selbst bleiben voraussichtlich gleich: Rente 18,6 %, und der GKV-Schätzerkreis hat am " +
-      SK.datum +
-      " einen rechnerisch unveränderten durchschnittlichen Zusatzbeitrag von 2,9 % ermittelt.",
+    a: `Für Gutverdiener und Kinderlose ja. Die Beitragsbemessungsgrenzen steigen auf ${eur0(E.kvPvBbgJahr)} im Jahr (Kranken- und Pflegeversicherung) und ${eur0(E.rvAlvBbgJahr)} (Renten- und Arbeitslosenversicherung). Kinderlose ab 23 zahlen in der Pflegeversicherung 0,9 statt 0,6 Prozentpunkte Zuschlag. Der Rentenbeitrag bleibt bei 18,6 %, der durchschnittliche Zusatzbeitrag der Krankenkassen bei 2,9 %.`,
   },
   {
     q: "Wie viel mehr Sozialabgaben zahle ich 2027?",
-    a:
-      "Das hängt vom Gehalt ab. Mit den Grenzen 2027, Rentenbeitrag 18,6 %, Zusatzbeitrag 2,9 % und dem höheren Pflegezuschlag zahlt ein kinderloser Arbeitnehmer mit " +
-      formatEUR(BEISPIEL_3000.monat) +
-      " brutto rund " +
-      formatEUR(BEISPIEL_3000.diff) +
-      " mehr im Monat, mit " +
-      formatEUR(DURCHSCHNITT.monat) +
-      " brutto rund " +
-      formatEUR(DURCHSCHNITT.diff) +
-      " mehr im Monat, bei " +
-      formatEUR(HOECHST.monat) +
-      " sind es etwa " +
-      formatEUR(HOECHST.diff) +
-      ". Der Rechner oben zeigt den Wert für Ihr Gehalt und Ihre Annahmen.",
+    a: `Das hängt vom Gehalt ab. Ohne Kinder sind es bei ${eur0(3000)} brutto ${eurDe(BEISPIEL_3000.diff)} mehr im Monat, bei ${eur0(4000)} ${eurDe(BEISPIEL_4000.diff)} und bei ${eur0(10000)} ${eurDe(HOECHST.diff)}. Mit Kind ändert sich bis ${eur0(BBG_2026.kvPvJahr / 12)} brutto nichts, bei ${eur0(10000)} sind es ${eurDe(HOECHST.mitKind)} mehr. Dazu kommt oder davon ab geht, was Ihre Krankenkasse am Zusatzbeitrag ändert.`,
   },
   {
     q: "Betrifft mich die höhere Beitragsbemessungsgrenze 2027?",
-    a:
-      "Nur, wenn Ihr Bruttogehalt über der Grenze von 2026 liegt — also über " +
-      formatEUR(SV_2026.kvPvBbgJahr / 12) +
-      " im Monat für Kranken- und Pflegeversicherung bzw. über " +
-      formatEUR(SV_2026.rvAlvBbgJahr / 12) +
-      " für Renten- und Arbeitslosenversicherung. Wer darunter verdient, spürt nur höhere Beitragssätze — 2027 voraussichtlich nur den höheren Pflegezuschlag für Kinderlose und einen höheren Zusatzbeitrag, falls die eigene Kasse ihn anhebt.",
+    a: `Nur wenn Sie mehr als ${eur0(BBG_2026.kvPvJahr / 12)} brutto im Monat verdienen (Kranken- und Pflegeversicherung) oder mehr als ${eur0(BBG_2026.rvAlvJahr / 12)} (Renten- und Arbeitslosenversicherung). Darunter ändern die neuen Grenzen nichts.`,
   },
   {
     q: "Steigt der Rentenbeitrag 2027?",
-    a:
-      "Voraussichtlich nicht. Nach dem Rentenversicherungsbericht 2025 der Bundesregierung bleibt der Beitragssatz bis einschließlich 2027 bei 18,6 % und steigt erst 2028 (Vorausberechnung: 19,8 %). Die Deutsche Rentenversicherung warnt allerdings: Kürzt der Bund seinen Zuschuss um 4 Mrd. €, wären schon 2027 rund 0,2 Punkte mehr nötig. Dieses Szenario (18,8 %) können Sie im Rechner zuschalten.",
+    a: "Nein. Der Beitragssatz bleibt 2027 bei 18,6 %, davon zahlen Sie die Hälfte. Der Rentenversicherungsbericht 2026 der Bundesregierung rechnet für 2028 mit einem Anstieg auf 19,8 %.",
   },
   {
-    q: "Wie hoch wird der Zusatzbeitrag der Krankenkassen 2027?",
-    a:
-      "Der GKV-Schätzerkreis hat am " +
-      SK.datum +
-      " einen rechnerischen durchschnittlichen Zusatzbeitrag von unverändert 2,9 % ermittelt; das Bundesgesundheitsministerium hat diesen Wert am 30. Oktober 2026 amtlich festgelegt. Was Ihre eigene Kasse 2027 verlangt, beschließt sie im Dezember — viele Kassen liegen schon 2026 über dem Durchschnitt. Im Rechner wählen Sie den Satz selbst.",
+    q: "Wie hoch ist der Zusatzbeitrag der Krankenkassen 2027?",
+    a: `Im Durchschnitt 2,9 % wie 2026, das hat das Bundesgesundheitsministerium am 30. Oktober 2026 festgelegt. Jede Kasse beschließt ihren eigenen Satz: ${TEURER} Kassen erhöhen zum Jahreswechsel, ${GUENSTIGER} senken. Im Rechner wählen Sie Ihre Kasse aus, die Sätze 2026 und 2027 sind hinterlegt.`,
   },
   {
     q: "Zahlt der Arbeitgeber 2027 auch mehr?",
-    a:
-      "Ja, für Beschäftigte über den bisherigen Beitragsbemessungsgrenzen. Kranken-, Renten- und Arbeitslosenversicherung werden je zur Hälfte getragen, deshalb steigt der Arbeitgeberanteil im gleichen Maß. Nur Kinderlosenzuschlag und Kinderabschläge in der Pflegeversicherung betreffen allein den Arbeitnehmer.",
+    a: "Ja, für Beschäftigte über den bisherigen Beitragsbemessungsgrenzen. Kranken-, Renten- und Arbeitslosenversicherung teilen sich beide je zur Hälfte. Den Pflegezuschlag für Kinderlose zahlt der Arbeitnehmer allein. Die Insolvenzgeldumlage sinkt für Arbeitgeber 2027 von 0,15 auf 0,12 %.",
   },
   {
     q: "Zahlen Kinderlose 2027 mehr für die Pflegeversicherung?",
-    a:
-      "Ja, nach dem Pflegeneuordnungsgesetz, das Bundestag (11. Dezember) und Bundesrat (18. Dezember 2026) beschlossen haben: Der Zuschlag für Kinderlose ab 23 steigt zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte, ihr Arbeitnehmeranteil damit von 2,4 auf 2,7 % (Sachsen: 3,2 %). Bei " +
-      formatEUR(BEISPIEL_3000.monat) +
-      " brutto sind das " +
-      formatEUR(BEISPIEL_3000.monat * 0.003) +
-      " mehr im Monat. Den Zuschlag zahlt der Arbeitnehmer allein. Der Bundesrat hat das Gesetz am 18. Dezember 2026 passieren lassen.",
+    a: `Ja. Der Zuschlag für Kinderlose ab 23 steigt zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte, ihr Anteil damit von 2,4 auf 2,7 % (Sachsen: 3,2 %). Bei ${eur0(3000)} brutto sind das ${eurDe(BEISPIEL_3000.diff)} mehr im Monat. Das Pflegeneuordnungsgesetz haben Bundestag (11. Dezember) und Bundesrat (18. Dezember 2026) beschlossen.`,
   },
   // Google Trends DE (7 Tage bis 17.12.2026), Thema „pflegeversicherung“: Breakout.
   {
@@ -175,18 +131,7 @@ const FAQS = [
   // sozialabgaben“ jeweils Breakout.
   {
     q: "Zahlen Gutverdiener 2027 höhere Sozialabgaben?",
-    a:
-      "Ja, am stärksten sogar: Wer über den bisherigen Beitragsbemessungsgrenzen verdient, zahlt 2027 nicht nur die höheren Sätze, sondern auch auf einen größeren Teil des Gehalts Beiträge. Bei " +
-      formatEUR(HOECHST.monat) +
-      " brutto im Monat sind das für Kinderlose rund " +
-      formatEUR(HOECHST.diff) +
-      " mehr im Monat, bei " +
-      formatEUR(DURCHSCHNITT.monat) +
-      " nur etwa " +
-      formatEUR(DURCHSCHNITT.diff) +
-      ". Oberhalb von " +
-      formatEUR(E.rvAlvBbgJahr / 12) +
-      " im Monat steigt der Betrag nicht weiter.",
+    a: `Ja. Wer über den bisherigen Beitragsbemessungsgrenzen verdient, zahlt 2027 auf einen größeren Teil des Gehalts Beiträge. Bei ${eur0(7000)} brutto sind das ohne Kinder ${eurDe(zeile(7000).diff)} mehr im Monat, bei ${eur0(8850)} ${eurDe(zeile(8850).diff)}. Darüber steigt der Betrag nicht weiter.`,
   },
   {
     q: "Warum zahlen Beamte keine Sozialabgaben?",
@@ -250,13 +195,14 @@ export default function SozialabgabenRechner2027Page() {
             Grenzen 2027: {BBG_2027_STATUS.kurz}
           </div>
           <h1 className="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-tight mb-4 max-w-4xl">
-            Höhere Sozialabgaben 2027: <span className="text-gradient-accent">Rechner mit neuen Beitragsbemessungsgrenzen</span>
+            Höhere Sozialabgaben 2027: <span className="text-gradient-accent">Rechner für Ihr Gehalt</span>
           </h1>
           <p className="text-base sm:text-lg text-black/75 max-w-3xl leading-relaxed">
-            Höhere Beitragsbemessungsgrenzen (vom Bundesrat am 20. November beschlossen), ein höherer
-            Pflegezuschlag für Kinderlose und ein Zusatzbeitrag von rechnerisch 2,9 %: Geben Sie Ihr
-            Bruttogehalt ein und sehen Sie Ihre Beiträge 2026 und 2027 nebeneinander — für jeden
-            Versicherungszweig, für Sie und Ihren Arbeitgeber.
+            Ab Januar 2027 steigen die Beitragsbemessungsgrenzen und der Pflegezuschlag für Kinderlose, viele
+            Krankenkassen ändern ihren Zusatzbeitrag. Geben Sie Ihr Bruttogehalt ein und wählen Sie Ihre Kasse.
+            Der Rechner zeigt Ihre Beiträge 2026 und 2027 nebeneinander. Ohne Kinder zahlen Sie bei{" "}
+            {eur0(4000)} brutto <strong>{eurDe(BEISPIEL_4000.diff)} mehr im Monat</strong>, bei {eur0(10000)}{" "}
+            <strong>{eurDe(HOECHST.diff)}</strong>.
           </p>
           <div className="mt-5">
             <ReviewerByline updatedDisplay={STAND.display} />
@@ -304,39 +250,42 @@ export default function SozialabgabenRechner2027Page() {
         <section aria-labelledby="wer-zahlt-mehr">
           <h2 id="wer-zahlt-mehr" className="text-2xl font-extrabold text-[#16181D] mb-3">Wer zahlt 2027 mehr?</h2>
           <p className="text-sm sm:text-base text-black/75 leading-relaxed mb-4">
-            Die neuen Grenzen treffen nur Gehälter über der Grenze von 2026 ({formatEUR(BBG_2026.kvPvJahr / 12)} im
-            Monat in der Kranken- und Pflegeversicherung); den höheren Pflegezuschlag zahlen alle Kinderlosen ab 23. Arbeitnehmeranteil zur Sozialversicherung pro Monat,
-            Steuerklasse I, kinderlos ab 23, durchschnittlicher Zusatzbeitrag 2,9 %; 2027 wie im Lohnsteuer-
-            Programmablaufplan 2027 (Entwurf): Grenzen 2027 und 0,9 statt 0,6 Punkte Pflegezuschlag für Kinderlose.
+            Die neuen Grenzen treffen nur Gehälter über {eur0(BBG_2026.kvPvJahr / 12)} im Monat. Den höheren
+            Pflegezuschlag zahlen alle Kinderlosen ab 23. Die Tabelle zeigt den Arbeitnehmeranteil pro Monat mit
+            2,9 % Zusatzbeitrag.
           </p>
           <div className="overflow-x-auto bg-white border border-black/[0.08] rounded-2xl">
-            <table className="w-full text-sm min-w-[480px]">
+            <table className="w-full text-sm min-w-[560px]">
               <caption className="sr-only">Arbeitnehmeranteil Sozialversicherung 2026 und 2027 nach Monatsbrutto</caption>
               <thead>
                 <tr className="text-left bg-black/[0.03] border-b border-black/[0.08]">
-                  <th scope="col" className="px-4 py-3 font-bold">Monatsbrutto</th>
-                  <th scope="col" className="px-4 py-3 font-bold text-right">Sozialabgaben 2026</th>
-                  <th scope="col" className="px-4 py-3 font-bold text-right">Sozialabgaben 2027</th>
-                  <th scope="col" className="px-4 py-3 font-bold text-right">Mehrkosten / Monat</th>
+                  <th scope="col" className="px-4 py-3 font-bold">Brutto / Monat</th>
+                  <th scope="col" className="px-4 py-3 font-bold text-right">2026, kinderlos</th>
+                  <th scope="col" className="px-4 py-3 font-bold text-right">2027, kinderlos</th>
+                  <th scope="col" className="px-4 py-3 font-bold text-right">Mehr, kinderlos</th>
+                  <th scope="col" className="px-4 py-3 font-bold text-right">Mehr, mit Kind</th>
                 </tr>
               </thead>
               <tbody className="tabular-nums">
-                {WER_ZAHLT_MEHR.map((z) => (
-                  <tr key={z.brutto} className="border-b border-black/[0.05] last:border-0">
-                    <th scope="row" className="px-4 py-3 font-semibold text-left whitespace-nowrap">{eurDe(z.brutto)}</th>
+                {ZEILEN.map((z) => (
+                  <tr key={z.monat} className="border-b border-black/[0.05] last:border-0">
+                    <th scope="row" className="px-4 py-3 font-semibold text-left whitespace-nowrap">{eurDe(z.monat)}</th>
                     <td className="px-4 py-3 text-right whitespace-nowrap">{eurDe(z.a)}</td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">{eurDe(z.b)}</td>
-                    <td className={`px-4 py-3 text-right font-bold whitespace-nowrap ${z.mehr > 0.005 ? "text-[#E60A1C]" : "text-black/60"}`}>{eurDeSigned(z.mehr)}</td>
+                    <td className="px-4 py-3 text-right font-bold whitespace-nowrap text-[#E60A1C]">{eurDeSigned(z.diff)}</td>
+                    <td className={`px-4 py-3 text-right font-bold whitespace-nowrap ${z.mitKind > 0.005 ? "text-[#E60A1C]" : "text-black/60"}`}>
+                      {eurDeSigned(z.mitKind)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="text-sm text-black/60 mt-3">
-            Höhere Beitragssätze 2027 (der Pflegezuschlag für Kinderlose, ein höherer Zusatzbeitrag Ihrer Kasse)
-            kommen noch hinzu — Sie stellen sie im Rechner oben selbst ein.{" "}
-            <Link href="/brutto-netto-rechner-krankenkasse" className="text-[#E60A1C] font-semibold hover:underline">
-              Zusatzbeitrag 2027 berechnen
+            Ab {eur0(E.rvAlvBbgMonat)} brutto ist der Höchstbeitrag erreicht. Welche Kasse teurer oder günstiger wird,
+            steht in der{" "}
+            <Link href="/zusatzbeitrag-2027" className="text-[#E60A1C] font-semibold hover:underline">
+              Liste der Zusatzbeiträge aller Krankenkassen
             </Link>
             .
           </p>
@@ -377,7 +326,7 @@ export default function SozialabgabenRechner2027Page() {
                   <td className="px-4 py-3">Rentenversicherung</td>
                   <td className="px-4 py-3 text-right">18,6 %</td>
                   <td className="px-4 py-3 text-right font-bold">18,6 %</td>
-                  <td className="px-4 py-3 text-black/60">erwartet (Rentenversicherungsbericht 2025)</td>
+                  <td className="px-4 py-3 text-black/60">unverändert (BMAS, 21.12.2026)</td>
                 </tr>
                 <tr className="border-b border-black/[0.05]">
                   <td className="px-4 py-3">Ø Zusatzbeitrag Krankenversicherung</td>
@@ -398,7 +347,7 @@ export default function SozialabgabenRechner2027Page() {
                   <td className="px-4 py-3">Pflege-Grundbeitrag / Arbeitslosenversicherung</td>
                   <td className="px-4 py-3 text-right">3,6 % / 2,6 %</td>
                   <td className="px-4 py-3 text-right font-bold">3,6 % / 2,6 %</td>
-                  <td className="px-4 py-3 text-black/60">keine Änderung geplant</td>
+                  <td className="px-4 py-3 text-black/60">unverändert</td>
                 </tr>
               </tbody>
             </table>
@@ -413,57 +362,23 @@ export default function SozialabgabenRechner2027Page() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-extrabold text-[#16181D] mb-3">Mehrbelastung nach Gehalt</h2>
-          <p className="text-sm sm:text-base text-black/75 leading-relaxed mb-4">
-            Arbeitnehmeranteil pro Monat, kinderlos ab 23, mit Rentenbeitrag 18,6 %, Zusatzbeitrag 2,9 %
-            (Schätzerkreis) und dem Pflegezuschlag von 0,9 Punkten aus dem Regierungsentwurf. Bis zur alten
-            Grenze steigen die Abgaben nur über den Pflegezuschlag; darüber kommt der Effekt der höheren Grenzen hinzu —
-            bis {formatEUR(E.rvAlvBbgMonat)} Brutto, ab dann ist der Höchstbeitrag erreicht.
-          </p>
-          <div className="overflow-x-auto bg-white border border-black/[0.08] rounded-2xl">
-            <table className="w-full text-sm min-w-[480px]">
-              <thead>
-                <tr className="text-left bg-black/[0.03] border-b border-black/[0.08]">
-                  <th className="px-4 py-3 font-bold">Brutto / Monat</th>
-                  <th className="px-4 py-3 font-bold text-right">Abgaben 2026</th>
-                  <th className="px-4 py-3 font-bold text-right">Abgaben 2027</th>
-                  <th className="px-4 py-3 font-bold text-right">Mehr pro Monat</th>
-                </tr>
-              </thead>
-              <tbody className="tabular-nums">
-                {BEISPIELE.map((b) => (
-                  <tr key={b.monat} className="border-b border-black/[0.05] last:border-0">
-                    <td className="px-4 py-3 font-semibold">{formatEUR(b.monat)}</td>
-                    <td className="px-4 py-3 text-right">{formatEUR(b.a)}</td>
-                    <td className="px-4 py-3 text-right">{formatEUR(b.b)}</td>
-                    <td className="px-4 py-3 text-right font-bold text-[#E60A1C]">+{formatEUR(b.diff)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section>
           <h2 className="text-2xl font-extrabold text-[#16181D] mb-3">So rechnet der Rechner</h2>
           <div className="space-y-3 text-sm sm:text-base text-black/75 leading-relaxed">
             <p>
-              Jeder Beitrag ergibt sich aus Bruttogehalt × Beitragssatz — aber nur bis zur jeweiligen
+              Jeder Beitrag ist Bruttogehalt × Beitragssatz, aber nur bis zur jeweiligen
               Beitragsbemessungsgrenze. Kranken-, Renten- und Arbeitslosenversicherung teilen sich
               Arbeitnehmer und Arbeitgeber je zur Hälfte, den Zusatzbeitrag der Krankenkasse eingeschlossen.
             </p>
             <p>
-              In der Pflegeversicherung zahlen Kinderlose ab 23 Jahren 2026 0,6 Prozentpunkte zusätzlich, 2027
-              nach dem Regierungsentwurf 0,9 Prozentpunkte; Eltern
-              mit mehreren Kindern unter 25 bekommen ab dem zweiten bis zum fünften Kind je 0,25 Prozentpunkte
+              In der Pflegeversicherung zahlen Kinderlose ab 23 Jahren 2027 0,9 Prozentpunkte zusätzlich (2026: 0,6).
+              Eltern mit mehreren Kindern unter 25 bekommen für das zweite bis fünfte Kind je 0,25 Prozentpunkte
               Abschlag. In Sachsen trägt der Arbeitnehmer einen halben Prozentpunkt mehr, weil dort der
               Buß- und Bettag Feiertag geblieben ist.
             </p>
             <p>
               Die Mehrbelastung teilt der Rechner in zwei Teile: den Effekt der höheren Grenzen (neue Grenzen
-              mit alten Sätzen) und den Effekt der höheren Sätze. So sehen Sie, ob Sie die Reform der Grenzen
-              überhaupt betrifft. Für Gehälter bis {formatEUR(2000)} im Monat gilt der Übergangsbereich — dafür
-              gibt es den{" "}
+              mit alten Sätzen) und den Effekt der geänderten Sätze. Für Gehälter bis {eur0(2000)} im Monat gilt der
+              Übergangsbereich, dafür gibt es den{" "}
               <Link href="/midijob-rechner" className="text-[#E60A1C] font-semibold hover:underline">
                 Midijob-Rechner
               </Link>
@@ -476,12 +391,12 @@ export default function SozialabgabenRechner2027Page() {
           <h2 className="text-2xl font-extrabold text-[#16181D] mb-4">Passende Rechner</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {[
-              { href: "/brutto-netto-rechner-2027", label: "Steuerreform-Rechner 2027", text: "Wie viel mehr Netto bringt die Reform?" },
+              { href: "/brutto-netto-rechner-2027", label: "Steuerreform-Rechner 2027", text: "Was die geplante Reform bringen würde" },
               { href: "/beitragsbemessungsgrenze-2027", label: "Beitragsbemessungsgrenze 2027", text: "Alle Grenzwerte im Detail" },
-              { href: "/brutto-netto-rechner-krankenkasse", label: "Rechner mit Krankenkasse", text: "Zusatzbeitrag Ihrer Kasse" },
+              { href: "/brutto-netto-rechner-krankenkasse", label: "Rechner mit Krankenkasse", text: "Netto mit Ihrer Kasse, Wechsel vergleichen" },
               { href: "/arbeitgeber-brutto-netto-rechner", label: "Arbeitgeber-Rechner", text: "Gesamtkosten einer Stelle" },
               { href: "/private-krankenversicherung-vs-gesetzlich", label: "PKV oder GKV?", text: "Lohnt sich der Wechsel?" },
-              { href: "/", label: "Brutto-Netto-Rechner 2026", text: "Nettogehalt heute" },
+              { href: "/", label: "Brutto-Netto-Rechner 2027", text: "Netto ab Januar ausrechnen" },
             ].map((l) => (
               <Link
                 key={l.href}

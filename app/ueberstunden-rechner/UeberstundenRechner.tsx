@@ -3,11 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Timer, Calculator, ArrowRight, Info, ChevronDown, Moon } from "lucide-react";
-import { calculateNetto, formatEUR, BBG_2026 } from "@/lib/taxCalculator";
-
-/** Arbeitnehmer-Anteil an der Sozialversicherung, zusammen 21,15 %. */
-const SV_SATZ_AN =
-  BBG_2026.anSatzKv + BBG_2026.anSatzPv + BBG_2026.anSatzRv + BBG_2026.anSatzAlv;
+import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import KinderlosFeld from "@/components/KinderlosFeld";
 
 type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -75,6 +73,7 @@ export default function UeberstundenRechner({ content }: { content?: React.React
   const [zuschlagKey, setZuschlagKey] = useState<ZuschlagKey>("keiner");
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);
   const [kirche, setKirche] = useState(false);
+  const [kinderlos, setKinderlos] = useState(true);
 
   const result = useMemo(() => {
     const monatsStunden = (wochenstunden * 52) / 12;
@@ -93,39 +92,28 @@ export default function UeberstundenRechner({ content }: { content?: React.React
     const steuerpflichtigerZuschlag = Math.max(0, zuschlagGesamt - steuerfreierZuschlag);
     const beitragsfreierZuschlag = Math.min(grundlohn, GRUNDLOHNGRENZE_SV) * zuschlagSatz * stunden;
 
-    const bruttoZusatzSteuerpflichtig = grundverguetung + steuerpflichtigerZuschlag;
-
-    // Differenzmethode: Netto mit und ohne die steuerpflichtige Zusatzvergütung.
-    const basis = calculateNetto({
-      bruttoMonat: brutto,
-      jahr: 2026,
+    // Zwischen 25 € und 50 € Grundlohn ist der Zuschlag steuerfrei, aber
+    // beitragspflichtig (§ 3b EStG, § 1 SvEV). Lohnsteuer und Sozialabgaben
+    // laufen deshalb getrennt, jede auf ihre eigene Bemessungsgrundlage — so
+    // gelten auch die Beitragsbemessungsgrenzen.
+    const eingabe = {
+      jahr: SEITENJAHR,
       verheiratet: steuerklasse === 3 || steuerklasse === 5,
-      kinderlosUeber23: false,
+      kinderlosUeber23: kinderlos && steuerklasse !== 2,
       kirche,
       steuerklasse,
-    });
-    const mit = calculateNetto({
-      bruttoMonat: brutto + bruttoZusatzSteuerpflichtig,
-      jahr: 2026,
-      verheiratet: steuerklasse === 3 || steuerklasse === 5,
-      kinderlosUeber23: false,
-      kirche,
-      steuerklasse,
-    });
-
-    const nettoZuwachsVersteuert = mit.nettoMonat - basis.nettoMonat;
-
-    // Die beiden Grenzen fallen auseinander: Zwischen 25 € und 50 € Grundlohn
-    // ist der Zuschlag zwar steuerfrei, aber beitragspflichtig. Dieser Teil
-    // fließt also netto abzüglich der Arbeitnehmer-Sozialabgaben zu — nur der
-    // beitragsfreie Teil kommt ungekürzt an.
-    const steuerfreiAberBeitragspflichtig = Math.max(
-      0,
-      steuerfreierZuschlag - beitragsfreierZuschlag
-    );
-    const zuschlagNetto =
-      beitragsfreierZuschlag + steuerfreiAberBeitragspflichtig * (1 - SV_SATZ_AN);
-    const nettoGesamt = nettoZuwachsVersteuert + zuschlagNetto;
+    };
+    const basis = calculateNetto({ ...eingabe, bruttoMonat: brutto });
+    const steuer = calculateNetto({
+      ...eingabe,
+      bruttoMonat: brutto + grundverguetung + steuerpflichtigerZuschlag,
+    }).steuer.summeMonat;
+    const sv = calculateNetto({
+      ...eingabe,
+      bruttoMonat: brutto + grundverguetung + zuschlagGesamt - beitragsfreierZuschlag,
+    }).sv.summeMonat;
+    const nettoGesamt =
+      grundverguetung + zuschlagGesamt - (steuer - basis.steuer.summeMonat) - (sv - basis.sv.summeMonat);
 
     const bruttoGesamt = grundverguetung + zuschlagGesamt;
     const abzuege = bruttoGesamt - nettoGesamt;
@@ -145,7 +133,7 @@ export default function UeberstundenRechner({ content }: { content?: React.React
       ueberGrenzeSv: grundlohn > GRUNDLOHNGRENZE_SV && zuschlagSatz > 0,
       ueberGrenzeSteuer: grundlohn > GRUNDLOHNGRENZE_STEUER && zuschlagSatz > 0,
     };
-  }, [brutto, wochenstunden, ueberstunden, zuschlagKey, steuerklasse, kirche]);
+  }, [brutto, wochenstunden, ueberstunden, zuschlagKey, steuerklasse, kirche, kinderlos]);
 
   const inputClass =
     "w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none";
@@ -160,7 +148,7 @@ export default function UeberstundenRechner({ content }: { content?: React.React
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
             <Timer size={14} />
-            Überstunden netto 2026
+            Überstunden netto 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Überstunden auszahlen:{" "}
@@ -272,7 +260,7 @@ export default function UeberstundenRechner({ content }: { content?: React.React
                     ))}
                   </select>
                 </div>
-                <div className="flex items-end pb-1">
+                <div className="flex flex-col justify-end gap-2 pb-1">
                   <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
                     <input
                       type="checkbox"
@@ -282,6 +270,7 @@ export default function UeberstundenRechner({ content }: { content?: React.React
                     />
                     Kirchensteuer
                   </label>
+                  <KinderlosFeld checked={kinderlos} onChange={setKinderlos} steuerklasse={steuerklasse} />
                 </div>
               </div>
             </div>
@@ -295,7 +284,7 @@ export default function UeberstundenRechner({ content }: { content?: React.React
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
               <Info size={13} className="flex-shrink-0" />
-              Vereinfachte Berechnung — keine Steuerberatung
+              Netto wie ab Januar 2027 abgerechnet, Zusatzbeitrag 2,9 %. Keine Steuerberatung.
             </div>
 
             <div className="space-y-3">

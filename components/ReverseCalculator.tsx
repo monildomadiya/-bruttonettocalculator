@@ -6,6 +6,8 @@ import {
   CircleDollarSign, Landmark, HeartPulse, TrendingUp, Wallet,
 } from "lucide-react";
 import { solveBruttoForNetto, formatEUR, Steuerjahr } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import { NETTO_2027 } from "@/lib/config2027";
 import ReviewerByline from "@/components/ReviewerByline";
 
 type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
@@ -44,7 +46,7 @@ export default function ReverseCalculator({ initialNetto = 2500 }: { initialNett
   const [nettoZiel, setNettoZiel] = useState<number>(initialNetto);
   const [inputStr, setInputStr] = useState<string>(String(initialNetto));
   const [inputError, setInputError] = useState<string>("");
-  const [jahr, setJahr] = useState<Steuerjahr>(2026);
+  const [jahr, setJahr] = useState<Steuerjahr>(SEITENJAHR);
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);
   const [kinderlosUeber23, setKinderlosUeber23] = useState(true);
   const [kirche, setKirche] = useState(false);
@@ -89,7 +91,7 @@ export default function ReverseCalculator({ initialNetto = 2500 }: { initialNett
       nettoMonatZiel: Math.max(0, nettoZiel || 0),
       jahr,
       verheiratet,
-      kinderlosUeber23,
+      kinderlosUeber23: kinderlosUeber23 && steuerklasse !== 2,
       kirche,
       kirchensteuerSatz: 0.09,
       steuerklasse,
@@ -204,7 +206,7 @@ export default function ReverseCalculator({ initialNetto = 2500 }: { initialNett
               <div className="mb-6 sm:mb-8 w-full max-w-full">
                 <span className="text-base font-bold text-[#16181D] block mb-3">Steuerjahr</span>
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-4 w-full">
-                  {([2026, 2027] as Steuerjahr[]).map((j) => (
+                  {([2027, 2026] as Steuerjahr[]).map((j) => (
                     <button
                       key={j}
                       onClick={() => setJahr(j)}
@@ -220,7 +222,7 @@ export default function ReverseCalculator({ initialNetto = 2500 }: { initialNett
                 {jahr === 2027 && (
                   <div className="flex items-start gap-3 text-xs sm:text-sm text-amber-700 mt-3 bg-amber-50 rounded-2xl p-3.5 sm:p-4 border border-amber-500/30 font-medium">
                     <AlertCircle size={18} className="flex-shrink-0 mt-0.5 text-amber-600" />
-                    <span>2027: Steuer nach dem Gesetzentwurf zur Steuerreform (BT-Drucksache 21/8235), noch nicht beschlossen. Sozialabgaben wie im Lohnsteuer-PAP-2027-Entwurf (Beitragsbemessungsgrenzen 2027, Pflegezuschlag für Kinderlose 0,9 %).</span>
+                    <span>{NETTO_2027.satz}</span>
                   </div>
                 )}
               </div>
@@ -253,7 +255,9 @@ export default function ReverseCalculator({ initialNetto = 2500 }: { initialNett
               {/* Toggles */}
               <div className="space-y-4 pt-6 border-t border-black/[0.10] mb-8">
                 <p className="text-xs font-bold text-[#E60A1C] uppercase tracking-widest mb-4">Weitere Optionen</p>
-                <Toggle checked={kinderlosUeber23} onChange={setKinderlosUeber23} label="Kinderlos & über 23 Jahre" hint="Pflegeversicherung +0,6 %" />
+                {steuerklasse !== 2 && (
+                  <Toggle checked={kinderlosUeber23} onChange={setKinderlosUeber23} label="Kinderlos & über 23 Jahre" hint={`Pflegeversicherung +${jahr === 2027 ? "0,9" : "0,6"} %`} />
+                )}
                 <Toggle checked={kirche} onChange={setKirche} label="Kirchensteuerpflichtig" hint="9 % auf die Einkommensteuer" />
               </div>
 
@@ -261,7 +265,7 @@ export default function ReverseCalculator({ initialNetto = 2500 }: { initialNett
 
             <div className="flex gap-3 text-sm text-black/70 bg-[#F1F3F5] rounded-2xl p-4 border border-black/[0.10] leading-relaxed font-medium">
               <AlertCircle size={18} className="flex-shrink-0 mt-0.5 text-[#E60A1C]" />
-              <span>Vereinfachte Rückrechnung nach § 32a EStG 2026. Unverbindliche Orientierung, keine Steuerberatung.</span>
+              <span>Rückrechnung auf den Cent mit dem amtlichen Programmablaufplan für die Lohnsteuer. Keine Steuerberatung.</span>
             </div>
           </div>
 

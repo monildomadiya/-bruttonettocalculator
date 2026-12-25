@@ -5,8 +5,9 @@ import Link from "next/link";
 import { HandCoins, Home, Users, ArrowRight, Info, ChevronDown, Plus, Minus } from "lucide-react";
 
 import { GRUNDSICHERUNGSGELD, GRUNDSICHERUNGSGELD_FAQS } from "@/lib/grundsicherungsgeld";
+import { grundsicherungsgeldBerechnen, nettoVorschlag } from "@/lib/grundsicherungsgeldRechner";
 
-/* Regelbedarfsstufen 2026 (Nullrunde — Werte wie 2025, in €/Monat); Quelle: lib/grundsicherungsgeld.ts */
+/* Regelbedarfsstufen in €/Monat, gültig bis 30.06.2028; Quelle: lib/grundsicherungsgeld.ts */
 const RBS = GRUNDSICHERUNGSGELD.regelsatz;
 
 function eur(v: number): string {
@@ -16,16 +17,13 @@ function eur2(v: number): string {
   return v.toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
 }
 
-/* Erwerbstätigen-Freibetrag auf das Netto-Erwerbseinkommen (§ 11b SGB II, vereinfacht) */
-function erwerbsFreibetrag(einkommen: number, mitKind: boolean): number {
-  if (einkommen <= 0) return 0;
-  let f = Math.min(einkommen, 100); // Grundfreibetrag 100 €
-  if (einkommen > 100) f += (Math.min(einkommen, 520) - 100) * 0.2;
-  if (einkommen > 520) f += (Math.min(einkommen, 1000) - 520) * 0.3;
-  const obergrenze = mitKind ? 1500 : 1200;
-  if (einkommen > 1000) f += (Math.min(einkommen, obergrenze) - 1000) * 0.1;
-  return f;
-}
+/* Beispiele für die Tabelle "Wie viel darf ich dazuverdienen?" (alleinstehend, Steuerklasse I) */
+const LOHN_BEISPIELE = [300, 520, 633, 1000, 1200, 1500].map((brutto) => ({
+  brutto,
+  ...grundsicherungsgeldBerechnen({
+    paar: false, kinder0_5: 0, kinder6_13: 0, kinder14_17: 0, kinder18_24: 0, warmmiete: 500, brutto,
+  }),
+}));
 
 function Stepper({ label, value, set, max = 8 }: { label: string; value: number; set: (n: number) => void; max?: number }) {
   return (
@@ -47,24 +45,18 @@ export default function BuergergeldRechner() {
   const [kinder0_5, setK05] = useState(0);
   const [kinder6_13, setK613] = useState(0);
   const [kinder14_17, setK1417] = useState(0);
-  const [erwachsene18, setE18] = useState(0);
+  const [kinder18_24, setK1824] = useState(0);
   const [kdu, setKdu] = useState(650);
-  const [einkommen, setEinkommen] = useState(0);
+  const [brutto, setBrutto] = useState(0);
+  // Netto laut Abrechnung; null = aus dem Brutto geschätzt
+  const [nettoEigen, setNettoEigen] = useState<number | null>(null);
 
-  const r = useMemo(() => {
-    const regelPartner = paar ? RBS.partner * 2 : RBS.single;
-    const regelKinder = kinder0_5 * RBS.child0_5 + kinder6_13 * RBS.child6_13 + kinder14_17 * RBS.child14_17;
-    const regelErwachsene = erwachsene18 * RBS.adult18plus;
-    const regelbedarf = regelPartner + regelKinder + regelErwachsene;
-    const gesamtbedarf = regelbedarf + kdu;
-
-    const mitKind = kinder0_5 + kinder6_13 + kinder14_17 > 0;
-    const freibetrag = erwerbsFreibetrag(einkommen, mitKind);
-    const anrechenbar = Math.max(0, einkommen - freibetrag);
-
-    const anspruch = Math.max(0, gesamtbedarf - anrechenbar);
-    return { regelbedarf, gesamtbedarf, freibetrag, anrechenbar, anspruch, personen: (paar ? 2 : 1) + erwachsene18 + kinder0_5 + kinder6_13 + kinder14_17 };
-  }, [paar, kinder0_5, kinder6_13, kinder14_17, erwachsene18, kdu, einkommen]);
+  const mitKind = kinder0_5 + kinder6_13 + kinder14_17 > 0;
+  const nettoFeld = nettoEigen ?? Math.round(nettoVorschlag(brutto, paar, mitKind) * 100) / 100;
+  const r = useMemo(
+    () => grundsicherungsgeldBerechnen({ paar, kinder0_5, kinder6_13, kinder14_17, kinder18_24, warmmiete: kdu, brutto, netto: nettoFeld }),
+    [paar, kinder0_5, kinder6_13, kinder14_17, kinder18_24, kdu, brutto, nettoFeld]
+  );
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
@@ -72,15 +64,15 @@ export default function BuergergeldRechner() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <HandCoins size={14} /> Regelsatz 563 € · SGB II · 2026
+            <HandCoins size={14} /> Regelsatz 563 € · SGB II · 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">Bürgergeld-Rechner</span> 2026
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">Bürgergeld-Rechner</span> 2027
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Seit dem {GRUNDSICHERUNGSGELD.umbenanntAb} heißt das Bürgergeld <strong className="text-[#16181D]">Grundsicherungsgeld</strong>.
-            Regelsätze und Freibeträge sind gleich geblieben: Berechnen Sie Ihren voraussichtlichen Anspruch aus dem
-            Regelbedarf Ihrer Bedarfsgemeinschaft, den Kosten für Unterkunft & Heizung und dem angerechneten Erwerbseinkommen.
+            Die Regelsätze bleiben auch 2027 gleich. Berechnen Sie Ihren voraussichtlichen Anspruch aus Regelbedarf,
+            Warmmiete, Lohn und Kindergeld.
           </p>
         </div>
       </section>
@@ -99,7 +91,7 @@ export default function BuergergeldRechner() {
                 <Stepper label="Kinder 0–5 Jahre" value={kinder0_5} set={setK05} />
                 <Stepper label="Kinder 6–13 Jahre" value={kinder6_13} set={setK613} />
                 <Stepper label="Kinder 14–17 Jahre" value={kinder14_17} set={setK1417} />
-                <Stepper label="Weitere Erwachsene (18+)" value={erwachsene18} set={setE18} />
+                <Stepper label="Kinder 18–24 Jahre im Haushalt" value={kinder18_24} set={setK1824} />
               </div>
             </div>
 
@@ -113,50 +105,85 @@ export default function BuergergeldRechner() {
                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 font-bold">€</span>
                   </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-semibold text-black/70 mb-2">Netto-Erwerbseinkommen / Monat</label>
-                  <div className="relative">
-                    <input type="number" value={einkommen} onChange={(e) => setEinkommen(Math.max(0, Number(e.target.value)))} className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 pr-10 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none" />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 font-bold">€</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="gsg-brutto" className="block text-sm font-semibold text-black/70 mb-2">Bruttolohn / Monat</label>
+                    <div className="relative">
+                      <input id="gsg-brutto" type="number" min={0} value={brutto} onChange={(e) => { setBrutto(Math.max(0, Number(e.target.value))); setNettoEigen(null); }} className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 pr-10 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none" />
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 font-bold">€</span>
+                    </div>
                   </div>
-                  {einkommen > 0 && (
-                    <p className="text-xs text-emerald-600 mt-2">Davon anrechnungsfrei (Freibetrag): {eur2(r.freibetrag)}</p>
-                  )}
+                  <div>
+                    <label htmlFor="gsg-netto" className="block text-sm font-semibold text-black/70 mb-2">Nettolohn / Monat</label>
+                    <div className="relative">
+                      <input id="gsg-netto" type="number" min={0} value={nettoFeld} onChange={(e) => setNettoEigen(Math.max(0, Number(e.target.value)))} className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 pr-10 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none" />
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 font-bold">€</span>
+                    </div>
+                  </div>
                 </div>
+                <p className="text-xs text-black/55">
+                  Das Netto rechnen wir aus dem Brutto (Steuerklasse {paar ? "IV" : mitKind ? "II" : "I"}, Minijob ohne Abzüge). Weicht Ihre
+                  Abrechnung ab, tragen Sie den Betrag dort ein.
+                  {brutto > 0 && <span className="text-emerald-700 font-semibold"> Davon bleiben frei: {eur2(r.freibetrag)}.</span>}
+                </p>
               </div>
             </div>
           </div>
 
           {/* Results */}
           <div className="bg-[#FFFFFF] border border-black/[0.08] rounded-3xl p-7 sm:p-9 shadow-lg">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#16181D] mb-6 flex items-center gap-2"><HandCoins size={22} className="text-[#E60A1C]" /> Ihr Bürgergeld 2026</h2>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#16181D] mb-6 flex items-center gap-2"><HandCoins size={22} className="text-[#E60A1C]" /> Ihr Bürgergeld 2027</h2>
             <div className="space-y-3">
               <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
                 <span className="text-black/70 text-sm font-medium">Regelbedarf ({r.personen} {r.personen === 1 ? "Person" : "Personen"})</span>
                 <span className="text-lg font-extrabold text-[#16181D] font-mono">{eur2(r.regelbedarf)}</span>
               </div>
+              {r.mehrbedarf > 0 && (
+                <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
+                  <span className="text-black/70 text-sm font-medium">+ Mehrbedarf für Alleinerziehende</span>
+                  <span className="text-lg font-extrabold text-[#16181D] font-mono">{eur2(r.mehrbedarf)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
                 <span className="text-black/70 text-sm font-medium">+ Unterkunft & Heizung</span>
                 <span className="text-lg font-extrabold text-[#16181D] font-mono">{eur2(kdu)}</span>
               </div>
               <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
-                <span className="text-black/70 text-sm font-medium">− Anrechenbares Einkommen</span>
-                <span className="text-lg font-extrabold text-rose-600 font-mono">{eur2(r.anrechenbar)}</span>
+                <span className="text-black/70 text-sm font-medium">− Angerechneter Lohn</span>
+                <span className="text-lg font-extrabold text-rose-600 font-mono">{eur2(r.erwerbAngerechnet)}</span>
               </div>
+              {r.kindergeld > 0 && (
+                <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
+                  <span className="text-black/70 text-sm font-medium">− Kindergeld (259 € je Kind)</span>
+                  <span className="text-lg font-extrabold text-rose-600 font-mono">{eur2(r.kindergeld)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between bg-[#E60A1C]/10 border border-[#E60A1C]/25 rounded-xl px-5 py-5">
                 <span className="text-black/80 text-sm font-semibold">Voraussichtlicher Anspruch / Monat</span>
                 <span className="text-2xl sm:text-3xl font-extrabold text-[#E60A1C] font-mono">{eur2(r.anspruch)}</span>
               </div>
+              {r.sofortzuschlag > 0 && (
+                <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
+                  <span className="text-black/70 text-sm font-medium">+ Sofortzuschlag (25 € je Kind)</span>
+                  <span className="text-lg font-extrabold text-[#16181D] font-mono">{eur2(r.sofortzuschlag)}</span>
+                </div>
+              )}
+              {(brutto > 0 || r.kindergeld > 0) && (
+                <div className="flex items-center justify-between bg-emerald-50 border border-emerald-500/25 rounded-xl px-5 py-4">
+                  <span className="text-black/75 text-sm font-medium">Zusammen mit Lohn und Kindergeld</span>
+                  <span className="text-lg font-extrabold text-emerald-700 font-mono">{eur2(r.verfuegbar)}</span>
+                </div>
+              )}
             </div>
-            {r.anspruch <= 0 && (einkommen > 0) && (
+            {r.anspruch <= 0 && (
               <p className="text-xs text-amber-600 mt-4 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2.5">
-                Ihr Einkommen deckt den Gesamtbedarf — voraussichtlich besteht kein Bürgergeld-Anspruch. Prüfen Sie
-                ggf. Wohngeld oder den{" "}
-                <Link href="/kinderzuschlag-rechner" className="font-semibold underline">Kinderzuschlag</Link> als Alternative.
+                Ihr Einkommen deckt den Bedarf, voraussichtlich besteht kein Anspruch. Prüfen Sie stattdessen{" "}
+                <Link href="/wohngeld-rechner" className="font-semibold underline">Wohngeld</Link> und mit Kindern den{" "}
+                <Link href="/kinderzuschlag-rechner" className="font-semibold underline">Kinderzuschlag</Link>.
               </p>
             )}
             <div className="flex items-center gap-2 mt-4 text-xs text-black/50 bg-[#F4F5F7] border border-black/[0.08] rounded-xl px-3 py-2.5">
-              <Info size={13} className="flex-shrink-0 text-[#E60A1C]" /> Orientierungswert. Mehrbedarfe & Vermögen nicht berücksichtigt.
+              <Info size={13} className="flex-shrink-0 text-[#E60A1C]" /> Orientierungswert ohne Vermögen, Unterhalt und örtliche Mietgrenzen.
             </div>
           </div>
         </div>
@@ -165,12 +192,13 @@ export default function BuergergeldRechner() {
       {/* SEO content */}
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#FFFFFF] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5 shadow-lg">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">Bürgergeld 2026: Regelsätze & Anspruch</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">Bürgergeld 2027: Regelsätze und Anspruch</h2>
           <p>
-            Das <strong className="text-[#16181D]">Bürgergeld</strong> (Grundsicherung nach dem SGB II) sichert den
-            Lebensunterhalt, wenn das Einkommen nicht ausreicht. Es besteht aus dem <strong className="text-[#16181D]">Regelbedarf</strong>{" "}
-            und den <strong className="text-[#16181D]">Kosten der Unterkunft und Heizung (KdU)</strong>. Für 2026 gilt eine
-            Nullrunde — die Regelsätze bleiben auf dem Niveau von 2025.
+            Das <strong className="text-[#16181D]">Bürgergeld</strong> (seit {GRUNDSICHERUNGSGELD.umbenanntAb}: Grundsicherungsgeld) sichert nach dem
+            SGB II den Lebensunterhalt, wenn das Einkommen nicht reicht. Es besteht aus dem{" "}
+            <strong className="text-[#16181D]">Regelbedarf</strong> und den{" "}
+            <strong className="text-[#16181D]">Kosten der Unterkunft und Heizung (KdU)</strong>. 2027 gibt es keine Erhöhung:
+            Die Regelsätze von 2024 gelten bis zum 30. Juni 2028 weiter.
           </p>
           <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-2xl p-5 overflow-x-auto">
             <table className="w-full text-sm min-w-[420px]">
@@ -191,10 +219,40 @@ export default function BuergergeldRechner() {
               </tbody>
             </table>
           </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] pt-3">Wie viel darf ich 2027 dazuverdienen?</h2>
           <p>
-            Wer arbeitet, darf einen Teil des Einkommens behalten: Die <strong className="text-[#16181D]">Erwerbstätigenfreibeträge</strong>{" "}
-            sorgen dafür, dass sich Arbeit lohnt. Wenn Sie prüfen möchten, wie viel Ihnen netto vom Job bleibt, nutzen Sie
-            unseren <Link href="/gehaltsrechner" className="text-[#E60A1C] font-semibold hover:underline">Gehaltsrechner</Link>.
+            Der Freibetrag richtet sich nach dem <strong className="text-[#16181D]">Bruttolohn</strong> (§ 11b SGB II): 100 € bleiben ganz
+            frei, dazu 20 % vom Teil bis 520 €, 30 % vom Teil bis 1.000 € und 10 % bis 1.200 €, mit minderjährigem Kind bis
+            1.500 €. Mehr als 348 € im Monat bleiben nicht frei, mit Kind 378 €. Abgezogen wird der Freibetrag vom Netto, nur der
+            Rest mindert das Grundsicherungsgeld.
+          </p>
+          <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-2xl p-5 overflow-x-auto">
+            <table className="w-full text-sm min-w-[440px]">
+              <thead>
+                <tr className="text-xs uppercase tracking-wider text-black/55">
+                  <th className="pb-2 text-left font-semibold">Bruttolohn</th>
+                  <th className="pb-2 text-right font-semibold">Netto 2027</th>
+                  <th className="pb-2 text-right font-semibold">bleibt frei</th>
+                  <th className="pb-2 text-right font-semibold">angerechnet</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-black/10">
+                {LOHN_BEISPIELE.map((z) => (
+                  <tr key={z.brutto}>
+                    <td className="py-2.5 text-black/70">{eur(z.brutto)}{z.brutto === 633 ? " (Minijob-Grenze)" : ""}</td>
+                    <td className="py-2.5 text-right font-mono text-black/70">{eur2(z.netto)}</td>
+                    <td className="py-2.5 text-right font-mono font-bold text-emerald-700">{eur2(z.freibetrag)}</td>
+                    <td className="py-2.5 text-right font-mono text-[#16181D]">{eur2(z.erwerbAngerechnet)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-black/55">Alleinstehend ohne Kind, Steuerklasse I, Minijob ohne Rentenbeitrag.</p>
+          <p>
+            Wer mehr als 400 € verdient und höhere Kosten nachweist, zum Beispiel für den Arbeitsweg, kann statt der 100 €
+            die tatsächlichen Beträge absetzen. Wie viel Ihnen netto vom Job bleibt, zeigt der{" "}
+            <Link href="/gehaltsrechner" className="text-[#E60A1C] font-semibold hover:underline">Gehaltsrechner</Link>.
             Für ehemals Beschäftigte kann auch der <Link href="/arbeitslosengeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Arbeitslosengeld-Rechner (ALG I)</Link> relevant sein.
           </p>
         </div>
@@ -218,7 +276,7 @@ export default function BuergergeldRechner() {
       <section className="max-w-6xl mx-auto px-5 pb-20">
         <div className="relative overflow-hidden bg-gradient-to-br from-[#E60A1C]/20 via-[#E60A1C]/10 to-transparent border border-[#E60A1C]/30 rounded-3xl p-8 sm:p-12 text-center">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-3">Weitere Sozialleistungs-Rechner</h2>
-          <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">Arbeitslosengeld, Elterngeld, Minijob & mehr — kostenlos für 2026.</p>
+          <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">Arbeitslosengeld, Elterngeld und Wohngeld mit den Werten für 2027.</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link href="/arbeitslosengeld-rechner" className="inline-flex items-center gap-2 bg-black/[0.05] hover:bg-black/[0.08] border border-black/[0.10] text-[#16181D] font-bold px-6 py-3 rounded-xl transition-all text-sm">Arbeitslosengeld-Rechner</Link>
             <Link href="/elterngeld-rechner" className="inline-flex items-center gap-2 bg-black/[0.05] hover:bg-black/[0.08] border border-black/[0.10] text-[#16181D] font-bold px-6 py-3 rounded-xl transition-all text-sm">Elterngeld-Rechner</Link>

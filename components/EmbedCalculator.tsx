@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { calculateNetto, formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /**
  * Schlanke Rechner-Variante für die iframe-Einbettung auf fremden Seiten.
@@ -75,9 +76,9 @@ export default function EmbedCalculator({
     () =>
       calculateNetto({
         bruttoMonat: brutto || 0,
-        jahr: 2026,
+        jahr: SEITENJAHR,
         verheiratet: steuerklasse === 3 || steuerklasse === 5,
-        kinderlosUeber23: kinderlos,
+        kinderlosUeber23: kinderlos && steuerklasse !== 2,
         kirche,
         steuerklasse,
       }),
@@ -193,7 +194,7 @@ export default function EmbedCalculator({
         ist genau das, was er zu sein vorgibt.
       */}
       <p className="bnc-credit">
-        Berechnung nach § 32a EStG (Stand 2026) ·{" "}
+        Abrechnung ab Januar 2027 ·{" "}
         <a href="https://bruttonettocalculator.com/" target="_blank" rel="noopener">
           BruttoNettoCalculator.com
         </a>

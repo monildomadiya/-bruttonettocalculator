@@ -12,16 +12,17 @@ import { formatEUR } from "@/lib/taxCalculator";
 
 const URL = "https://bruttonettocalculator.com/steuerklassenwechsel-rechner";
 // Google Trends DE (30 Tage bis 26.10.2026): "steuerklassenrechner" als Breakout — in einem Wort.
-const TITLE = "Steuerklassenrechner 2026: III/V, IV/IV oder Faktor?";
+const TITLE = "Steuerklassenrechner 2027: III/V, IV/IV oder Faktor?";
 const DESCRIPTION =
   "Steuerklassen Rechner für Ehepaare: Netto bei III/V, IV/IV und IV mit Faktor vergleichen und die günstigste Kombination finden.";
-const STAND = "5. Oktober 2026";
+const STAND = "25. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
     "steuerklassen rechner",
+    "steuerklassenrechner 2027",
     "steuerklasse rechner",
     "steuerklasse 3 und 5",
     "steuerklasse 4 mit faktor",
@@ -77,10 +78,10 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Steuerklassen-Rechner 2026 (III/V, IV/IV, Faktor)"
+        name="Steuerklassen-Rechner 2027 (III/V, IV/IV, Faktor)"
         url={URL}
         breadcrumbLabel="Steuerklassen-Rechner"
-        description="Kostenloser Steuerklassen-Rechner für Ehepaare: III/V, V/III, IV/IV und IV/IV mit Faktor im Netto-Vergleich, mit Jahresausgleich (2026)."
+        description="Kostenloser Steuerklassen-Rechner für Ehepaare: III/V, V/III, IV/IV und IV/IV mit Faktor im Netto-Vergleich, mit Jahresausgleich (2027)."
         faqs={faqs}
       />
       <SteuerklassenwechselRechner />
@@ -109,8 +110,8 @@ export default function Page() {
 
           <Section id="so-rechnen-wir" variant="muted" title="So rechnen wir" prose>
             <p>
-              Lohnsteuer 2026 je Partner in der gewählten Klasse (Klasse V nach dem Programmablaufplan 2026), Sozialabgaben mit
-              dem Ø-Zusatzbeitrag. Faktor nach § 39f EStG: Splitting-Einkommensteuer des Paares geteilt durch die Summe der
+              Lohnsteuer je Partner nach dem amtlichen Programmablaufplan 2026, den Arbeitgeber ab Januar 2027 vorerst weiter
+              anwenden, Sozialabgaben mit den Werten 2027 und dem Ø-Zusatzbeitrag. Faktor nach § 39f EStG: Splitting-Einkommensteuer des Paares geteilt durch die Summe der
               Lohnsteuer beider in Klasse IV, auf drei Nachkommastellen abgeschnitten. Jahresausgleich: einbehaltene Lohnsteuer,
               Soli und Kirchensteuer gegen die Steuer nach dem Splittingtarif. Vereinfacht: keine weiteren Einkünfte, Werbungskosten
               oder Freibeträge; der echte Faktor des Finanzamts kann davon leicht abweichen.

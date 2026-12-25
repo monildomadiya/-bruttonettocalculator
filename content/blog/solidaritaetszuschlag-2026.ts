@@ -1,11 +1,24 @@
 import type { BlogPost } from "@/lib/blog";
+import { eur0, eur2, proz, werteAb } from "@/lib/ratgeberWerte";
+import { SOLI_FREIGRENZE_2026, soliBerechnen } from "@/lib/taxCalculator";
+
+/*
+ * Schwellen und Tabelle aus der Engine: 5,5 % der Steuer, in der Milderungszone
+ * höchstens 11,9 % des Betrags über der Freigrenze (§ 4 SolzG). Bis 12.2026
+ * standen hier Beträge mit dem alten Satz von 20 % (galt bis 2020).
+ */
+const AB_SK1 = werteAb((r) => r.steuer.soliJahr > 0, 2026);
+const AB_SK3 = werteAb((r) => r.steuer.soliJahr > 0, 2026, { steuerklasse: 3 });
+/** Ab hier sind 5,5 % der Steuer weniger als 11,9 % des Überhangs. */
+const VOLL_AB = (SOLI_FREIGRENZE_2026.einzel * 0.119) / (0.119 - 0.055);
+const vollAb = eur0(Math.ceil(VOLL_AB / 100) * 100);
+const STUFEN = [20000, 21000, 22000, 25000, 30000, 35000, 40000, 60000];
 
 export const post: BlogPost = {
   slug: "solidaritaetszuschlag-2026",
   headline: "Solidaritätszuschlag 2026: Ab welchem Gehalt zahlen Sie noch Soli?",
   metaTitle: "Solidaritätszuschlag 2026: Ab wann & wie hoch?",
-  metaDescription:
-    "Soli 2026: Freigrenze 20.350 € Lohnsteuer (Single). Ab ca. 7.840 € Brutto im Monat wird es fällig. Milderungszone, Berechnung und Beispiele — engine-geprüft.",
+  metaDescription: `Soli 2026 und 2027: Freigrenze 20.350 € Lohnsteuer (Single). Fällig ab rund ${eur0(AB_SK1)} Brutto im Monat. Milderungszone mit 11,9 %, Tabelle und Beispiele.`,
   excerpt:
     "Rund 90 % der Steuerzahler zahlen keinen Solidaritätszuschlag mehr. Wer trotzdem betroffen ist, ab welchem Bruttogehalt er greift und wie die Milderungszone rechnet — mit konkreten Zahlen für 2026.",
   focusKeyword: "solidaritätszuschlag 2026",
@@ -20,15 +33,15 @@ export const post: BlogPost = {
   category: "Freibeträge & Abzüge",
   tags: ["Solidaritätszuschlag", "Lohnsteuer", "Abzüge", "Gehalt", "Einkommensteuer"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
-    "Der Solidaritätszuschlag beträgt 2026 unverändert 5,5 % der Einkommen- bzw. Lohnsteuer, wird aber erst oberhalb einer Freigrenze erhoben: 20.350 € Jahressteuer bei Einzelveranlagung, 40.700 € bei Zusammenveranlagung. In Steuerklasse I setzt der Soli damit erst ab rund 7.840 € Bruttomonatsgehalt ein — etwa 94.000 € im Jahr.",
+    `Der Solidaritätszuschlag beträgt 2026 unverändert 5,5 % der Einkommen- bzw. Lohnsteuer, wird aber erst oberhalb einer Freigrenze erhoben: 20.350 € Jahressteuer bei Einzelveranlagung, 40.700 € bei Zusammenveranlagung. In Steuerklasse I setzt der Soli damit erst ab rund ${eur0(AB_SK1)} Bruttomonatsgehalt ein — ${eur0(AB_SK1 * 12)} im Jahr.`,
   keyFacts: [
     { label: "Soli-Satz 2026", value: "5,5 % der Einkommensteuer" },
     { label: "Freigrenze Single", value: "20.350 € Jahressteuer" },
     { label: "Freigrenze Verheiratete", value: "40.700 € Jahressteuer" },
-    { label: "Soli ab (Steuerklasse I)", value: "ca. 7.840 € brutto/Monat" },
-    { label: "Soli ab (Steuerklasse III)", value: "ca. 14.150 € brutto/Monat" },
+    { label: "Soli ab (Steuerklasse I)", value: `ca. ${eur0(AB_SK1)} brutto/Monat` },
+    { label: "Soli ab (Steuerklasse III)", value: `ca. ${eur0(AB_SK3)} brutto/Monat` },
     { label: "Milderungszone", value: "max. 11,9 % des Steuerüberhangs" },
   ],
   content: `
@@ -59,8 +72,8 @@ export const post: BlogPost = {
     <tr><th>Steuerklasse</th><th>Soli beginnt ab (brutto/Monat)</th><th>entspricht Jahresbrutto</th></tr>
   </thead>
   <tbody>
-    <tr><td>I / IV</td><td>ca. 7.840 €</td><td>ca. 94.100 €</td></tr>
-    <tr><td>III</td><td>ca. 14.150 €</td><td>ca. 169.800 €</td></tr>
+    <tr><td>I / IV</td><td>ca. ${eur0(AB_SK1)}</td><td>ca. ${eur0(AB_SK1 * 12)}</td></tr>
+    <tr><td>III</td><td>ca. ${eur0(AB_SK3)}</td><td>ca. ${eur0(AB_SK3 * 12)}</td></tr>
   </tbody>
 </table>
 
@@ -76,17 +89,11 @@ export const post: BlogPost = {
     <tr><th>Einkommensteuer im Jahr</th><th>Solidaritätszuschlag</th><th>effektiver Satz</th></tr>
   </thead>
   <tbody>
-    <tr><td>20.000 €</td><td>0 €</td><td>0 %</td></tr>
-    <tr><td>21.000 €</td><td>130 €</td><td>0,6 %</td></tr>
-    <tr><td>22.000 €</td><td>330 €</td><td>1,5 %</td></tr>
-    <tr><td>25.000 €</td><td>930 €</td><td>3,7 %</td></tr>
-    <tr><td>30.000 €</td><td>1.650 €</td><td>5,5 %</td></tr>
-    <tr><td>40.000 €</td><td>2.200 €</td><td>5,5 %</td></tr>
-    <tr><td>60.000 €</td><td>3.300 €</td><td>5,5 %</td></tr>
+${STUFEN.map((e) => `    <tr><td>${eur0(e)}</td><td>${eur2(soliBerechnen(e, false))}</td><td>${proz(soliBerechnen(e, false) / e)}</td></tr>`).join("\n")}
   </tbody>
 </table>
 
-<p>Ab rund 30.000 € Jahressteuer ist die Milderungszone durchlaufen und es gelten glatte 5,5 %. Zwischen 20.350 € und dieser Grenze steigt die Belastung stufenlos an — der Grenzsteuersatz liegt dort faktisch höher als der Spitzensteuersatz allein vermuten lässt.</p>
+<p>Ab rund ${vollAb} Jahressteuer ist die Milderungszone durchlaufen und es gelten glatte 5,5 %. Zwischen 20.350 € und dieser Grenze steigt die Belastung stufenlos an — von jedem zusätzlichen Euro Steuer gehen dort noch einmal 11,9 Cent an den Soli.</p>
 
 <h2>Wer zahlt außerdem noch Soli?</h2>
 <p>Der Wegfall für 90 % der Steuerzahler betrifft nur die Lohn- und Einkommensteuer. Unverändert erhoben wird der Zuschlag bei:</p>
@@ -116,12 +123,12 @@ export const post: BlogPost = {
     {
       question: "Ab welchem Gehalt zahlt man Solidaritätszuschlag?",
       answer:
-        "In Steuerklasse I oder IV setzt der Soli 2026 bei rund 7.840 € Bruttomonatsgehalt ein, also etwa 94.000 € im Jahr. In Steuerklasse III liegt die Schwelle bei rund 14.150 € monatlich, weil dort die doppelte Freigrenze gilt.",
+        `In Steuerklasse I oder IV setzt der Soli 2026 bei rund ${eur0(AB_SK1)} Bruttomonatsgehalt ein, also ${eur0(AB_SK1 * 12)} im Jahr. In Steuerklasse III liegt die Schwelle bei rund ${eur0(AB_SK3)} monatlich, weil dort die doppelte Freigrenze gilt.`,
     },
     {
       question: "Was ist die Soli-Milderungszone?",
       answer:
-        "Oberhalb der Freigrenze wird der Soli nicht sofort mit vollen 5,5 % erhoben, sondern auf 11,9 % des Betrags begrenzt, um den die Steuer die Freigrenze überschreitet. Erst ab rund 30.000 € Jahressteuer gilt der reguläre Satz von 5,5 %.",
+        `Oberhalb der Freigrenze wird der Soli nicht sofort mit vollen 5,5 % erhoben, sondern auf 11,9 % des Betrags begrenzt, um den die Steuer die Freigrenze überschreitet. Erst ab rund ${vollAb} Jahressteuer gilt der reguläre Satz von 5,5 %.`,
     },
     {
       question: "Zahlt man auf Kapitalerträge noch Soli?",

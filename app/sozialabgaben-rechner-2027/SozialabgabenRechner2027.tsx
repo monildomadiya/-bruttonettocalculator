@@ -5,32 +5,19 @@ import Link from "next/link";
 import { Calculator, Info, TrendingUp, Building2, ArrowRight, Gavel } from "lucide-react";
 import { formatEUR } from "@/lib/taxCalculator";
 import { BBG_2027_STATUS } from "@/lib/config2027";
-import {
-  ZUSATZBEITRAG_2027_SCHAETZERKREIS as SK,
-  ZUSATZBEITRAG_2027_FESTLEGUNG as FESTLEGUNG,
-} from "@/data/krankenkassen";
-import {
-  SV_2026,
-  sv2027,
-  berechneSv,
-  RV_SATZ_2027_ERWARTET,
-  RV_SATZ_2027_RISIKO,
-  PV_KINDERLOSENZUSCHLAG_2027_ENTWURF,
-  MIDIJOB_OBERGRENZE_MONAT,
-  type Beitraege,
-} from "@/lib/sozialabgaben2027";
+import { DURCHSCHNITT, KASSENLISTE, findKasse, satzImJahr } from "@/data/kassenliste";
+import { SV_2026, sv2027, berechneSv, MIDIJOB_OBERGRENZE_MONAT, type Beitraege } from "@/lib/sozialabgaben2027";
 
 const pct = (v: number, digits = 2) =>
   (v * 100).toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + " %";
+/** Zusatzbeitrag in Prozent: 2,9 % oder 2,69 %. */
+const satz = (v: number) => v.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " %";
 
-// Voreinstellung = amtlicher Ø-Zusatzbeitrag 2027 (BMG, 30.10.2026); die höheren Werte bilden
-// Kassen ab, die über dem rechnerischen Durchschnitt liegen.
-const ZB_OPTIONEN = [
-  { wert: SK.wert / 100, label: "2,9 % (amtlicher Durchschnitt 2027)" },
-  { wert: 0.031, label: "3,1 %" },
-  { wert: 0.033, label: "3,3 %" },
-  { wert: 0.035, label: "3,5 %" },
-  { wert: 0.037, label: "3,7 %" },
+const SCHNITT = "durchschnitt";
+const GRUPPEN = [
+  { label: "Bundesweit wählbar", kassen: KASSENLISTE.filter((k) => k.offen === "bund") },
+  { label: "In einzelnen Bundesländern", kassen: KASSENLISTE.filter((k) => k.offen !== "bund" && k.offen !== "betrieb") },
+  { label: "Nur für Betriebsangehörige", kassen: KASSENLISTE.filter((k) => k.offen === "betrieb") },
 ];
 
 // `kurz` fürs Handy: mit den vollen Namen passt die Tabelle erst ab ~440 px.
@@ -41,15 +28,19 @@ const ZWEIGE: { key: keyof Omit<Beitraege, "summe">; label: string; kurz: string
   { key: "alv", label: "Arbeitslosenversicherung", kurz: "Arbeitslosen" },
 ];
 
+/** Vorzeichen; unter einem halben Cent im Monat gar keins. */
+const vz = (jahr: number) => (Math.abs(jahr) < 0.06 ? "±" : jahr > 0 ? "+" : "−");
+
 export default function SozialabgabenRechner2027() {
   const [betrag, setBetrag] = useState(5500);
   const [periode, setPeriode] = useState<"monat" | "jahr">("monat");
   const [kinder, setKinder] = useState(0);
   const [ueber23, setUeber23] = useState(true);
   const [sachsen, setSachsen] = useState(false);
-  const [rvErhoehung, setRvErhoehung] = useState(false);
-  const [pvReform, setPvReform] = useState(true);
-  const [zb2027, setZb2027] = useState<number>(ZB_OPTIONEN[0].wert);
+  const [kasseSlug, setKasseSlug] = useState(SCHNITT);
+  const kasse = findKasse(kasseSlug);
+  const zb2026 = kasse ? kasse.z26 : DURCHSCHNITT[2026];
+  const zb2027 = kasse ? satzImJahr(kasse, 2027) : DURCHSCHNITT[2027];
 
   const bruttoJahr = Math.max(0, periode === "monat" ? betrag * 12 : betrag);
   const bruttoMonat = bruttoJahr / 12;
@@ -57,25 +48,22 @@ export default function SozialabgabenRechner2027() {
 
   const r = useMemo(() => {
     const person = { bruttoJahr, kinder, ueber23, sachsen };
-    const a = berechneSv(SV_2026, person);
-    const werte27 = sv2027({
-      rvSatz: rvErhoehung ? RV_SATZ_2027_RISIKO : RV_SATZ_2027_ERWARTET,
-      kvZusatzbeitrag: zb2027,
-      pvKinderlosenzuschlag: pvReform ? PV_KINDERLOSENZUSCHLAG_2027_ENTWURF : SV_2026.pvKinderlosenzuschlag,
-    });
+    const werte26 = { ...SV_2026, kvZusatzbeitrag: zb2026 / 100 };
+    const a = berechneSv(werte26, person);
+    const werte27 = sv2027(zb2027 / 100);
     const b = berechneSv(werte27, person);
 
     // Aufteilung der Mehrbelastung in "höhere Grenze" und "höhere Sätze":
     // Grenzeffekt = neue Grenzen mit alten Sätzen, der Rest kommt aus den Sätzen.
     const nurGrenzen = berechneSv(
-      { ...SV_2026, kvPvBbgJahr: werte27.kvPvBbgJahr, rvAlvBbgJahr: werte27.rvAlvBbgJahr },
+      { ...werte26, kvPvBbgJahr: werte27.kvPvBbgJahr, rvAlvBbgJahr: werte27.rvAlvBbgJahr },
       person
     );
     const grenzEffekt = nurGrenzen.an.summe - a.an.summe;
     const satzEffekt = b.an.summe - nurGrenzen.an.summe;
 
-    return { a, b, werte27, grenzEffekt, satzEffekt };
-  }, [bruttoJahr, kinder, ueber23, sachsen, rvErhoehung, pvReform, zb2027]);
+    return { a, b, werte26, werte27, grenzEffekt, satzEffekt };
+  }, [bruttoJahr, kinder, ueber23, sachsen, zb2026, zb2027]);
 
   const diffAn = r.b.an.summe - r.a.an.summe;
   const diffAg = r.b.ag.summe - r.a.ag.summe;
@@ -172,60 +160,37 @@ export default function SozialabgabenRechner2027() {
             Arbeitsort in Sachsen
           </label>
 
-          <div className="border-t border-black/[0.08] pt-5 space-y-4">
-            <div className="text-xs font-mono uppercase tracking-wider text-black/50 font-bold">Annahmen für 2027</div>
+          <label className="block">
+            <span className="block text-sm font-bold mb-2">Krankenkasse</span>
+            <select
+              value={kasseSlug}
+              onChange={(e) => setKasseSlug(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl border border-black/[0.14] text-sm font-semibold bg-white"
+            >
+              <option value={SCHNITT}>Durchschnitt aller Kassen ({satz(DURCHSCHNITT[2027])})</option>
+              {GRUPPEN.map((g) => (
+                <optgroup key={g.label} label={g.label}>
+                  {g.kassen.map((k) => (
+                    <option key={k.slug} value={k.slug}>
+                      {k.name}: {satz(satzImJahr(k, 2027))}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <span className="block text-xs text-black/55 mt-1.5">
+              {kasse
+                ? kasse.z27 === null
+                  ? `Zusatzbeitrag 2026: ${satz(kasse.z26)}. Der Satz 2027 ist noch nicht bekannt, gerechnet wird mit dem bisherigen.`
+                  : `Zusatzbeitrag 2026: ${satz(kasse.z26)}, 2027: ${satz(kasse.z27)}${kasse.status === "geplant" ? " (angekündigt)" : ""}.`
+                : "Der Zusatzbeitrag Ihrer Kasse kann höher oder niedriger sein."}
+            </span>
+          </label>
 
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={rvErhoehung}
-                onChange={(e) => setRvErhoehung(e.target.checked)}
-                className="mt-0.5 w-4 h-4 accent-[#E60A1C]"
-              />
-              <span className="text-sm leading-snug">
-                <span className="font-semibold">Rentenbeitrag steigt auf 18,8 %</span>
-                <span className="block text-[11px] text-black/45 mt-0.5">
-                  Risikoszenario. Erwartet sind laut Rentenversicherungsbericht weiter 18,6 %; nur bei einer
-                  Kürzung des Bundeszuschusses wären es rund 0,2 Punkte mehr.
-                </span>
-              </span>
-            </label>
-
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={pvReform}
-                onChange={(e) => setPvReform(e.target.checked)}
-                className="mt-0.5 w-4 h-4 accent-[#E60A1C]"
-              />
-              <span className="text-sm leading-snug">
-                <span className="font-semibold">Kinderlosenzuschlag Pflege 0,9 %</span>
-                <span className="block text-[11px] text-black/45 mt-0.5">
-                  Pflegeneuordnungsgesetz: 0,9 statt 0,6 Punkte ab 1.1.2027, vom Bundestag am 11.12.2026
-                  beschlossen, vom Bundesrat am 18.12.2026 gebilligt. Gilt nur für Kinderlose ab 23.
-                </span>
-              </span>
-            </label>
-
-            <label className="block">
-              <span className="block text-sm font-semibold mb-1.5">Durchschnittlicher Zusatzbeitrag 2027</span>
-              <select
-                value={zb2027}
-                onChange={(e) => setZb2027(Number(e.target.value))}
-                className="w-full px-3 py-2.5 rounded-xl border border-black/[0.14] text-sm font-semibold bg-white"
-              >
-                {ZB_OPTIONEN.map((o) => (
-                  <option key={o.wert} value={o.wert}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <span className="block text-[11px] text-black/45 mt-1">
-                Das BMG hat den Durchschnitt 2027 am {FESTLEGUNG.datum} auf unveränderte 2,9 % festgelegt
-                (§ 242a SGB V); Ihre Kasse beschließt ihren eigenen Satz im Dezember und kann darüber liegen.
-              </span>
-            </label>
-          </div>
+          <p className="border-t border-black/[0.08] pt-4 text-xs text-black/60 leading-relaxed">
+            Gerechnet wird mit den Werten ab 1. Januar 2027: neue Beitragsbemessungsgrenzen, Rente 18,6 %,
+            Arbeitslosenversicherung 2,6 % und 0,9 statt 0,6 Punkte Pflegezuschlag für Kinderlose ab 23.
+          </p>
         </div>
 
         {/* ── Ergebnis ── */}
@@ -234,8 +199,8 @@ export default function SozialabgabenRechner2027() {
             <div className="bg-white border border-black/[0.08] rounded-3xl p-6 shadow-card">
               <p className="text-sm leading-relaxed text-black/75">
                 Bis {formatEUR(MIDIJOB_OBERGRENZE_MONAT)} im Monat gilt der Übergangsbereich: Ihre Beiträge werden
-                von einer reduzierten Bemessungsgrundlage berechnet. Dafür gibt es einen eigenen Rechner —
-                die höheren Beitragsbemessungsgrenzen 2027 betreffen Sie ohnehin nicht.
+                von einem kleineren Betrag berechnet. Dafür gibt es einen eigenen Rechner. Die höheren
+                Beitragsbemessungsgrenzen 2027 betreffen Sie nicht.
               </p>
               <Link
                 href="/midijob-rechner"
@@ -249,27 +214,28 @@ export default function SozialabgabenRechner2027() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-3xl p-6 text-white shadow-card" style={{ background: "linear-gradient(135deg,#E60A1C,#FF2436)" }}>
                   <div className="text-xs font-mono uppercase tracking-wider opacity-90 font-bold flex items-center gap-1.5">
-                    <TrendingUp size={14} /> Mehrbelastung 2027 · Sie
+                    <TrendingUp size={14} /> {diffAn >= 0 ? "Mehrbelastung" : "Entlastung"} 2027 · Sie
                   </div>
                   <div className="text-4xl font-display font-extrabold mt-2 tabular-nums">
-                    {diffAn >= 0 ? "+" : "−"}
+                    {vz(diffAn)}
                     {formatEUR(Math.abs(diffAn) / 12)}
                   </div>
                   <div className="text-sm opacity-90 mt-1">
-                    im Monat · {diffAn >= 0 ? "+" : "−"}
+                    im Monat · {vz(diffAn)}
                     {formatEUR(Math.abs(diffAn))} im Jahr
                   </div>
                 </div>
                 <div className="bg-white border border-black/[0.08] rounded-3xl p-6 shadow-card">
                   <div className="text-xs font-mono uppercase tracking-wider text-black/50 font-bold flex items-center gap-1.5">
-                    <Building2 size={14} /> Mehrkosten Arbeitgeber
+                    <Building2 size={14} /> Änderung Arbeitgeber
                   </div>
                   <div className="text-4xl font-display font-extrabold mt-2 tabular-nums text-[#16181D]">
-                    {diffAg >= 0 ? "+" : "−"}
+                    {vz(diffAg)}
                     {formatEUR(Math.abs(diffAg) / 12)}
                   </div>
                   <div className="text-sm text-black/55 mt-1">
-                    im Monat · {formatEUR(diffAg)} im Jahr
+                    im Monat · {vz(diffAg)}
+                    {formatEUR(Math.abs(diffAg))} im Jahr
                   </div>
                 </div>
               </div>
@@ -330,12 +296,17 @@ export default function SozialabgabenRechner2027() {
 
                 <p className="text-sm text-black/70 leading-relaxed mt-5">
                   {ueberRvGrenze
-                    ? "Sie verdienen über beiden Beitragsbemessungsgrenzen 2026 — die höheren Grenzen 2027 treffen Sie deshalb voll."
+                    ? "Sie verdienen mehr als beide Beitragsbemessungsgrenzen 2026. Die höheren Grenzen treffen Sie deshalb in allen vier Versicherungen."
                     : ueberKvGrenze
                     ? "Sie liegen über der Grenze für Kranken- und Pflegeversicherung 2026: Deren Anhebung auf " +
                       formatEUR(r.werte27.kvPvBbgJahr / 12) +
                       " im Monat macht einen Teil Ihrer Mehrbelastung aus."
-                    : "Sie liegen unter beiden Beitragsbemessungsgrenzen. Die höheren Grenzen ändern für Sie nichts — Mehrkosten entstehen nur, wenn die Beitragssätze steigen."}
+                    : "Sie liegen unter beiden Beitragsbemessungsgrenzen. Die höheren Grenzen ändern für Sie nichts, es zählen nur der Pflegezuschlag für Kinderlose und der Zusatzbeitrag Ihrer Kasse."}{" "}
+                  Die Lohnsteuer wird ab Januar 2027 vorerst wie 2026 berechnet. Ihr Netto ändert sich deshalb fast genau
+                  um den Betrag oben.{" "}
+                  <Link href="/" className="font-semibold text-[#E60A1C] hover:underline">
+                    Netto 2027 ausrechnen
+                  </Link>
                 </p>
               </div>
 
@@ -354,8 +325,8 @@ export default function SozialabgabenRechner2027() {
                   <dd className="text-right">{formatEUR(SV_2026.rvAlvBbgJahr / 12)}</dd>
                   <dd className="text-right font-bold">{formatEUR(r.werte27.rvAlvBbgJahr / 12)}</dd>
                   <dt>Krankenversicherung inkl. Zusatzbeitrag</dt>
-                  <dd className="text-right">{pct(SV_2026.kvSatz + SV_2026.kvZusatzbeitrag, 1)}</dd>
-                  <dd className="text-right font-bold">{pct(r.werte27.kvSatz + r.werte27.kvZusatzbeitrag, 1)}</dd>
+                  <dd className="text-right">{pct(r.werte26.kvSatz + r.werte26.kvZusatzbeitrag)}</dd>
+                  <dd className="text-right font-bold">{pct(r.werte27.kvSatz + r.werte27.kvZusatzbeitrag)}</dd>
                   <dt>Rentenversicherung</dt>
                   <dd className="text-right">{pct(SV_2026.rvSatz, 1)}</dd>
                   <dd className="text-right font-bold">{pct(r.werte27.rvSatz, 1)}</dd>
@@ -366,9 +337,9 @@ export default function SozialabgabenRechner2027() {
                   <dd className="text-right">{pct(SV_2026.alvSatz, 1)}</dd>
                   <dd className="text-right font-bold">{pct(r.werte27.alvSatz, 1)}</dd>
                 </dl>
-                <p className="text-[11px] text-black/45 mt-3 flex items-start gap-1.5">
+                <p className="text-xs text-black/55 mt-3 flex items-start gap-1.5">
                   <Info size={12} className="flex-shrink-0 mt-0.5" />
-                  Grenzen 2027: Rechengrößen-Verordnung 2027, {BBG_2027_STATUS.satz}. Sätze gesamt
+                  Grenzen 2027: Rechengrößen-Verordnung 2027 ({BBG_2027_STATUS.kurz}). Sätze gesamt
                   (AN + AG), Pflegeversicherung als Ihr Arbeitnehmeranteil. Gesetzlich Versicherte ohne
                   knappschaftliche Rentenversicherung.
                 </p>

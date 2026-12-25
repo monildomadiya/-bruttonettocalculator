@@ -13,7 +13,7 @@ import {
   MINDESTLOHN_ZEILEN,
   eur,
 } from "@/lib/expat/numbers";
-import { siteConfig } from "@/lib/authors";
+import { pageStand } from "@/lib/pageDates";
 import { pageImageUrl, pageImageFromCanonical } from "@/lib/pageImage";
 
 /**
@@ -64,7 +64,7 @@ function Schemas({ c, t, faqs }: { c: ExpatContent; t: SeitenText; faqs: Faq[] }
       name: t.title,
       description: t.description,
       inLanguage: c.lang,
-      dateModified: siteConfig.lastUpdatedISO,
+      dateModified: pageStand(t.path).iso,
       isPartOf: { "@id": `${BASE}/#website` },
       publisher: { "@id": `${BASE}/#organization` },
       about: { "@type": "Country", name: "Germany" },
@@ -226,7 +226,11 @@ export function ExpatCalcPage({ c }: { c: ExpatContent }) {
       </section>
 
       <Section id="exemple" eyebrow={t.spalteBrutto} eyebrowIcon={BarChart3} title={t.beispieleTitel} intro={t.beispieleIntro}>
-        <Tabelle kopf={[t.spalteBrutto, t.spalteSk1, t.spalteSk3]} zeilen={BEISPIELE.map((b) => [eur(b.brutto, 0), b.sk1, b.sk3])} />
+        <Tabelle
+          kopf={[t.spalteBrutto, t.spalteVorjahr, t.spalteSk3, t.spalteSk1]}
+          minWidth={600}
+          zeilen={BEISPIELE.map((b) => [eur(b.brutto, 0), b.sk1Vorjahr, b.sk3, b.sk1])}
+        />
       </Section>
 
       <Section variant="muted" eyebrow="SV + Lohnsteuer" eyebrowIcon={Receipt} title={t.abzuegeTitel}>
@@ -255,7 +259,7 @@ export function ExpatKlassenPage({ c }: { c: ExpatContent }) {
       <Schemas c={c} t={t} faqs={t.faqs} />
       <Kopf c={c} t={t} />
 
-      <Section id="tabel" eyebrow="2026" eyebrowIcon={BarChart3} title={t.tabelleTitel} intro={t.tabelleIntro}>
+      <Section id="tabel" eyebrow="2027" eyebrowIcon={BarChart3} title={t.tabelleTitel} intro={t.tabelleIntro}>
         <Tabelle
           kopf={[t.spalteKlasse, ...KLASSEN_BRUTTO.map((b) => `${c.calc.spalteBrutto}: ${eur(b, 0)}`)]}
           zeilen={KLASSEN_TABELLE.map((k) => [ROMAN[k.sk - 1], ...k.netto])}
@@ -295,7 +299,7 @@ export function ExpatMindestlohnPage({ c }: { c: ExpatContent }) {
       <Schemas c={c} t={t} faqs={t.faqs} />
       <Kopf c={c} t={t} />
 
-      <Section id="net" eyebrow="2026 / 2027" eyebrowIcon={Scale} title={t.tabelleTitel} intro={t.tabelleIntro}>
+      <Section id="net" eyebrow="2027 / 2026" eyebrowIcon={Scale} title={t.tabelleTitel} intro={t.tabelleIntro}>
         <Tabelle
           kopf={[t.spalteJahr, t.spalteStunde, t.spalteBruttoMonat, t.spalteNettoSk3, t.spalteNettoSk1]}
           minWidth={560}
@@ -303,7 +307,7 @@ export function ExpatMindestlohnPage({ c }: { c: ExpatContent }) {
         />
       </Section>
 
-      <Section variant="muted" eyebrow="2026" eyebrowIcon={BarChart3} title={t.stundenTitel}>
+      <Section variant="muted" eyebrow="2027" eyebrowIcon={BarChart3} title={t.stundenTitel}>
         <Tabelle
           kopf={[t.spalteStundenWoche, t.spalteBruttoMonat, t.spalteNettoSk1]}
           zeilen={MINDESTLOHN_STUNDEN_TABELLE.map((m) => [String(m.h), m.brutto, m.netto])}

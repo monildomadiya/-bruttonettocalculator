@@ -24,8 +24,8 @@ export interface RechnerHero {
 }
 
 const DEFAULT_HERO: RechnerHero = {
-  eyebrow: "Steuerklassenwechsel · Ehepaare · 2026",
-  titleLead: "Steuerklassen-Rechner:",
+  eyebrow: "Steuerklassenwechsel · Ehepaare · 2027",
+  titleLead: "Steuerklassen-Rechner 2027:",
   titleAccent: "III/V, IV/IV oder Faktor?",
   intro:
     "Vergleichen Sie das monatliche Netto Ihres Paares in allen Kombinationen, inklusive Faktorverfahren nach § 39f EStG, und sehen Sie, was mit der Steuererklärung nachgezahlt oder erstattet wird.",
@@ -140,8 +140,8 @@ export default function SteuerklassenwechselRechner({ hero = DEFAULT_HERO }: { h
             </div>
             <p className="mt-4 text-xs text-black/50 flex gap-1.5">
               <Info size={13} className="flex-shrink-0 mt-0.5" />
-              Steuerjahr 2026, vereinfachtes zu versteuerndes Einkommen, keine weiteren Einkünfte oder Abzüge. Alle Angaben ohne
-              Gewähr, keine Steuerberatung.
+              Netto wie ab Januar 2027 abgerechnet, Tarif nach geltendem Recht. Ohne weitere Einkünfte und Abzüge. Alle Angaben
+              ohne Gewähr, keine Steuerberatung.
             </p>
           </div>
         </div>

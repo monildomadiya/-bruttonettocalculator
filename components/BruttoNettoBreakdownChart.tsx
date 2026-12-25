@@ -1,4 +1,5 @@
 import { calculateNetto, type Steuerjahr, type Steuerklasse } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /**
  * Server-rendered Brutto→Netto-Aufteilung als gestapelter Balken.
@@ -21,7 +22,7 @@ const fmt0 = new Intl.NumberFormat("de-DE", {
 
 export default function BruttoNettoBreakdownChart({
   bruttoMonat = 3000,
-  jahr = 2026,
+  jahr = SEITENJAHR,
   steuerklasse = 1,
 }: {
   bruttoMonat?: number;

@@ -7,7 +7,7 @@ import { KKG_TAGE, kinderkrankengeldRechnen, kinderkrankentage, type KkgJahr } f
 import { Hauptwert, Karte, ToolHero, Zeile, feld, pct } from "@/components/ToolKit";
 
 export default function KinderkrankengeldRechner() {
-  const [jahr, setJahr] = useState<KkgJahr>(2026);
+  const [jahr, setJahr] = useState<KkgJahr>(2027);
   const [netto, setNetto] = useState(2600);
   const [tageWoche, setTageWoche] = useState(5);
   const [fehltage, setFehltage] = useState(5);
@@ -23,9 +23,9 @@ export default function KinderkrankengeldRechner() {
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
-      <ToolHero badge={<><HeartPulse size={14} /> § 45 SGB V · 2026 &amp; 2027</>} titel="Kinderkrankengeld-Rechner" akzent="2026 & 2027">
+      <ToolHero badge={<><HeartPulse size={14} /> § 45 SGB V · 2027 &amp; 2026</>} titel="Kinderkrankengeld-Rechner" akzent="2027 & 2026">
         Wie viel <strong className="text-[#16181D]">Kinderkrankengeld</strong> Sie pro Tag bekommen, was netto übrig bleibt und wie
-        viele Kinderkrankentage Ihnen zustehen — 2026 noch 15 je Kind, ab 2027 wieder 10.
+        viele Kinderkrankentage Ihnen zustehen: ab 2027 wieder 10 je Kind, 2026 waren es 15.
       </ToolHero>
 
       <section className="max-w-6xl mx-auto px-5 pt-2 pb-12 sm:py-12">
@@ -33,7 +33,7 @@ export default function KinderkrankengeldRechner() {
           <Karte titel="Ihre Angaben" icon={<Calculator size={22} className="text-[#E60A1C]" />}>
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Jahr">
-                {([2026, 2027] as const).map((j) => (
+                {([2027, 2026] as const).map((j) => (
                   <button key={j} type="button" role="radio" aria-checked={jahr === j} onClick={() => setJahr(j)} className={knopf(jahr === j)}>{j}</button>
                 ))}
               </div>
@@ -80,7 +80,7 @@ export default function KinderkrankengeldRechner() {
                 <Info size={13} className="flex-shrink-0 mt-0.5" />
                 {jahr === 2026
                   ? `2026: ${KKG_TAGE[2026].proKind} Tage je Kind und Elternteil, höchstens ${KKG_TAGE[2026].max} (alleinerziehend ${KKG_TAGE[2026].alleinProKind} / ${KKG_TAGE[2026].alleinMax}).`
-                  : `2027 gilt wieder der Regelanspruch: ${KKG_TAGE[2027].proKind} Tage je Kind, höchstens ${KKG_TAGE[2027].max} (alleinerziehend ${KKG_TAGE[2027].alleinProKind} / ${KKG_TAGE[2027].alleinMax}) — sofern keine neue Verlängerung beschlossen wird.`}{" "}
+                  : `2027 gilt wieder der Regelanspruch: ${KKG_TAGE[2027].proKind} Tage je Kind, höchstens ${KKG_TAGE[2027].max} (alleinerziehend ${KKG_TAGE[2027].alleinProKind} / ${KKG_TAGE[2027].alleinMax}).`}{" "}
                 Höchstbetrag {formatEUR(r.hoechst)} pro Tag. Keine Lohnsteuer, aber Progressionsvorbehalt.
               </p>
             </div>

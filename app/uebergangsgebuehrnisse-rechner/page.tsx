@@ -19,10 +19,10 @@ import { bezugsdauerMonate, beihilfeFaktor, berechneUebergangsgebuehrnisse, fakt
 
 const PATH = "/uebergangsgebuehrnisse-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Übergangsgebührnisse-Rechner 2026: Übergangsgeld Bundeswehr (SaZ)";
+const TITLE = "Übergangsgebührnisse-Rechner 2027 für Zeitsoldaten (SaZ)";
 const DESCRIPTION =
-  "Übergangsgebührnisse und Übergangsbeihilfe für Soldaten auf Zeit berechnen: 75 % der Dienstbezüge für bis zu 60 Monate plus 1,5- bis 15-fache Einmalzahlung. Mit Tabelle nach Dienstzeit.";
-const STAND = "19. Dezember 2026";
+  "Übergangsgebührnisse und Übergangsbeihilfe der Bundeswehr berechnen: 75 % der Dienstbezüge für bis zu 60 Monate plus Einmalzahlung, mit Tabelle.";
+const STAND = "25. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -130,12 +130,12 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Übergangsgebührnisse-Rechner 2026"
+        name="Übergangsgebührnisse-Rechner 2027"
         url={URL}
         breadcrumbLabel="Übergangsgebührnisse-Rechner"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-19"
+        dateModified="2026-12-25"
       />
       <UebergangsgebuehrnisseRechner />
 

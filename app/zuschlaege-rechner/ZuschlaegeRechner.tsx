@@ -12,6 +12,7 @@ import {
   type ZuschlagArt,
   type ZuschlagRecht,
 } from "@/lib/zuschlaege";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 const inputCls =
   "w-full bg-[#FFFFFF] border border-black/[0.12] rounded-xl px-4 py-3 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none";
@@ -37,7 +38,7 @@ export default function ZuschlaegeRechner() {
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);
   const [kirche, setKirche] = useState(false);
   const [kinderlos, setKinderlos] = useState(true);
-  const [recht, setRecht] = useState<ZuschlagRecht>("2026");
+  const [recht, setRecht] = useState<ZuschlagRecht>("geltend");
   const [tarifvertrag, setTarifvertrag] = useState(true);
 
   const monatsbrutto = lohnart === "monat" ? monat : stundenlohn * WOCHEN_FAKTOR * wochenstunden;
@@ -55,8 +56,9 @@ export default function ZuschlaegeRechner() {
       ergebnis: e,
       steuerklasse,
       kirche,
-      kinderlosUeber23: kinderlos,
-      jahr: recht === "2026" ? 2026 : 2027,
+      kinderlosUeber23: kinderlos && steuerklasse !== 2,
+      jahr: SEITENJAHR,
+      szenario: recht === "geltend" ? "ohneReform" : "entwurf2027",
     });
     return { e, n };
   }, [grundlohn, recht, tarifvertrag, zeilen, monatsbrutto, steuerklasse, kirche, kinderlos]);
@@ -71,11 +73,11 @@ export default function ZuschlaegeRechner() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <Moon size={14} /> § 3b EStG · SvEV · 2026
+            <Moon size={14} /> § 3b EStG · SvEV · 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Zuschläge-Rechner{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2026</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Nacht-, Sonntags- und Feiertagszuschläge berechnen: wie viel davon steuerfrei und beitragsfrei ist und was netto
@@ -160,7 +162,7 @@ export default function ZuschlaegeRechner() {
               </div>
 
               <details className="border-t border-black/[0.08] pt-4">
-                <summary className="text-sm font-bold cursor-pointer">Steuerklasse, Kirche, Kinder, Szenario 2027</summary>
+                <summary className="text-sm font-bold cursor-pointer">Steuerklasse, Kirche, Kinder, Reform 2027</summary>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                   <label className="text-xs font-semibold text-black/60">
                     Steuerklasse
@@ -173,8 +175,8 @@ export default function ZuschlaegeRechner() {
                   <label className="text-xs font-semibold text-black/60">
                     Rechtsstand
                     <select value={recht} onChange={(ev) => setRecht(ev.target.value as ZuschlagRecht)} className={smallCls}>
-                      <option value="2026">2026 (geltendes Recht)</option>
-                      <option value="2027entwurf">2027 laut Regierungsentwurf (nicht beschlossen)</option>
+                      <option value="geltend">ab Januar 2027 (geltendes Recht)</option>
+                      <option value="2027entwurf">mit Steuerreform 2027 (Entwurf)</option>
                     </select>
                   </label>
                   <label className="flex items-center gap-2 text-sm font-semibold text-black/70">
@@ -254,8 +256,8 @@ export default function ZuschlaegeRechner() {
 
             <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
               <Info size={12} className="flex-shrink-0 mt-0.5" />
-              {recht === "2026"
-                ? "Nach § 3b EStG und § 1 SvEV, Rechengrößen 2026. Steuerfrei nur für tatsächlich geleistete Arbeit zu den begünstigten Zeiten."
+              {recht === "geltend"
+                ? "Nach § 3b EStG und § 1 SvEV, Netto wie ab Januar 2027 abgerechnet. Steuerfrei nur für tatsächlich geleistete Arbeit zu den begünstigten Zeiten."
                 : "Szenario 2027 nach Regierungsentwurf EStRefG (BT-Drs. 21/8235): Grenze für Sonntags-/Feiertagsarbeit 75 €, Nacht weiter 50 €. Noch nicht beschlossen."}
             </p>
           </div>

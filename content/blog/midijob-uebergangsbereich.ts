@@ -1,18 +1,30 @@
 import type { BlogPost } from "@/lib/blog";
+import { eur0, eur2, werteAb, werteNetto } from "@/lib/ratgeberWerte";
+import { MINIJOB_GRENZE } from "@/lib/config2027";
+
+/* Arbeitnehmeranteil kinderlos, amtliches Verfahren (§ 20 Abs. 2a SGB IV, Faktor F 2027: 0,7683). */
+const VOLL_2027 = 0.2205;
+const zeilen = [650, 800, 1000, 1200, 1500, 1800, 2000].map((b) => {
+  const r = werteNetto(b, 2027);
+  return { b, sv: r.sv.summeMonat, voll: b * VOLL_2027, netto: r.nettoMonat, netto26: werteNetto(b, 2026).nettoMonat };
+});
+const z = (b: number) => zeilen.find((x) => x.b === b)!;
+/** Ab diesem Bruttolohn fällt in Steuerklasse I/IV Lohnsteuer an. */
+const STEUER_AB = werteAb((r) => r.steuer.einkommensteuerJahr > 0, 2027);
 
 export const post: BlogPost = {
   slug: "midijob-uebergangsbereich",
-  headline: "Midijob 2026: Der Übergangsbereich von 603 € bis 2.000 € erklärt",
-  metaTitle: "Midijob 2026: Übergangsbereich 603 € bis 2.000 €",
+  headline: "Midijob 2027: Der Übergangsbereich von 633 € bis 2.000 € erklärt",
+  metaTitle: "Midijob 2027: Übergangsbereich 633 € bis 2.000 €",
   metaDescription:
-    "Im Midijob steigen die Sozialabgaben gleitend: bei 620 € nur 5,29 € statt 135 €. Wie der Übergangsbereich rechnet, was er kostet und wo die Rentenlücke bleibt.",
+    `Midijob 2027: ab 633,01 € bis 2.000 €. Bei 1.000 € brutto zahlen Sie ${eur0(z(1000).sv)} statt ${eur0(z(1000).voll)} Sozialabgaben. So rechnet der Übergangsbereich, mit Netto-Tabelle.`,
   excerpt:
-    "Zwischen 603,01 € und 2.000 € gilt der Übergangsbereich: volle Sozialversicherung, aber stark reduzierte Beiträge. Bei 620 € zahlen Sie 5,29 € statt 135 € — und bekommen trotzdem den vollen Rentenanspruch.",
-  focusKeyword: "midijob 2026",
+    `Zwischen 633,01 € und 2.000 € zahlen Beschäftigte 2027 weniger Sozialabgaben, sind aber voll versichert. Bei 1.000 € brutto sind es ${eur2(z(1000).sv)} statt ${eur2(z(1000).voll)}.`,
+  focusKeyword: "midijob 2027",
   secondaryKeywords: [
     "was ist midijob",
-    "wie hoch ist midijob 2026",
-    "übergangsbereich 2026",
+    "wie hoch ist midijob 2027",
+    "übergangsbereich 2027",
     "midijob grenze 2000 euro",
     "midijob berechnen",
     "lohnt sich midijob",
@@ -20,133 +32,123 @@ export const post: BlogPost = {
   category: "Job & Sonderfälle",
   tags: ["Midijob", "Übergangsbereich", "Sozialversicherung", "Minijob", "Teilzeit"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
-    "Ein Midijob liegt 2026 vor, wenn das regelmäßige Monatsentgelt zwischen 603,01 € und 2.000 € liegt. In diesem Übergangsbereich besteht volle Sozialversicherungspflicht, der Arbeitnehmeranteil ist aber stark reduziert: Bei 620 € brutto fallen nur 5,29 € statt der regulären 135,16 € an. Der Beitrag steigt bis 2.000 € gleitend auf den vollen Satz. Der Rentenanspruch wird trotzdem aus dem vollen Bruttoentgelt berechnet.",
+    `Ein Midijob liegt 2027 vor, wenn Sie regelmäßig zwischen 633,01 € und 2.000 € im Monat verdienen (2026: ab 603,01 €). Sie sind voll sozialversichert, zahlen aber weniger Beiträge: bei 1.000 € brutto ${eur2(z(1000).sv)} statt ${eur2(z(1000).voll)}. Der Anteil steigt bis 2.000 € auf den vollen Satz. Die Rente wird trotzdem aus dem vollen Lohn berechnet.`,
   keyFacts: [
-    { label: "Untergrenze 2026", value: "603,01 € / Monat" },
-    { label: "Obergrenze", value: "2.000 € / Monat" },
-    { label: "AN-Beitrag bei 620 €", value: "5,29 € statt 135,16 €" },
-    { label: "AN-Beitrag bei 1.000 €", value: "123,62 € statt 218,00 €" },
-    { label: "AN-Beitrag bei 1.500 €", value: "279,31 € statt 327,00 €" },
+    { label: "Untergrenze 2027", value: "633,01 € (2026: 603,01 €)" },
+    { label: "Obergrenze", value: "2.000 € im Monat" },
+    { label: "Abgaben bei 650 €", value: `${eur2(z(650).sv)} statt ${eur2(z(650).voll)}` },
+    { label: "Abgaben bei 1.000 €", value: `${eur2(z(1000).sv)} statt ${eur2(z(1000).voll)}` },
+    { label: "Abgaben bei 1.500 €", value: `${eur2(z(1500).sv)} statt ${eur2(z(1500).voll)}` },
     { label: "Rentenanspruch", value: "aus dem vollen Brutto" },
   ],
   content: `
-<p>Der Übergangsbereich — umgangssprachlich Midijob — löst ein konkretes Problem: Ohne ihn würde direkt oberhalb der Minijob-Grenze die volle Sozialversicherungspflicht einsetzen. Wer 610 € verdient, hätte dann netto weniger als jemand mit 600 €. Genau diesen Sprung verhindert die gleitende Beitragsberechnung.</p>
+<p>Ohne den Übergangsbereich würden direkt über der Minijob-Grenze die vollen Sozialabgaben anfallen. Wer 640 € verdient, hätte dann weniger netto als jemand mit 630 €. Der Midijob verhindert das: Der Beitrag beginnt fast bei null und steigt mit dem Lohn.</p>
 
-<h2>Was der Übergangsbereich tatsächlich spart</h2>
-<p>Die folgenden Werte sind mit dem amtlichen Verfahren 2026 berechnet — Arbeitnehmeranteil zur Sozialversicherung, kinderlos:</p>
+<h2>Was Sie 2027 im Midijob zahlen</h2>
+<p>Arbeitnehmeranteil zur Sozialversicherung und Netto in Steuerklasse I, kinderlos, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %:</p>
 
 <table>
   <thead>
-    <tr><th>Brutto / Monat</th><th>AN-Beitrag im Übergangsbereich</th><th>regulärer Beitrag (21,8 %)</th><th>Ersparnis</th></tr>
+    <tr><th>Brutto</th><th>Abgaben im Midijob</th><th>Voller Satz (22,05 %)</th><th>Netto 2027</th><th>Netto 2026</th></tr>
   </thead>
   <tbody>
-    <tr><td>620 €</td><td>5,29 €</td><td>135,16 €</td><td>129,87 €</td></tr>
-    <tr><td>800 €</td><td>61,34 €</td><td>174,40 €</td><td>113,06 €</td></tr>
-    <tr><td>1.000 €</td><td>123,62 €</td><td>218,00 €</td><td>94,38 €</td></tr>
-    <tr><td>1.200 €</td><td>185,89 €</td><td>261,60 €</td><td>75,71 €</td></tr>
-    <tr><td>1.500 €</td><td>279,31 €</td><td>327,00 €</td><td>47,69 €</td></tr>
-    <tr><td>1.800 €</td><td>372,72 €</td><td>392,40 €</td><td>19,68 €</td></tr>
-    <tr><td>2.000 €</td><td>435,00 €</td><td>436,00 €</td><td>1,00 €</td></tr>
+${zeilen.map((x) => `    <tr><td>${eur0(x.b)}</td><td>${eur2(x.sv)}</td><td>${eur2(x.voll)}</td><td><strong>${eur2(x.netto)}</strong></td><td>${eur2(x.netto26)}</td></tr>`).join("\n")}
   </tbody>
 </table>
 
-<p>An der Untergrenze ist die Entlastung fast vollständig — von 620 € bleiben praktisch 615 € vor Steuern übrig. Mit steigendem Entgelt schmilzt der Vorteil und ist bei 2.000 € praktisch aufgebraucht. Genau so ist es gedacht: ein stufenloser Übergang statt einer Kante. Ihr konkretes Netto rechnet der <a href="/midijob-rechner">Midijob-Rechner</a> aus.</p>
+<p>Weil die Untergrenze zum 1. Januar 2027 steigt, bleibt bei kleinen Midijobs etwas mehr übrig als 2026. Ihren eigenen Lohn rechnet der <a href="/midijob-rechner">Midijob-Rechner</a> aus.</p>
 
-<h2>Wie die Berechnung funktioniert</h2>
-<p>Der Kern ist eine <strong>fiktive Bemessungsgrundlage</strong> (§ 20 Abs. 2a SGB IV). Statt das tatsächliche Entgelt zu verbeitragen, wird ein reduzierter Betrag errechnet, auf den die normalen Beitragssätze angewendet werden. Zwei Größen entstehen dabei:</p>
+<h2>So wird der Beitrag berechnet</h2>
+<p>Die Beitragssätze sind dieselben wie bei jedem anderen Job. Sie werden aber nicht auf den ganzen Lohn angewendet, sondern auf einen kleineren, rechnerischen Betrag (§ 20 Abs. 2a SGB IV):</p>
 
 <ul>
-  <li><strong>Beitragspflichtige Einnahme</strong> — Grundlage für den Gesamtbeitrag von Arbeitgeber und Arbeitnehmer zusammen.</li>
-  <li><strong>Fiktive Arbeitnehmer-Bemessungsgrundlage</strong> — Grundlage nur für Ihren Anteil. Sie beginnt an der Untergrenze bei null und steigt bis 2.000 € auf das volle Entgelt.</li>
+  <li><strong>Für den Gesamtbeitrag</strong> gilt eine leicht gekürzte beitragspflichtige Einnahme.</li>
+  <li><strong>Für Ihren eigenen Anteil</strong> gilt ein noch kleinerer Betrag. Er beginnt an der Untergrenze bei null und erreicht bei 2.000 € den vollen Lohn.</li>
 </ul>
 
-<p>Die Differenz trägt der Arbeitgeber. Er zahlt also an der Untergrenze deutlich mehr als die üblichen rund 21 % — das ist der Preis der Konstruktion und der Grund, warum manche Arbeitgeber lieber knapp unter der Minijob-Grenze bleiben.</p>
+<p>Den Rest zahlt der Arbeitgeber. Knapp über der Minijob-Grenze trägt er deshalb mehr als die üblichen rund 21 %.</p>
 
-<h2>Der entscheidende Punkt: die Rente bleibt voll</h2>
-<p>Hier liegt der wichtigste Unterschied zum Minijob, und er wird fast überall unterschlagen.</p>
+<h2>Die Rente wird nicht gekürzt</h2>
+<p>Obwohl Sie weniger einzahlen, zählt für die Rente der volle Bruttolohn. Seit 2019 werden die Entgeltpunkte nicht mehr gekürzt: Wer 1.000 € verdient, sammelt Rentenpunkte für 1.000 €. Wie viele das sind, zeigt der <a href="/rentenpunkte-rechner">Rentenpunkte-Rechner</a>.</p>
 
-<p><strong>Obwohl Sie im Übergangsbereich weniger einzahlen, wird Ihr Rentenanspruch aus dem vollen Bruttoentgelt berechnet.</strong> Seit 2019 gibt es keine Kürzung der Entgeltpunkte mehr — wer 1.000 € verdient, sammelt Rentenpunkte für 1.000 €, obwohl nur ein reduzierter Beitrag fließt.</p>
-
-<p>Das macht den Midijob zur einzigen Konstellation im deutschen System, in der reduzierte Beiträge zu ungeschmälerten Ansprüchen führen. Wie viele Entgeltpunkte daraus werden, zeigt der <a href="/rentenpunkte-rechner">Rentenpunkte-Rechner</a>.</p>
-
-<h2>Voller Versicherungsschutz — anders als im Minijob</h2>
+<h2>Voller Versicherungsschutz, anders als im Minijob</h2>
 <table>
   <thead>
-    <tr><th>Leistung</th><th>Minijob (bis 603 €)</th><th>Midijob (603,01 – 2.000 €)</th></tr>
+    <tr><th>Leistung</th><th>Minijob (bis ${MINIJOB_GRENZE[2027]} €)</th><th>Midijob (633,01 bis 2.000 €)</th></tr>
   </thead>
   <tbody>
     <tr><td>Eigener Krankenversicherungsschutz</td><td>nein</td><td>ja</td></tr>
     <tr><td>Krankengeld</td><td>nein</td><td>ja</td></tr>
     <tr><td>Anspruch auf Arbeitslosengeld I</td><td>nein</td><td>ja</td></tr>
-    <tr><td>Rentenanspruch</td><td>nur mit Eigenbeitrag</td><td>immer, aus vollem Brutto</td></tr>
+    <tr><td>Rentenanspruch</td><td>gering, mehr nur mit Eigenbeitrag</td><td>immer, aus vollem Brutto</td></tr>
     <tr><td>Pflegeversicherung</td><td>nein</td><td>ja</td></tr>
   </tbody>
 </table>
 
-<p>Für Menschen ohne anderweitige Absicherung ist das der eigentliche Wert: eigener Krankenversicherungsschutz statt Familienversicherung, Anwartschaft auf Arbeitslosengeld, Anspruch auf Krankengeld. Der Vergleich der Verdienstgrenzen steht im Beitrag zur <a href="/blog/minijob-grenze-2026">Minijob-Grenze 2026</a>.</p>
+<p>Wer sonst nicht abgesichert ist, bekommt so eine eigene Krankenversicherung und Ansprüche auf Kranken- und Arbeitslosengeld. Was im Minijob gilt, steht im Beitrag <a href="/blog/minijob-2027">Minijob 2027</a>.</p>
 
-<h2>Steuern: der Übergangsbereich hilft nicht</h2>
-<p>Die Erleichterung betrifft ausschließlich die Sozialversicherung. Die <strong>Lohnsteuer wird ganz normal nach Ihrer Steuerklasse berechnet</strong> — eine Pauschalversteuerung wie im Minijob gibt es nicht.</p>
+<h2>Lohnsteuer im Midijob</h2>
+<p>Der Übergangsbereich gilt nur für die Sozialversicherung. Die <strong>Lohnsteuer richtet sich ganz normal nach Ihrer Steuerklasse</strong>, eine Pauschalsteuer wie im Minijob gibt es nicht.</p>
 
-<p>Praktisch fällt das meist nicht ins Gewicht: In den Steuerklassen I bis IV bleibt ein Monatsverdienst bis rund 1.400 € ohnehin steuerfrei, weil der Grundfreibetrag von 12.348 € greift. Anders sieht es in <strong>Steuerklasse V oder VI</strong> aus — dort wird ab dem ersten Euro Lohnsteuer einbehalten. Ein Midijob als Zweitjob in Klasse VI ist deshalb deutlich weniger attraktiv, als die Sozialversicherungsersparnis vermuten lässt.</p>
+<p>In den Steuerklassen I und IV fällt bis rund ${eur0(STEUER_AB)} brutto im Monat keine Lohnsteuer an, in Klasse III auf keinen Midijob. In <strong>Steuerklasse V</strong> und bei einem Zweitjob in <strong>Klasse VI</strong> wird dagegen fast vom ersten Euro an Steuer einbehalten. Das schmälert den Vorteil deutlich.</p>
 
-<h2>Wann Sie nicht im Übergangsbereich sind</h2>
-<p>Auch bei passendem Verdienst greift die Regelung nicht immer:</p>
+<h2>Sonderfälle</h2>
+<p>Auch bei passendem Verdienst gilt die Regelung nicht immer:</p>
 <ul>
-  <li><strong>Auszubildende</strong> — für sie gilt der Übergangsbereich nicht, unabhängig von der Vergütung.</li>
-  <li><strong>Werkstudenten</strong> — sie unterliegen dem Werkstudentenprivileg und zahlen ohnehin nur Rentenversicherung. Der <a href="/werkstudent-rechner">Werkstudent-Rechner</a> rechnet diesen Fall.</li>
-  <li><strong>Kurzfristige Beschäftigung</strong> — bis 70 Arbeitstage oder drei Monate im Jahr, dort besteht ohnehin keine Beitragspflicht.</li>
-  <li><strong>Mehrere Jobs zusammen über 2.000 €</strong> — dann gelten für alle die vollen Beiträge.</li>
+  <li><strong>Auszubildende:</strong> Für sie gilt der Übergangsbereich nie, egal wie hoch die Vergütung ist.</li>
+  <li><strong>Werkstudenten:</strong> Bei ihnen senkt der Übergangsbereich nur den Rentenbeitrag, die anderen Beiträge fallen ohnehin weg. Der <a href="/werkstudent-rechner">Werkstudent-Rechner</a> rechnet diesen Fall.</li>
+  <li><strong>Kurzfristige Beschäftigung:</strong> Bis 70 Arbeitstage oder drei Monate im Jahr fallen gar keine Beiträge an.</li>
+  <li><strong>Mehrere Jobs zusammen über 2.000 €:</strong> Dann gelten für alle die vollen Beiträge.</li>
 </ul>
 
 <h2>Schwankendes Entgelt</h2>
-<p>Maßgeblich ist das <strong>regelmäßige</strong> Arbeitsentgelt, also der voraussichtliche Jahresverdienst geteilt durch zwölf. Einmalzahlungen wie Weihnachtsgeld zählen dabei mit — wer knapp unter 2.000 € liegt und ein 13. Gehalt bekommt, rutscht schnell darüber. Der Beitrag zu <a href="/blog/weihnachtsgeld-urlaubsgeld-unterschied">Weihnachts- und Urlaubsgeld</a> erklärt, wie Sonderzahlungen behandelt werden.</p>
+<p>Maßgeblich ist das <strong>regelmäßige</strong> Arbeitsentgelt, also der voraussichtliche Jahresverdienst geteilt durch zwölf. Einmalzahlungen wie Weihnachtsgeld zählen mit. Wer knapp unter 2.000 € liegt und ein 13. Gehalt bekommt, rutscht deshalb schnell darüber. Der Beitrag zu <a href="/blog/weihnachtsgeld-urlaubsgeld-unterschied">Weihnachts- und Urlaubsgeld</a> erklärt, wie Sonderzahlungen behandelt werden.</p>
 
-<p>Ein einzelner Monat über 2.000 € ist unschädlich, solange der Durchschnitt stimmt. Überschreitet der Durchschnitt die Grenze dauerhaft, gilt ab dem Folgemonat die volle Beitragspflicht.</p>
+<p>Ein einzelner Monat über 2.000 € ist kein Problem, solange der Durchschnitt stimmt. In diesem Monat gelten allerdings die vollen Beiträge.</p>
 
 <h2>Lohnt sich ein Midijob?</h2>
-<p>Rechnerisch fast immer, wenn die Alternative ein Minijob ist:</p>
+<p>Gegenüber einem Minijob meistens ja:</p>
 
 <ul>
-  <li><strong>Bei 620 € statt 603 €</strong> zahlen Sie 5,29 € mehr Sozialabgaben und erhalten dafür vollen Kranken-, Pflege- und Arbeitslosenversicherungsschutz. Das ist der mit Abstand günstigste Versicherungsschutz, den das System kennt.</li>
-  <li><strong>Ab etwa 1.200 €</strong> schmilzt der Vorteil merklich, der Versicherungsschutz bleibt aber.</li>
-  <li><strong>Kritisch wird es nur</strong>, wenn Sie über einen Partner familienversichert sind, keine eigene Anwartschaft brauchen und ausschließlich das Monatsnetto zählt — dann kann ein Minijob unter dem Strich mehr auszahlen.</li>
+  <li><strong>Bei 650 € brutto</strong> gehen ${eur2(z(650).sv)} Sozialabgaben ab. Dafür sind Sie kranken-, pflege-, renten- und arbeitslosenversichert.</li>
+  <li><strong>Ab etwa 1.200 €</strong> wird der Vorteil spürbar kleiner, der Versicherungsschutz bleibt.</li>
+  <li><strong>Weniger lohnt es sich</strong> in Steuerklasse V, oder wenn Sie über Ihren Partner kostenlos familienversichert sind und keine eigenen Ansprüche brauchen.</li>
 </ul>
 
-<p>Für die meisten überwiegt der Schutz. Der eigene Krankenversicherungsanspruch allein wäre freiwillig versichert mit deutlich über 200 € im Monat zu bezahlen.</p>
+<p>Zum Vergleich: Wer sich ohne Job freiwillig gesetzlich krankenversichert, zahlt dafür mehr als 200 € im Monat.</p>
 `,
   faqs: [
     {
-      question: "Was ist ein Midijob 2026?",
+      question: "Was ist ein Midijob 2027?",
       answer:
-        "Ein Midijob liegt vor, wenn das regelmäßige Monatsentgelt zwischen 603,01 € und 2.000 € liegt. In diesem Übergangsbereich besteht volle Sozialversicherungspflicht, der Arbeitnehmeranteil ist aber reduziert und steigt gleitend bis zur Obergrenze auf den vollen Satz.",
+        "Ein Job mit einem regelmäßigen Verdienst von 633,01 € bis 2.000 € im Monat. 2026 beginnt der Bereich bei 603,01 €. Sie sind voll sozialversichert, zahlen aber einen kleineren Anteil, der bis 2.000 € auf den vollen Satz steigt.",
     },
     {
       question: "Wie hoch sind die Abgaben im Midijob?",
       answer:
-        "Sie steigen gleitend mit dem Verdienst. Bei 620 € brutto fallen 5,29 € Arbeitnehmeranteil an statt der regulären 135,16 €, bei 1.000 € sind es 123,62 € statt 218,00 € und bei 1.500 € 279,31 € statt 327,00 €. Bei 2.000 € ist der Vorteil praktisch aufgebraucht.",
+        `2027 zahlen Kinderlose bei 650 € brutto ${eur2(z(650).sv)}, bei 1.000 € ${eur2(z(1000).sv)} und bei 1.500 € ${eur2(z(1500).sv)} Sozialabgaben. Mit dem vollen Satz wären es ${eur2(z(650).voll)}, ${eur2(z(1000).voll)} und ${eur2(z(1500).voll)}. Bei 2.000 € gilt der volle Satz.`,
     },
     {
       question: "Bekomme ich im Midijob weniger Rente?",
       answer:
-        "Nein. Seit 2019 wird der Rentenanspruch aus dem vollen Bruttoentgelt berechnet, obwohl Sie nur den reduzierten Beitrag zahlen. Wer 1.000 € verdient, sammelt Entgeltpunkte für 1.000 € — die Differenz trägt der Arbeitgeber.",
+        "Nein. Seit 2019 zählt für die Rente der volle Bruttolohn, obwohl Sie weniger einzahlen. Wer 1.000 € verdient, sammelt Rentenpunkte für 1.000 €.",
     },
     {
       question: "Lohnt sich ein Midijob gegenüber einem Minijob?",
       answer:
-        "In der Regel ja. Für 5,29 € mehr Abgaben bei 620 € statt 603 € erhalten Sie eigenen Kranken- und Pflegeversicherungsschutz, Anspruch auf Krankengeld und eine Anwartschaft auf Arbeitslosengeld. Nur wer familienversichert ist und ausschließlich auf das Monatsnetto schaut, fährt mit dem Minijob besser.",
+        `Meistens ja. Bei 650 € brutto zahlen Sie ${eur2(z(650).sv)} und bekommen dafür eine eigene Kranken- und Pflegeversicherung, Krankengeld und Ansprüche auf Arbeitslosengeld. In Steuerklasse V oder mit kostenloser Familienversicherung kann der Minijob günstiger sein.`,
     },
     {
       question: "Zahle ich im Midijob Lohnsteuer?",
       answer:
-        "Ja, ganz normal nach Steuerklasse — der Übergangsbereich betrifft nur die Sozialversicherung. In den Steuerklassen I bis IV bleibt ein Monatsverdienst bis rund 1.400 € durch den Grundfreibetrag faktisch steuerfrei; in Klasse V und VI wird dagegen ab dem ersten Euro einbehalten.",
+        `Ja, nach Ihrer Steuerklasse. In den Klassen I und IV fällt bis rund ${eur0(STEUER_AB)} brutto keine Lohnsteuer an, in Klasse III auf keinen Midijob. In Klasse V und VI wird fast vom ersten Euro an Steuer abgezogen.`,
     },
     {
       question: "Was passiert, wenn ich einmal über 2.000 € verdiene?",
       answer:
-        "Ein einzelner Monat ist unschädlich, weil auf das regelmäßige Arbeitsentgelt abgestellt wird — also den voraussichtlichen Jahresverdienst geteilt durch zwölf. Einmalzahlungen wie Weihnachtsgeld zählen dabei allerdings mit und können die Grenze dauerhaft reißen.",
+        "Nichts, solange der Durchschnitt stimmt: Es zählt der voraussichtliche Jahresverdienst geteilt durch zwölf. Weihnachtsgeld und andere feste Einmalzahlungen gehören dazu. In dem Monat über 2.000 € gelten die vollen Beiträge.",
     },
   ],
   relatedCalculators: [

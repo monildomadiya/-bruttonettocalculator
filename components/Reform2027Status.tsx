@@ -43,7 +43,7 @@ const gesetzgebung: Schritt[] = [
     status: "erledigt",
     datum: "18. August 2026",
     detail:
-      "Das Bundesfinanzministerium legt den Referentenentwurf eines Einkommensteuerreformgesetzes 2027 vor (Bearbeitungsstand 18.08.2026). Er fasst § 32a Absatz 1 EStG für 2027 und 2028 vollständig neu — damit stehen erstmals konkrete Tarifeckwerte im Raum. Dieser Rechner verwendet seitdem genau diese Zahlen.",
+      "Das Bundesfinanzministerium legt den Referentenentwurf eines Einkommensteuerreformgesetzes 2027 vor (Bearbeitungsstand 18.08.2026). Er fasst § 32a Absatz 1 EStG für 2027 und 2028 vollständig neu — damit stehen erstmals konkrete Tarifeckwerte im Raum.",
   },
   {
     titel: "Verbändeanhörung",
@@ -57,7 +57,7 @@ const gesetzgebung: Schritt[] = [
     status: "erledigt",
     datum: "2. September 2026",
     detail:
-      "Das Bundeskabinett hat den Regierungsentwurf des Einkommensteuerreformgesetzes 2027 beschlossen. Die Tarifeckwerte des Referentenentwurfs bleiben darin unverändert — Grundfreibetrag, Kindergeld, Kinderfreibetrag und Arbeitnehmer-Pauschbetrag stehen damit so im Regierungsentwurf, wie dieser Rechner sie verwendet. Neu beschlossen wurde die Gegenfinanzierung. Der Entwurf geht nun ins parlamentarische Verfahren.",
+      "Das Bundeskabinett hat den Regierungsentwurf des Einkommensteuerreformgesetzes 2027 beschlossen. Die Tarifeckwerte des Referentenentwurfs bleiben darin unverändert — Grundfreibetrag, Kindergeld, Kinderfreibetrag und Arbeitnehmer-Pauschbetrag stehen damit so im Regierungsentwurf, wie dieser Rechner sie verwendet. Neu beschlossen wurde die Gegenfinanzierung.",
   },
   {
     titel: "Zuleitung an den Bundesrat",
@@ -110,8 +110,8 @@ const gesetzgebung: Schritt[] = [
   {
     titel: "Bundestag (2./3. Lesung)",
     status: "offen",
-    datum: "für 2026 nicht mehr angesetzt",
-    detail: "Auf der Tagesordnung der letzten Sitzungen des Jahres (16. bis 18. Dezember 2026) steht das Gesetz nicht, ein neuer Termin ist nicht bekannt. Ein späterer Beschluss kann rückwirkend zum 1. Januar 2027 gelten. Abgestimmt wird über die im Finanzausschuss beratene Fassung. Erst dann steht fest, mit welchen Beträgen das Gesetz den Bundestag verlässt.",
+    datum: "Termin offen",
+    detail: "Auf der Tagesordnung der letzten Sitzungen des Jahres (16. bis 18. Dezember 2026) stand das Gesetz nicht, ein neuer Termin ist nicht bekannt. Ein späterer Beschluss kann rückwirkend zum 1. Januar 2027 gelten. Abgestimmt wird über die im Finanzausschuss beratene Fassung, dort können sich Beträge noch ändern.",
   },
   {
     titel: "Bundesrat",
@@ -142,21 +142,21 @@ const bereitsBeschlossen = [
     status: "erledigt" as Status,
     datum: "Bundesrat am 20. November 2026",
     detail:
-      "Die Sozialversicherungsrechengrößen-Verordnung 2027 ist beschlossen, mit denselben Werten wie im Referentenentwurf vom 21. September: Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung 8.850 € im Monat (106.200 € im Jahr), Kranken- und Pflegeversicherung 6.375 € im Monat (76.500 € im Jahr), Versicherungspflichtgrenze 7.012,50 € im Monat. Grundlage ist die Lohnentwicklung 2025 von 4,38 %; bei der Krankenversicherung kommen 300 € monatlich obendrauf. Der Bundesrat hat der Verordnung am 20. November 2026 zugestimmt (BR-Drs. 576/26), die Grenzen gelten damit ab 1. Januar 2027. Der Rechner verwendet sie für 2027 bereits — wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des BMF; unter „Sozialabgaben 2027“ lässt sich zum Vergleich der Stand 2026 wählen.",
+      "Die Sozialversicherungsrechengrößen-Verordnung 2027 ist beschlossen, mit denselben Werten wie im Referentenentwurf vom 21. September: Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung 8.850 € im Monat (106.200 € im Jahr), Kranken- und Pflegeversicherung 6.375 € im Monat (76.500 € im Jahr), Versicherungspflichtgrenze 7.012,50 € im Monat. Grundlage ist die Lohnentwicklung 2025 von 4,38 %; bei der Krankenversicherung kommen 300 € monatlich obendrauf. Der Bundesrat hat der Verordnung am 20. November 2026 zugestimmt (BR-Drs. 576/26), die Grenzen gelten damit ab 1. Januar 2027. Der Rechner verwendet sie für 2027.",
   },
   {
     titel: "Zusatzbeitrag 2027",
     status: "erledigt" as Status,
     datum: "BMG-Festlegung am 30. Oktober 2026",
     detail:
-      "Das Bundesgesundheitsministerium hat den durchschnittlichen Zusatzbeitrag 2027 auf unveränderte 2,9 % festgelegt (§ 242a SGB V), auf Grundlage des GKV-Schätzerkreises vom 14. Oktober 2026. Der Wert ist ein Rechenwert: die einzelnen Kassen legen ihre eigenen Sätze im Dezember fest und können darüber liegen. Der Rechner verwendet 2,9 %.",
+      "Das Bundesgesundheitsministerium hat den durchschnittlichen Zusatzbeitrag 2027 auf unveränderte 2,9 % festgelegt (§ 242a SGB V), auf Grundlage des GKV-Schätzerkreises vom 14. Oktober 2026. Das ist ein Rechenwert: Ihre Kasse legt ihren eigenen Satz fest und kann darüber oder darunter liegen. Im Rechner ist 2,9 % voreingestellt, Sie können Ihre Kasse auswählen.",
   },
   {
     titel: "Pflegeversicherung: Zuschlag für Kinderlose",
     status: "erledigt" as Status,
     datum: "Bundesrat am 18. Dezember 2026",
     detail:
-      `${PFLEGE_2027_STATUS.satz}. Der Zuschlag für Kinderlose ab 23 steigt damit zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte; der Grundbeitrag bleibt bei 3,6 %. Der Rechner verwendet für 2027 0,9 Punkte, wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf.`,
+      `${PFLEGE_2027_STATUS.satz}. Der Zuschlag für Kinderlose ab 23 steigt damit zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte; der Grundbeitrag bleibt bei 3,6 %.`,
   },
 ];
 
@@ -205,12 +205,9 @@ export default function Reform2027Status() {
       titleId="reform-status-heading"
     >
       <p className="text-sm sm:text-base text-black/70 leading-relaxed mb-6 sm:mb-8">
-        Viele Rechner zeigen für 2027 einfach die 2026-Zahlen. Wir legen stattdessen offen, wie weit
-        die Reform tatsächlich ist — <strong className="text-[#16181D]">{erledigteSchritte} von {gesetzgebung.length} Schritten</strong>{" "}
-        des Gesetzgebungsverfahrens sind abgeschlossen. Seit dem Kabinettsbeschluss vom 2. September
-        2026 rechnet diese Seite mit den Zahlen des Regierungsentwurfs statt mit Schätzungen.
-        Verbindlich werden sie aber erst mit der Verkündung — bis dahin bleibt „Ohne Reform“ als
-        Untergrenze im Rechner stehen.
+        <strong className="text-[#16181D]">{erledigteSchritte} von {gesetzgebung.length} Schritten</strong> sind erledigt,
+        die Abstimmung im Bundestag fehlt noch. Verbindlich werden die Zahlen erst, wenn das Gesetz im
+        Bundesgesetzblatt steht. Bis dahin berechnen Arbeitgeber die Lohnsteuer nach den Regeln 2026.
       </p>
 
       <ol className="mb-10">
@@ -226,8 +223,7 @@ export default function Reform2027Status() {
         </h2>
       </div>
       <p className="text-sm sm:text-base text-black/70 leading-relaxed mb-6">
-        Nicht alles an 2027 ist unsicher. Diese Werte sind unabhängig von der Steuerreform bereits
-        geregelt beziehungsweise folgen einem eigenen, früheren Zeitplan:
+        Diese Werte hängen nicht an der Steuerreform und gelten ab dem 1. Januar 2027:
       </p>
       <ol>
         {bereitsBeschlossen.map((s) => (

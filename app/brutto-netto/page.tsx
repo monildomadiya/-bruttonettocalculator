@@ -12,6 +12,7 @@ import ReviewerByline from "@/components/ReviewerByline";
 import AccordionFaq from "@/components/AccordionFaq";
 import { siteConfig } from "@/lib/authors";
 import { pageImageUrl } from "@/lib/pageImage";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /*
  * Statisch — kein `revalidate = 0`.
@@ -39,7 +40,7 @@ const eur0 = (n: number) =>
 const nettoMonat = (bruttoJahr: number) =>
   calculateNetto({
     bruttoMonat: bruttoJahr / 12,
-    jahr: 2026,
+    jahr: SEITENJAHR,
     verheiratet: false,
     kinderlosUeber23: true,
     kirche: false,
@@ -47,12 +48,12 @@ const nettoMonat = (bruttoJahr: number) =>
   }).nettoMonat;
 
 export const metadata: Metadata = {
-  title: "Gehalt nach Branche 2026 – Brutto Netto im Vergleich",
+  title: "Gehalt nach Branche 2027: Brutto und Netto im Vergleich",
   // 211 Zeichen waren es vorher — Google schneidet bei ~155–160 ab, der
   // Quellenhinweis am Ende war im Snippet also nie zu sehen. Er steht weiterhin
   // sichtbar auf der Seite selbst, wo er hingehört.
   description:
-    "Durchschnittsgehalt nach Branche 2026: Pflege, Gastronomie, Handwerk, IT, Logistik, Handel, Industrie und öffentlicher Dienst im Brutto-Netto-Vergleich.",
+    "Durchschnittsgehalt nach Branche, netto 2027: Pflege, Gastronomie, Handwerk, IT, Logistik, Handel, Industrie und öffentlicher Dienst im Brutto-Netto-Vergleich.",
   keywords: [
     "gehalt nach branche",
     "durchschnittsgehalt branche",
@@ -68,9 +69,9 @@ export const metadata: Metadata = {
   alternates: { canonical: URL },
   openGraph: {
     images: [pageImageUrl("/brutto-netto")],
-    title: "Gehalt nach Branche 2026 – Brutto Netto im Vergleich",
+    title: "Gehalt nach Branche 2027: Brutto und Netto im Vergleich",
     description:
-      "Durchschnittsgehälter nach Wirtschaftszweig (Destatis 2025) mit engine-berechnetem Nettogehalt 2026.",
+      "Durchschnittsgehälter nach Wirtschaftszweig (Destatis 2025) mit dem Nettogehalt 2027.",
     url: URL,
     type: "website",
     locale: "de_DE",
@@ -102,7 +103,7 @@ export default function BranchenHubPage() {
     },
     {
       q: "Wie aktuell sind die Zahlen?",
-      a: `Die Verdienstangaben stammen aus der Verdiensterhebung des Statistischen Bundesamtes für das Berichtsjahr 2025 (Stand ${DESTATIS_BRANCHEN_QUELLE.stand}). Amtliche Verdienstdaten erscheinen mit etwa einem Jahr Verzug, aktuellere Werte liegen noch nicht vor. Die Nettobeträge sind dagegen mit den Steuer- und Sozialversicherungsparametern 2026 berechnet.`,
+      a: `Die Verdienstangaben stammen aus der Verdiensterhebung des Statistischen Bundesamtes für das Berichtsjahr 2025 (Stand ${DESTATIS_BRANCHEN_QUELLE.stand}). Amtliche Verdienstdaten erscheinen mit etwa einem Jahr Verzug, aktuellere Werte liegen noch nicht vor. Die Nettobeträge sind dagegen so gerechnet, wie ab Januar 2027 abgerechnet wird.`,
     },
   ];
 
@@ -141,7 +142,7 @@ export default function BranchenHubPage() {
     "@context": "https://schema.org",
     "@type": "WebPage",
     isPartOf: { "@id": `${BASE}/#website` },
-    name: "Gehalt nach Branche 2026 – Brutto Netto im Vergleich",
+    name: "Gehalt nach Branche 2027: Brutto und Netto im Vergleich",
     url: URL,
     inLanguage: "de-DE",
     dateModified: siteConfig.lastUpdatedISO,
@@ -176,8 +177,8 @@ export default function BranchenHubPage() {
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Was verdient man in Pflege, Gastronomie, Handwerk oder IT — und was bleibt davon netto
-            übrig? Amtliche Durchschnittsverdienste 2025, kombiniert mit dem Nettogehalt nach dem
-            Steuerrecht 2026. Jede Branche hat dabei ihre eigenen Steuerregeln.
+            übrig? Amtliche Durchschnittsverdienste 2025, kombiniert mit dem Nettogehalt ab Januar
+            2027. Jede Branche hat dabei ihre eigenen Steuerregeln.
           </p>
         </div>
       </section>
@@ -298,8 +299,8 @@ export default function BranchenHubPage() {
           >
             {DESTATIS_BRANCHEN_QUELLE.titel}
           </a>{" "}
-          (Stand {DESTATIS_BRANCHEN_QUELLE.stand}). Nettobeträge berechnet nach dem Steuer- und
-          Sozialversicherungsrecht 2026, Steuerklasse I, kinderlos, ohne Kirchensteuer.
+          (Stand {DESTATIS_BRANCHEN_QUELLE.stand}). Nettobeträge wie ab Januar 2027
+          abgerechnet, Steuerklasse I, kinderlos, ohne Kirchensteuer.
         </p>
         <div className="mt-6">
           <ReviewerByline />

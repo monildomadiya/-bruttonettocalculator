@@ -6,29 +6,30 @@ import { pageImageUrl } from "@/lib/pageImage";
 import { GRUNDSICHERUNGSGELD_FAQS } from "@/lib/grundsicherungsgeld";
 
 export const metadata: Metadata = {
-  title: "Bürgergeld-Rechner 2026: jetzt Grundsicherungsgeld berechnen",
+  title: "Bürgergeld-Rechner 2027: jetzt Grundsicherungsgeld berechnen",
   description:
-    "Bürgergeld heißt seit 1. Juli 2026 Grundsicherungsgeld. Anspruch berechnen: Regelsatz 563 €, Wohnkosten, Einkommen mit Freibeträgen, neue Vermögensgrenzen nach Alter.",
+    "Bürgergeld heißt seit 1. Juli 2026 Grundsicherungsgeld. Anspruch 2027 berechnen: Regelsatz 563 €, Warmmiete, Lohn mit Freibeträgen, Kindergeld und Mehrbedarf.",
   keywords: [
     "bürgergeld rechner",
     "bürgergeld-rechner",
     "bürgergeldrechner",
-    "bürgergeld 2026",
-    "bürgergeld regelsatz 2026",
+    "bürgergeld 2027",
+    "bürgergeld regelsatz 2027",
+    "bürgergeld hinzuverdienst rechner",
     "bürgergeld anspruch berechnen",
     "bürgergeld höhe",
     "grundsicherung rechner",
     "sgb ii rechner",
     "grundsicherungsgeld rechner",
-    "grundsicherungsgeld 2026",
     "grundsicherungsgeld 2027",
+    "grundsicherungsgeld 2026",
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/buergergeld-rechner" },
   openGraph: {
     images: [pageImageUrl("/buergergeld-rechner")],
-    title: "Bürgergeld-Rechner 2026: jetzt Grundsicherungsgeld berechnen",
+    title: "Bürgergeld-Rechner 2027: jetzt Grundsicherungsgeld berechnen",
     description:
-      "Bürgergeld-Anspruch 2026 berechnen: Regelsatz 563 €, Kosten der Unterkunft und angerechnetes Einkommen inkl. Freibeträgen. Kostenlos & aktuell.",
+      "Anspruch 2027 berechnen: Regelsatz 563 €, Warmmiete, Lohn mit Freibeträgen nach § 11b SGB II, Kindergeld und Mehrbedarf für Alleinerziehende.",
     url: "https://bruttonettocalculator.com/buergergeld-rechner",
     locale: "de_DE",
     type: "website",
@@ -56,9 +57,9 @@ const appSchema = {
   "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-  name: "Bürgergeld-Rechner 2026",
+  name: "Bürgergeld-Rechner 2027",
   url: "https://bruttonettocalculator.com/buergergeld-rechner",
-  description: "Kostenloser Bürgergeld-Rechner 2026 — Anspruch aus Regelsatz, KdU und angerechnetem Einkommen berechnen (SGB II).",
+  description: "Kostenloser Bürgergeld-Rechner 2027: Anspruch aus Regelsatz, Warmmiete, angerechnetem Lohn und Kindergeld nach dem SGB II.",
 };
 
 export default function BuergergeldRechnerPage() {

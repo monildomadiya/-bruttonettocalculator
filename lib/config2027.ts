@@ -12,7 +12,9 @@
  *   [erledigt 30.10.2026]                  ZUSATZBEITRAG_DURCHSCHNITT_2027 in
  *                                          data/krankenkassen.ts = 2,9
  *   [erledigt 7.12.2026]                   TABLE_TITLE_2027_FIRST = true
- *   BMF veröffentlicht den PAP 2027        Engine prüfen, dann LST_2027_OFFICIAL = true
+ *   Reform verkündet und PAP 2027 da       STANDARD_SZENARIO_2027 (lib/taxCalculator.ts),
+ *                                          NETTO_2027 und LST_2027_OFFICIAL umstellen,
+ *                                          vorher Tarif und PAP 2027 gegen die Engine prüfen
  *   [erledigt 7.12.2026: Bundesrat hat     BBG_2027_STATUS, BBG_2027_FINAL
  *    am 20.11.2026 zugestimmt]
  *   Dez. 2026: Verwaltungsräte der Kassen  zusatzbeitrag2027 je Kasse in
@@ -34,8 +36,7 @@ import { ENTWURF, SV_RECHENGROESSEN_2027_ENTWURF } from "@/lib/taxCalculator";
  * bekannt; ein späterer Beschluss kann rückwirkend zum 1.1.2027 gelten.
  * Geprüft an https://www.bundestag.de/parlament/plenum/tagesordnungen
  */
-const VERFAHRENSSCHRITT =
-  "die 2./3. Lesung im Bundestag steht aus — 2026 wurde das Gesetz nicht mehr beschlossen, ein Termin im Jahr 2027 ist noch nicht bekannt; die Lohnsteuer wird ab Januar 2027 vorerst nach den Regeln 2026 berechnet";
+const VERFAHRENSSCHRITT = "die 2./3. Lesung im Bundestag steht noch aus, ein Termin ist nicht bekannt";
 
 /**
  * Übergangsregelung für den Lohnsteuerabzug ab Januar 2027.
@@ -51,6 +52,22 @@ export const LOHNSTEUER_AB_JANUAR_2027 = {
     "Nach dem Schreiben des Bundesfinanzministeriums vom 4. Dezember 2026 berechnen Arbeitgeber die Lohnsteuer ab Januar 2027 vorerst mit dem Programmablaufplan 2026 weiter. Wird die Reform später beschlossen, wird der Lohnsteuerabzug in der Regel nachträglich korrigiert",
   quelleName: "Haufe — BMF: Berechnung der Lohnsteuer ab Januar 2027",
   quelle: "https://www.haufe.de/steuern/finanzverwaltung/bmf-berechnung-der-lohnsteuer-ab-januar-2027_164_705028.html",
+} as const;
+
+/**
+ * „Netto 2027“ heißt auf der ganzen Website: so, wie Arbeitgeber ab Januar 2027
+ * abrechnen (STANDARD_SZENARIO_2027 in lib/taxCalculator.ts). Hier stehen die
+ * Sätze dazu — für Fußnoten unter Tabellen und für Antworten im Fließtext. Seiten,
+ * die die Steuerreform zeigen, nennen sie ausdrücklich „mit Steuerreform (Entwurf)“.
+ */
+export const NETTO_2027 = {
+  /** Badge, Spaltenkopf, Zusatz in Klammern. */
+  kurz: "Abrechnung ab Januar 2027",
+  /** Fließtext, FAQ. */
+  satz: "Gerechnet ist 2027 so, wie Arbeitgeber ab Januar abrechnen: die Lohnsteuer vorerst weiter nach den amtlichen Regeln 2026 (BMF-Schreiben vom 4. Dezember 2026), die Sozialabgaben mit den Werten 2027.",
+  /** Fußnote unter Tabellen. */
+  fussnote:
+    "2027 wie ab Januar abgerechnet: Lohnsteuer vorerst weiter nach dem Programmablaufplan 2026 (BMF-Schreiben vom 4. Dezember 2026), Sozialabgaben mit den Werten 2027 (Beitragsbemessungsgrenzen 6.375 € und 8.850 €, Pflegezuschlag für Kinderlose 0,9 %). Die Steuerreform 2027 ist noch nicht beschlossen und nicht eingerechnet.",
 } as const;
 
 /**
@@ -75,12 +92,11 @@ export const PFLEGE_2027_STATUS = {
 export const LEGISLATION_STATUS = {
   drucksache: "BT-Drs. 21/8235",
   /** Eine Zeile für den Seitenkopf: lang schiebt sie auf dem Handy den Rechner nach unten. */
-  kopf: "2027 nach Regierungsentwurf (BT-Drs. 21/8235), noch nicht beschlossen · Lohnsteuer im Januar 2027 vorerst wie 2026",
-  short: `2027 nach Regierungsentwurf (BT-Drs. 21/8235) · ${VERFAHRENSSCHRITT}`,
-  /** Nur der Verfahrensschritt, für Fließtext. */
+  kopf: "Steuerreform nach dem Gesetzentwurf (BT-Drs. 21/8235), noch nicht beschlossen",
+  /** Ein Absatz, ohne Schlusspunkt. */
+  short: `Die Steuerreform 2027 ist noch nicht beschlossen: ${VERFAHRENSSCHRITT}. Bis dahin berechnen Arbeitgeber die Lohnsteuer nach den Regeln 2026`,
+  /** Nur der Verfahrensschritt, für Fließtext nach einem Doppelpunkt. */
   schritt: VERFAHRENSSCHRITT,
-  /** Kurzfassung für Meta-Beschreibungen — zusammen mit dem Seitentext unter 160 Zeichen. */
-  meta: "Stand: Bundestag stimmt 2026 nicht mehr ab, Lohnsteuer im Januar wie 2026.",
   quelle: ENTWURF.quelle,
 } as const;
 

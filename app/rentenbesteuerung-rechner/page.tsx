@@ -10,9 +10,9 @@ import { pageImageUrl } from "@/lib/pageImage";
 
 const PATH = "/rentenbesteuerung-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Rentenbesteuerung-Rechner 2026: Wie viel Rente ist steuerfrei?";
+const TITLE = "Rentenbesteuerung-Rechner 2027/2026: Rente versteuern";
 const DESCRIPTION =
-  "Rente versteuern: Besteuerungsanteil, Rentenfreibetrag und Steuer für 2026 und 2027 berechnen — auch mit Teilrente und Gehalt. Mit Tabelle der steuerfreien Bruttorente nach Rentenbeginn.";
+  "Wie viel Rente ist steuerfrei? Besteuerungsanteil, Rentenfreibetrag und Steuer für 2027 und 2026 berechnen, auch mit Gehalt. Mit Tabelle nach Rentenbeginn.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -42,16 +42,16 @@ export default function Page() {
 
   const faqs = [
     {
-      q: "Wie viel Rente ist 2026 steuerfrei?",
-      a: `Bei Rentenbeginn 2026 bleibt eine gesetzliche Bruttorente bis etwa ${formatEUR(sf26)} im Monat steuerfrei — vorausgesetzt, Sie haben keine weiteren Einkünfte, sind gesetzlich versichert und alleinstehend. 84 % der Rente sind steuerpflichtig; nach Abzug der Kranken- und Pflegeversicherung und der Pauschbeträge bleibt das zu versteuernde Einkommen dann unter dem Grundfreibetrag von 12.348 €. Wer früher in Rente ging, hat einen höheren steuerfreien Anteil.`,
+      q: "Wie viel Rente ist 2027 steuerfrei?",
+      a: `Nach dem Regierungsentwurf zur Steuerreform steigt der Grundfreibetrag auf 12.564 €. Bei Rentenbeginn 2027 bliebe damit eine Bruttorente bis etwa ${formatEUR(sf27)} im Monat steuerfrei, obwohl der Besteuerungsanteil auf 84,5 % steigt. Beschlossen ist die Reform noch nicht.`,
     },
     {
-      q: "Wie viel Rente ist 2027 steuerfrei?",
-      a: `Mit dem höheren Grundfreibetrag von 12.564 € (Regierungsentwurf zum Steuertarif 2027) bleibt bei Rentenbeginn 2027 eine Bruttorente bis etwa ${formatEUR(sf27)} im Monat steuerfrei, obwohl der Besteuerungsanteil auf 84,5 % steigt.`,
+      q: "Wie viel Rente ist 2026 steuerfrei?",
+      a: `Bei Rentenbeginn 2026 bleibt eine gesetzliche Bruttorente bis etwa ${formatEUR(sf26)} im Monat steuerfrei, wenn Sie alleinstehend und gesetzlich versichert sind und keine weiteren Einkünfte haben. 84 % der Rente sind steuerpflichtig; nach Abzug der Kranken- und Pflegeversicherung und der Pauschbeträge bleibt das zu versteuernde Einkommen dann unter dem Grundfreibetrag von 12.348 €. Wer früher in Rente ging, hat einen höheren steuerfreien Anteil.`,
     },
     {
       q: "Was ist der Rentenfreibetrag?",
-      a: "Der Teil der Rente, der nicht besteuert wird. Er wird im Jahr nach dem Rentenbeginn aus der ersten vollen Jahresrente berechnet und dann als fester Euro-Betrag für immer festgeschrieben. Alle späteren Rentenerhöhungen sind deshalb zu 100 % steuerpflichtig — darum rutschen viele Rentner nach einigen Rentenanpassungen in die Steuerpflicht.",
+      a: "Der Teil der Rente, der nicht besteuert wird. Er wird im Jahr nach dem Rentenbeginn aus der ersten vollen Jahresrente berechnet und dann als fester Euro-Betrag für immer festgeschrieben. Alle späteren Rentenerhöhungen sind deshalb voll steuerpflichtig. Darum müssen viele Rentner erst nach einigen Rentenanpassungen Steuern zahlen.",
     },
     {
       q: "Wie hoch ist der Besteuerungsanteil der Rente?",
@@ -59,7 +59,7 @@ export default function Page() {
     },
     {
       q: "Wie wird eine Teilrente mit Gehalt versteuert?",
-      a: `Lohn und Rente werden zusammengerechnet; die Lohnsteuer behält der Arbeitgeber ein, die Steuer auf die Rente wird über die Steuererklärung nachgefordert. Beispiel 2027: ${formatEUR(1000)} Teilrente (Beginn 2027) neben ${formatEUR(24000)} Jahresgehalt kostet rund ${formatEUR(teil.steuerAufRenteJahr)} Steuer im Jahr zusätzlich — der Rente steht dann Ihr persönlicher Grenzsteuersatz gegenüber, nicht der Eingangssteuersatz.`,
+      a: `Lohn und Rente werden zusammengerechnet; die Lohnsteuer behält der Arbeitgeber ein, die Steuer auf die Rente wird über die Steuererklärung nachgefordert. Beispiel 2027: ${formatEUR(1000)} Teilrente (Beginn 2027) neben ${formatEUR(24000)} Jahresgehalt kostet rund ${formatEUR(teil.steuerAufRenteJahr)} Steuer im Jahr zusätzlich. Auf die Rente fällt dann Ihr persönlicher Grenzsteuersatz an, nicht der Eingangssteuersatz.`,
     },
     {
       q: "Muss ich als Rentner eine Steuererklärung abgeben?",
@@ -70,26 +70,27 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Rentenbesteuerung-Rechner 2026 & 2027"
+        name="Rentenbesteuerung-Rechner 2027 & 2026"
         url={URL}
         breadcrumbLabel="Rentenbesteuerung-Rechner"
-        description="Kostenloser Rechner für die Steuer auf die gesetzliche Rente: Besteuerungsanteil, Rentenfreibetrag, Teilrente mit Gehalt, Splitting, Steuerjahr 2026 und 2027."
+        description="Kostenloser Rechner für die Steuer auf die gesetzliche Rente: Besteuerungsanteil, Rentenfreibetrag, Teilrente mit Gehalt, Splitting, Steuerjahr 2027 und 2026."
         faqs={faqs}
+        dateModified="2026-12-25"
       />
       <RentenbesteuerungRechner />
 
       <Abschnitt
         titel="Steuerfreie Rente nach Rentenbeginn: Tabelle"
-        intro="Höchste gesetzliche Bruttorente pro Monat ohne Einkommensteuer — alleinstehend, keine weiteren Einkünfte, gesetzlich versichert mit Kind, erstes volles Rentenjahr. Mit unserem Steuer-Rechenkern ermittelt."
+        intro="Höchste gesetzliche Bruttorente pro Monat ohne Einkommensteuer: alleinstehend, keine weiteren Einkünfte, gesetzlich versichert mit Kind, erstes volles Rentenjahr. 2027 nach dem Regierungsentwurf."
       >
         <Tabelle
-          kopf={["Rentenbeginn", "Besteuerungsanteil", "Rentenfreibetrag", "steuerfrei bis (2026)", "steuerfrei bis (2027)"]}
+          kopf={["Rentenbeginn", "Besteuerungsanteil", "Rentenfreibetrag", "steuerfrei bis (2027)", "steuerfrei bis (2026)"]}
           zeilen={BEGINN.map((b) => [
             b,
             pct(besteuerungsanteilProzent(b)),
             pct(100 - besteuerungsanteilProzent(b)),
-            b <= 2026 ? formatEUR(steuerfreieRenteBis(b, 2026)) : "—",
             formatEUR(steuerfreieRenteBis(b, 2027)),
+            b <= 2026 ? formatEUR(steuerfreieRenteBis(b, 2026)) : "—",
           ])}
         />
         <p className="mt-3 text-xs sm:text-sm text-black/55">
@@ -142,7 +143,7 @@ export default function Page() {
         <p>
           Dieser Rechner beantwortet die Steuerfrage. Was nach Kranken-, Pflegeversicherung und Steuer von der Monatsrente übrig
           bleibt, zeigt der <Link href="/rente-brutto-netto-rechner" className={linkKlasse}>Rente-Brutto-Netto-Rechner</Link>. Wer nach
-          der Regelaltersgrenze weiterarbeitet, kann bis zu 2.000 € im Monat steuerfrei verdienen — siehe{" "}
+          der Regelaltersgrenze weiterarbeitet, kann bis zu 2.000 € im Monat steuerfrei verdienen, siehe{" "}
           <Link href="/aktivrente-rechner" className={linkKlasse}>Aktivrente-Rechner</Link>. Den eigenen Grenzsteuersatz zeigt der{" "}
           <Link href="/grenzsteuersatz-rechner" className={linkKlasse}>Grenzsteuersatz-Rechner</Link>, und wie hoch die spätere Rente
           überhaupt ausfällt, der <Link href="/rentenrechner" className={linkKlasse}>Rentenrechner</Link>.
@@ -150,7 +151,7 @@ export default function Page() {
         <p className="text-xs text-black/55">
           Rechtsgrundlagen: § 22 Nr. 1 Satz 3 Buchst. a Doppelbuchst. aa EStG (Besteuerungsanteil, Wachstumschancengesetz), § 9a, § 10,
           § 10c, § 32a, § 46 EStG, § 56 EStDV. Tarif 2027 nach Regierungsentwurf (BT-Drs. 21/8235), Kranken- und Pflegeversicherung mit
-          den Sätzen 2026. Betriebsrenten (Versorgungsfreibetrag) sind nicht gesondert abgebildet. Keine Steuerberatung.
+          Kindern 12,35 %. Betriebsrenten (Versorgungsfreibetrag) sind nicht gesondert abgebildet. Keine Steuerberatung.
         </p>
       </Textblock>
 

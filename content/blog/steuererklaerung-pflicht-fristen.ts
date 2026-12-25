@@ -2,17 +2,17 @@ import type { BlogPost } from "@/lib/blog";
 
 export const post: BlogPost = {
   slug: "steuererklaerung-pflicht-fristen",
-  headline: "Steuererklärung: Wer muss abgeben — und bis wann?",
-  metaTitle: "Steuererklärung 2025: Frist 31. Juli 2026 & Pflicht",
+  headline: "Steuererklärung 2026: Wer muss abgeben und bis wann?",
+  metaTitle: "Steuererklärung 2026: Frist 2. August 2027 & Pflicht",
   metaDescription:
-    "Frist für die Steuererklärung 2025: 31. Juli 2026, mit Steuerberater 1. März 2027. Wer abgeben muss, wer freiwillig 4 Jahre rückwirkend darf — und was das bringt.",
+    "Frist für die Steuererklärung 2026: 2. August 2027, mit Steuerberater 29. Februar 2028. Wer abgeben muss und wer freiwillig vier Jahre rückwirkend darf.",
   excerpt:
-    "Die meisten müssen gar nicht abgeben — und verschenken damit im Schnitt einen vierstelligen Betrag. Wer verpflichtet ist, welche Fristen gelten und warum die freiwillige Erklärung vier Jahre rückwirkend möglich ist.",
+    "Viele müssen gar nicht abgeben und verschenken damit Geld. Wer verpflichtet ist, welche Fristen für 2025 und 2026 gelten und wie Sie vier Jahre rückwirkend abgeben.",
   focusKeyword: "wann steuererklärung abgeben",
   secondaryKeywords: [
-    "steuererklärung frist 2026",
+    "steuererklärung 2026 frist",
     "muss ich steuererklärung abgeben",
-    "steuererklärung 2025 abgabefrist",
+    "steuererklärung 2026 abgabefrist",
     "wer muss steuererklärung machen",
     "steuererklärung freiwillig rückwirkend",
     "steuererklärung pflichtveranlagung",
@@ -20,12 +20,12 @@ export const post: BlogPost = {
   category: "Freibeträge & Abzüge",
   tags: ["Steuererklärung", "Fristen", "Pflichtveranlagung", "Steuerrückerstattung", "ELSTER"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
-    "Die Steuererklärung für 2025 muss bis zum 31. Juli 2026 beim Finanzamt sein; mit Steuerberater oder Lohnsteuerhilfeverein verlängert sich die Frist auf den 1. März 2027. Verpflichtet sind unter anderem Ehepaare mit den Steuerklassen III/V oder IV mit Faktor, alle mit einem eingetragenen Lohnsteuerfreibetrag und alle, die mehr als 410 € Lohnersatzleistungen bezogen haben. Wer nicht verpflichtet ist, kann freiwillig vier Jahre rückwirkend abgeben.",
+    "Die Steuererklärung für 2026 muss bis zum 2. August 2027 beim Finanzamt sein. Mit Steuerberater oder Lohnsteuerhilfeverein haben Sie bis zum 29. Februar 2028 Zeit, für 2025 noch bis zum 1. März 2027. Verpflichtet sind unter anderem Ehepaare mit den Steuerklassen III/V oder IV mit Faktor, alle mit einem eingetragenen Lohnsteuerfreibetrag und alle, die mehr als 410 € Lohnersatzleistungen bezogen haben. Wer nicht verpflichtet ist, kann freiwillig vier Jahre rückwirkend abgeben.",
   keyFacts: [
-    { label: "Frist für 2025", value: "31. Juli 2026" },
-    { label: "Mit Steuerberater", value: "1. März 2027" },
+    { label: "Frist für 2026", value: "2. August 2027" },
+    { label: "Mit Steuerberater", value: "29. Februar 2028" },
     { label: "Freiwillig rückwirkend", value: "4 Jahre" },
     { label: "Lohnersatzleistungen", value: "Pflicht ab 410 € im Jahr" },
     { label: "Verspätungszuschlag", value: "0,25 % je Monat, min. 25 €" },
@@ -41,13 +41,12 @@ export const post: BlogPost = {
     <tr><th>Steuerjahr</th><th>Frist ohne Beratung</th><th>Frist mit Steuerberater / Lohnsteuerhilfeverein</th></tr>
   </thead>
   <tbody>
-    <tr><td>2024</td><td>31. Juli 2025</td><td>30. April 2026</td></tr>
-    <tr><td><strong>2025</strong></td><td><strong>31. Juli 2026</strong></td><td><strong>1. März 2027</strong></td></tr>
-    <tr><td>2026</td><td>2. August 2027</td><td>29. Februar 2028</td></tr>
+    <tr><td>2025</td><td>31. Juli 2026</td><td>1. März 2027</td></tr>
+    <tr><td><strong>2026</strong></td><td><strong>2. August 2027</strong></td><td><strong>29. Februar 2028</strong></td></tr>
   </tbody>
 </table>
 
-<p>Fällt der Stichtag auf einen Samstag, Sonntag oder Feiertag, verschiebt er sich auf den nächsten Werktag — deshalb der 1. März 2027 statt des 28. Februar und der 2. August 2027 statt des 31. Juli.</p>
+<p>Fällt der Stichtag auf einen Samstag, Sonntag oder Feiertag, verschiebt er sich auf den nächsten Werktag. Der 31. Juli 2027 ist ein Samstag, deshalb endet die Frist erst am Montag, 2. August.</p>
 
 <p>Maßgeblich ist der <strong>Eingang beim Finanzamt</strong>, nicht das Absendedatum. Bei ELSTER zählt der Zeitpunkt der elektronischen Übermittlung, was bis 23:59 Uhr des Stichtags funktioniert.</p>
 
@@ -80,16 +79,17 @@ export const post: BlogPost = {
     <tr><td>2023</td><td>31. Dezember 2027</td></tr>
     <tr><td>2024</td><td>31. Dezember 2028</td></tr>
     <tr><td>2025</td><td>31. Dezember 2029</td></tr>
+    <tr><td>2026</td><td>31. Dezember 2030</td></tr>
   </tbody>
 </table>
 
-<p><strong>Im Jahr 2026 können Sie also noch die Erklärung für 2022 einreichen</strong> — danach ist dieses Jahr endgültig verloren. Wer vier Jahre nachholt, bekommt entsprechend vier Erstattungen auf einmal.</p>
+<p><strong>Die Erklärung für 2022 muss bis zum 31. Dezember 2026 eingehen, die für 2023 bis zum 31. Dezember 2027.</strong> Danach verfällt das Geld. Wer vier Jahre nachholt, bekommt entsprechend vier Erstattungen auf einmal.</p>
 
 <p>Die durchschnittliche Erstattung liegt laut Statistischem Bundesamt bei rund 1.000 €. Und bei einer freiwilligen Erklärung gilt: Ergibt sich wider Erwarten eine Nachzahlung, können Sie den Antrag innerhalb der Einspruchsfrist von einem Monat zurückziehen — <strong>ein Risiko besteht praktisch nicht</strong>. Was für Sie herauskommen könnte, schätzt der <a href="/steuerrueckerstattung-rechner">Steuerrückerstattung-Rechner</a> ab.</p>
 
 <h2>Wann sich die freiwillige Abgabe fast immer lohnt</h2>
 <ul>
-  <li><strong>Arbeitsweg über 15 km.</strong> Seit 2026 gelten 0,38 € je Kilometer ab dem ersten — damit wird der Arbeitnehmer-Pauschbetrag von 1.230 € schneller überschritten, siehe <a href="/blog/pendlerpauschale-2026-38-cent">Pendlerpauschale 2026</a>.</li>
+  <li><strong>Arbeitsweg über 15 km.</strong> Für 2026 gelten erstmals 0,38 € ab dem ersten Kilometer. Damit kommen Sie schneller über den Arbeitnehmer-Pauschbetrag von 1.230 €, siehe <a href="/blog/pendlerpauschale-2026-38-cent">Pendlerpauschale 2026</a>.</li>
   <li><strong>Unterjähriger Jobwechsel</strong> oder Phasen ohne Beschäftigung — dann wurde monatlich zu viel Lohnsteuer einbehalten.</li>
   <li><strong>Heirat im laufenden Jahr</strong> — der Splittingtarif gilt rückwirkend fürs ganze Jahr.</li>
   <li><strong>Hohe Krankheitskosten, Zuzahlungen, Kur</strong> — außergewöhnliche Belastungen oberhalb der zumutbaren Belastung.</li>
@@ -126,9 +126,9 @@ export const post: BlogPost = {
 `,
   faqs: [
     {
-      question: "Wann muss die Steuererklärung 2025 abgegeben werden?",
+      question: "Wann muss die Steuererklärung 2026 abgegeben werden?",
       answer:
-        "Bis zum 31. Juli 2026, sofern Sie zur Abgabe verpflichtet sind. Mit Steuerberater oder Lohnsteuerhilfeverein verlängert sich die Frist auf den 1. März 2027. Maßgeblich ist der Eingang beim Finanzamt, nicht das Absendedatum.",
+        "Bis zum 2. August 2027, wenn Sie zur Abgabe verpflichtet sind. Mit Steuerberater oder Lohnsteuerhilfeverein haben Sie bis zum 29. Februar 2028 Zeit. Es zählt der Tag, an dem die Erklärung beim Finanzamt eingeht.",
     },
     {
       question: "Muss ich eine Steuererklärung abgeben?",
@@ -138,7 +138,7 @@ export const post: BlogPost = {
     {
       question: "Wie lange kann ich die Steuererklärung rückwirkend abgeben?",
       answer:
-        "Freiwillig vier Jahre. Im Jahr 2026 können Sie also noch die Erklärung für 2022 einreichen, Frist ist der 31. Dezember 2026. Danach ist dieses Jahr endgültig verloren.",
+        "Freiwillig vier Jahre. Die Erklärung für 2022 muss bis zum 31. Dezember 2026 eingehen, die für 2023 bis zum 31. Dezember 2027 und die für 2026 bis zum 31. Dezember 2030.",
     },
     {
       question: "Lohnt sich eine freiwillige Steuererklärung?",

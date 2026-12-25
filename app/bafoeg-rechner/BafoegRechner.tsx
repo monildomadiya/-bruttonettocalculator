@@ -51,13 +51,13 @@ export default function BafoegRechner() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <GraduationCap size={14} /> Höchstsatz {BAFOEG_HOECHSTSATZ.toLocaleString("de-DE")} € · 2026
+            <GraduationCap size={14} /> Höchstsatz {BAFOEG_HOECHSTSATZ.toLocaleString("de-DE")} € · 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">BAföG-Rechner</span> 2026
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">BAföG-Rechner</span> 2027
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
-            Schätzen Sie Ihren <strong className="text-[#16181D]">BAföG-Anspruch 2026</strong> als Studierende:r — aus
+            Schätzen Sie Ihren <strong className="text-[#16181D]">BAföG-Anspruch 2027</strong> als Studierende:r aus
             dem Bedarfssatz, Ihrer Wohnsituation, Ihrem eigenen Einkommen und dem anrechenbaren Einkommen der Eltern.
             Kostenlos und mit den aktuellen Bedarfssätzen.
           </p>
@@ -85,7 +85,7 @@ export default function BafoegRechner() {
                 <input type="number" value={eigenesEinkommen} onChange={(e) => setEigenesEinkommen(Math.max(0, Number(e.target.value)))} className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 pr-10 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none" />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 font-bold">€</span>
               </div>
-              <p className="text-xs text-black/45 mt-2">Anrechnungsfrei bis {eur(FREIBETRAG_EIGEN)} (Minijob-Grenze 2026).</p>
+              <p className="text-xs text-black/45 mt-2">Anrechnungsfrei bis {eur(FREIBETRAG_EIGEN)} (Minijob-Grenze ab Januar 2027, 2026: {eur(BAFOEG.hinzuverdienst2026)}).</p>
             </div>
 
             <div>
@@ -148,7 +148,7 @@ export default function BafoegRechner() {
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#FFFFFF] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5 shadow-lg">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">BAföG 2026: Bedarf, Einkommen & Anrechnung</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">BAföG 2027: Bedarf, Einkommen und Anrechnung</h2>
           <p>
             <strong className="text-[#16181D]">BAföG</strong> (Bundesausbildungsförderungsgesetz) unterstützt
             Studierende und Schüler:innen, deren Familie die Ausbildung nicht vollständig finanzieren kann. Die Höhe
@@ -159,7 +159,7 @@ export default function BafoegRechner() {
             Der große Vorteil: Studierenden-BAföG ist zur Hälfte ein Zuschuss und zur Hälfte ein{" "}
             <strong className="text-[#16181D]">zinsloses Darlehen</strong>, dessen Rückzahlung auf 10.010 € begrenzt
             ist. Wer neben dem Studium jobbt, sollte den anrechnungsfreien Betrag von rund {eur(FREIBETRAG_EIGEN)}{" "}
-            (Minijob) im Blick behalten — was netto vom Job bleibt, zeigt unser{" "}
+            (Minijob) im Blick behalten. Was netto vom Job bleibt, zeigen der{" "}
             <Link href="/minijob-rechner" className="text-[#E60A1C] font-semibold hover:underline">Minijob-Rechner</Link>{" "}
             und der <Link href="/gehaltsrechner" className="text-[#E60A1C] font-semibold hover:underline">Gehaltsrechner</Link>.
           </p>
@@ -184,7 +184,7 @@ export default function BafoegRechner() {
       <section className="max-w-6xl mx-auto px-5 pb-20">
         <div className="relative overflow-hidden bg-gradient-to-br from-[#E60A1C]/20 via-[#E60A1C]/10 to-transparent border border-[#E60A1C]/30 rounded-3xl p-8 sm:p-12 text-center">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-3">Weitere Rechner für Studierende</h2>
-          <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">Minijob, Gehalt & mehr — kostenlos für 2026.</p>
+          <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">Minijob, Werkstudent und Gehalt mit den Werten für 2027.</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link href="/minijob-rechner" className="inline-flex items-center gap-2 bg-black/[0.05] hover:bg-black/[0.08] border border-black/[0.10] text-[#16181D] font-bold px-6 py-3 rounded-xl transition-all text-sm">Minijob-Rechner</Link>
             <Link href="/gehaltsrechner" className="inline-flex items-center gap-2 bg-black/[0.05] hover:bg-black/[0.08] border border-black/[0.10] text-[#16181D] font-bold px-6 py-3 rounded-xl transition-all text-sm">Gehaltsrechner</Link>

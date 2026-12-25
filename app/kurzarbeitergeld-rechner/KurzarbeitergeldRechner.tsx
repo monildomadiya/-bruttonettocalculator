@@ -4,19 +4,14 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { TrendingDown, Calculator, Info, ChevronDown, ArrowRight } from "lucide-react";
 import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import { KUG_FAQS as faqs } from "./kugData";
 
 type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
 const SK: Record<Steuerklasse, string> = {
   1: "Klasse I — Ledig", 2: "Klasse II — Alleinerziehend", 3: "Klasse III — Verheiratet",
   4: "Klasse IV — Verheiratet", 5: "Klasse V — Verheiratet", 6: "Klasse VI — Zweiter Job",
 };
-
-const faqs = [
-  { q: "Wie hoch ist das Kurzarbeitergeld?", a: "Das Kurzarbeitergeld beträgt 60 % der Nettoentgeltdifferenz, mit mindestens einem Kind im Haushalt 67 %. Die Nettoentgeltdifferenz ist der Unterschied zwischen dem pauschalierten Netto beim vollen (Soll-)Gehalt und beim reduzierten (Ist-)Gehalt." },
-  { q: "Was ist die Nettoentgeltdifferenz?", a: "Sie ist die Differenz zwischen dem Netto, das Sie ohne Arbeitsausfall verdient hätten (Soll-Entgelt), und dem Netto, das Sie während der Kurzarbeit tatsächlich erhalten (Ist-Entgelt). Auf diese Differenz zahlt die Bundesagentur für Arbeit 60 bzw. 67 %." },
-  { q: "Ist Kurzarbeitergeld steuerpflichtig?", a: "Kurzarbeitergeld ist steuerfrei, unterliegt aber dem Progressionsvorbehalt. Es erhöht den Steuersatz auf Ihr übriges Einkommen, weshalb bei Kurzarbeit eine Steuererklärung Pflicht ist und es zu einer Nachzahlung kommen kann." },
-  { q: "Bekomme ich während der Kurzarbeit noch Gehalt?", a: "Ja. Für die tatsächlich geleistete Arbeit zahlt der Arbeitgeber das reduzierte Ist-Gehalt. Zusätzlich erhalten Sie das Kurzarbeitergeld als Ausgleich für einen Teil des ausgefallenen Netto-Verdiensts." },
-];
 
 export default function KurzarbeitergeldRechner() {
   const [sollBrutto, setSollBrutto] = useState(3500);
@@ -27,7 +22,7 @@ export default function KurzarbeitergeldRechner() {
 
   const r = useMemo(() => {
     const istBrutto = sollBrutto * (1 - ausfall / 100);
-    const base = { jahr: 2026 as const, verheiratet: steuerklasse === 3 || steuerklasse === 5, kinderlosUeber23: true, kirche, steuerklasse };
+    const base = { jahr: SEITENJAHR, verheiratet: steuerklasse === 3 || steuerklasse === 5, kinderlosUeber23: true, kirche, steuerklasse };
     const netSoll = calculateNetto({ ...base, bruttoMonat: sollBrutto }).nettoMonat;
     const netIst = calculateNetto({ ...base, bruttoMonat: istBrutto }).nettoMonat;
     const diff = Math.max(0, netSoll - netIst);
@@ -44,11 +39,11 @@ export default function KurzarbeitergeldRechner() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-48 bg-[#E60A1C]/10 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <TrendingDown size={14} /> Kurzarbeitergeld · KUG · 2026
+            <TrendingDown size={14} /> Kurzarbeitergeld · KUG · 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-            Kurzarbeitergeld{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">Rechner</span>
+            Kurzarbeitergeld-{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">Rechner 2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Berechnen Sie Ihr <strong className="text-[#16181D]">Kurzarbeitergeld</strong> und Ihr
@@ -100,7 +95,7 @@ export default function KurzarbeitergeldRechner() {
               <TrendingDown size={22} className="text-[#E60A1C]" /> Ihr Einkommen bei Kurzarbeit
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
-              <Info size={13} className="flex-shrink-0" /> Vereinfachte Berechnung — keine Rechtsberatung
+              <Info size={13} className="flex-shrink-0" /> Netto wie ab Januar 2027 abgerechnet. Die Arbeitsagentur nutzt eine Tabelle mit pauschalen Werten, kleine Abweichungen sind möglich.
             </div>
             <div className="space-y-3">
               <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
@@ -143,7 +138,17 @@ export default function KurzarbeitergeldRechner() {
           <p>
             Die <strong className="text-[#16181D]">Nettoentgeltdifferenz</strong> ist der Unterschied zwischen dem
             Netto beim vollen Gehalt und dem Netto beim reduzierten Gehalt. KUG ist steuerfrei, unterliegt aber
-            dem <strong className="text-[#16181D]">Progressionsvorbehalt</strong> — eine Steuererklärung ist Pflicht.
+            dem <strong className="text-[#16181D]">Progressionsvorbehalt</strong>: Ab 410 € Lohnersatzleistungen im Jahr
+            müssen Sie eine Steuererklärung abgeben.
+          </p>
+          <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#16181D] pt-2">Kurzarbeitergeld 2027: wieder höchstens 12 Monate</h2>
+          <p>
+            Die Verordnung, die eine Bezugsdauer von bis zu 24 Monaten erlaubte, läuft am 31. Dezember 2026 aus. Ab dem{" "}
+            <strong className="text-[#16181D]">1. Januar 2027</strong> gilt wieder die gesetzliche Höchstdauer von{" "}
+            <strong className="text-[#16181D]">zwölf Monaten</strong> (§ 104 SGB III). Außerdem müssen Beschäftigte keinen
+            Erholungsurlaub mehr einbringen, um Kurzarbeit zu vermeiden. Beides hat das{" "}
+            <a href="https://www.bmas.de/DE/Service/Presse/Pressemitteilungen/2026/das-aendert-sich-im-neuen-jahr.html" target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] font-semibold hover:underline">Bundesarbeitsministerium am 21. Dezember 2026</a>{" "}
+            mitgeteilt. An der Höhe von 60 % und 67 % ändert sich nichts.
           </p>
         </div>
       </section>

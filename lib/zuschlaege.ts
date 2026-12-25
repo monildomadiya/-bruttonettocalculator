@@ -17,10 +17,10 @@
  *    der SV bis dorthin beitragsfrei, sonst und für Nacht weiter 25 €.
  *    NICHT beschlossen (keine Abstimmung 2026) — nur als Szenario.
  */
-import { calculateNetto, type Steuerklasse } from "@/lib/taxCalculator";
+import { calculateNetto, type Steuerklasse, type Szenario } from "@/lib/taxCalculator";
 
 export type ZuschlagArt = "nacht" | "nacht04" | "sonntag" | "feiertag" | "hochfeiertag";
-export type ZuschlagRecht = "2026" | "2027entwurf";
+export type ZuschlagRecht = "geltend" | "2027entwurf";
 
 export const ZUSCHLAG_ARTEN: {
   key: ZuschlagArt;
@@ -85,7 +85,7 @@ export function berechneZuschlaege(input: {
   recht?: ZuschlagRecht;
   tarifvertrag?: boolean;
 }): ZuschlagErgebnis {
-  const recht = input.recht ?? "2026";
+  const recht = input.recht ?? "geltend";
   const gl = Math.max(0, input.grundlohn);
   const zeilen = input.zeilen.map((z) => {
     const art = ZUSCHLAG_ARTEN.find((a) => a.key === z.art)!;
@@ -136,10 +136,10 @@ export interface NettoVergleich {
 }
 
 /**
- * Netto mit der Engine: Beitragsbasis = Grundgehalt + beitragspflichtiger
- * Zuschlag. Der steuerfreie, aber beitragspflichtige Teil geht als
- * Lohnsteuer-Freibetrag hinein (mindert nur das zvE), der beitrags- und
- * steuerfreie Teil kommt ungekürzt obendrauf.
+ * Netto mit der Engine. Lohnsteuer und Beiträge haben verschiedene Grundlagen:
+ * Steuer auf Grundgehalt + steuerpflichtigen Zuschlag (auch die
+ * Vorsorgepauschale rechnet im PAP nur mit dem steuerpflichtigen Lohn),
+ * Beiträge auf Grundgehalt + beitragspflichtigen Zuschlag.
  */
 export function nettoMitZuschlaegen(input: {
   monatsbrutto: number;
@@ -148,9 +148,11 @@ export function nettoMitZuschlaegen(input: {
   kirche: boolean;
   kinderlosUeber23: boolean;
   jahr: 2026 | 2027;
+  szenario?: Szenario;
 }): NettoVergleich {
   const basis = {
     jahr: input.jahr,
+    szenario: input.szenario,
     verheiratet: input.steuerklasse === 3 || input.steuerklasse === 4 || input.steuerklasse === 5,
     kinderlosUeber23: input.kinderlosUeber23,
     kirche: input.kirche,
@@ -158,13 +160,9 @@ export function nettoMitZuschlaegen(input: {
   } as const;
   const e = input.ergebnis;
   const ohne = calculateNetto({ ...basis, bruttoMonat: input.monatsbrutto }).nettoMonat;
-  const steuerfreiBeitragspflichtig = Math.max(0, e.steuerfrei - e.beitragsfrei);
-  const mitRes = calculateNetto({
-    ...basis,
-    bruttoMonat: input.monatsbrutto + e.beitragspflichtig,
-    freibetragJahr: steuerfreiBeitragspflichtig * 12,
-  });
-  const nettoMit = mitRes.nettoMonat + e.beitragsfrei;
+  const steuer = calculateNetto({ ...basis, bruttoMonat: input.monatsbrutto + e.steuerpflichtig }).steuer.summeMonat;
+  const sv = calculateNetto({ ...basis, bruttoMonat: input.monatsbrutto + e.beitragspflichtig }).sv.summeMonat;
+  const nettoMit = input.monatsbrutto + e.gezahlt - steuer - sv;
   const voll = calculateNetto({ ...basis, bruttoMonat: input.monatsbrutto + e.gezahlt }).nettoMonat;
   return {
     nettoOhne: r2(ohne),

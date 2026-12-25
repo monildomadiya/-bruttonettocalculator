@@ -6,10 +6,11 @@ import CalculatorSchema from "@/components/CalculatorSchema";
 import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
 import { schutzfristen, mutterschaftsgeld, MUTTERSCHAFTSGELD_MAX_TAG, MUTTERSCHAFTSGELD_BAS_MAX } from "@/lib/mutterschutz";
 import { pageImageUrl } from "@/lib/pageImage";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 const PATH = "/mutterschutz-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Mutterschutz-Rechner 2026: Fristen & Mutterschaftsgeld";
+const TITLE = "Mutterschutz-Rechner 2027: Fristen & Mutterschaftsgeld";
 const DESCRIPTION =
   "Mutterschutz berechnen: Beginn 6 Wochen vor dem Termin, Ende 8 oder 12 Wochen danach, Mutterschaftsgeld der Krankenkasse (13 €/Tag) und Arbeitgeberzuschuss.";
 
@@ -34,7 +35,7 @@ export default function Page() {
   const f = schutzfristen(BEISPIEL_ET, false);
   const d = (x: Date) => x.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
   const zeilen = GEHAELTER.map((b) => {
-    const n = calculateNetto({ bruttoMonat: b, jahr: 2026, steuerklasse: 4, verheiratet: true, kinderlosUeber23: false, kirche: false }).nettoMonat;
+    const n = calculateNetto({ bruttoMonat: b, jahr: SEITENJAHR, steuerklasse: 4, verheiratet: true, kinderlosUeber23: true, kirche: false }).nettoMonat;
     return { b, n, g: mutterschaftsgeld({ nettoMonat: n, fristen: f, gesetzlichVersichert: true }) };
   });
 
@@ -82,7 +83,7 @@ export default function Page() {
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
           Gesetzlich versichert, Steuerklasse IV, Termin {d(BEISPIEL_ET)} ({f.tageGesamt} Tage, Bemessung Januar bis März
-          2027). Netto mit dem Brutto-Netto-Rechner 2026.
+          2027). Netto 2027 in Steuerklasse IV, erstes Kind.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[600px]">

@@ -4,6 +4,8 @@ import {
   Sparkles, Building2, ChevronRight, BarChart3,
 } from "lucide-react";
 import { calculateNetto, formatEUR, Steuerklasse } from "@/lib/taxCalculator";
+import { SEITENJAHR as J } from "@/lib/seitenjahr";
+import { NETTO_2027 } from "@/lib/config2027";
 import { getCommonGrossSalaryAmounts, getCommonAnnualSalaryAmounts, getWagePercentileContext, WAGE_STATS_2026 } from "@/data/wage-stats";
 import Calculator from "@/components/Calculator";
 import ReviewerByline from "@/components/ReviewerByline";
@@ -33,13 +35,13 @@ export default function JahresgehaltPage({ amount }: { amount: number }) {
   const nf = (n: number) => new Intl.NumberFormat("de-DE").format(n);
   const formattedJahr = nfEUR0(amount);
 
-  // All 6 Steuerklassen for 2026 (engine works on monthly gross)
+  // All 6 Steuerklassen for the page year (engine works on monthly gross)
   const resultsAllSK = ([1, 2, 3, 4, 5, 6] as Steuerklasse[]).map((sk) => {
     const res = calculateNetto({
       bruttoMonat: monat,
-      jahr: 2026,
+      jahr: J,
       verheiratet: sk === 3 || sk === 4 || sk === 5,
-      kinderlosUeber23: true,
+      kinderlosUeber23: sk !== 2, // Klasse II setzt ein Kind voraus
       kirche: false,
       steuerklasse: sk,
     });
@@ -80,7 +82,7 @@ export default function JahresgehaltPage({ amount }: { amount: number }) {
   const salaryFaqs = [
     {
       q: `Wie viel netto bleibt von ${nf(amount)} € Jahresgehalt?`,
-      a: `Von ${nf(amount)} € brutto im Jahr bleiben in Steuerklasse I (ledig, ohne Kirchensteuer) 2026 rund ${formatEUR(sk1Res.nettoJahr)} netto im Jahr — das sind etwa ${formatEUR(sk1Res.nettoMonat)} netto im Monat. Die Netto-Quote liegt bei ${nettoQuote.toFixed(1).replace(".", ",")} %.`,
+      a: `Von ${nf(amount)} € brutto im Jahr bleiben in Steuerklasse I (ledig, ohne Kirchensteuer) ${J} rund ${formatEUR(sk1Res.nettoJahr)} netto im Jahr — das sind etwa ${formatEUR(sk1Res.nettoMonat)} netto im Monat. Die Netto-Quote liegt bei ${nettoQuote.toFixed(1).replace(".", ",")} %.`,
     },
     {
       q: `Wie viel ist ${nf(amount)} € im Jahr pro Monat?`,
@@ -96,7 +98,7 @@ export default function JahresgehaltPage({ amount }: { amount: number }) {
     },
     {
       q: `Wie hoch sind die Abzüge bei ${nf(amount)} € im Jahr?`,
-      a: `Bei ${nf(amount)} € Jahresbrutto gehen in Steuerklasse I 2026 rund ${formatEUR(sk1Res.steuer.summeJahr)} Steuern und ${formatEUR(sk1Res.sv.summeJahr)} Sozialabgaben ab — insgesamt ${(100 - nettoQuote).toFixed(1).replace(".", ",")} % des Bruttos.`,
+      a: `Bei ${nf(amount)} € Jahresbrutto gehen in Steuerklasse I ${J} rund ${formatEUR(sk1Res.steuer.summeJahr)} Steuern und ${formatEUR(sk1Res.sv.summeJahr)} Sozialabgaben ab — insgesamt ${(100 - nettoQuote).toFixed(1).replace(".", ",")} % des Bruttos.`,
     },
   ];
 
@@ -117,8 +119,8 @@ export default function JahresgehaltPage({ amount }: { amount: number }) {
         "@type": "WebPage",
         "@id": `${canonicalUrl}#webpage`,
         "url": canonicalUrl,
-        "name": `${formattedJahr} Jahresgehalt in Netto 2026`,
-        "description": `${formattedJahr} brutto im Jahr ergeben in Steuerklasse I ca. ${formatEUR(sk1Res.nettoJahr)} netto im Jahr (${formatEUR(sk1Res.nettoMonat)} im Monat, 2026).`,
+        "name": `${formattedJahr} Jahresgehalt in Netto ${J}`,
+        "description": `${formattedJahr} brutto im Jahr ergeben in Steuerklasse I ca. ${formatEUR(sk1Res.nettoJahr)} netto im Jahr (${formatEUR(sk1Res.nettoMonat)} im Monat, ${J}).`,
         "isPartOf": { "@id": "https://bruttonettocalculator.com/#website" },
         "breadcrumb": { "@id": `${canonicalUrl}#breadcrumb` },
       },
@@ -156,11 +158,11 @@ export default function JahresgehaltPage({ amount }: { amount: number }) {
           <CalcIcon size={14} /> Jahresgehalt · Berechnung nach § 32a EStG
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-black text-[#16181D] mb-4 tracking-tight leading-tight">
-          <span className="text-gradient-accent">{formattedJahr} Brutto</span> im Jahr in Netto 2026
+          <span className="text-gradient-accent">{formattedJahr} Brutto</span> im Jahr in Netto {J}
         </h1>
         <p className="text-lg sm:text-xl text-black/80 w-full max-w-4xl leading-relaxed mb-6">
           {formattedJahr} Jahresgehalt entsprechen <strong className="text-[#16181D]">{formatEUR(monat)} brutto im Monat</strong>.
-          In Steuerklasse 1 (ledig, ohne Kirchensteuer) bleiben davon 2026 rund{" "}
+          In Steuerklasse 1 (ledig, ohne Kirchensteuer) bleiben davon {J} rund{" "}
           <strong className="text-[#E60A1C] font-extrabold bg-[#E60A1C]/10 px-2 py-0.5 rounded border border-[#E60A1C]/40">{formatEUR(sk1Res.nettoJahr)}</strong>{" "}
           netto im Jahr — also {formatEUR(sk1Res.nettoMonat)} im Monat. Unten finden Sie alle 6 Steuerklassen und die detaillierten Abzüge.
         </p>
@@ -173,7 +175,7 @@ export default function JahresgehaltPage({ amount }: { amount: number }) {
           {formattedJahr} Jahresgehalt in Zahlen
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6">
-          Kennzahlen für ein Jahresbrutto von {formattedJahr} (Steuerklasse I, 2026, 40-Stunden-Woche).
+          Kennzahlen für ein Jahresbrutto von {formattedJahr} (Steuerklasse I, {J}, 40-Stunden-Woche).
         </p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[
@@ -240,7 +242,7 @@ export default function JahresgehaltPage({ amount }: { amount: number }) {
           {formattedJahr} Jahresgehalt: Alle 6 Steuerklassen
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6">
-          Jahres- und Monatsnetto für das Steuerjahr 2026 (ohne Kirchensteuer, kinderlos ab 23 Jahren).
+          Jahres- und Monatsnetto für das Steuerjahr {J} (ohne Kirchensteuer, kinderlos ab 23, Klasse II mit Kind). {NETTO_2027.satz}
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[650px]">
@@ -285,7 +287,7 @@ export default function JahresgehaltPage({ amount }: { amount: number }) {
             Vorausgefüllt mit {formatEUR(monatRounded)} im Monat — passen Sie Kirchensteuer, Bundesland und Steuerklasse an:
           </p>
         </div>
-        <Calculator initialBrutto={monatRounded} initialJahr={2026} initialSk={1} deepLink={false} />
+        <Calculator initialBrutto={monatRounded} initialJahr={J} initialSk={1} deepLink={false} />
       </div>
 
       {/* FAQ */}

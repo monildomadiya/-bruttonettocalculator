@@ -1,5 +1,5 @@
-import { BBG_2026, KV_2026, estFormel2026 } from "@/lib/taxCalculator";
-import { eur, eur2, pct, netto } from "@/data/tool-content-shared";
+import { BBG_2026, KV_2026, SV_RECHENGROESSEN_2027_ENTWURF, estFormel2026 } from "@/lib/taxCalculator";
+import { eur, eur2, pct, netto, RG27, STAND_2027 } from "@/data/tool-content-shared";
 import type { ToolContentConfig } from "@/components/ToolContent";
 import { BAFOEG, BAFOEG_HOECHSTSATZ, BAFOEG_REFORM, KVPV_ZUSCHLAG } from "@/lib/bafoeg";
 
@@ -18,13 +18,13 @@ import { BAFOEG, BAFOEG_HOECHSTSATZ, BAFOEG_REFORM, KVPV_ZUSCHLAG } from "@/lib/
 /* ── /grundsicherung-rechner ─────────────────────────────────────────── */
 
 const grundsicherung: ToolContentConfig = {
-  heading: "Grundsicherung im Alter 2026: Regelbedarf, Wohnkosten und Anrechnung",
+  heading: "Grundsicherung im Alter 2027: Regelbedarf, Wohnkosten und Anrechnung",
   answer:
-    "Der Regelbedarf für Alleinstehende liegt 2026 bei 563 € im Monat — unverändert gegenüber 2025, weil es eine gesetzliche Nullrunde gibt. Für Partner gelten je 506 €. Hinzu kommen die tatsächlichen angemessenen Kosten für Unterkunft und Heizung. Eigenes Einkommen, etwa die gesetzliche Rente, wird auf diesen Bedarf angerechnet.",
+    "Der Regelbedarf für Alleinstehende liegt 2027 bei 563 € im Monat, so viel wie seit 2024. Für Partner gelten je 506 €. Hinzu kommen die tatsächlichen angemessenen Kosten für Unterkunft und Heizung. Eigenes Einkommen, etwa die gesetzliche Rente, wird auf diesen Bedarf angerechnet.",
   facts: [
     { label: "Regelbedarfsstufe 1 (alleinstehend)", value: "563 € / Monat" },
     { label: "Regelbedarfsstufe 2 (je Partner)", value: "506 € / Monat" },
-    { label: "Anpassung 2026", value: "Nullrunde" },
+    { label: "Nächste Anpassung", value: "1. Juli 2028" },
     { label: "Unterkunft und Heizung", value: "tatsächlich, soweit angemessen" },
     { label: "Anspruch ab", value: "Regelaltersgrenze" },
     { label: "Erwerbsgeminderte ab", value: "18 Jahren, bei Dauerhaftigkeit" },
@@ -32,7 +32,7 @@ const grundsicherung: ToolContentConfig = {
   steps: [
     {
       title: "Regelbedarf ansetzen",
-      text: "563 € für Alleinstehende, je 506 € für Partner in einer Bedarfsgemeinschaft — die Pauschale für Ernährung, Kleidung, Strom und Ähnliches.",
+      text: "563 € für Alleinstehende, je 506 € für Partner. Das ist die Pauschale für Ernährung, Kleidung, Strom und Ähnliches.",
     },
     {
       title: "Wohnkosten addieren",
@@ -44,11 +44,11 @@ const grundsicherung: ToolContentConfig = {
     },
     {
       title: "Einkommen anrechnen",
-      text: "Renten und sonstige Einkünfte mindern den Anspruch. Für Einkünfte aus zusätzlicher Altersvorsorge und aus Erwerbstätigkeit gelten Freibeträge.",
+      text: "Renten und sonstige Einkünfte mindern den Anspruch. Freibeträge gibt es bei mindestens 33 Jahren Grundrentenzeiten, für zusätzliche Altersvorsorge und für Arbeitslohn.",
     },
   ],
   table: {
-    caption: "Anspruch auf Grundsicherung im Alter (Beispielrechnung 2026)",
+    caption: "Anspruch auf Grundsicherung im Alter (Beispielrechnung 2027)",
     head: ["Warmmiete", "Gesamtbedarf", "bei 700 € Rente", "bei 900 € Rente"],
     rows: [450, 600, 750, 900].map((miete) => {
       const bedarf = 563 + miete;
@@ -59,7 +59,7 @@ const grundsicherung: ToolContentConfig = {
         eur(Math.max(0, bedarf - 900)),
       ];
     }),
-    note: "Alleinstehende Person, Regelbedarfsstufe 1. Vereinfachte Darstellung ohne Mehrbedarfe und ohne die Freibeträge für Einkünfte aus zusätzlicher Altersvorsorge, die den Anspruch in der Praxis erhöhen können.",
+    note: "Alleinstehende Person, Regelbedarfsstufe 1. Ohne Mehrbedarfe und ohne Freibeträge. Mit 33 Jahren Grundrentenzeiten sind es bei diesen Renten jeweils bis zu 281,50 € im Monat mehr.",
   },
   sections: [
     {
@@ -72,7 +72,7 @@ const grundsicherung: ToolContentConfig = {
     {
       h3: "Was angerechnet wird — und was nicht",
       body: [
-        "Die gesetzliche Rente wird grundsätzlich **voll** angerechnet und mindert den Anspruch Euro für Euro. Für Einkünfte aus zusätzlicher Altersvorsorge — [Riester](/riester-rechner), [betriebliche Altersvorsorge](/bav-rechner) und private Renten — gibt es dagegen einen Freibetrag, sodass sich eigene Vorsorge auch im Grundsicherungsbezug lohnt. Genau dafür wurde dieser Freibetrag eingeführt.",
+        "Die gesetzliche Rente mindert den Anspruch grundsätzlich Euro für Euro. Wer mindestens **33 Jahre Grundrentenzeiten** hat, behält davon aber 100 € plus 30 % des Rests, höchstens 281,50 € im Monat (§ 82a SGB XII). Einen eigenen Freibetrag gibt es für zusätzliche Altersvorsorge wie [Riester](/riester-rechner) oder die [betriebliche Altersvorsorge](/bav-rechner), sodass sich eigene Vorsorge auch in der Grundsicherung lohnt.",
         "Beim Vermögen gelten eigene Schonbeträge; die Systematik ist der beim Bürgergeld ähnlich und im [Schonvermögen-Rechner](/schonvermoegen-rechner) nachvollziehbar. Ein angemessenes selbstgenutztes Eigenheim bleibt unangetastet.",
       ],
     },
@@ -90,7 +90,7 @@ const grundsicherung: ToolContentConfig = {
 /* ── /schonvermoegen-rechner ─────────────────────────────────────────── */
 
 const schonvermoegen: ToolContentConfig = {
-  heading: "Schonvermögen 2026: Freibeträge beim Grundsicherungsgeld (früher Bürgergeld)",
+  heading: "Schonvermögen 2027: Freibeträge beim Grundsicherungsgeld (früher Bürgergeld)",
   answer:
     "Seit dem 1. Juli 2026 hängt das Schonvermögen vom Alter ab: Je Person bleiben 5.000 € (unter 30 Jahren), 10.000 € (30–39), 12.500 € (40–49) oder 20.000 € (ab 50) anrechnungsfrei (§ 12 SGB II). Die frühere Karenzzeit mit 40.000 € für die antragstellende Person und 15.000 € je weiterer Person gilt nur noch bis zum Ende von Bewilligungszeiträumen, die vor dem 1. Juli 2026 begonnen haben.",
   facts: [
@@ -232,7 +232,7 @@ const bafoegRueckzahlung: ToolContentConfig = {
 /* ── /bafoeg-rechner ─────────────────────────────────────────────────── */
 
 const bafoeg: ToolContentConfig = {
-  heading: "BAföG 2026: Höchstsatz, Elternfreibeträge und Zuverdienst",
+  heading: "BAföG 2027: Höchstsatz, Elternfreibeträge und Zuverdienst",
   answer:
     `Der BAföG-Höchstsatz für Studierende, die nicht bei den Eltern wohnen und selbst kranken- und pflegeversichert sind, liegt bei ${eur(BAFOEG_HOECHSTSATZ)} im Monat: ${eur(BAFOEG.grundbedarf)} Grundbedarf, ${eur(BAFOEG.wohnenAuswaerts)} für die Unterkunft und ${eur(KVPV_ZUSCHLAG)} für Kranken- und Pflegeversicherung. Vom Elterneinkommen wird ein Freibetrag abgezogen; nur ein Teil des Rests mindert den Anspruch.`,
   facts: [
@@ -258,11 +258,11 @@ const bafoeg: ToolContentConfig = {
     },
     {
       title: "Zuverdienstgrenze einhalten",
-      text: `Bis ${eur(BAFOEG.hinzuverdienst)} brutto im Monat bleiben anrechnungsfrei — genau die Minijob-Grenze 2026. Darüber wird der übersteigende Betrag angerechnet.`,
+      text: `Bis ${eur(BAFOEG.hinzuverdienst)} brutto im Monat bleiben anrechnungsfrei, genau die Minijob-Grenze ab Januar 2027. Darüber wird der übersteigende Betrag angerechnet.`,
     },
   ],
   table: {
-    caption: "BAföG-Bedarf 2026 je nach Wohnsituation",
+    caption: "BAföG-Bedarf 2027 je nach Wohnsituation (geltende Sätze)",
     head: ["Situation", "Grundbedarf", "Unterkunft", "KV/PV", "Bedarf gesamt"],
     rows: [
       ["Eigene Wohnung, selbst versichert", eur(BAFOEG.grundbedarf), eur(BAFOEG.wohnenAuswaerts), eur(KVPV_ZUSCHLAG), eur(BAFOEG.grundbedarf + BAFOEG.wohnenAuswaerts + KVPV_ZUSCHLAG)],
@@ -283,7 +283,7 @@ const bafoeg: ToolContentConfig = {
     {
       h3: "Nebenjob richtig dimensionieren",
       body: [
-        `Seit dem 1. Januar 2026 bleiben ${eur(BAFOEG.hinzuverdienst)} brutto im Monat anrechnungsfrei, im zwölfmonatigen Bewilligungszeitraum also ${eur(BAFOEG.hinzuverdienst * 12)}. Der Freibetrag folgt seit dem 29. BAföG-Änderungsgesetz der Grenze für [Minijobs](/minijob-rechner): Ein voll ausgeschöpfter Minijob kostet kein BAföG, und wenn der Mindestlohn steigt, steigt die Grenze mit.`,
+        `Ab dem 1. Januar 2027 bleiben ${eur(BAFOEG.hinzuverdienst)} brutto im Monat anrechnungsfrei (2026: ${eur(BAFOEG.hinzuverdienst2026)}), in zwölf Monaten 2027 also ${eur(BAFOEG.hinzuverdienst * 12)}. Der Freibetrag folgt seit dem 29. BAföG-Änderungsgesetz der Grenze für [Minijobs](/minijob-rechner): Ein voll ausgeschöpfter Minijob kostet kein BAföG, und wenn der Mindestlohn steigt, steigt die Grenze mit.`,
         "Eine [Werkstudentenstelle](/werkstudent-rechner) erlaubt höhere Verdienste bei nur 9,3 % Rentenbeitrag, führt aber zur Anrechnung auf das BAföG. Wer über 20 Wochenstunden hinaus arbeitet, verliert zusätzlich das Werkstudentenprivileg — beide Grenzen wollen zusammen geplant werden.",
       ],
     },
@@ -291,7 +291,7 @@ const bafoeg: ToolContentConfig = {
       h3: "BAföG-Reform 2027: was geplant ist",
       body: [
         `Der Regierungsentwurf zum 30. BAföG-Änderungsgesetz (${BAFOEG_REFORM.drucksache}) hebt die Pauschale für die eigene Wohnung zum ${BAFOEG_REFORM.wohnpauschaleAb} von ${eur(BAFOEG.wohnenAuswaerts)} auf ${eur(BAFOEG_REFORM.wohnpauschaleNeu)}. Der Grundbedarf soll zum ${BAFOEG_REFORM.grundbedarfStufe1Ab} auf ${eur(BAFOEG_REFORM.grundbedarfStufe1)} und zum ${BAFOEG_REFORM.grundbedarfStufe2Ab} auf ${eur(BAFOEG_REFORM.grundbedarfStufe2)} steigen. Wer bei den Eltern wohnt, bekäme für die Unterkunft erst ${eur(BAFOEG_REFORM.wohnenElternNeu)} und später nichts mehr.`,
-        `Beschlossen ist das noch nicht: Stand ist die ${BAFOEG_REFORM.stand}, danach beraten die Ausschüsse. Der Bundesrat hat kritisiert, dass die höhere Wohnpauschale erst ein Semester später kommt als im Koalitionsvertrag angekündigt. Bis zur Verkündung rechnet dieser Rechner mit den geltenden Sätzen.`,
+        `Beschlossen ist das noch nicht. ${BAFOEG_REFORM.stand}. Der Bundesrat hat kritisiert, dass die höhere Wohnpauschale erst ein Semester später kommt als im Koalitionsvertrag angekündigt. Bis zur Verkündung rechnet dieser Rechner mit den geltenden Sätzen.`,
       ],
     },
     {
@@ -308,16 +308,16 @@ const bafoeg: ToolContentConfig = {
 /* ── /buergergeld-rechner ────────────────────────────────────────────── */
 
 const buergergeld: ToolContentConfig = {
-  heading: "Grundsicherungsgeld (früher Bürgergeld) 2026: Regelsatz, Wohnkosten und Freibeträge",
+  heading: "Grundsicherungsgeld (früher Bürgergeld) 2027: Regelsatz, Wohnkosten und Freibeträge",
   answer:
-    "Seit dem 1. Juli 2026 heißt das Bürgergeld Grundsicherungsgeld; die Beträge sind gleich geblieben. Der Regelsatz beträgt 2026 für Alleinstehende 563 € im Monat — eine Nullrunde gegenüber 2025. Partner in einer Bedarfsgemeinschaft erhalten je 506 €, Kinder je nach Alter zwischen 357 € und 471 €. Dazu kommen die angemessenen Kosten für Unterkunft und Heizung.",
+    "Seit dem 1. Juli 2026 heißt das Bürgergeld Grundsicherungsgeld; die Beträge sind gleich geblieben. Der Regelsatz beträgt 2027 für Alleinstehende 563 € im Monat, so viel wie seit 2024. Partner in einer Bedarfsgemeinschaft erhalten je 506 €, Kinder je nach Alter zwischen 357 € und 471 €. Dazu kommen die angemessenen Kosten für Unterkunft und Heizung.",
   facts: [
     { label: "Regelsatz alleinstehend", value: "563 € / Monat" },
     { label: "Partner in Bedarfsgemeinschaft", value: "je 506 €" },
     { label: "Kinder 0–5 / 6–13 Jahre", value: "357 € / 390 €" },
-    { label: "Anpassung 2026", value: "Nullrunde" },
-    { label: "Erste 100 € Erwerbseinkommen", value: "voll anrechnungsfrei" },
-    { label: "100–520 € / 520–1.000 €", value: "20 % / 30 % frei" },
+    { label: "Nächste Anpassung", value: "1. Juli 2028" },
+    { label: "Erste 100 € Bruttolohn", value: "voll anrechnungsfrei" },
+    { label: "100–520 € / 520–1.000 € brutto", value: "20 % / 30 % frei" },
   ],
   steps: [
     {
@@ -330,11 +330,11 @@ const buergergeld: ToolContentConfig = {
     },
     {
       title: "Einkommen bereinigen",
-      text: "Vom Erwerbseinkommen bleiben die ersten 100 € vollständig frei, von 100 bis 520 € weitere 20 %, von 520 bis 1.000 € 30 %.",
+      text: "Der Freibetrag richtet sich nach dem Bruttolohn: Die ersten 100 € bleiben frei, von 100 bis 520 € weitere 20 %, von 520 bis 1.000 € 30 %. Abgezogen wird er vom Nettolohn.",
     },
     {
       title: "Differenz ermitteln",
-      text: "Gesamtbedarf minus bereinigtes Einkommen ergibt den Auszahlungsbetrag.",
+      text: "Gesamtbedarf minus angerechneter Lohn und Kindergeld ergibt den Auszahlungsbetrag. Je Kind kommen 25 € Sofortzuschlag dazu.",
     },
   ],
   sections: [
@@ -366,28 +366,29 @@ const buergergeld: ToolContentConfig = {
 /* ── /rentenrechner ──────────────────────────────────────────────────── */
 
 const RENTENWERT = 42.52;
-const DURCHSCHNITTSENTGELT = 51944;
+/** Vorläufiges Durchschnittsentgelt 2027. */
+const DURCHSCHNITTSENTGELT = 53452;
 
 const rentenrechner: ToolContentConfig = {
-  heading: "Rentenrechner 2026: Beitrag, Entgeltpunkte und Prognose",
+  heading: "Rentenrechner 2027: Beitrag, Entgeltpunkte und Prognose",
   answer:
-    "Der Beitrag zur gesetzlichen Rentenversicherung beträgt 18,6 % des Bruttogehalts bis zur Beitragsbemessungsgrenze von 101.400 € im Jahr, je zur Hälfte von Arbeitnehmer und Arbeitgeber getragen — Arbeitnehmer zahlen also 9,3 %. Die spätere Rente ergibt sich aus den erworbenen Entgeltpunkten, multipliziert mit dem aktuellen Rentenwert von 42,52 €.",
+    "Der Beitrag zur gesetzlichen Rentenversicherung beträgt 2027 18,6 % des Bruttogehalts bis zur Beitragsbemessungsgrenze von 106.200 € im Jahr. Arbeitnehmer und Arbeitgeber zahlen je die Hälfte, also 9,3 %. Die spätere Rente ergibt sich aus den erworbenen Entgeltpunkten, multipliziert mit dem aktuellen Rentenwert von 42,52 €.",
   facts: [
     { label: "Beitragssatz gesamt", value: "18,6 %" },
     { label: "Arbeitnehmeranteil", value: "9,3 %" },
-    { label: "Beitragsbemessungsgrenze RV", value: "101.400 € / Jahr" },
-    { label: "Aktueller Rentenwert", value: "42,52 € / Entgeltpunkt" },
-    { label: "Durchschnittsentgelt 2026", value: "51.944 € / Jahr" },
+    { label: "Beitragsbemessungsgrenze RV 2027", value: "106.200 € / Jahr" },
+    { label: "Aktueller Rentenwert (bis 30.6.2027)", value: "42,52 € / Entgeltpunkt" },
+    { label: "Durchschnittsentgelt 2027 (vorläufig)", value: "53.452 € / Jahr" },
     { label: "Abschlag bei vorzeitigem Rentenbeginn", value: "0,3 % je Monat" },
   ],
   steps: [
     {
       title: "Beitrag ermitteln",
-      text: "9,3 % des Bruttogehalts als Arbeitnehmeranteil, begrenzt auf die Beitragsbemessungsgrenze von 8.450 € im Monat. Der Arbeitgeber zahlt denselben Betrag.",
+      text: "9,3 % des Bruttogehalts als Arbeitnehmeranteil, begrenzt auf die Beitragsbemessungsgrenze von 8.850 € im Monat (2027). Der Arbeitgeber zahlt denselben Betrag.",
     },
     {
       title: "Entgeltpunkte bilden",
-      text: "Das rentenversicherungspflichtige Bruttojahresentgelt geteilt durch das Durchschnittsentgelt von 51.944 € ergibt die Punkte des Jahres.",
+      text: "Das rentenversicherungspflichtige Bruttojahresentgelt geteilt durch das Durchschnittsentgelt von 53.452 € (2027) ergibt die Punkte des Jahres.",
     },
     {
       title: "Über die Erwerbsbiografie summieren",
@@ -399,10 +400,10 @@ const rentenrechner: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Beitrag und Rentenanspruch nach Bruttogehalt (2026)",
+    caption: "Beitrag und Rentenanspruch nach Bruttogehalt (2027)",
     head: ["Brutto / Monat", "RV-Beitrag AN 9,3 %", "Punkte / Jahr", "Rente nach 40 Jahren"],
-    rows: [2500, 3500, 4329, 6000, 8450].map((b) => {
-      const beitragsbasis = Math.min(b, BBG_2026.rvAlvJahr / 12);
+    rows: [2500, 3500, 4454, 6000, 8850].map((b) => {
+      const beitragsbasis = Math.min(b, SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgMonat);
       const punkte = (beitragsbasis * 12) / DURCHSCHNITTSENTGELT;
       return [
         eur(b),
@@ -411,13 +412,13 @@ const rentenrechner: ToolContentConfig = {
         eur(punkte * RENTENWERT * 40),
       ];
     }),
-    note: "Bruttorente vor Kranken- und Pflegeversicherungsbeiträgen der Rentner und vor Steuern. Die Rechnung unterstellt 40 Jahre mit gleichbleibendem relativem Einkommen; 8.450 € im Monat entsprechen der Beitragsbemessungsgrenze.",
+    note: "Bruttorente vor Kranken- und Pflegeversicherungsbeiträgen der Rentner und vor Steuern. Die Rechnung unterstellt 40 Jahre mit gleichbleibendem relativem Einkommen; 4.454 € im Monat entsprechen dem Durchschnittsentgelt, 8.850 € der Beitragsbemessungsgrenze.",
   },
   sections: [
     {
       h3: "Was die Prognose systematisch nicht abbilden kann",
       body: [
-        "Jede Hochrechnung unterstellt ein über Jahrzehnte gleichbleibendes relatives Einkommen. Reale Erwerbsbiografien sehen anders aus: Ausbildung, [Teilzeit](/teilzeitrechner), Elternzeit, Arbeitslosigkeit und Gehaltssprünge verschieben die Punktzahl in beide Richtungen. Auch **Durchschnittsentgelt und Rentenwert** werden jährlich angepasst — die hier hinterlegten Werte sind Rechengrößen für 2026, keine Festwerte.",
+        "Jede Hochrechnung unterstellt ein über Jahrzehnte gleichbleibendes relatives Einkommen. Reale Erwerbsbiografien sehen anders aus: Ausbildung, [Teilzeit](/teilzeitrechner), Elternzeit, Arbeitslosigkeit und Gehaltssprünge verschieben die Punktzahl in beide Richtungen. Auch **Durchschnittsentgelt und Rentenwert** werden jährlich angepasst. Die hier hinterlegten Werte sind Rechengrößen für 2027, keine Festwerte.",
         "Verbindlich ist allein die Renteninformation der Deutschen Rentenversicherung. Die Mechanik dahinter lässt sich aber vollständig nachvollziehen: Der [Rentenpunkte-Rechner](/rentenpunkte-rechner) zeigt Schritt für Schritt, wie aus Brutto Punkte und aus Punkten Euro werden.",
       ],
     },
@@ -441,15 +442,17 @@ const rentenrechner: ToolContentConfig = {
 
 /* ── /private-krankenversicherung-vs-gesetzlich ──────────────────────── */
 
+/** Höchster Arbeitnehmeranteil KV + PV 2027 (mit Kind): 6.375 € × (8,75 % + 1,8 %). */
 const gkvHoechstAn =
-  (BBG_2026.kvPvJahr / 12) * (BBG_2026.anSatzKv + BBG_2026.anSatzPv);
+  SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat * (BBG_2026.anSatzKv + BBG_2026.anSatzPv);
 
 const pkvGkv: ToolContentConfig = {
-  heading: "PKV oder GKV 2026: Ab welchem Einkommen sich der Wechsel rechnet",
+  heading: "PKV oder GKV 2027: Ab welchem Einkommen sich der Wechsel rechnet",
   answer:
-    "In der gesetzlichen Krankenversicherung richtet sich der Beitrag nach dem Einkommen und ist bei der Beitragsbemessungsgrenze von 5.812,50 € im Monat gedeckelt. Der Arbeitnehmeranteil für Kranken- und Pflegeversicherung erreicht dort seinen Höchstwert. In der privaten Krankenversicherung hängt der Beitrag dagegen von Alter, Gesundheitszustand und Tarif ab, nicht vom Gehalt.",
+    "In der gesetzlichen Krankenversicherung richtet sich der Beitrag nach dem Einkommen und ist 2027 bei der Beitragsbemessungsgrenze von 6.375 € im Monat gedeckelt. Der Arbeitnehmeranteil für Kranken- und Pflegeversicherung erreicht dort seinen Höchstwert. In der privaten Krankenversicherung hängt der Beitrag dagegen von Alter, Gesundheitszustand und Tarif ab, nicht vom Gehalt.",
   facts: [
-    { label: "Beitragsbemessungsgrenze KV/PV", value: "5.812,50 € / Monat" },
+    { label: "Beitragsbemessungsgrenze KV/PV 2027", value: RG27.kvMonat + " / Monat" },
+    { label: "Versicherungspflichtgrenze 2027", value: RG27.jaegJahr + " / Jahr" },
     { label: "GKV allgemeiner Beitragssatz", value: pct(KV_2026.allgemeinerBeitragssatz) },
     { label: "Durchschnittlicher Zusatzbeitrag", value: pct(KV_2026.durchschnittlicherZusatzbeitrag) },
     { label: "Arbeitnehmeranteil KV", value: pct(BBG_2026.anSatzKv, 2) },
@@ -459,11 +462,11 @@ const pkvGkv: ToolContentConfig = {
   steps: [
     {
       title: "Versicherungspflichtgrenze prüfen",
-      text: "Ein Wechsel in die PKV ist Arbeitnehmern erst möglich, wenn das regelmäßige Jahresarbeitsentgelt die Versicherungspflichtgrenze übersteigt. Selbständige und Beamte können unabhängig davon wechseln.",
+      text: "Ein Wechsel in die PKV ist Arbeitnehmern erst möglich, wenn das regelmäßige Jahresbrutto über der Versicherungspflichtgrenze liegt: 2027 sind das 84.150 € im Jahr (7.012,50 € im Monat). Für Angestellte, die am 31. Dezember 2026 schon privat versichert waren, gelten 80.550 €. Selbstständige und Beamte können unabhängig vom Einkommen wechseln.",
     },
     {
       title: "GKV-Beitrag bestimmen",
-      text: "Prozentual vom Bruttoentgelt bis zur Beitragsbemessungsgrenze. Oberhalb bleibt der Beitrag konstant — das ist der Punkt, ab dem ein Vergleich überhaupt sinnvoll wird.",
+      text: "Prozentual vom Brutto bis zur Beitragsbemessungsgrenze. Darüber bleibt der Beitrag gleich. Ab diesem Punkt wird ein Vergleich mit der PKV sinnvoll.",
     },
     {
       title: "PKV-Angebot gegenrechnen",
@@ -471,28 +474,28 @@ const pkvGkv: ToolContentConfig = {
     },
     {
       title: "Arbeitgeberzuschuss und Familie einbeziehen",
-      text: "Der Arbeitgeber zuschusst auch in der PKV, höchstens jedoch bis zum hälftigen GKV-Höchstbeitrag. Familienangehörige sind in der PKV nicht beitragsfrei mitversichert.",
+      text: "Der Arbeitgeber zahlt auch in der PKV die Hälfte, höchstens aber die Hälfte des GKV-Höchstbeitrags. Familienangehörige sind in der PKV nicht beitragsfrei mitversichert.",
     },
   ],
   sections: [
     {
       h3: "Der Vergleich kippt mit der Familienplanung",
       body: [
-        "Der auffälligste Unterschied ist nicht der Beitrag, sondern die **Familienversicherung**. In der GKV sind Ehepartner ohne eigenes nennenswertes Einkommen und Kinder beitragsfrei mitversichert — in der PKV kostet jede Person eine eigene Prämie. Eine Rechnung, die im Single-Dasein klar für die PKV spricht, kann sich mit zwei Kindern vollständig umkehren.",
-        "Ebenso wichtig: Der GKV-Beitrag ist oberhalb der Beitragsbemessungsgrenze **gedeckelt**. Weitere Gehaltssteigerungen erhöhen ihn nicht mehr — wie sich das im Netto niederschlägt, zeigt der [Brutto-Netto-Rechner mit Krankenkassenauswahl](/brutto-netto-rechner-krankenkasse).",
+        "Der auffälligste Unterschied ist nicht der Beitrag, sondern die **Familienversicherung**. In der GKV sind Kinder und 2027 auch Ehepartner ohne nennenswertes Einkommen beitragsfrei mitversichert, in der PKV zahlt jede Person einen eigenen Beitrag. Ab 2028 kostet die Mitversicherung des Ehepartners meist 2,5 % Zuschlag an die Krankenkasse und 0,52 % an die Pflegekasse, ausgenommen zum Beispiel Paare mit einem Kind unter zwölf Jahren. Eine Rechnung, die für Singles klar für die PKV spricht, kann mit zwei Kindern trotzdem kippen.",
+        "Ebenso wichtig: Der GKV-Beitrag ist oberhalb der Beitragsbemessungsgrenze **gedeckelt**. Weitere Gehaltssteigerungen erhöhen ihn nicht mehr. Wie sich das im Netto auswirkt, zeigt der [Brutto-Netto-Rechner mit Krankenkassenauswahl](/brutto-netto-rechner-krankenkasse).",
       ],
     },
     {
       h3: "Die PKV-Prämie steigt mit dem Alter, nicht mit dem Gehalt",
       body: [
-        "Weil sich der PKV-Beitrag am Eintrittsalter und am Gesundheitszustand orientiert, ist er am Anfang oft deutlich günstiger — und steigt über die Jahrzehnte durch medizinischen Fortschritt und Alterung. Alterungsrückstellungen dämpfen diesen Effekt, heben ihn aber nicht auf. Wer im Ruhestand ein niedrigeres Einkommen hat, trägt die Prämie dann ohne Arbeitgeberzuschuss weiter.",
+        "Weil sich der PKV-Beitrag am Eintrittsalter und am Gesundheitszustand orientiert, ist er am Anfang oft deutlich günstiger. Über die Jahrzehnte steigt er durch medizinischen Fortschritt und Alterung. Alterungsrückstellungen dämpfen diesen Effekt, heben ihn aber nicht auf. Wer im Ruhestand ein niedrigeres Einkommen hat, trägt die Prämie dann ohne Arbeitgeberzuschuss weiter.",
         "Der **Rückweg in die GKV** ist für Arbeitnehmer ab 55 Jahren praktisch versperrt. Diese Einbahnstraße ist der wichtigste Grund, die Entscheidung nicht allein an der aktuellen Monatsersparnis auszurichten. Die spätere Einkommenssituation lässt sich mit dem [Rentenrechner](/rentenrechner) abschätzen.",
       ],
     },
     {
       h3: "Sonderfall Beamte und Selbständige",
       body: [
-        "Für **Beamte** ist die PKV der Regelfall, weil die Beihilfe des Dienstherrn bereits 50 % der Kosten trägt (70 % bei Versorgungsempfängern und bei zwei oder mehr Kindern) und nur der Restanteil privat abzusichern ist. Das macht die PKV dort strukturell günstig — der [Beamten-Rechner](/brutto-netto-rechner-beamte) zeigt die Nettowirkung.",
+        "Für **Beamte** ist die PKV der Regelfall, weil die Beihilfe des Dienstherrn bereits 50 % der Kosten trägt (70 % bei Versorgungsempfängern und bei zwei oder mehr Kindern) und nur der Restanteil privat abzusichern ist. Das macht die PKV dort günstig. Der [Beamten-Rechner](/brutto-netto-rechner-beamte) zeigt die Nettowirkung.",
         "**Selbständige** können unabhängig von der Einkommenshöhe wählen, zahlen in der GKV aber auch auf sonstige Einkünfte Beiträge. Für sie ist zusätzlich die Altersvorsorge relevant: [Riester](/riester-rechner), [bAV](/bav-rechner) und die [Rentenpunkte](/rentenpunkte-rechner) aus freiwilligen Beiträgen.",
       ],
     },
@@ -584,7 +587,7 @@ const beamte: ToolContentConfig = {
     { label: "Ersparnis gegenüber Angestellten", value: "21,15 % vom Brutto" },
     { label: "Beihilfe im Regelfall", value: "50 % der Kosten" },
     { label: "Beihilfe Versorgungsempfänger / ab 2 Kindern", value: "70 %" },
-    { label: "Mindestvorsorgepauschale", value: "12 % des Arbeitslohns" },
+    { label: "Vorsorgepauschale seit 2026", value: "gemeldete PKV-Beiträge" },
     { label: "Lohnsteuer", value: "bundeseinheitlich nach § 32a EStG" },
   ],
   steps: [
@@ -594,7 +597,7 @@ const beamte: ToolContentConfig = {
     },
     {
       title: "Lohnsteuer berechnen",
-      text: "Nach demselben Tarif wie bei allen Arbeitnehmern. Da keine Sozialversicherungsbeiträge anfallen, wird beim Lohnsteuerabzug die Mindestvorsorgepauschale von 12 % des Arbeitslohns angesetzt.",
+      text: "Nach demselben Tarif wie bei allen Arbeitnehmern. Als Vorsorgepauschale zählen seit 2026 nur die Beiträge zur Basis-Kranken- und Pflegeversicherung, die die private Versicherung elektronisch meldet. Die frühere Mindestvorsorgepauschale von 12 % ist entfallen.",
     },
     {
       title: "Zuschläge abziehen",
@@ -602,7 +605,7 @@ const beamte: ToolContentConfig = {
     },
     {
       title: "PKV-Prämie berücksichtigen",
-      text: "Die private Krankenversicherung wird direkt vom Konto gezahlt und ist kein Lohnabzug — versichert wird nur der nicht von der Beihilfe gedeckte Anteil.",
+      text: "Die private Krankenversicherung wird direkt vom Konto gezahlt und ist kein Lohnabzug — versichert wird nur der nicht von der Beihilfe gedeckte Anteil. Ihr Beitrag senkt aber die Lohnsteuer.",
     },
   ],
   sections: [
@@ -628,7 +631,7 @@ const beamte: ToolContentConfig = {
       ],
     },
   ],
-  source: "§ 32a EStG · § 39b Abs. 2 EStG · Beihilfeverordnungen der Länder",
+  source: "§ 32a EStG · § 39b Abs. 2 EStG · BMF-Schreiben vom 14.8.2025 (Vorsorgepauschale ab 2026) · Beihilfeverordnungen der Länder",
 };
 
 /* ── /welche-steuerklasse-bin-ich ────────────────────────────────────── */
@@ -664,7 +667,7 @@ const steuerklasseFinder: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Nettogehalt bei 3.500 € brutto je Steuerklasse (2026)",
+    caption: "Nettogehalt bei 3.500 € brutto je Steuerklasse (2027)",
     head: ["Steuerklasse", "Lohnsteuer / Monat", "Netto / Monat", "Differenz zu Klasse 1"],
     rows: ([1, 2, 3, 4, 5, 6] as const).map((sk) => {
       const r = netto(3500, { steuerklasse: sk });
@@ -677,7 +680,7 @@ const steuerklasseFinder: ToolContentConfig = {
         sk === 1 ? "—" : (diff >= 0 ? "+" : "") + eur(diff),
       ];
     }),
-    note: "Kinderlos über 23 Jahre, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. Die Unterschiede betreffen nur den laufenden Abzug — die Jahressteuer ist bei gleichem Jahreseinkommen identisch.",
+    note: STAND_2027 + ". Kinderlos über 23 Jahre (Klasse 2 mit einem Kind), ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. Die Unterschiede betreffen nur den laufenden Abzug — die Jahressteuer ist bei gleichem Jahreseinkommen identisch.",
   },
   sections: [
     {

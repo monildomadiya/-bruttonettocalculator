@@ -46,7 +46,7 @@ export default function UebergangsgebuehrnisseRechner() {
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Übergangsgebührnisse-Rechner{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2026</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Übergangsgeld für Soldaten auf Zeit: wie viele Monate, wie viel pro Monat und wie hoch die Übergangsbeihilfe als

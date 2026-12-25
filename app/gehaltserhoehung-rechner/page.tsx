@@ -8,9 +8,9 @@ import { pageImageUrl } from "@/lib/pageImage";
 const URL = "https://bruttonettocalculator.com/gehaltserhoehung-rechner";
 
 export const metadata: Metadata = {
-  title: "Gehaltserhöhung-Rechner 2026 — Was bleibt netto?",
+  title: "Gehaltserhöhung-Rechner 2027: Was bleibt netto?",
   description:
-    "Gehaltserhöhung-Rechner 2026: Wie viel von der Gehaltserhöhung nach Steuern und Sozialabgaben netto übrig bleibt — mit sofort sichtbarem Grenzsteuersatz.",
+    "Gehaltserhöhung-Rechner 2027: Wie viel von der Gehaltserhöhung nach Steuern und Sozialabgaben netto übrig bleibt — mit sofort sichtbarem Grenzsteuersatz.",
   keywords: [
     "gehaltserhöhung netto rechner",
     "gehaltserhöhung rechner",
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
   alternates: { canonical: URL },
   openGraph: {
     images: [pageImageUrl("/gehaltserhoehung-rechner")],
-    title: "Gehaltserhöhung Netto-Rechner 2026 — Was bleibt übrig?",
-    description: "Wie viel Ihrer Gehaltserhöhung netto ankommt — inkl. Grenzsteuersatz. Kostenloser Rechner für 2026.",
+    title: "Gehaltserhöhung-Rechner 2027: Was bleibt netto?",
+    description: "Wie viel Ihrer Gehaltserhöhung netto ankommt — inkl. Grenzsteuersatz. Kostenloser Rechner für 2027.",
     url: URL, locale: "de_DE", type: "website", siteName: "BruttoNettoCalculator.com",
   },
 };
@@ -40,9 +40,9 @@ const faqs = [
 export default function Page() {
   return (
     <>
-      <CalculatorSchema name="Gehaltserhöhung Netto-Rechner 2026" url={URL}
+      <CalculatorSchema name="Gehaltserhöhung Netto-Rechner 2027" url={URL}
         breadcrumbLabel="Gehaltserhöhung-Rechner"
-        description="Kostenloser Rechner, der zeigt, wie viel einer Gehaltserhöhung nach Steuern und Sozialabgaben netto übrig bleibt (2026)."
+        description="Kostenloser Rechner, der zeigt, wie viel einer Gehaltserhöhung nach Steuern und Sozialabgaben netto übrig bleibt (2027)."
         faqs={faqs} />
       <GehaltserhoehungRechner />
       <ToolContent config={TOOL_CONTENT["/gehaltserhoehung-rechner"]} />

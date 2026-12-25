@@ -65,9 +65,9 @@ export const post: BlogPost = {
   category: "Sozialversicherung",
   tags: ["Pflegeversicherung", "Kinderlosenzuschlag", "Elterneigenschaft", "Sozialabgaben", "2027"],
   publishedISO: "2026-12-17",
-  updatedISO: "2026-12-17",
+  updatedISO: "2026-12-25",
   answer:
-    "Als kinderlos gilt in der Pflegeversicherung, wer das 23. Lebensjahr vollendet hat und nie Mutter oder Vater geworden ist. Leibliche, Adoptiv-, Stief- und Pflegekinder zählen. Ein einziges Kind genügt, und zwar lebenslang, auch wenn es längst erwachsen ist oder nicht mehr lebt. Kinderlose zahlen 0,6 Prozentpunkte mehr, ab 2027 sollen es 0,9 Punkte sein.",
+    "Als kinderlos gilt in der Pflegeversicherung, wer das 23. Lebensjahr vollendet hat und nie Mutter oder Vater geworden ist. Leibliche, Adoptiv-, Stief- und Pflegekinder zählen. Ein einziges Kind genügt, und zwar lebenslang, auch wenn es längst erwachsen ist oder nicht mehr lebt. Kinderlose zahlen 2026 0,6 Prozentpunkte mehr, ab Januar 2027 0,9 Punkte.",
   keyFacts: [
     { label: "Zuschlag 2026", value: "0,6 Prozentpunkte" },
     { label: "Zuschlag ab 1.1.2027", value: `0,9 Prozentpunkte (${PFLEGE_2027_STATUS.kurz})` },

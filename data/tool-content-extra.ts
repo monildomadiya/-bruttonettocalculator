@@ -1,5 +1,7 @@
 import { estFormel2026, BBG_2026 } from "@/lib/taxCalculator";
-import { eur, eur2, pct, netto, LADDER } from "@/data/tool-content-shared";
+import { nettoEinmalzahlung } from "@/lib/einmalzahlung";
+import { elterngeld as elterngeldBetrag } from "@/lib/elterngeld";
+import { eur, eur2, pct, netto, LADDER, RG27, STAND_2027 } from "@/data/tool-content-shared";
 import type { ToolContentConfig } from "@/components/ToolContent";
 
 /**
@@ -26,10 +28,6 @@ const est = (zvE: number) => estFormel2026(Math.max(0, zvE));
  */
 const grenzsatz = (zvE: number) => (est(zvE + 100) - est(zvE)) / 100;
 
-/** Tax on a one-off payment stacked on top of a salary ("sonstige Bezüge"). */
-const steuerAufEinmalzahlung = (zvEJahr: number, betrag: number) =>
-  est(zvEJahr + betrag) - est(zvEJahr);
-
 /**
  * Fünftelregelung, § 34 Abs. 1 EStG: a fifth of the severance is added to the
  * regular taxable income, and the resulting extra tax is multiplied by five.
@@ -37,35 +35,24 @@ const steuerAufEinmalzahlung = (zvEJahr: number, betrag: number) =>
 const fuenftelSteuer = (zvEJahr: number, abfindung: number) =>
   5 * (est(zvEJahr + abfindung / 5) - est(zvEJahr));
 
-/**
- * Elterngeld replacement rate. 67 % applies between 1.000 € and 1.200 € net;
- * below that it rises by 0,1 percentage points per 2 € of lower income (capped
- * at 100 %), above it falls by the same step (floored at 65 %).
- */
-function elterngeldSatz(nettoMonat: number): number {
-  if (nettoMonat < 1000) return Math.min(100, 67 + ((1000 - nettoMonat) / 2) * 0.1);
-  if (nettoMonat > 1200) return Math.max(65, 67 - ((nettoMonat - 1200) / 2) * 0.1);
-  return 67;
-}
-
 /* ── /gehaltsrechner ─────────────────────────────────────────────────── */
 
 const gehaltsrechner: ToolContentConfig = {
-  heading: "Gehaltsrechner 2026: Vom Bruttogehalt zum Nettogehalt",
+  heading: "Gehaltsrechner 2027: Vom Bruttogehalt zum Nettogehalt",
   answer:
     "Ein Gehaltsrechner ermittelt aus dem Bruttogehalt das Nettogehalt, das nach allen Abzügen auf dem Konto landet. Abgezogen werden Lohnsteuer nach § 32a EStG, Solidaritätszuschlag, gegebenenfalls Kirchensteuer sowie die Arbeitnehmeranteile zur Renten-, Kranken-, Pflege- und Arbeitslosenversicherung — zusammen 21,15 % bis zu den Beitragsbemessungsgrenzen.",
   facts: [
-    { label: "Sozialabgaben Arbeitnehmer", value: "21,15 %" },
-    { label: "Grundfreibetrag 2026", value: "12.348 €" },
+    { label: "Sozialabgaben Arbeitnehmer", value: "21,15 % (kinderlos 22,05 %)" },
+    { label: "Grundfreibetrag Lohnsteuer", value: RG27.grundfreibetrag },
     { label: "Krankenversicherung (AN-Anteil)", value: "8,75 %" },
     { label: "Rentenversicherung (AN-Anteil)", value: "9,3 %" },
-    { label: "Pflegeversicherung kinderlos ab 23", value: "2,4 %" },
+    { label: "Pflegeversicherung kinderlos ab 23", value: "2,7 % (2026: 2,4 %)" },
     { label: "Arbeitslosenversicherung (AN-Anteil)", value: "1,3 %" },
   ],
   steps: [
     {
       title: "Sozialabgaben abziehen",
-      text: "Vom Bruttogehalt gehen zuerst die vier Arbeitnehmerbeiträge ab — aber nur bis zu den Beitragsbemessungsgrenzen von 5.812,50 € beziehungsweise 8.450 € im Monat.",
+      text: "Vom Bruttogehalt gehen zuerst die vier Arbeitnehmerbeiträge ab — aber nur bis zu den Beitragsbemessungsgrenzen von 6.375 € beziehungsweise 8.850 € im Monat (2027).",
     },
     {
       title: "Zu versteuerndes Einkommen bilden",
@@ -81,20 +68,20 @@ const gehaltsrechner: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Brutto und Netto im Monat (Steuerklasse 1, 2026)",
+    caption: "Brutto und Netto im Monat (Steuerklasse 1, 2027)",
     head: ["Brutto / Monat", "Sozialabgaben", "Steuern", "Netto / Monat"],
     rows: LADDER.map((b) => {
       const r = netto(b);
       return [eur(b), "−" + eur(r.sv.summeMonat), "−" + eur(r.steuer.summeMonat), eur(r.nettoMonat)];
     }),
-    note: "Steuerklasse 1, kinderlos über 23 Jahre, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. Bei 3.000 € brutto bleiben demnach rund 2.065 € netto.",
+    note: `${STAND_2027}. Steuerklasse 1, kinderlos über 23 Jahre, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. Bei 3.000 € brutto bleiben demnach ${eur(netto(3000).nettoMonat)} netto (2026: ${eur(netto(3000, { jahr: 2026 }).nettoMonat)}).`,
   },
   sections: [
     {
       h3: "Warum zwei Menschen mit gleichem Brutto unterschiedlich viel netto haben",
       body: [
         "Das Bruttogehalt allein bestimmt das Netto nicht. Den größten Unterschied macht die **Steuerklasse**: Zwischen Klasse 3 und Klasse 5 liegen bei identischem Brutto mehrere Hundert Euro im Monat. Welche Klasse infrage kommt, klärt der [Steuerklassen-Finder](/welche-steuerklasse-bin-ich); die Wirkung einer Kombination zeigt der [Steuerklassenwechsel-Rechner](/steuerklassenwechsel-rechner).",
-        "Danach folgen der **Kinderlosenzuschlag** in der Pflegeversicherung (0,6 Prozentpunkte allein zulasten des Arbeitnehmers ab 23 Jahren ohne Kind), die **Kirchensteuer** mit 8 % in Bayern und Baden-Württemberg und 9 % sonst, und der **kassenindividuelle Zusatzbeitrag**, der sich je nach Krankenkasse um mehrere Zehntelprozentpunkte unterscheidet — nachrechnen lässt sich das im [Rechner mit Krankenkassenauswahl](/brutto-netto-rechner-krankenkasse).",
+        "Danach folgen der **Kinderlosenzuschlag** in der Pflegeversicherung (2027 sind es 0,9 statt 0,6 Prozentpunkte, allein zulasten des Arbeitnehmers ab 23 Jahren ohne Kind), die **Kirchensteuer** mit 8 % in Bayern und Baden-Württemberg und 9 % sonst, und der **kassenindividuelle Zusatzbeitrag**, der sich je nach Krankenkasse um mehrere Zehntelprozentpunkte unterscheidet — nachrechnen lässt sich das im [Rechner mit Krankenkassenauswahl](/brutto-netto-rechner-krankenkasse).",
       ],
     },
     {
@@ -169,7 +156,7 @@ const einkommensteuer: ToolContentConfig = {
     {
       h3: "Der Solidaritätszuschlag betrifft nur noch wenige",
       body: [
-        "Seit 2021 zahlen rund 90 % der Steuerpflichtigen keinen Soli mehr. Er setzt 2026 erst ab einer Jahres-Einkommensteuer von 20.350 € bei Einzelveranlagung beziehungsweise 40.700 € beim Splitting ein und steigt in einer Milderungszone gleitend auf die vollen 5,5 % — bei Überschreiten der Freigrenze werden zunächst nur 20 % des übersteigenden Betrags herangezogen.",
+        "Seit 2021 zahlen rund 90 % der Steuerpflichtigen keinen Soli mehr. Er setzt 2026 erst ab einer Jahres-Einkommensteuer von 20.350 € bei Einzelveranlagung beziehungsweise 40.700 € beim Splitting ein und steigt in einer Milderungszone gleitend auf die vollen 5,5 % — solange 11,9 % des Betrags über der Freigrenze weniger ergeben als 5,5 % der ganzen Steuer, gilt der kleinere Wert (§ 4 SolZG).",
         "Der Effekt: Direkt oberhalb der Grenze ist der Soli klein und wächst dann überproportional. Wie sich das im Monatsnetto niederschlägt, zeigt der [Lohnsteuerrechner](/lohnsteuerrechner).",
       ],
     },
@@ -219,10 +206,10 @@ const steuerrueckerstattung: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Erstattung durch 1.500 € zusätzliche Werbungskosten (2026)",
+    caption: "Erstattung durch 1.500 € zusätzliche Werbungskosten (Steuerjahr 2026)",
     head: ["Brutto / Monat", "zvE / Jahr", "Grenzsteuersatz", "Erstattung"],
     rows: [2500, 3500, 4500, 6000].map((b) => {
-      const r = netto(b);
+      const r = netto(b, { jahr: 2026 });
       const z = r.steuer.zvE;
       const erstattung = est(z) - est(z - ZUSATZ_WK);
       return [eur(b), eur(z), pct(grenzsatz(z) * 100, 1), eur(erstattung)];
@@ -247,7 +234,7 @@ const steuerrueckerstattung: ToolContentConfig = {
     {
       h3: "Fristen — und warum sich die freiwillige Erklärung fast immer lohnt",
       body: [
-        "Bei Pflichtveranlagung endet die Frist für das Steuerjahr 2025 am 31. Juli 2026; mit Steuerberater oder Lohnsteuerhilfeverein verlängert sie sich bis Ende Februar 2027. Eine **freiwillige** Erklärung kann bis zu vier Jahre rückwirkend abgegeben werden — Erstattungen aus zurückliegenden Jahren sind also noch erreichbar.",
+        "Bei Pflichtveranlagung endet die Frist für das Steuerjahr 2026 am 2. August 2027 (der 31. Juli ist ein Samstag); mit Steuerberater oder Lohnsteuerhilfeverein verlängert sie sich bis zum 29. Februar 2028. Für 2025 läuft die verlängerte Frist noch bis zum 1. März 2027. Eine **freiwillige** Erklärung kann bis zu vier Jahre rückwirkend abgegeben werden — Erstattungen aus zurückliegenden Jahren sind also noch erreichbar.",
         "Zur Pflichtveranlagung führen unter anderem die Steuerklassenkombination 3/5, mehrere Arbeitsverhältnisse mit [Steuerklasse 6](/steuerklassen), eingetragene Lohnsteuerfreibeträge und Lohnersatzleistungen über 410 € im Jahr — Letzteres betrifft alle, die [Krankengeld](/krankengeld-rechner), [Arbeitslosengeld](/arbeitslosengeld-rechner), [Kurzarbeitergeld](/kurzarbeitergeld-rechner) oder [Elterngeld](/elterngeld-rechner) bezogen haben.",
       ],
     },
@@ -260,13 +247,13 @@ const steuerrueckerstattung: ToolContentConfig = {
 const BAV_BEITRAG = 200;
 
 const bav: ToolContentConfig = {
-  heading: "Betriebliche Altersvorsorge 2026: Was die Entgeltumwandlung netto kostet",
+  heading: "Betriebliche Altersvorsorge 2027: Was die Entgeltumwandlung netto kostet",
   answer:
-    "Bei der Entgeltumwandlung wird ein Teil des Bruttogehalts in einen Beitrag zur betrieblichen Altersvorsorge umgewandelt. Weil dieser Teil steuer- und sozialabgabenfrei bleibt, sinkt das Nettogehalt deutlich weniger als der eingezahlte Betrag. 2026 sind bis 676 € im Monat steuerfrei und bis 338 € zusätzlich sozialabgabenfrei.",
+    "Bei der Entgeltumwandlung wird ein Teil des Bruttogehalts in einen Beitrag zur betrieblichen Altersvorsorge umgewandelt. Weil dieser Teil steuer- und sozialabgabenfrei bleibt, sinkt das Nettogehalt deutlich weniger als der eingezahlte Betrag. 2027 sind bis 708 € im Monat steuerfrei und bis 354 € zusätzlich sozialabgabenfrei (2026: 676 € und 338 €).",
   facts: [
-    { label: "Steuerfrei bis (8 % BBG-RV)", value: "676 € / Monat" },
-    { label: "Sozialabgabenfrei bis (4 % BBG-RV)", value: "338 € / Monat" },
-    { label: "BBG Rentenversicherung 2026", value: "101.400 € / Jahr" },
+    { label: "Steuerfrei bis (8 % BBG-RV) 2027", value: RG27.bavSteuerfrei + " / Monat" },
+    { label: "Sozialabgabenfrei bis (4 % BBG-RV) 2027", value: RG27.bavSvFrei + " / Monat" },
+    { label: "BBG Rentenversicherung 2027", value: RG27.rvJahr + " / Jahr" },
     { label: "Pflicht-Arbeitgeberzuschuss", value: "15 %" },
     { label: "Ersparte Sozialabgaben (AN)", value: "21,15 %" },
     { label: "Rechtsgrundlage", value: "§ 3 Nr. 63 EStG" },
@@ -274,7 +261,7 @@ const bav: ToolContentConfig = {
   steps: [
     {
       title: "Umwandlungsbetrag festlegen",
-      text: "Im voll geförderten Bereich bis 338 € im Monat entfallen sowohl Steuern als auch Sozialabgaben. Zwischen 338 € und 676 € bleibt nur noch die Steuerfreiheit.",
+      text: "Im voll geförderten Bereich bis 354 € im Monat entfallen sowohl Steuern als auch Sozialabgaben. Zwischen 354 € und 708 € bleibt nur noch die Steuerfreiheit.",
     },
     {
       title: "Steuerpflichtiges Brutto reduzieren",
@@ -290,7 +277,7 @@ const bav: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "200 € monatlich umwandeln — Nettoaufwand 2026 (Steuerklasse 1)",
+    caption: "200 € monatlich umwandeln — Nettoaufwand 2027 (Steuerklasse 1)",
     head: ["Brutto / Monat", "Netto ohne bAV", "Netto mit bAV", "Nettoaufwand", "Förderquote"],
     rows: [2500, 3500, 4500, 6000].map((b) => {
       const ohne = netto(b).nettoMonat;
@@ -311,7 +298,7 @@ const bav: ToolContentConfig = {
       h3: "Warum 200 € Beitrag keine 200 € Netto kosten",
       body: [
         "Der umgewandelte Betrag wird aus dem **Bruttogehalt** entnommen, also bevor Steuern und Sozialabgaben greifen. Wer 200 € umwandelt, verliert netto typischerweise nur rund die Hälfte davon — den Rest tragen ersparte Lohnsteuer (zum persönlichen Grenzsteuersatz) und ersparte Sozialabgaben (21,15 % bis zur Beitragsbemessungsgrenze).",
-        "Mit steigendem Einkommen wächst die Steuerersparnis, weil der [Grenzsteuersatz](/einkommensteuer-rechner) steigt. Oberhalb der [Beitragsbemessungsgrenzen](/beitragsbemessungsgrenze-2026) fällt allerdings die Sozialabgabenersparnis weg, weil dort ohnehin keine Beiträge mehr anfallen — die Förderquote sinkt dann wieder etwas.",
+        "Mit steigendem Einkommen wächst die Steuerersparnis, weil der [Grenzsteuersatz](/einkommensteuer-rechner) steigt. Oberhalb der [Beitragsbemessungsgrenzen](/beitragsbemessungsgrenze-2027) fällt allerdings die Sozialabgabenersparnis weg, weil dort ohnehin keine Beiträge mehr anfallen — die Förderquote sinkt dann wieder etwas.",
       ],
     },
     {
@@ -335,10 +322,11 @@ const bav: ToolContentConfig = {
 /* ── /riester-rechner ────────────────────────────────────────────────── */
 
 const riester: ToolContentConfig = {
-  heading: "Riester-Rente 2026: Zulagen, Mindesteigenbeitrag und Steuervorteil",
+  heading: "Riester-Rente 2027: Zulagen, Mindesteigenbeitrag und Steuervorteil",
   answer:
-    "Die Riester-Grundzulage beträgt 175 € im Jahr, je Kind kommen 300 € hinzu (185 € für vor 2008 geborene Kinder). Für die volle Förderung müssen insgesamt 4 % des rentenversicherungspflichtigen Vorjahresbruttos in den Vertrag fließen, höchstens 2.100 € — abzüglich der Zulagen, mindestens aber der Sockelbetrag von 60 €.",
+    "Für Riester-Verträge, die bis Ende 2026 abgeschlossen wurden, bleibt die Förderung 2027 gleich: 175 € Grundzulage im Jahr, je Kind 300 € (185 € für vor 2008 geborene Kinder). Für die volle Förderung müssen insgesamt 4 % des rentenversicherungspflichtigen Vorjahresbruttos in den Vertrag fließen, höchstens 2.100 €, abzüglich der Zulagen, mindestens aber der Sockelbetrag von 60 €.",
   facts: [
+    { label: "Neue Riester-Verträge", value: "nur bis 31.12.2026" },
     { label: "Grundzulage", value: "175 € / Jahr" },
     { label: "Kinderzulage (ab 2008 geboren)", value: "300 € / Jahr" },
     { label: "Kinderzulage (vor 2008 geboren)", value: "185 € / Jahr" },
@@ -365,7 +353,7 @@ const riester: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Mindest-Eigenbeitrag 2026 nach Einkommen und Kinderzahl",
+    caption: "Mindest-Eigenbeitrag 2027 nach Vorjahresbrutto und Kinderzahl",
     head: ["Vorjahresbrutto", "4 % gesamt", "ohne Kind", "1 Kind (ab 2008)", "2 Kinder"],
     rows: [20000, 30000, 40000, 52500].map((b) => {
       const gesamt = Math.min(2100, b * 0.04);
@@ -403,24 +391,25 @@ const riester: ToolContentConfig = {
 /* ── /rentenpunkte-rechner ───────────────────────────────────────────── */
 
 const RENTENWERT = 42.52;
-const DURCHSCHNITTSENTGELT = 51944;
+/** Vorläufiges Durchschnittsentgelt 2027. */
+const DURCHSCHNITTSENTGELT = 53452;
 
 const rentenpunkte: ToolContentConfig = {
-  heading: "Rentenpunkte 2026: Was ein Entgeltpunkt wert ist",
+  heading: "Rentenpunkte 2027: Was ein Entgeltpunkt wert ist",
   answer:
-    "Ein Entgeltpunkt ist seit dem 1. Juli 2026 bundeseinheitlich 42,52 € monatliche Bruttorente wert, nach einer Rentenanpassung von 4,24 %. Einen vollen Entgeltpunkt erhält, wer in einem Kalenderjahr genau das Durchschnittsentgelt aller Versicherten verdient — 2026 vorläufig 51.944 € brutto im Jahr.",
+    "Ein Entgeltpunkt ist bundesweit 42,52 € monatliche Bruttorente wert. Dieser Rentenwert gilt vom 1. Juli 2026 bis zum 30. Juni 2027. Einen vollen Punkt bekommt, wer in einem Jahr genau das Durchschnittsentgelt aller Versicherten verdient, 2027 vorläufig 53.452 € brutto.",
   facts: [
     { label: "Aktueller Rentenwert (ab 1.7.2026)", value: "42,52 € / Punkt" },
     { label: "Rentenanpassung 2026", value: "+4,24 %" },
-    { label: "Durchschnittsentgelt 2026 (vorläufig)", value: "51.944 € / Jahr" },
+    { label: "Durchschnittsentgelt 2027 (vorläufig)", value: "53.452 € / Jahr" },
     { label: "Beitragssatz Rentenversicherung", value: "18,6 % (AN 9,3 %)" },
-    { label: "Beitragsbemessungsgrenze RV", value: "101.400 € / Jahr" },
-    { label: "Maximale Punkte pro Jahr", value: "rund 1,95" },
+    { label: "Beitragsbemessungsgrenze RV 2027", value: "106.200 € / Jahr" },
+    { label: "Maximale Punkte pro Jahr", value: "rund 1,99" },
   ],
   steps: [
     {
       title: "Entgeltpunkte je Jahr bestimmen",
-      text: "Das eigene rentenversicherungspflichtige Bruttojahresentgelt geteilt durch das Durchschnittsentgelt von 51.944 € ergibt die Punkte für dieses Jahr.",
+      text: "Das eigene rentenversicherungspflichtige Bruttojahresentgelt geteilt durch das Durchschnittsentgelt von 53.452 € (2027) ergibt die Punkte für dieses Jahr.",
     },
     {
       title: "Über alle Beitragsjahre summieren",
@@ -436,10 +425,10 @@ const rentenpunkte: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Entgeltpunkte und Rentenanspruch nach Bruttojahresgehalt (2026)",
+    caption: "Entgeltpunkte und Rentenanspruch nach Bruttojahresgehalt (2027)",
     head: ["Brutto / Jahr", "Punkte / Jahr", "Rente je Beitragsjahr", "nach 40 Jahren"],
-    rows: [30000, 40000, 51944, 70000, 101400].map((b) => {
-      const punkte = Math.min(b, 101400) / DURCHSCHNITTSENTGELT;
+    rows: [30000, 40000, 53452, 70000, 106200].map((b) => {
+      const punkte = Math.min(b, 106200) / DURCHSCHNITTSENTGELT;
       return [
         eur(b),
         punkte.toFixed(2).replace(".", ","),
@@ -447,13 +436,13 @@ const rentenpunkte: ToolContentConfig = {
         eur(punkte * RENTENWERT * 40),
       ];
     }),
-    note: "Bruttorente vor Kranken- und Pflegeversicherungsbeiträgen und vor Steuern. Die Rechnung unterstellt über alle 40 Jahre dasselbe relative Einkommen; oberhalb der Beitragsbemessungsgrenze von 101.400 € entstehen keine weiteren Punkte.",
+    note: "Bruttorente vor Kranken- und Pflegeversicherungsbeiträgen und vor Steuern. Die Rechnung unterstellt über alle 40 Jahre dasselbe relative Einkommen; oberhalb der Beitragsbemessungsgrenze von 106.200 € entstehen keine weiteren Punkte.",
   },
   sections: [
     {
       h3: "Warum die Punktzahl relativ ist, nicht absolut",
       body: [
-        "Ein Entgeltpunkt misst nicht, wie viel jemand verdient hat, sondern **wie viel im Verhältnis zum Durchschnitt aller Versicherten**. Wer genau das Durchschnittsentgelt verdient, bekommt exakt einen Punkt; wer das Doppelte verdient, zwei — begrenzt allerdings durch die Beitragsbemessungsgrenze von 101.400 €, oberhalb derer keine Beiträge und damit keine Punkte mehr entstehen. Das Maximum liegt so bei rund 1,95 Punkten im Jahr.",
+        "Ein Entgeltpunkt misst nicht, wie viel jemand verdient hat, sondern **wie viel im Verhältnis zum Durchschnitt aller Versicherten**. Wer genau das Durchschnittsentgelt verdient, bekommt exakt einen Punkt; wer die Hälfte verdient, einen halben. Nach oben begrenzt die Beitragsbemessungsgrenze von 106.200 € (2027), oberhalb derer keine Beiträge und damit keine Punkte mehr entstehen. Das Maximum liegt so bei rund 1,99 Punkten im Jahr.",
         "Diese Relativität hat einen angenehmen Nebeneffekt: Steigen die Löhne allgemein, steigt auch das Durchschnittsentgelt — die eigenen bereits erworbenen Punkte behalten ihren relativen Wert und werden über die jährliche Rentenanpassung, 2026 um 4,24 %, mit angehoben.",
       ],
     },
@@ -478,9 +467,9 @@ const rentenpunkte: ToolContentConfig = {
 /* ── /elterngeld-rechner ─────────────────────────────────────────────── */
 
 const elterngeld: ToolContentConfig = {
-  heading: "Elterngeld 2026: Höhe, Prozentsatz und ElterngeldPlus",
+  heading: "Elterngeld 2027: Höhe, Prozentsatz und ElterngeldPlus",
   answer:
-    "Das Basiselterngeld ersetzt 65 bis 100 % des durchschnittlichen Nettoeinkommens der zwölf Monate vor der Geburt — mindestens 300 € und höchstens 1.800 € im Monat. Zwischen 1.000 € und 1.200 € Nettoeinkommen gilt die Standardrate von 67 %; darunter steigt sie, darüber sinkt sie schrittweise.",
+    "Das Basiselterngeld ersetzt 65 bis 67 % des Elterngeld-Nettos der zwölf Monate vor der Geburt, bei weniger als 1.000 € Netto bis zu 100 %. Mindestens gibt es 300 €, höchstens 1.800 € im Monat. Das Elterngeld-Netto rechnet die Elterngeldstelle aus dem Brutto aus; es ist niedriger als das Netto auf dem Gehaltszettel.",
   facts: [
     { label: "Ersatzrate", value: "65 – 100 %" },
     { label: "Standardrate (1.000 – 1.200 € netto)", value: "67 %" },
@@ -491,12 +480,12 @@ const elterngeld: ToolContentConfig = {
   ],
   steps: [
     {
-      title: "Bemessungsnetto ermitteln",
-      text: "Durchschnittliches Nettoeinkommen der zwölf Kalendermonate vor dem Geburtsmonat, bei Mutterschaftsgeldbezug entsprechend verschoben.",
+      title: "Elterngeld-Netto ermitteln",
+      text: "Durchschnittliches laufendes Brutto der zwölf Kalendermonate vor dem Geburtsmonat, bei der Mutter vor dem Mutterschutz. Davon gehen 102,50 € Pauschbetrag, pauschal 21 % Sozialabgaben und die Steuer nach Steuerklasse ab.",
     },
     {
       title: "Prozentsatz bestimmen",
-      text: "67 % zwischen 1.000 € und 1.200 €. Unterhalb steigt der Satz um 0,1 Prozentpunkte je 2 € geringerem Einkommen bis maximal 100 %, oberhalb sinkt er im selben Schritt bis minimal 65 %.",
+      text: "67 % zwischen 1.000 € und 1.200 €. Unterhalb steigt der Satz um 0,1 Prozentpunkte je volle 2 € geringerem Einkommen bis maximal 100 %, oberhalb sinkt er im selben Schritt bis minimal 65 %.",
     },
     {
       title: "Grenzen anwenden",
@@ -508,13 +497,11 @@ const elterngeld: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "Basiselterngeld nach Nettoeinkommen vor der Geburt (2026)",
-    head: ["Netto vorher", "Ersatzrate", "Basiselterngeld", "ElterngeldPlus"],
+    caption: "Basiselterngeld nach Elterngeld-Netto vor der Geburt (2027)",
+    head: ["Elterngeld-Netto", "Ersatzrate", "Basiselterngeld", "ElterngeldPlus"],
     rows: [900, 1100, 1500, 2000, 2800].map((n) => {
-      const satz = elterngeldSatz(n);
-      const roh = (n * satz) / 100;
-      const eg = Math.min(1800, Math.max(300, roh));
-      return [eur(n), pct(satz, 1), eur(eg), eur(eg / 2)];
+      const e = elterngeldBetrag(n);
+      return [eur(n), pct(e.satz, 1), eur(e.basis), eur(e.plus)];
     }),
     note: "ElterngeldPlus entspricht dem halben Basisbetrag, wird dafür aber doppelt so lange gezahlt. Der Höchstbetrag von 1.800 € ist ab rund 2.770 € Bemessungsnetto erreicht.",
   },
@@ -523,7 +510,7 @@ const elterngeld: ToolContentConfig = {
       h3: "Die Steuerklasse entscheidet früher, als die meisten denken",
       body: [
         "Elterngeld bemisst sich am **Nettoeinkommen** der zwölf Monate vor der Geburt. Damit wirkt die [Steuerklasse](/steuerklassen) unmittelbar auf die Leistungshöhe: Wer in Klasse 5 abgerechnet wird, hat ein niedrigeres Netto und bekommt entsprechend weniger Elterngeld — bei gleichem Bruttogehalt.",
-        "Ein Wechsel in die günstigere Klasse muss deshalb **früh** erfolgen, weil der komplette Zwölfmonatszeitraum vor der Geburt zählt. Die Varianten vergleicht der [Steuerklassenwechsel-Rechner](/steuerklassenwechsel-rechner). Die Finanzverwaltung akzeptiert den Wechsel, solange er nicht ausschließlich unmittelbar vor Leistungsbeginn erfolgt.",
+        "Ein Wechsel in die günstigere Klasse muss deshalb **früh** erfolgen. Maßgeblich ist die Klasse im letzten Monat des Zwölfmonatszeitraums; eine andere zählt, wenn sie in der überwiegenden Zahl der Monate galt (§ 2c Abs. 3 BEEG). Mit sieben Monaten in der neuen Klasse sind Sie auf der sicheren Seite. Die Varianten vergleicht der [Steuerklassenwechsel-Rechner](/steuerklassenwechsel-rechner).",
       ],
     },
     {
@@ -541,13 +528,13 @@ const elterngeld: ToolContentConfig = {
       ],
     },
   ],
-  source: "§§ 2, 4 BEEG · § 32b EStG",
+  source: "§§ 2 bis 2f, 4 BEEG · § 32b EStG",
 };
 
 /* ── /abfindungsrechner ──────────────────────────────────────────────── */
 
 const abfindung: ToolContentConfig = {
-  heading: "Abfindung versteuern 2026: Fünftelregelung im Detail",
+  heading: "Abfindung versteuern 2027: Fünftelregelung im Detail",
   answer:
     "Abfindungen werden nach der Fünftelregelung des § 34 Abs. 1 EStG besteuert: Ein Fünftel wird rechnerisch zum übrigen zu versteuernden Einkommen addiert, die daraus entstehende Mehrsteuer wird mit fünf multipliziert. Sozialversicherungsbeiträge fallen auf Abfindungen nicht an — weder Renten-, Kranken-, Pflege- noch Arbeitslosenversicherung.",
   facts: [
@@ -577,7 +564,7 @@ const abfindung: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "50.000 € Abfindung: Fünftelregelung gegenüber Regelbesteuerung (2026)",
+    caption: "50.000 € Abfindung: Fünftelregelung gegenüber Regelbesteuerung (geltender Tarif)",
     head: ["übriges zvE", "Steuer regulär", "Steuer nach § 34", "Ersparnis"],
     rows: [0, 15000, 30000, 50000, 80000].map((z) => {
       const regulaer = est(z + 50000) - est(z);
@@ -589,7 +576,7 @@ const abfindung: ToolContentConfig = {
         eur(Math.max(0, regulaer - gefuenftelt)),
       ];
     }),
-    note: "Nur Einkommensteuer im Grundtarif, ohne Solidaritätszuschlag und Kirchensteuer. Gut sichtbar: Die Entlastung ist am größten, wenn das übrige Jahreseinkommen niedrig ist, und läuft im Spitzensteuersatzbereich gegen null.",
+    note: "Nur Einkommensteuer im Grundtarif, ohne Solidaritätszuschlag und Kirchensteuer. Der neue Tarif für 2027 ist noch nicht beschlossen. Gut sichtbar: Die Entlastung ist am größten, wenn das übrige Jahreseinkommen niedrig ist, und läuft im Spitzensteuersatzbereich gegen null.",
   },
   sections: [
     {
@@ -622,14 +609,14 @@ const abfindung: ToolContentConfig = {
 const BONUS = 3000;
 
 const bonus: ToolContentConfig = {
-  heading: "Bonus und Sonderzahlungen 2026: Was netto übrig bleibt",
+  heading: "Bonus und Sonderzahlungen 2027: Was netto übrig bleibt",
   answer:
     "Bonus, Weihnachts- und Urlaubsgeld gelten steuerlich als sonstige Bezüge. Sie werden dem Jahresarbeitslohn hinzugerechnet und nach der Jahreslohnsteuertabelle versteuert — die Steuer entspricht der Differenz zwischen der Steuer auf Jahresgehalt plus Bonus und der Steuer auf das Jahresgehalt allein. Sozialabgaben fallen zusätzlich an, soweit die Beitragsbemessungsgrenzen noch nicht ausgeschöpft sind.",
   facts: [
     { label: "Steuerliche Einordnung", value: "sonstige Bezüge" },
     { label: "Sozialabgaben", value: "ja, bis zur BBG" },
-    { label: "BBG Kranken-/Pflegeversicherung", value: "69.750 € / Jahr" },
-    { label: "BBG Renten-/Arbeitslosenvers.", value: "101.400 € / Jahr" },
+    { label: "BBG Kranken-/Pflegevers. 2027", value: "76.500 € / Jahr" },
+    { label: "BBG Renten-/Arbeitslosenvers. 2027", value: "106.200 € / Jahr" },
     { label: "Maßgeblicher Steuersatz", value: "Grenzsteuersatz" },
     { label: "Ausgleich zu viel gezahlter Steuer", value: "über die Steuererklärung" },
   ],
@@ -652,33 +639,30 @@ const bonus: ToolContentConfig = {
     },
   ],
   table: {
-    caption: "3.000 € Bonus: Steuer und Netto nach Gehaltshöhe (Steuerklasse 1, 2026)",
-    head: ["Brutto / Monat", "Steuer auf den Bonus", "Grenzsteuersatz", "netto vom Bonus"],
+    caption: "3.000 € Bonus: Steuer und Netto nach Gehaltshöhe (Steuerklasse 1, 2027)",
+    head: ["Brutto / Monat", "Steuer auf den Bonus", "Grenzsteuersatz", "Sozialabgaben", "netto vom Bonus"],
     rows: [2500, 3500, 4500, 6000, 8000].map((b) => {
       const r = netto(b);
       const z = r.steuer.zvE;
-      const steuer = steuerAufEinmalzahlung(z, BONUS);
-      // Social security applies only up to the annual ceilings.
-      const restKvPv = Math.max(0, BBG_2026.kvPvJahr - b * 12);
-      const restRvAlv = Math.max(0, BBG_2026.rvAlvJahr - b * 12);
-      const sv =
-        Math.min(BONUS, restKvPv) * (BBG_2026.anSatzKv + BBG_2026.anSatzPv) +
-        Math.min(BONUS, restRvAlv) * (BBG_2026.anSatzRv + BBG_2026.anSatzAlv);
-      return [
-        eur(b),
-        "−" + eur(steuer),
-        pct(grenzsatz(z) * 100, 1),
-        eur(BONUS - steuer - sv),
-      ];
+      const e = nettoEinmalzahlung({
+        jahr: 2027,
+        bruttoMonat: b,
+        einmal: BONUS,
+        steuerklasse: 1,
+        kirche: false,
+        kinderlosUeber23: true,
+        auszahlungsMonat: 12,
+      });
+      return [eur(b), "−" + eur(e.steuerSumme), pct(grenzsatz(z) * 100, 1), "−" + eur(e.svSumme), eur(e.netto)];
     }),
-    note: "Einkommensteuer im Grundtarif ohne Soli und Kirchensteuer, Sozialabgaben nur auf den Teil des Bonus, der noch unter der jeweiligen Beitragsbemessungsgrenze liegt. Bei 8.000 € Monatsbrutto ist die KV/PV-Grenze bereits ausgeschöpft.",
+    note: "Berechnet mit demselben Rechenkern wie oben: Lohnsteuer und Soli für sonstige Bezüge, kinderlos, ohne Kirchensteuer, Zusatzbeitrag 2,9 %, Auszahlung im Dezember 2027. Sozialabgaben nur auf den Teil, der noch unter der Beitragsbemessungsgrenze liegt. Bei 8.000 € Monatsbrutto ist die Grenze für Kranken- und Pflegeversicherung bereits ausgeschöpft.",
   },
   sections: [
     {
       h3: "Warum vom Bonus gefühlt die Hälfte verschwindet",
       body: [
-        "Der Bonus wird **oben auf** das reguläre Gehalt gesetzt und damit vollständig mit dem [Grenzsteuersatz](/einkommensteuer-rechner) belastet — nicht mit dem deutlich niedrigeren Durchschnittssteuersatz, den man vom Monatsgehalt gewohnt ist. Dazu kommen bis zu 21,15 % Sozialabgaben. Dass am Ende rund die Hälfte ankommt, ist deshalb der Normalfall und kein Abrechnungsfehler.",
-        "Ein Trost steckt in der Tabelle: Bei sehr hohen Gehältern steigt der Nettoanteil wieder, weil die [Beitragsbemessungsgrenzen](/beitragsbemessungsgrenze-2026) bereits ausgeschöpft sind und auf den Bonus keine Sozialabgaben mehr entfallen.",
+        "Der Bonus wird **oben auf** das reguläre Gehalt gesetzt und damit vollständig mit dem [Grenzsteuersatz](/einkommensteuer-rechner) belastet — nicht mit dem deutlich niedrigeren Durchschnittssteuersatz, den man vom Monatsgehalt gewohnt ist. Dazu kommen bis zu 22,05 % Sozialabgaben (2027, kinderlos; mit Kind 21,15 %). Dass am Ende rund die Hälfte ankommt, ist deshalb der Normalfall und kein Abrechnungsfehler.",
+        "Ein Trost steckt in der Tabelle: Bei sehr hohen Gehältern steigt der Nettoanteil wieder, weil die [Beitragsbemessungsgrenzen](/beitragsbemessungsgrenze-2027) bereits ausgeschöpft sind und auf den Bonus keine Sozialabgaben mehr entfallen.",
       ],
     },
     {
@@ -691,7 +675,7 @@ const bonus: ToolContentConfig = {
     {
       h3: "Alternativen zur reinen Bonuszahlung",
       body: [
-        "Ein Teil des Bonus lässt sich steuerlich günstiger gestalten. Eine [Entgeltumwandlung in die betriebliche Altersvorsorge](/bav-rechner) ist bis 676 € monatlich steuerfrei und bis 338 € sozialabgabenfrei; auch ein [Firmenwagen](/firmenwagenrechner) nach der 1-%-Regelung verändert das Verhältnis von Aufwand zu Nutzen.",
+        "Ein Teil des Bonus lässt sich steuerlich günstiger gestalten. Eine [Entgeltumwandlung in die betriebliche Altersvorsorge](/bav-rechner) ist 2027 bis 708 € monatlich steuerfrei und bis 354 € sozialabgabenfrei; auch ein [Firmenwagen](/firmenwagenrechner) nach der 1-%-Regelung verändert das Verhältnis von Aufwand zu Nutzen.",
         "Wer den Bonus anlegen will, sollte die Besteuerung der Erträge kennen — Abgeltungssteuer mit 26,375 % inklusive Solidaritätszuschlag, bei Kirchensteuerpflicht etwas mehr.",
       ],
     },
@@ -702,37 +686,38 @@ const bonus: ToolContentConfig = {
 /* ── /witwenrente-rechner ────────────────────────────────────────────── */
 
 const witwenrente: ToolContentConfig = {
-  heading: "Witwenrente 2026: 55 % oder 25 % — und was angerechnet wird",
+  heading: "Witwenrente 2027: 55 %, 60 % oder 25 % und was angerechnet wird",
   answer:
     "Die große Witwenrente beträgt nach neuem Recht 55 % der Rente, die der verstorbene Ehepartner bezogen hat oder bezogen hätte. Die kleine Witwenrente beträgt 25 % und wird längstens 24 Monate gezahlt. In den ersten drei Monaten nach dem Tod — dem Sterbevierteljahr — wird die volle Rente des Verstorbenen weitergezahlt.",
   facts: [
-    { label: "Große Witwenrente", value: "55 %" },
+    { label: "Große Witwenrente", value: "55 % (altes Recht 60 %)" },
     { label: "Kleine Witwenrente", value: "25 %, max. 24 Monate" },
     { label: "Sterbevierteljahr", value: "3 Monate volle Rente" },
-    { label: "Große Rente ab Alter", value: "47 Jahre" },
+    { label: "Große Rente ab Alter", value: "46 J. 8 M. (Todesfall 2027)" },
+    { label: "Freibetrag bis 30.6.2027", value: "1.122,53 € + 238,11 € je Kind" },
     { label: "Mindestehedauer (Regelfall)", value: "1 Jahr" },
     { label: "Aktueller Rentenwert", value: "42,52 € / Entgeltpunkt" },
   ],
   steps: [
     {
       title: "Rente des Verstorbenen bestimmen",
-      text: "Maßgeblich ist die bezogene oder die fiktiv erreichte Rente — bei noch Erwerbstätigen wird sie aus den erworbenen Entgeltpunkten hochgerechnet.",
+      text: "Maßgeblich ist die bezogene Rente. War der Partner noch nicht in Rente, zählen seine Entgeltpunkte und eine Zurechnungszeit.",
     },
     {
       title: "Anspruchsart klären",
-      text: "Die große Witwenrente steht Hinterbliebenen ab 47 Jahren zu sowie denen, die ein Kind erziehen oder erwerbsgemindert sind. Sonst gilt die kleine Witwenrente.",
+      text: "Die große Witwenrente gibt es ab der Altersgrenze, mit einem Kind unter 18 oder bei Erwerbsminderung. Die Altersgrenze liegt bei Todesfällen 2026 bei 46 Jahren und 6 Monaten, 2027 bei 46 Jahren und 8 Monaten, ab 2029 bei 47 Jahren. Sonst gilt die kleine Witwenrente.",
     },
     {
       title: "Prozentsatz anwenden",
-      text: "55 % bei der großen, 25 % bei der kleinen Witwenrente — nach dem Sterbevierteljahr, in dem noch die volle Rente gezahlt wird.",
+      text: "55 % bei der großen (altes Recht 60 %), 25 % bei der kleinen Witwenrente. Vorher, im Sterbevierteljahr, wird die volle Rente gezahlt.",
     },
     {
       title: "Eigenes Einkommen anrechnen",
-      text: "Übersteigt das eigene rentenrechtliche Nettoeinkommen den Freibetrag, werden 40 % des übersteigenden Betrags von der Witwenrente abgezogen.",
+      text: "Liegt Ihr Einkommen nach Pauschalabzug über dem Freibetrag, werden 40 % des Mehrbetrags von der Witwenrente abgezogen.",
     },
   ],
   table: {
-    caption: "Witwenrente nach Höhe der Rente des Verstorbenen (2026)",
+    caption: "Witwenrente nach Höhe der Rente des Verstorbenen",
     head: ["Rente des Verstorbenen", "Sterbevierteljahr", "große Witwenrente 55 %", "kleine 25 %"],
     rows: [1000, 1400, 1800, 2200].map((r) => [eur(r), eur(r), eur(r * 0.55), eur(r * 0.25)]),
     note: "Bruttowerte vor Anrechnung eigenen Einkommens und vor Beiträgen zur Kranken- und Pflegeversicherung. Der genaue Anspruch hängt zusätzlich von Rentenabschlägen, Rentenartfaktor und Geburtsjahr ab.",
@@ -741,15 +726,15 @@ const witwenrente: ToolContentConfig = {
     {
       h3: "Die Einkommensanrechnung ist der entscheidende Punkt",
       body: [
-        "Anders als bei der eigenen Altersrente wird auf die Witwenrente **eigenes Einkommen angerechnet**. Übersteigt das rentenrechtliche Nettoeinkommen den Freibetrag, werden 40 % des übersteigenden Teils abgezogen. Angerechnet werden Erwerbseinkommen, eigene Renten und Versorgungsbezüge — im Sterbevierteljahr allerdings noch nicht.",
-        "Wer neben der Witwenrente arbeitet, sollte deshalb das eigene Nettoeinkommen kennen: Das rechnet der [Brutto-Netto-Rechner](/) aus. Ein [Minijob](/minijob-rechner) bleibt in vielen Fällen unterhalb der Anrechnungsschwelle und ist damit oft die wirtschaftlich sinnvollere Zuverdienstform.",
+        "Auf die Witwenrente wird **eigenes Einkommen angerechnet**: Gehalt, eigene Renten, Betriebs- und Privatrenten, Mieten und Zinsen. Was davon über dem Freibetrag liegt, kürzt die Witwenrente um 40 % dieses Mehrbetrags. Geförderte Riester-Renten bleiben außen vor, und im Sterbevierteljahr wird gar nichts angerechnet.",
+        "Angesetzt wird nicht Ihr echtes Netto, sondern ein Pauschalwert: das Bruttogehalt minus 40 %, die eigene gesetzliche Rente minus 14 %. Bei 1.800 € Bruttogehalt sind das 1.080 €, also noch unter dem Freibetrag von 1.122,53 €. Ein [Minijob](/minijob-rechner) allein kürzt die Witwenrente deshalb nicht.",
       ],
     },
     {
       h3: "Altes und neues Recht — es kommt auf das Datum an",
       body: [
-        "Die Prozentsätze 55 % und 25 % gelten nach **neuem Recht**, also für Ehen, die ab 2002 geschlossen wurden, beziehungsweise wenn der Todesfall ab 2002 eingetreten ist und beide Partner jünger als Jahrgang 1962 sind. Nach altem Recht liegt die große Witwenrente bei 60 %, und es gilt eine andere Altersgrenze.",
-        "Die Altersgrenze für die große Witwenrente steigt schrittweise auf 47 Jahre. Wer sie nicht erreicht und weder ein Kind erzieht noch erwerbsgemindert ist, erhält die kleine Witwenrente — befristet auf 24 Monate.",
+        "55 % und die Befristung der kleinen Witwenrente auf 24 Monate gelten nach **neuem Recht**: für Ehen ab 2002 und für ältere Ehen, wenn beide Partner nach dem 1. Januar 1962 geboren sind. Nach altem Recht gibt es 60 %, die kleine Witwenrente ist unbefristet, und Betriebsrenten, Mieten oder Zinsen werden nicht angerechnet.",
+        "Dafür gibt es nur nach neuem Recht den **Zuschlag für erzogene Kinder** (§ 78a SGB VI): bei der großen Witwenrente rund 85 € im Monat für das erste und 43 € für jedes weitere Kind, das Sie bis zum dritten Geburtstag erzogen haben.",
       ],
     },
     {
@@ -760,7 +745,7 @@ const witwenrente: ToolContentConfig = {
       ],
     },
   ],
-  source: "§ 46 SGB VI · § 97 SGB VI · § 255 SGB VI",
+  source: "§§ 46, 78a, 97, 242a, 255, 264c SGB VI · §§ 18a, 18b, 114 SGB IV",
 };
 
 /* ── exports ─────────────────────────────────────────────────────────── */

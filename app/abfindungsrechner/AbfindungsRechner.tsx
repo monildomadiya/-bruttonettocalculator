@@ -71,10 +71,10 @@ export default function AbfindungsRechner() {
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
             <Banknote size={14} />
-            Abfindung · Fünftelregelung · Rechtsstand 2026
+            Abfindung · Fünftelregelung · Rechtsstand 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-            Abfindungsrechner 2026:{" "}
+            Abfindungsrechner 2027:{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">Abfindung brutto netto</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
@@ -175,7 +175,7 @@ export default function AbfindungsRechner() {
                 übrigen Einkünften. Schritt 2 und 3 rechnen vereinfacht mit dem Grundtarif und nur diesem Lohn.
               </p>
             )}
-            <p className="text-xs text-black/50">Steuerjahr 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</p>
+            <p className="text-xs text-black/50">Gilt für Auszahlungen 2026 und 2027, solange die Steuerreform nicht beschlossen ist. Alle Angaben ohne Gewähr, keine Steuerberatung.</p>
           </div>
         </div>
       </section>

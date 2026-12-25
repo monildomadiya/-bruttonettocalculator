@@ -5,13 +5,13 @@ import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
-  title: "BAföG-Rückzahlung-Rechner 2026 — Raten & Dauer berechnen",
+  title: "BAföG-Rückzahlung-Rechner 2027: Raten & Dauer berechnen",
   description:
-    "BAföG-Rückzahlung-Rechner 2026: Raten, monatliche Rate (130 €) und Dauer berechnen. Höchstbetrag 10.010 €, Nachlass bei vorzeitiger Rückzahlung.",
+    "BAföG-Rückzahlung 2027 berechnen: Zahl der Raten, Monatsrate (130 €) und Dauer. Höchstbetrag 10.010 €, Nachlass bei vorzeitiger Rückzahlung.",
   keywords: [
     "bafög rückzahlung rechner",
     "bafög zurückzahlen",
-    "bafög rückzahlung 2026",
+    "bafög rückzahlung 2027",
     "bafög raten berechnen",
     "bafög 10010 euro",
     "bafög nachlass",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://bruttonettocalculator.com/bafoeg-rueckzahlung-rechner" },
   openGraph: {
     images: [pageImageUrl("/bafoeg-rueckzahlung-rechner")],
-    title: "BAföG-Rückzahlung-Rechner 2026 — Raten & Dauer berechnen",
+    title: "BAföG-Rückzahlung-Rechner 2027: Raten & Dauer berechnen",
     description:
       "Anzahl der Raten, monatliche Rate und Rückzahlungsdauer für Ihr BAföG-Darlehen berechnen. Höchstbetrag 10.010 €.",
     url: "https://bruttonettocalculator.com/bafoeg-rueckzahlung-rechner",
@@ -39,7 +39,7 @@ const faqSchema = {
       name: "Wie viel BAföG muss ich zurückzahlen?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Studierende erhalten ihr BAföG zur Hälfte als Zuschuss und zur Hälfte als zinsloses Staatsdarlehen. Wer erstmals ab August 2019 gefördert wurde, zahlt maximal 77 Raten zu je 130 € zurück — also höchstens 10.010 €. Alles darüber wird erlassen.",
+        text: "Studierende erhalten ihr BAföG zur Hälfte als Zuschuss und zur Hälfte als zinsloses Staatsdarlehen. Wer erstmals ab August 2019 gefördert wurde, zahlt maximal 77 Raten zu je 130 € zurück, also höchstens 10.010 €. Alles darüber wird erlassen.",
       },
     },
     {
@@ -55,7 +55,7 @@ const faqSchema = {
       name: "Lohnt sich die vorzeitige BAföG-Rückzahlung?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Ja, bei einer Ablösung auf einen Schlag gewährt das Bundesverwaltungsamt einen Nachlass. Bei der Höchstschuld von 10.010 € werden bei sofortiger Volltilgung 21,5 % erlassen — man zahlt dann nur 7.857,85 €. Der genaue Nachlass hängt vom Ablösebetrag ab (§ 18b BAföG).",
+        text: "Ja, bei einer Ablösung auf einen Schlag gewährt das Bundesverwaltungsamt einen Nachlass. Bei der Höchstschuld von 10.010 € werden bei sofortiger Volltilgung 21,5 % erlassen, man zahlt dann nur 7.857,85 €. Der genaue Nachlass hängt vom Ablösebetrag ab (§ 18b BAföG).",
       },
     },
   ],
@@ -75,10 +75,10 @@ const appSchema = {
   "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-  name: "BAföG-Rückzahlung-Rechner 2026 Deutschland",
+  name: "BAföG-Rückzahlung-Rechner 2027",
   url: "https://bruttonettocalculator.com/bafoeg-rueckzahlung-rechner",
   description:
-    "Kostenloser BAföG-Rückzahlung-Rechner — Anzahl der Raten, monatliche Rate und Rückzahlungsdauer für das BAföG-Darlehen berechnen (Höchstbetrag 10.010 €).",
+    "Kostenloser BAföG-Rückzahlung-Rechner: Anzahl der Raten, monatliche Rate und Rückzahlungsdauer für das BAföG-Darlehen berechnen (Höchstbetrag 10.010 €).",
 };
 
 export default function BafoegRueckzahlungRechnerPage() {

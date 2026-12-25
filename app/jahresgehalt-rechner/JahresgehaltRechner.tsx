@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarRange, Calculator, ArrowRight, Info, ChevronDown } from "lucide-react";
 import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import KinderlosFeld from "@/components/KinderlosFeld";
 
 type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
 const SK: Record<Steuerklasse, string> = {
@@ -23,18 +25,19 @@ export default function JahresgehaltRechner() {
   const [anzahl, setAnzahl] = useState(12);
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);
   const [kirche, setKirche] = useState(false);
+  const [kinderlos, setKinderlos] = useState(true);
 
   const r = useMemo(() => {
     const bruttoJahr = brutto * anzahl;
     const monatsEquiv = bruttoJahr / 12;
-    const res = calculateNetto({ bruttoMonat: monatsEquiv, jahr: 2026, verheiratet: steuerklasse === 3 || steuerklasse === 5, kinderlosUeber23: false, kirche, steuerklasse });
+    const res = calculateNetto({ bruttoMonat: monatsEquiv, jahr: SEITENJAHR, verheiratet: steuerklasse === 3 || steuerklasse === 5, kinderlosUeber23: kinderlos && steuerklasse !== 2, kirche, steuerklasse });
     return {
       bruttoJahr,
       nettoJahr: res.nettoJahr,
       nettoMonatSchnitt: res.nettoJahr / 12,
       quote: bruttoJahr > 0 ? (res.nettoJahr / bruttoJahr) * 100 : 0,
     };
-  }, [brutto, anzahl, steuerklasse, kirche]);
+  }, [brutto, anzahl, steuerklasse, kirche, kinderlos]);
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
@@ -43,7 +46,7 @@ export default function JahresgehaltRechner() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-48 bg-[#E60A1C]/10 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <CalendarRange size={14} /> Jahresgehalt · Brutto & Netto · 2026
+            <CalendarRange size={14} /> Jahresgehalt · Brutto & Netto · 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Jahresgehalt{" "}
@@ -89,10 +92,11 @@ export default function JahresgehaltRechner() {
                     {([1, 2, 3, 4, 5, 6] as Steuerklasse[]).map((sk) => <option key={sk} value={sk}>{SK[sk]}</option>)}
                   </select>
                 </div>
-                <div className="flex items-end pb-1">
+                <div className="flex flex-col justify-end gap-2 pb-1">
                   <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
                     <input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)} className="accent-[#E60A1C] w-4 h-4" /> Kirchensteuer
                   </label>
+                  <KinderlosFeld checked={kinderlos} onChange={setKinderlos} steuerklasse={steuerklasse} />
                 </div>
               </div>
             </div>
@@ -103,7 +107,7 @@ export default function JahresgehaltRechner() {
               <CalendarRange size={22} className="text-[#E60A1C]" /> Ihr Jahresgehalt
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
-              <Info size={13} className="flex-shrink-0" /> Vereinfachte Berechnung — keine Steuerberatung
+              <Info size={13} className="flex-shrink-0" /> Netto wie ab Januar 2027 abgerechnet; 13. und 14. Gehalt gleichmäßig aufs Jahr verteilt. Keine Steuerberatung.
             </div>
             <div className="space-y-3">
               <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">

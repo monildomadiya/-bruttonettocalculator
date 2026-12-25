@@ -6,7 +6,7 @@
  *   Y = voraussichtliche Einkommensteuer nach dem Splittingverfahren
  *   F = Y ÷ X, auf drei Nachkommastellen abgeschnitten (nicht gerundet);
  *       nur wenn F < 1, sonst bleibt es bei IV/IV.
- *   Lohnsteuer je Partner = Lohnsteuer Klasse IV × F.
+ *   Lohnsteuer je Partner = Lohnsteuer Klasse IV × F, auf volle Euro abgerundet.
  * Soli und Kirchensteuer werden auf die so geminderte Lohnsteuer jedes Partners
  * berechnet (Lohnsteuerabzug, Einzel-Freigrenze).
  *
@@ -19,13 +19,18 @@
  * der Steuerklasse, davon 60 % (67 % mit Kind) — dieselbe Methode wie
  * app/arbeitslosengeld-rechner.
  *
- * zvE wie in `calculateNetto` (vereinfacht). Steuerjahr 2026.
+ * zvE des Paares: Summe der zu versteuernden Jahresbeträge aus dem
+ * Lohnsteuerabzug (Vorsorgepauschale statt tatsächlicher Vorsorgeaufwendungen).
+ * Steuerjahr 2027 (Voreinstellung) oder 2026. 2027 heißt: so, wie ab Januar abgerechnet wird —
+ * Lohnsteuer und Splitting nach dem Tarif 2026 (die Steuerreform ist nicht
+ * beschlossen), Sozialabgaben nach den Werten 2027.
  */
 import {
-  BBG_2026,
   calculateNetto,
-  estFormel2026,
+  einkommensteuerFuerZvE,
+  lohnsteuerJahr,
   soliBerechnen,
+  SV_RECHENGROESSEN_2027_ENTWURF,
   type CalculatorResult,
   type Steuerklasse,
 } from "@/lib/taxCalculator";
@@ -36,6 +41,8 @@ export interface PaarInput {
   kirche: boolean;
   kirchensteuerSatz?: number;
   kinderlosUeber23: boolean;
+  /** Voreinstellung 2027. */
+  jahr?: 2026 | 2027;
 }
 
 export interface PartnerErgebnis {
@@ -72,7 +79,8 @@ const truncate3 = (n: number) => Math.floor(n * 1000) / 1000;
 function netto(brutto: number, sk: Steuerklasse, i: PaarInput): CalculatorResult {
   return calculateNetto({
     bruttoMonat: Math.max(0, brutto),
-    jahr: 2026,
+    jahr: i.jahr ?? 2027,
+    szenario: "ohneReform",
     steuerklasse: sk,
     verheiratet: true,
     kinderlosUeber23: i.kinderlosUeber23,
@@ -88,7 +96,7 @@ export function vergleichePaar(i: PaarInput): PaarErgebnis {
 
   // Splitting-Steuer des Paares (Veranlagung).
   const zvE = a4.steuer.zvE + b4.steuer.zvE;
-  const estSplit = 2 * estFormel2026(zvE / 2);
+  const estSplit = einkommensteuerFuerZvE(zvE, 3);
   const splittingSteuerJahr = estSplit + soliBerechnen(estSplit, true) + (i.kirche ? estSplit * ks : 0);
 
   const partner = (r: CalculatorResult, sk: Steuerklasse): PartnerErgebnis => ({
@@ -110,12 +118,23 @@ export function vergleichePaar(i: PaarInput): PaarErgebnis {
   };
 
   // Faktorverfahren
-  const x = a4.steuer.einkommensteuerJahr + b4.steuer.einkommensteuerJahr;
+  const lstJahrIV = (brutto: number) =>
+    lohnsteuerJahr({
+      arbeitslohnJahr: Math.max(0, brutto) * 12,
+      steuerklasse: 4,
+      jahr: i.jahr ?? 2027,
+      szenario: "ohneReform",
+      kinderlosUeber23: i.kinderlosUeber23,
+      kirche: false,
+    }).estJahr;
+  const lstA = lstJahrIV(i.bruttoA);
+  const lstB = lstJahrIV(i.bruttoB);
+  const x = lstA + lstB;
   const fRoh = x > 0 ? truncate3(estSplit / x) : 1;
   const faktor = fRoh < 1 ? fRoh : null;
-  const mitFaktor = (r: CalculatorResult): PartnerErgebnis => {
+  const mitFaktor = (r: CalculatorResult, lstJahr: number): PartnerErgebnis => {
     if (faktor === null) return partner(r, 4);
-    const lst = r.steuer.einkommensteuerJahr * faktor;
+    const lst = Math.floor(lstJahr * faktor + 1e-7);
     const steuer = lst + soliBerechnen(lst, false) + (i.kirche ? lst * ks : 0);
     return { steuerklasse: 4, nettoMonat: (r.bruttoJahr - r.sv.summeJahr - steuer) / 12, steuerJahr: steuer };
   };
@@ -125,7 +144,7 @@ export function vergleichePaar(i: PaarInput): PaarErgebnis {
       kombi("III/V", "A in III, B in V", partner(netto(i.bruttoA, 3, i), 3), partner(netto(i.bruttoB, 5, i), 5)),
       kombi("V/III", "A in V, B in III", partner(netto(i.bruttoA, 5, i), 5), partner(netto(i.bruttoB, 3, i), 3)),
       kombi("IV/IV", "beide in IV", partner(a4, 4), partner(b4, 4)),
-      kombi("IV/IV-Faktor", faktor !== null ? `IV/IV mit Faktor ${faktor.toLocaleString("de-DE", { minimumFractionDigits: 3 })}` : "IV/IV mit Faktor (hier = IV/IV)", mitFaktor(a4), mitFaktor(b4)),
+      kombi("IV/IV-Faktor", faktor !== null ? `IV/IV mit Faktor ${faktor.toLocaleString("de-DE", { minimumFractionDigits: 3 })}` : "IV/IV mit Faktor (hier = IV/IV)", mitFaktor(a4, lstA), mitFaktor(b4, lstB)),
     ],
     faktor,
     splittingSteuerJahr,
@@ -134,12 +153,12 @@ export function vergleichePaar(i: PaarInput): PaarErgebnis {
   };
 }
 
-/** Arbeitslosengeld I pro Monat nach § 153 SGB III (pauschaliert, ohne KiSt). */
+/** Arbeitslosengeld I 2027 pro Monat nach § 153 SGB III (pauschaliert, ohne KiSt). */
 export function arbeitslosengeldMonat(brutto: number, sk: Steuerklasse, mitKind = false): number {
-  const bemessung = Math.min(Math.max(0, brutto), BBG_2026.rvAlvJahr / 12);
+  const bemessung = Math.min(Math.max(0, brutto), SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgMonat);
   const r = calculateNetto({
     bruttoMonat: bemessung,
-    jahr: 2026,
+    jahr: 2027,
     steuerklasse: sk,
     verheiratet: sk === 3 || sk === 4 || sk === 5,
     kinderlosUeber23: false,

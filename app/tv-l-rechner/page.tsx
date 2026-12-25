@@ -3,21 +3,35 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import TvlRechner from "./TvlRechner";
 import CalculatorSchema from "@/components/CalculatorSchema";
-import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
+import { formatEUR } from "@/lib/taxCalculator";
+import { NETTO_2027 } from "@/lib/config2027";
+import { pageStand } from "@/lib/pageDates";
+import { werteNetto } from "@/lib/ratgeberWerte";
 import { JSZ_TARIFE } from "@/data/jahressonderzahlung";
-import { TVL_2026, TVL_GUELTIG_AB, TVL_GUELTIG_BIS, TVL_QUELLE, TVL_EINIGUNG_URL, TVL_NAECHSTE_STUFEN } from "@/data/tvl";
+import {
+  TVL_2026,
+  TVL_2027,
+  TVL_2027_GUELTIG_AB,
+  TVL_2027_GUELTIG_BIS,
+  TVL_2027_QUELLE,
+  TVL_EINIGUNG_URL,
+  TVL_GUELTIG_AB,
+  TVL_GUELTIG_BIS,
+  TVL_QUELLE,
+  type TvlGruppe,
+} from "@/data/tvl";
 import { pageImageUrl } from "@/lib/pageImage";
 
 const PATH = "/tv-l-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "TV-L Rechner 2026: Entgelttabelle mit Netto";
+const TITLE = "TV-L Rechner 2027: Entgelttabelle mit Netto";
 const DESCRIPTION =
-  "TV-L-Rechner 2026: Brutto und Netto nach Entgeltgruppe und Stufe, amtliche Tabelle ab 1.4.2026, Jahressonderzahlung und Erhöhung um 2,0 % ab März 2027.";
+  "TV-L 2027: Rechner und Entgelttabelle ab 1. März 2027 (+2,0 %) mit Netto für alle Entgeltgruppen und Stufen, dazu die Tabelle für Januar und Februar.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  keywords: ["tv-l rechner", "tv-l rechner 2026", "tvl rechner", "tv-l entgelttabelle 2026", "tv-l netto", "tv-l rechner 2027", "tv-l tabelle"],
+  keywords: ["tv-l rechner", "tv-l rechner 2027", "tvl rechner", "tv-l entgelttabelle 2027", "tv-l tabelle 2027", "tv-l netto", "tv-l tabelle"],
   alternates: { canonical: URL },
   openGraph: {
     images: [pageImageUrl(PATH)],
@@ -27,23 +41,57 @@ export const metadata: Metadata = {
   },
 };
 
-const netto = (b: number) =>
-  calculateNetto({ bruttoMonat: b, jahr: 2026, steuerklasse: 1, verheiratet: false, kinderlosUeber23: false, kirche: false }).nettoMonat;
+const netto = (b: number) => werteNetto(b).nettoMonat;
+const wert = (tabelle: TvlGruppe[], slug: string, stufe: number) => tabelle.find((g) => g.slug === slug)!.stufen[stufe - 1]!;
+const zahl = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function TvlTabelle({ tabelle }: { tabelle: TvlGruppe[] }) {
+  return (
+    <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
+      <table className="w-full text-left border-collapse min-w-[720px]">
+        <thead>
+          <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
+            <th scope="col" className="py-3 px-4">Gruppe</th>
+            {[1, 2, 3, 4, 5, 6].map((s) => <th key={s} scope="col" className="py-3 px-4 text-right">Stufe {s}</th>)}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-black/10 text-sm">
+          {tabelle.map((g) => (
+            <tr key={g.slug}>
+              <th scope="row" className="py-2.5 px-4 font-semibold whitespace-nowrap text-left">{g.label}</th>
+              {g.stufen.map((v, i) => (
+                <td key={i} className="py-2.5 px-4 text-right font-mono whitespace-nowrap">
+                  {v == null ? "—" : (
+                    <>
+                      {zahl(v)}
+                      <span className="block text-xs text-emerald-700">{zahl(netto(v))}</span>
+                    </>
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 const tvlStaffel = JSZ_TARIFE.find((t) => t.key === "tvl")!.staffel;
 
 export default function Page() {
-  const e9b3 = TVL_2026.find((g) => g.slug === "e9b")!.stufen[2]!;
-  const e13s1 = TVL_2026.find((g) => g.slug === "e13")!.stufen[0]!;
+  const e9b3 = wert(TVL_2027, "e9b", 3);
+  const e9b3Alt = wert(TVL_2026, "e9b", 3);
+  const e13s1 = wert(TVL_2027, "e13", 1);
 
   const faqs = [
     {
-      q: "Wie viel verdient man im TV-L 2026?",
-      a: `Laut Entgelttabelle ab ${TVL_GUELTIG_AB} zwischen ${formatEUR(TVL_2026.find((g) => g.slug === "e1")!.stufen[1]!)} (E 1, Stufe 2) und ${formatEUR(TVL_2026.find((g) => g.slug === "e15ue")!.stufen[4]!)} (E 15Ü, Stufe 5) brutto im Monat. Beispiel E 9b Stufe 3: ${formatEUR(e9b3)} brutto, in Steuerklasse I rund ${formatEUR(netto(e9b3))} netto. Einstieg mit Master (E 13 Stufe 1): ${formatEUR(e13s1)} brutto, rund ${formatEUR(netto(e13s1))} netto.`,
+      q: "Wann steigen die Gehälter im TV-L 2027?",
+      a: `Zum ${TVL_2027_GUELTIG_AB} um 2,0 %. Bis Ende Februar gilt die Tabelle vom ${TVL_GUELTIG_AB} weiter. In E 9b Stufe 3 steigt das Entgelt von ${formatEUR(e9b3Alt)} auf ${formatEUR(e9b3)}, netto sind das in Steuerklasse I ${formatEUR(netto(e9b3) - netto(e9b3Alt))} mehr im Monat. Der letzte Schritt aus der Tarifeinigung vom 14. Februar 2026 folgt mit 1,0 % zum 1. Januar 2028.`,
     },
     {
-      q: "Wann steigen die Gehälter im TV-L?",
-      a: `Nach der Tarifeinigung vom 14. Februar 2026 stiegen die Tabellenentgelte zum 1. April 2026 um 2,8 %, mindestens um 100 € im Monat. Es folgen +${TVL_NAECHSTE_STUFEN[0].prozent.toLocaleString("de-DE")} % ab ${TVL_NAECHSTE_STUFEN[0].ab} und +${TVL_NAECHSTE_STUFEN[1].prozent.toLocaleString("de-DE")} % ab ${TVL_NAECHSTE_STUFEN[1].ab}. Die aktuelle Tabelle gilt bis ${TVL_GUELTIG_BIS}.`,
+      q: "Wie viel verdient man im TV-L 2027?",
+      a: `Ab ${TVL_2027_GUELTIG_AB} zwischen ${formatEUR(wert(TVL_2027, "e1", 2))} (E 1, Stufe 2) und ${formatEUR(wert(TVL_2027, "e15ue", 5))} (E 15Ü, Stufe 5) brutto im Monat. Beispiel E 9b Stufe 3: ${formatEUR(e9b3)} brutto, in Steuerklasse I rund ${formatEUR(netto(e9b3))} netto. Einstieg mit Master (E 13 Stufe 1): ${formatEUR(e13s1)} brutto, rund ${formatEUR(netto(e13s1))} netto.`,
     },
     {
       q: "Wie hoch ist die Jahressonderzahlung im TV-L?",
@@ -62,55 +110,42 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="TV-L-Rechner 2026"
+        name="TV-L-Rechner 2027"
         url={URL}
         breadcrumbLabel="TV-L-Rechner"
-        description="Kostenloser TV-L-Rechner: Brutto und Netto nach der amtlichen Entgelttabelle TV-L ab 01.04.2026, mit Teilzeit, Steuerklasse, Jahressonderzahlung und der Erhöhung zum 01.03.2027."
+        description={DESCRIPTION}
+        dateModified={pageStand(PATH).iso}
         faqs={faqs}
       />
       <TvlRechner />
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
-          TV-L Entgelttabelle 2026 mit Netto
+          TV-L Entgelttabelle 2027 mit Netto (ab 1. März)
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
-          Monatsbrutto ab {TVL_GUELTIG_AB}, darunter das Netto in Steuerklasse I (ohne Kirchensteuer, mit Kindern,
-          Ø-Zusatzbeitrag 2,9 %), Vollzeit.
+          Monatsbrutto in Vollzeit, gültig vom {TVL_2027_GUELTIG_AB} bis {TVL_2027_GUELTIG_BIS}. In Grün darunter das Netto in
+          Steuerklasse I, kinderlos ab 23, ohne Kirchensteuer, Zusatzbeitrag 2,9 %.
         </p>
-        <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[720px]">
-            <thead>
-              <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
-                <th className="py-3 px-4">Gruppe</th>
-                {[1, 2, 3, 4, 5, 6].map((s) => <th key={s} className="py-3 px-4 text-right">Stufe {s}</th>)}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-black/10 text-sm">
-              {TVL_2026.map((g) => (
-                <tr key={g.slug}>
-                  <td className="py-2.5 px-4 font-semibold whitespace-nowrap">{g.label}</td>
-                  {g.stufen.map((v, i) => (
-                    <td key={i} className="py-2.5 px-4 text-right font-mono whitespace-nowrap">
-                      {v == null ? "—" : (
-                        <>
-                          {v.toLocaleString("de-DE", { minimumFractionDigits: 2 })}
-                          <span className="block text-xs text-emerald-700">{netto(v).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                        </>
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TvlTabelle tabelle={TVL_2027} />
+      </section>
+
+      <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
+          TV-L Tabelle für Januar und Februar 2027
+        </h2>
+        <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
+          Bis {TVL_GUELTIG_BIS} gilt die Entgelttabelle vom {TVL_GUELTIG_AB}. Netto in Grün, gerechnet wie oben.
+        </p>
+        <TvlTabelle tabelle={TVL_2026} />
         <p className="mt-3 text-xs sm:text-sm text-black/55">
-          Quelle:{" "}
+          Quellen:{" "}
+          <a href={TVL_2027_QUELLE.url} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">{TVL_2027_QUELLE.titel}</a>
+          ;{" "}
           <a href={TVL_QUELLE.url} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">{TVL_QUELLE.titel}</a>
           ; Erhöhungsschritte laut{" "}
           <a href={TVL_EINIGUNG_URL} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">Tarifeinigung der Länder vom 14.02.2026</a>.
-          Nicht enthalten: E 13Ü mit den Stufen 4a/4b sowie die Pflege- und S-Tabellen.
+          Nicht enthalten: E 13Ü mit den Stufen 4a/4b sowie die Pflege- und S-Tabellen. {NETTO_2027.fussnote}
         </p>
       </section>
 
@@ -126,7 +161,7 @@ export default function Page() {
             <Link href="/jahressonderzahlung-rechner" className="text-[#E60A1C] font-semibold hover:underline">Jahressonderzahlung-Rechner</Link>.
           </p>
           <p>
-            Wer verbeamtet ist, zahlt keine Sozialabgaben und bekommt Besoldung statt Tabellenentgelt — das Netto rechnet
+            Wer verbeamtet ist, zahlt keine Sozialabgaben und bekommt Besoldung statt Tabellenentgelt. Das Netto rechnet
             der{" "}
             <Link href="/brutto-netto-rechner-beamte" className="text-[#E60A1C] font-semibold hover:underline">Beamten-Rechner</Link>.
           </p>

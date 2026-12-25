@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { BarChart3, Info } from "lucide-react";
 import { calculateNetto, formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 import { DESTATIS_JAHR_2025, getSalaryPercentile } from "@/data/wage-stats";
 
 /**
@@ -36,9 +37,9 @@ export default function GehaltsvergleichRechner() {
     () =>
       calculateNetto({
         bruttoMonat,
-        jahr: 2026,
+        jahr: SEITENJAHR,
         verheiratet: steuerklasse === 3,
-        kinderlosUeber23: true,
+        kinderlosUeber23: steuerklasse !== 2,
         kirche: false,
         steuerklasse,
       }),
@@ -191,8 +192,8 @@ export default function GehaltsvergleichRechner() {
           Vergleichsbasis: Bruttojahresverdienste vollzeitbeschäftigter Arbeitnehmer 2025 inklusive Sonderzahlungen
           ({d.quelle}). Der Perzentilrang wird zwischen den amtlich veröffentlichten Stützstellen (10 %, 50 %, 90 %,
           99 %) linear interpoliert und ist damit eine Näherung. Ein Monatsbrutto wird mit 12 hochgerechnet — mit
-          Weihnachts- oder Urlaubsgeld liegt Ihr Rang entsprechend höher. Das Netto ist mit den Rechengrößen 2026
-          berechnet (kinderlos, ohne Kirchensteuer).
+          Weihnachts- oder Urlaubsgeld liegt Ihr Rang entsprechend höher. Das Netto ist für die Abrechnung ab
+          Januar 2027 berechnet (kinderlos, ohne Kirchensteuer).
         </span>
       </div>
     </div>

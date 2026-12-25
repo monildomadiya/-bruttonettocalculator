@@ -16,11 +16,11 @@ const URL = "https://bruttonettocalculator.com/abfindungsrechner";
 // mir zu“, „mit wieviel prozent wird eine abfindung versteuert“, „abfindung
 // sozialversicherungsfrei“, „berechnung abfindung formel“; „krankheitsbedingte
 // kündigung abfindung“ +1.850 %. Title und FAQ-Fragen tragen jetzt diese Wortlaute.
-const TITLE = "Abfindungsrechner Brutto Netto 2026: Abfindung netto berechnen";
+const TITLE = "Abfindungsrechner Brutto Netto 2027: Abfindung berechnen";
 const DESCRIPTION =
-  "Abfindung netto berechnen: Lohnsteuer bei Auszahlung, Fünftelregelung über die Steuererklärung und Erstattung – kostenloser Rechner 2026.";
+  "Abfindung netto berechnen: Lohnsteuer bei Auszahlung, Fünftelregelung über die Steuererklärung und Erstattung – kostenloser Rechner 2027.";
 /** Stand der Seite — bei inhaltlichen Änderungen anpassen. */
-const STAND = "6. Oktober 2026";
+const STAND = "25. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -179,8 +179,9 @@ export default function AbfindungsrechnerPage() {
               </table>
             </div>
             <p className="text-xs text-black/55 mt-3">
-              Jahresgehalt ohne Abfindung {formatEUR(BEISPIEL_JAHR)}, Steuerklasse I, ohne Kirchensteuer, Steuerjahr 2026; Lohnsteuer und
-              Solidaritätszuschlag.
+              Jahresgehalt ohne Abfindung {formatEUR(BEISPIEL_JAHR)}, Steuerklasse I, ohne Kirchensteuer; Lohnsteuer und
+              Solidaritätszuschlag. Die Werte gelten für 2026 und ab Januar 2027, weil die Lohnsteuer bis zum Beschluss der
+              Steuerreform unverändert bleibt.
             </p>
           </Section>
 

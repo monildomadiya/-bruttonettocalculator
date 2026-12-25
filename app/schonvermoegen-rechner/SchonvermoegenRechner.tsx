@@ -52,16 +52,16 @@ export default function SchonvermoegenRechner() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-48 bg-[#E60A1C]/10 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <PiggyBank size={14} /> Grundsicherungsgeld · Schonvermögen · 2026
+            <PiggyBank size={14} /> Grundsicherungsgeld · Schonvermögen · 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Schonvermögen-Rechner{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2026</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Wie viel Vermögen bleibt beim <strong className="text-[#16181D]">Grundsicherungsgeld</strong> (bis Juni 2026: Bürgergeld) anrechnungsfrei? Der Rechner
-            zeigt Ihren <strong className="text-[#16181D]">Vermögensfreibetrag</strong> — nach Karenzzeit-Regeln und nach der
-            <strong className="text-[#16181D]"> Neuregelung ab dem 1. Juli 2026</strong>.
+            zeigt Ihren <strong className="text-[#16181D]">Vermögensfreibetrag</strong> nach der
+            <strong className="text-[#16181D]"> Neuregelung ab dem 1. Juli 2026</strong> und nach den alten Karenzzeit-Regeln.
           </p>
         </div>
       </section>
@@ -143,7 +143,7 @@ export default function SchonvermoegenRechner() {
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">Schonvermögen beim Grundsicherungsgeld 2026</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">Schonvermögen beim Grundsicherungsgeld 2027</h2>
           <p>
             Als <strong className="text-[#16181D]">Schonvermögen</strong> bezeichnet man das Vermögen, das beim Grundsicherungsgeld
             (bis Juni 2026: Bürgergeld) anrechnungsfrei bleibt. Nur in Bewilligungszeiträumen, die vor dem 1. Juli 2026 begonnen

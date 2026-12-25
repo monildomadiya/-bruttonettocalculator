@@ -6,12 +6,14 @@ import { DESTATIS_JAHR_2025, WAGE_STATS_2026 } from "@/data/wage-stats";
 import { branchenNachVerdienst } from "@/data/branchen";
 import AccordionFaq from "@/components/AccordionFaq";
 import { pageImageUrl } from "@/lib/pageImage";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import { pageStand } from "@/lib/pageDates";
 
 /*
  * English average-salary page for expats. Semrush backlog (18.12.2026):
  * "average salary germany" ~1.6k/month, no English page targeted it.
  * Same Destatis 2025 data as /durchschnittsgehalt-deutschland (averages vs
- * medians kept apart — see data/wage-stats.ts), net pay from the 2026 engine.
+ * medians kept apart — see data/wage-stats.ts), net pay as from January 2027.
  */
 
 const BASE = "https://bruttonettocalculator.com";
@@ -21,15 +23,15 @@ const d = DESTATIS_JAHR_2025;
 
 const eur = (n: number) => "€" + Math.round(n).toLocaleString("en-US");
 const net = (grossYear: number) =>
-  calculateNetto({ bruttoMonat: grossYear / 12, jahr: 2026, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
+  calculateNetto({ bruttoMonat: grossYear / 12, jahr: SEITENJAHR, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
 
 const NET_AVG = net(d.durchschnittJahr);
 const NET_MEDIAN = net(d.medianJahr);
 const NET_WEST = net(d.medianWest);
 const NET_EAST = net(d.medianOst);
 
-const TITLE = `Average Salary in Germany 2026: ${eur(d.durchschnittJahr)} Gross, ${eur(NET_AVG.nettoMonat)} Net a Month`;
-const DESCRIPTION = `Average salary in Germany: ${eur(d.durchschnittJahr)} gross a year (median ${eur(d.medianJahr)}), about ${eur(NET_AVG.nettoMonat)} net a month in tax class I. Official Destatis figures, by sector, East vs West, and percentiles.`;
+const TITLE = `Average Salary in Germany 2027: ${eur(d.durchschnittJahr)}, ${eur(NET_AVG.nettoMonat)} Net a Month`;
+const DESCRIPTION = `Average salary in Germany: ${eur(d.durchschnittJahr)} gross a year (median ${eur(d.medianJahr)}), about ${eur(NET_AVG.nettoMonat)} net a month. Latest Destatis figures by sector and percentile.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -87,7 +89,7 @@ const faqs = [
   },
   {
     q: "What is the average net salary in Germany?",
-    a: `For a single employee in tax class I without children or church tax, ${eur(d.durchschnittJahr)} gross leaves about ${eur(NET_AVG.nettoMonat)} net a month in 2026. The median salary of ${eur(d.medianJahr)} leaves about ${eur(NET_MEDIAN.nettoMonat)} net a month. Income tax, solidarity surcharge and social security (pension, health, care and unemployment insurance) take the rest.`,
+    a: `For a single employee in tax class I without children or church tax, ${eur(d.durchschnittJahr)} gross leaves about ${eur(NET_AVG.nettoMonat)} net a month from January 2027. The median salary of ${eur(d.medianJahr)} leaves about ${eur(NET_MEDIAN.nettoMonat)} net a month. Income tax, solidarity surcharge and social security (pension, health, care and unemployment insurance) take the rest.`,
   },
   {
     q: "Why is the median lower than the average?",
@@ -103,11 +105,11 @@ const faqs = [
   },
   {
     q: "What is the average hourly wage in Germany?",
-    a: `Full-time employees earned ${"€" + d.stundenverdienst.toFixed(2)} gross per hour on average in April 2025, with ${d.wochenstunden} paid hours a week. The statutory minimum wage is €13.90 an hour in 2026 and rises to €14.60 on 1 January 2027.`,
+    a: `Full-time employees earned ${"€" + d.stundenverdienst.toFixed(2)} gross per hour on average in April 2025, with ${d.wochenstunden} paid hours a week. The statutory minimum wage is €14.60 an hour from 1 January 2027 (2026: €13.90).`,
   },
   {
-    q: "Are these figures for 2026?",
-    a: `They are the latest official figures. German earnings statistics are published with about a year's delay: the 2025 data came out on 22 April 2026, and 2026 figures are not available yet. The net pay on this page already uses the 2026 tax and social security values.`,
+    q: "Are these figures for 2027?",
+    a: `They are the latest official figures. German earnings statistics are published with about a year's delay: the 2025 data came out on 22 April 2026, and 2026 figures are expected in spring 2027. The net pay on this page already uses the tax and social security values that apply from January 2027.`,
   },
 ];
 
@@ -124,7 +126,7 @@ const pageSchema = {
   url: URL,
   inLanguage: "en",
   description: DESCRIPTION,
-  dateModified: "2026-12-19",
+  dateModified: pageStand(PATH).iso,
 };
 
 export default function AverageSalaryGermanyPage() {
@@ -141,10 +143,10 @@ export default function AverageSalaryGermanyPage() {
 
       <div className="mb-8 sm:mb-12 text-center flex flex-col items-center">
         <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-5">
-          <BarChart3 size={14} /> Destatis · 2025 data · 2026 net pay
+          <BarChart3 size={14} /> Destatis · 2025 data · 2027 net pay
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-3 sm:mb-5 max-w-4xl">
-          Average Salary in Germany 2026
+          Average Salary in Germany 2027
         </h1>
         <p className="text-base sm:text-xl text-black/80 max-w-3xl leading-relaxed">
           Full-time employees in Germany earn <strong>{eur(d.durchschnittJahr)}</strong> gross a year on average, and the median is{" "}
@@ -156,7 +158,7 @@ export default function AverageSalaryGermanyPage() {
       <section className="mb-14">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">Salary distribution in Germany</h2>
         <p className="text-sm sm:text-base text-black/75 mb-4 max-w-3xl">
-          Full-time employees, annual gross pay in 2025 including bonuses (Destatis). Net pay per month for 2026: tax class I, no
+          Full-time employees, annual gross pay in 2025 including bonuses (Destatis). Net pay per month from January 2027: tax class I, no
           children, no church tax, average health insurance supplement.
         </p>
         <div className="overflow-x-auto bg-white border border-black/[0.08] rounded-2xl">
@@ -250,8 +252,8 @@ export default function AverageSalaryGermanyPage() {
         <a href={d.quelleUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
           Federal Statistical Office (Destatis), press release no. 113 of 22 April 2026
         </a>
-        , and Destatis sector earnings 2025. Net pay calculated with our 2026 wage tax engine (§ 32a, § 39b EStG). For guidance only.
-        Last updated 19 December 2026.
+        , and Destatis sector earnings 2025. Net pay calculated with the official wage tax algorithm (§ 32a, § 39b EStG) and the social security values for 2027. For guidance only.
+        Last updated 25 December 2026.
       </p>
     </div>
   );

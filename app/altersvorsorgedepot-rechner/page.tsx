@@ -39,7 +39,7 @@ const BEITRAEGE = [120, 360, 600, 1000, 1200, 1800, 2400];
 const GEHAELTER = [30000, 45000, 60000, 80000, 100000];
 
 const zvE = (bruttoJahr: number) =>
-  calculateNetto({ bruttoMonat: bruttoJahr / 12, jahr: 2027, steuerklasse: 1, verheiratet: false, kinderlosUeber23: false, kirche: false }).steuer.zvE;
+  calculateNetto({ bruttoMonat: bruttoJahr / 12, jahr: 2027, szenario: "entwurf2027", steuerklasse: 1, verheiratet: false, kinderlosUeber23: false, kirche: false }).steuer.zvE;
 
 export default function Page() {
   const gp = GEHAELTER.map((b) => ({ b, ...guenstigerpruefung({ zvE: zvE(b), beitragJahr: 1800, zulage: 540, splitting: false, kirche: false }) }));

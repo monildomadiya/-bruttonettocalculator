@@ -2,11 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, CalendarClock, Gauge, ShieldPlus, Users, HeartPulse, Receipt, TrendingUp, type LucideIcon } from "lucide-react";
-import { formatEUR, UEBERGANGSBEREICH_2026, SV_RECHENGROESSEN_2027_ENTWURF, type Steuerjahr, type Steuerklasse } from "@/lib/taxCalculator";
-
-/** Versicherungspflichtgrenze (JAEG) 2026, 77.400 €/Jahr — wie auf /beitragsbemessungsgrenze-2026. */
-const JAEG_2026_MONAT = 77400 / 12;
+import { ChevronRight, CalendarClock, Gauge, Landmark, ShieldPlus, Users, HeartPulse, Receipt, TrendingUp, type LucideIcon } from "lucide-react";
+import { formatEUR, uebergangsbereich, SV_RECHENGROESSEN_2027_ENTWURF, VERSICHERUNGSPFLICHTGRENZE_2026, type Steuerjahr, type Steuerklasse } from "@/lib/taxCalculator";
 
 type Step = { href: string; title: string; sub: string; icon: LucideIcon };
 
@@ -19,7 +16,8 @@ type Step = { href: string; title: string; sub: string; icon: LucideIcon };
  * Seitenende erreicht kaum jemand (auf der Startseite ~14 Bildschirme tief). Diese
  * Box steht direkt unter dem Ergebnis und nennt nur, was zum eingegebenen Fall
  * passt: Midijob-Spanne → Midijob-Rechner, über der JAEG → PKV/GKV, verheiratet →
- * Steuerklassenwechsel, 2026 → was 2027 bleibt (mit dem echten Betrag aus der Engine).
+ * Steuerklassenwechsel. An erster Stelle steht, was die Steuerreform 2027 im
+ * eigenen Fall brächte — mit dem echten Betrag aus der Engine.
  *
  * Nur Deutsch: alle Zielseiten sind deutschsprachig. Klicks gehen als GA4-Event
  * `next_step_click` raus, damit sich messen lässt, welcher Schritt trägt.
@@ -28,58 +26,60 @@ export default function NextSteps({
   brutto,
   jahr,
   steuerklasse,
-  netto2027Gain,
+  reformPlus,
 }: {
   brutto: number;
   jahr: Steuerjahr;
   steuerklasse: Steuerklasse;
-  /** Netto-Plus pro Monat 2027 gegenüber 2026 (nur relevant, wenn jahr === 2026). */
-  netto2027Gain: number;
+  /** Was die geplante Steuerreform im Monat bringt, nur die Steuer (wie `reformEntlastung`). */
+  reformPlus: number;
 }) {
   const pathname = usePathname() || "/";
   if (!(brutto > 0)) return null;
 
   const candidates: Step[] = [];
 
-  if (jahr === 2026) {
-    candidates.push({
+  const midijob = uebergangsbereich(jahr);
+
+  candidates.push(
+    {
       href: "/brutto-netto-rechner-2027",
-      title: netto2027Gain >= 1
-        ? `2027: ${formatEUR(netto2027Gain)} mehr netto im Monat`
-        : "Was bleibt 2027 netto?",
-      sub: "Steuerreform 2027 laut Gesetzentwurf durchrechnen",
+      title: reformPlus >= 1
+        ? `Steuerreform 2027: ${formatEUR(reformPlus)} mehr netto im Monat möglich`
+        : "Was bringt mir die Steuerreform 2027?",
+      sub: "Laut Gesetzentwurf, noch nicht beschlossen",
       icon: CalendarClock,
-    });
-  } else {
-    candidates.push({
+    },
+    {
       href: "/sozialabgaben-rechner-2027",
       title: "Sozialabgaben 2027 im Detail",
       sub: "Neue Beitragsbemessungsgrenzen und Sätze nachrechnen",
-      icon: CalendarClock,
-    });
-  }
+      icon: Landmark,
+    },
+  );
 
-  if (brutto <= UEBERGANGSBEREICH_2026.untergrenze) {
-    candidates.push({ href: "/minijob-rechner", title: "Minijob: was Sie wirklich behalten", sub: "Bis 603 € — Steuer, Rente und Befreiung prüfen", icon: Gauge });
-  } else if (brutto <= UEBERGANGSBEREICH_2026.obergrenze) {
-    candidates.push({ href: "/midijob-rechner", title: "Midijob: reduzierte Sozialabgaben", sub: `${formatEUR(brutto)} liegt im Übergangsbereich bis 2.000 €`, icon: Gauge });
-  } else if (brutto > (jahr === 2027 ? SV_RECHENGROESSEN_2027_ENTWURF.versicherungspflichtgrenzeMonat : JAEG_2026_MONAT)) {
-    candidates.push({
+  // Passt der Betrag zu einer Sonderregel, steht sie ganz oben.
+  if (brutto <= midijob.untergrenze) {
+    candidates.unshift({ href: "/minijob-rechner", title: "Minijob: was Sie wirklich behalten", sub: `Bis ${Math.floor(midijob.untergrenze)} € — Steuer, Rente und Befreiung prüfen`, icon: Gauge });
+  } else if (brutto <= midijob.obergrenze) {
+    candidates.unshift({ href: "/midijob-rechner", title: "Midijob: reduzierte Sozialabgaben", sub: `${formatEUR(brutto)} liegt im Übergangsbereich bis 2.000 €`, icon: Gauge });
+  } else if (brutto > (jahr === 2027 ? SV_RECHENGROESSEN_2027_ENTWURF.versicherungspflichtgrenzeMonat : VERSICHERUNGSPFLICHTGRENZE_2026.monat)) {
+    candidates.unshift({
       href: "/private-krankenversicherung-vs-gesetzlich",
       title: "PKV oder gesetzlich?",
-      sub: jahr === 2027 ? "Sie liegen über der Versicherungspflichtgrenze 2027 (Entwurf)" : "Sie liegen über der Versicherungspflichtgrenze 2026",
+      sub: `Sie liegen über der Versicherungspflichtgrenze ${jahr}`,
       icon: ShieldPlus,
     });
   }
 
   // Typical Ausbildungsvergütung range: the result above applies the Midijob rule,
   // which by law does not apply to Azubis (§ 20 Abs. 2a SGB IV).
-  if (brutto > UEBERGANGSBEREICH_2026.untergrenze && brutto <= 1400) {
-    candidates.push({ href: "/ausbildung-brutto-netto-rechner", title: "In Ausbildung? Azubi-Netto berechnen", sub: "Für Azubis gilt der Midijob-Rabatt nicht", icon: Gauge });
+  if (brutto > midijob.untergrenze && brutto <= 1400) {
+    candidates.splice(1, 0, { href: "/ausbildung-brutto-netto-rechner", title: "In Ausbildung? Azubi-Netto berechnen", sub: "Für Azubis gilt der Midijob-Rabatt nicht", icon: Gauge });
   }
 
   if (steuerklasse === 3 || steuerklasse === 4 || steuerklasse === 5) {
-    candidates.push({ href: "/steuerklassenwechsel-rechner", title: "Steuerklasse 3/5 oder 4/4?", sub: "Welche Kombination mehr Netto bringt", icon: Users });
+    candidates.unshift({ href: "/steuerklassenwechsel-rechner", title: "Steuerklasse 3/5 oder 4/4?", sub: "Welche Kombination mehr Netto bringt", icon: Users });
   }
 
   candidates.push(

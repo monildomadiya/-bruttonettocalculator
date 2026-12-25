@@ -13,6 +13,7 @@ import {
   type Steuerjahr,
   type Steuerklasse,
 } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /**
  * Lohnabrechnung als Beispielrechnung, Zeile für Zeile.
@@ -28,7 +29,7 @@ const pct = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2,
 export default function LohnabrechnungRechner() {
   const [bruttoStr, setBruttoStr] = useState("3800");
   const [brutto, setBrutto] = useState(3800);
-  const [jahr, setJahr] = useState<Steuerjahr>(2026);
+  const [jahr, setJahr] = useState<Steuerjahr>(SEITENJAHR);
   const [sk, setSk] = useState<Steuerklasse>(1);
   const [kirche, setKirche] = useState(0);
   const [kinderlos, setKinderlos] = useState(true);
@@ -53,7 +54,7 @@ export default function LohnabrechnungRechner() {
     steuerklasse: sk,
     kvZusatzbeitrag: zb,
   });
-  const ag = calculateArbeitgeberkosten(brutto, true, zb);
+  const ag = calculateArbeitgeberkosten(brutto, true, zb, jahr);
   const svBrutto = istMidijob ? Math.max(0, midijobArbeitnehmerBemessungMonat(brutto, jahr)) : brutto;
 
   const m = (jahresWert: number) => jahresWert / 12;
@@ -92,7 +93,7 @@ export default function LohnabrechnungRechner() {
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-lg sm:text-2xl font-extrabold text-[#16181D]">Ihre Angaben</h2>
           <div className="flex items-center gap-1 bg-black/[0.04] border border-black/[0.10] rounded-2xl p-1 text-sm font-semibold" role="group" aria-label="Abrechnungsjahr">
-            {([2026, 2027] as const).map((j) => (
+            {([2027, 2026] as const).map((j) => (
               <button
                 key={j}
                 type="button"
@@ -255,7 +256,7 @@ export default function LohnabrechnungRechner() {
         <p className="flex items-start gap-2 text-xs text-black/55 leading-relaxed mt-4">
           <Info size={14} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           Beispielrechnung im Aufbau einer Lohnabrechnung — keine echte Abrechnung und kein Gehaltsnachweis. Lohnsteuer
-          vereinfacht nach § 32a EStG{jahr === 2027 ? ", 2027 nach dem Gesetzentwurf (BT-Drs. 21/8235), Sozialabgaben wie im PAP-2027-Entwurf" : ""}.
+          nach dem amtlichen Programmablaufplan 2026{jahr === 2027 ? ", der laut BMF-Schreiben vom 4. Dezember 2026 ab Januar 2027 vorerst weiter gilt; Sozialabgaben mit den Werten 2027" : ""}.
         </p>
       </div>
     </div>

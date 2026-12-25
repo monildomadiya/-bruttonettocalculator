@@ -1,5 +1,5 @@
 import type { ExpatContent } from "./types";
-import { BEISPIELE, GEHALT, GRUNDFREIBETRAG_2026, MINDESTLOHN_ZEILEN, MINIJOB, eur } from "./numbers";
+import { BEISPIELE, GEHALT, GRUNDFREIBETRAG_GELTEND, MINDESTLOHN_ZEILEN, MINIJOB, eur } from "./numbers";
 
 /**
  * Rumänisch. Keywords aus Google Autocomplete (hl=ro, gl=ro/de, 2.10.2026):
@@ -8,7 +8,7 @@ import { BEISPIELE, GEHALT, GRUNDFREIBETRAG_2026, MINDESTLOHN_ZEILEN, MINIJOB, e
  */
 
 const b3000 = BEISPIELE.find((b) => b.brutto === 3000)!;
-const [ml26, ml27] = MINDESTLOHN_ZEILEN;
+const [ml27, ml26] = MINDESTLOHN_ZEILEN;
 
 export const RO: ExpatContent = {
   lang: "ro",
@@ -20,15 +20,16 @@ export const RO: ExpatContent = {
   quellenLabel: "Surse",
   faqTitel: "Întrebări frecvente",
   quellen:
-    "Surse: § 32a EStG (tariful 2026), valorile oficiale pentru asigurări sociale 2026, Mindestlohnverordnung (13,90 € din 2026, 14,60 € din 2027), Destatis (salarii 2025). Calcul orientativ, nu constituie consultanță fiscală.",
+    "Surse: § 32a EStG (tariful aplicat din ianuarie 2027), valorile oficiale pentru asigurări sociale 2027, Mindestlohnverordnung (14,60 € din 2027, 13,90 € în 2026), Destatis (salarii 2025). Reforma fiscală planificată nu este încă adoptată și nu este inclusă. Calcul orientativ, nu constituie consultanță fiscală.",
   calc: {
     path: "/ro/calculator-salariu-germania",
-    title: "Calculator salariu Germania 2026 — brut net, în română",
+    title: "Calculator salariu Germania 2027 — brut net, în română",
     description:
-      "Calculator salariu net Germania 2026 în limba română: din brut în net cu impozit, Soli și asigurări sociale, pentru toate cele 6 clase de impozitare.",
+      `Calculator salariu net Germania 2027 în română: 3.000 € brut înseamnă ${eur(b3000.sk1, 0)} net în clasa I. Cu impozit și asigurări, pentru toate cele 6 clase.`,
     keywords: [
       "calculator salariu germania",
       "salariu net germania",
+      "salariu net germania 2027",
       "salariu net germania 2026",
       "calculator salariu brut net germania",
       "salariu brut net germania",
@@ -37,22 +38,23 @@ export const RO: ExpatContent = {
     ],
     nav: "Calculator salariu",
     h1: "Calculator salariu",
-    h1Akzent: "Germania 2026",
-    badge: "Germania · 2026 · Română",
+    h1Akzent: "Germania 2027",
+    badge: "Germania · 2027 · Română",
     intro:
-      "Află cât primești în mână din salariul brut german: impozit pe venit (Lohnsteuer), contribuția de solidaritate, impozit bisericesc și toate asigurările sociale — pentru toate cele 6 clase de impozitare, cu valorile oficiale 2026.",
+      "Află cât primești în mână din salariul brut german: impozit pe venit (Lohnsteuer), contribuția de solidaritate, impozit bisericesc și toate asigurările sociale — pentru toate cele 6 clase de impozitare, cu valorile valabile din ianuarie 2027.",
     beispieleTitel: "Salariu brut și net în Germania (pe lună)",
-    beispieleIntro: "Fără copii, fără impozit bisericesc, asigurare de sănătate cu contribuția suplimentară medie, valori 2026.",
+    beispieleIntro: "Fără copii, fără impozit bisericesc, asigurare de sănătate cu contribuția suplimentară medie. Valori din ianuarie 2027, cu 2026 pentru comparație.",
     spalteBrutto: "Brut / lună",
     spalteSk1: "Net clasa I (singur)",
     spalteSk3: "Net clasa III (căsătorit)",
+    spalteVorjahr: "Clasa I în 2026",
     abzuegeTitel: "Ce se reține din salariu în Germania",
     abzuege: [
       "Asigurare de pensie (Rentenversicherung): 9,3 %",
       "Asigurare de sănătate (Krankenversicherung): 7,3 % plus jumătate din contribuția suplimentară a casei — în medie 8,75 %",
-      "Asigurare de îngrijire (Pflegeversicherung): 1,8 %, fără copii și peste 23 de ani 2,4 %",
+      "Asigurare de îngrijire (Pflegeversicherung): 1,8 %, fără copii și peste 23 de ani 2,7 % (2026: 2,4 %)",
       "Asigurare de șomaj (Arbeitslosenversicherung): 1,3 %",
-      `Impozit pe venit (Lohnsteuer) după tarif — primii ${eur(GRUNDFREIBETRAG_2026, 0)} pe an sunt scutiți`,
+      `Impozit pe venit (Lohnsteuer) după tarif — primii ${eur(GRUNDFREIBETRAG_GELTEND, 0)} pe an sunt scutiți`,
       "Contribuția de solidaritate (Soli): doar la venituri mari; impozit bisericesc 8–9 % doar pentru membrii bisericilor înregistrate",
     ],
     gehaltTitel: "Salariul mediu în Germania",
@@ -63,7 +65,7 @@ export const RO: ExpatContent = {
     faqs: [
       {
         q: "Cât înseamnă 3.000 € brut în net în Germania?",
-        a: `În 2026 rămân aproximativ ${eur(b3000.sk1)} net pe lună în clasa I (persoană singură, fără copii) și ${eur(
+        a: `În 2027 rămân aproximativ ${eur(b3000.sk1)} net pe lună în clasa I (persoană singură, fără copii; 2026: ${eur(b3000.sk1Vorjahr)}) și ${eur(
           b3000.sk3
         )} în clasa III (căsătorit, partenerul cu venit mic sau fără venit). Diferența vine din impozit — contribuțiile sociale sunt aceleași.`,
       },
@@ -72,8 +74,12 @@ export const RO: ExpatContent = {
         a: "La un salariu mediu, între 35 și 40 % din brut în clasa I: aproximativ 22 % asigurări sociale, restul impozit. La salarii mici procentul este mai mic, pentru că primii 12.348 € pe an nu se impozitează; la salarii mari este mai mare, din cauza tarifului progresiv.",
       },
       {
+        q: "Ce se schimbă la salariile din Germania în 2027?",
+        a: "Din ianuarie 2027, angajații fără copii plătesc 2,7 % pentru asigurarea de îngrijire în loc de 2,4 %. Plafoanele de contribuție cresc la 76.500 € pe an (sănătate, îngrijire) și 106.200 € (pensie, șomaj), iar salariul minim la 14,60 € pe oră. Reforma impozitului pe venit este deocamdată doar un proiect: până la adoptare, impozitul se reține ca în 2026.",
+      },
+      {
         q: "Calculatorul este pentru impozitele din Germania sau din România?",
-        a: "Exclusiv pentru Germania: impozitul pe venit german (§ 32a EStG) și asigurările sociale germane, cu valorile oficiale 2026. Dacă lucrezi în Germania și locuiești acolo, salariul tău este impozitat în Germania.",
+        a: "Exclusiv pentru Germania: impozitul pe venit german (§ 32a EStG) și asigurările sociale germane, cu valorile valabile din ianuarie 2027. Dacă lucrezi în Germania și locuiești acolo, salariul tău este impozitat în Germania.",
       },
       {
         q: "Primesc al 13-lea salariu în Germania?",
@@ -83,11 +89,12 @@ export const RO: ExpatContent = {
   },
   klassen: {
     path: "/ro/clase-de-impozitare-germania",
-    title: "Clasa de impozitare Germania 2026 — tabel și explicații",
+    title: "Clasa de impozitare Germania 2027 — tabel și explicații",
     description:
-      "Clasele de impozitare din Germania (Steuerklasse I–VI) explicate în română: cine primește ce clasă, tabel cu salariul net 2026 și cum schimbi clasa.",
+      "Clasele de impozitare din Germania (Steuerklasse I–VI) explicate în română: cine primește ce clasă, tabel cu salariul net 2027 și cum schimbi clasa.",
     keywords: [
       "clasa de impozitare germania",
+      "tabel clasa de impozitare germania 2027",
       "tabel clasa de impozitare germania 2026",
       "clase de impozitare germania",
       "clasa 1 de impozitare germania",
@@ -97,11 +104,11 @@ export const RO: ExpatContent = {
     ],
     nav: "Clase de impozitare",
     h1: "Clasa de impozitare",
-    h1Akzent: "Germania 2026",
-    badge: "Steuerklassen · 2026 · Română",
+    h1Akzent: "Germania 2027",
+    badge: "Steuerklassen · 2027 · Română",
     intro:
       "În Germania, clasa de impozitare (Steuerklasse) stabilește cât impozit ți se reține lunar din salariu. Există șase clase — iată cine primește care, cât rămâne net în fiecare și cum o schimbi.",
-    tabelleTitel: "Tabel: salariul net pe clase de impozitare 2026",
+    tabelleTitel: "Tabel: salariul net pe clase de impozitare 2027",
     tabelleIntro: "Net pe lună, fără impozit bisericesc; clasa II cu un copil, celelalte fără copii.",
     spalteKlasse: "Clasa",
     klassen: [
@@ -126,15 +133,15 @@ export const RO: ExpatContent = {
       },
       {
         q: "De ce se reține atât de mult în clasa VI?",
-        a: "Pentru că scutirea de bază și deducerile se acordă deja la primul loc de muncă. La al doilea job, fiecare euro se impozitează de la început. Pentru joburi mici până la 603 € pe lună (2026) există minijobul, fără impozit pentru angajat.",
+        a: "Pentru că scutirea de bază și deducerile se acordă deja la primul loc de muncă. La al doilea job, fiecare euro se impozitează de la început. Pentru joburi mici până la 633 € pe lună (2027) există minijobul, fără impozit pentru angajat.",
       },
     ],
   },
   mindestlohn: {
     path: "/ro/salariu-minim-germania",
-    title: "Salariu minim Germania 2026 net — 13,90 € pe oră",
+    title: "Salariu minim Germania 2027 net — 14,60 € pe oră",
     description:
-      "Salariul minim în Germania 2026: 13,90 € brut pe oră, din 2027 14,60 €. Cât înseamnă pe lună brut și net, pe clase de impozitare și pe ore pe săptămână.",
+      `Salariul minim în Germania 2027: 14,60 € brut pe oră (2026: 13,90 €). Pe lună ${eur(ml27.brutto, 0)} brut și ${eur(ml27.netto, 0)} net în clasa I, plus tabel pe ore.`,
     keywords: [
       "salariu minim germania",
       "salariu minim germania 2026",
@@ -146,11 +153,11 @@ export const RO: ExpatContent = {
     ],
     nav: "Salariu minim",
     h1: "Salariu minim",
-    h1Akzent: "Germania 2026",
-    badge: "Mindestlohn · 2026/2027 · Română",
-    intro: `Salariul minim legal în Germania este de 13,90 € brut pe oră din 1 ianuarie 2026 și crește la 14,60 € din 1 ianuarie 2027. La 40 de ore pe săptămână înseamnă ${eur(
-      ml26.brutto
-    )} brut pe lună — și aproximativ ${eur(ml26.netto)} net în clasa I.`,
+    h1Akzent: "Germania 2027",
+    badge: "Mindestlohn · 2027/2026 · Română",
+    intro: `Salariul minim legal în Germania este de 14,60 € brut pe oră din 1 ianuarie 2027 (2026: 13,90 €). La 40 de ore pe săptămână înseamnă ${eur(
+      ml27.brutto
+    )} brut pe lună și aproximativ ${eur(ml27.netto)} net în clasa I, cu ${eur(ml27.netto - ml26.netto)} mai mult decât în 2026.`,
     tabelleTitel: "Salariul minim pe lună: brut și net",
     tabelleIntro: "40 de ore pe săptămână (173,33 ore pe lună), fără copii, fără impozit bisericesc.",
     spalteJahr: "An",
@@ -158,22 +165,22 @@ export const RO: ExpatContent = {
     spalteBruttoMonat: "Brut / lună",
     spalteNettoSk1: "Net clasa I",
     spalteNettoSk3: "Net clasa III",
-    stundenTitel: "Salariul minim net după numărul de ore (2026)",
+    stundenTitel: "Salariul minim net după numărul de ore (2027)",
     spalteStundenWoche: "Ore / săptămână",
-    minijobTitel: "Minijob: până la 603 € pe lună",
-    minijobText: `Un minijob poate aduce în 2026 cel mult ${MINIJOB[2026]} € pe lună (din 2027: ${MINIJOB[2027]} €). Angajatul nu plătește impozit, doar 3,6 % la pensie — de care se poate scuti la cerere. Limita crește automat cu salariul minim.`,
+    minijobTitel: "Minijob: până la 633 € pe lună",
+    minijobText: `Un minijob poate aduce în 2027 cel mult ${MINIJOB[2027]} € pe lună (2026: ${MINIJOB[2026]} €). Angajatul nu plătește impozit, doar 3,6 % la pensie — de care se poate scuti la cerere. Limita crește automat cu salariul minim.`,
     faqs: [
       {
-        q: "Cât este salariul minim în Germania în 2026 pe lună net?",
-        a: `Cu normă întreagă (40 de ore pe săptămână) salariul minim de 13,90 € înseamnă ${eur(ml26.brutto)} brut pe lună. Net rămân aproximativ ${eur(
-          ml26.netto
-        )} în clasa I și ${eur(ml26.netto3)} în clasa III.`,
+        q: "Cât este salariul minim în Germania în 2027 pe lună net?",
+        a: `Cu normă întreagă (40 de ore pe săptămână) salariul minim de 14,60 € înseamnă ${eur(ml27.brutto)} brut pe lună. Net rămân aproximativ ${eur(
+          ml27.netto
+        )} în clasa I și ${eur(ml27.netto3)} în clasa III.`,
       },
       {
-        q: "Cât va fi salariul minim în Germania în 2027?",
-        a: `14,60 € pe oră din 1 ianuarie 2027. La 40 de ore pe săptămână asta înseamnă ${eur(ml27.brutto)} brut și aproximativ ${eur(
-          ml27.netto
-        )} net pe lună în clasa I. În 2026 creșterea a fost de la 12,82 € la 13,90 €.`,
+        q: "Cât a fost salariul minim în Germania în 2026?",
+        a: `13,90 € pe oră. La 40 de ore pe săptămână erau ${eur(ml26.brutto)} brut și aproximativ ${eur(
+          ml26.netto
+        )} net pe lună în clasa I. Din 1 ianuarie 2027 se aplică 14,60 € pe oră.`,
       },
       {
         q: "Salariul minim este valabil și pentru străini?",

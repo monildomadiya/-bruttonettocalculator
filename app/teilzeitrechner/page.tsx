@@ -7,13 +7,15 @@ import AccordionFaq from "@/components/AccordionFaq";
 import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
+import { SEITENJAHR as J } from "@/lib/seitenjahr";
+import { NETTO_2027 } from "@/lib/config2027";
 
 export const metadata: Metadata = {
   // GSC 20.11.–17.12.2026: "vollzeit teilzeit rechner" (2.007 Impr.) landet auf der
   // Österreich-Seite, weil nur die das Wort im Titel hatte.
   title: "Vollzeit-Teilzeit-Rechner 2027: Teilzeit brutto netto",
   description:
-    "Vollzeit auf Teilzeit: Nettogehalt bei 20, 25, 30 oder beliebigen Wochenstunden berechnen, 2026 und 2027, alle Steuerklassen. Teilzeitrechner für Deutschland.",
+    "Vollzeit auf Teilzeit: Nettogehalt bei 20, 25, 30 oder beliebigen Wochenstunden berechnen, für 2027 und 2026, alle Steuerklassen. Teilzeitrechner für Deutschland.",
   keywords: [
     "teilzeitrechner",
     "teilzeit rechner",
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
     images: [pageImageUrl("/teilzeitrechner")],
     title: "Vollzeit-Teilzeit-Rechner 2027: Teilzeit brutto netto",
     description:
-      "Nettogehalt bei Teilzeit berechnen — Brutto in Netto für beliebige Wochenstunden. Kostenloser Teilzeitrechner 2026.",
+      "Nettogehalt bei Teilzeit berechnen — Brutto in Netto für beliebige Wochenstunden. Kostenloser Teilzeitrechner 2027.",
     url: "https://bruttonettocalculator.com/teilzeitrechner",
     locale: "de_DE",
     type: "website",
@@ -56,7 +58,7 @@ const faqs = [
   },
   {
     q: "Ab wann lohnt sich Teilzeit gegenüber einem Minijob?",
-    a: "Unterhalb von 603 € (2026) handelt es sich um einen Minijob, der weitgehend abgabenfrei ist. Im Übergangsbereich (Midijob, bis 2.000 €) steigen die Sozialabgaben gleitend an. Für höhere Teilzeit-Gehälter gilt die reguläre Berechnung — nutzen Sie dafür den Teilzeitrechner oben.",
+    a: "Bis 633 € im Monat (2027, davor 603 €) handelt es sich um einen Minijob, der weitgehend abgabenfrei ist. Im Übergangsbereich (Midijob, bis 2.000 €) steigen die Sozialabgaben gleitend an. Für höhere Teilzeit-Gehälter gilt die reguläre Berechnung — nutzen Sie dafür den Teilzeitrechner oben.",
   },
 ];
 
@@ -78,15 +80,15 @@ const appSchema = {
   "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-  name: "Teilzeitrechner 2026 Deutschland",
+  name: "Vollzeit-Teilzeit-Rechner 2027 Deutschland",
   url: "https://bruttonettocalculator.com/teilzeitrechner",
-  description: "Kostenloser Teilzeitrechner — Netto-Gehalt bei Teilzeit aus dem Brutto berechnen (§ 32a EStG 2026).",
+  description: "Kostenloser Teilzeitrechner — Netto-Gehalt bei Teilzeit aus dem Brutto berechnen, für 2027 und 2026.",
 };
 
 export default function TeilzeitrechnerPage() {
   const rows = TEILZEIT_STUFEN.map((std) => {
     const brutto = Math.round((VOLLZEIT_BRUTTO * std) / VOLLZEIT_STUNDEN);
-    const res = calculateNetto({ bruttoMonat: brutto, jahr: 2026, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
+    const res = calculateNetto({ bruttoMonat: brutto, jahr: J, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
     return { std, brutto, netto: res.nettoMonat, quote: brutto > 0 ? (res.nettoMonat / brutto) * 100 : 0, prozent: (std / VOLLZEIT_STUNDEN) * 100 };
   });
 
@@ -104,15 +106,15 @@ export default function TeilzeitrechnerPage() {
 
       <div className="mb-6 sm:mb-10 text-center flex flex-col items-center">
         <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-5">
-          <Clock3 size={14} /> Teilzeit · Netto berechnen · 2026
+          <Clock3 size={14} /> Vollzeit → Teilzeit · Netto {J}
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-3 sm:mb-5 max-w-4xl">
-          <span className="text-gradient-accent">Teilzeitrechner</span> 2026: Netto-Gehalt bei Teilzeit
+          <span className="text-gradient-accent">Vollzeit-Teilzeit-Rechner</span> {J}: Netto bei Teilzeit
         </h1>
         <p className="text-base sm:text-xl text-black/80 max-w-3xl leading-relaxed mb-2 sm:mb-6">
           Mit dem <strong className="text-[#16181D]">Teilzeitrechner</strong> berechnen Sie Ihr Nettogehalt bei
           reduzierter Arbeitszeit. Geben Sie Ihr Teilzeit-Bruttogehalt in den Rechner ein und sehen Sie sofort, wie
-          viel netto bleibt — inklusive aller Sozialabgaben und Steuern für 2026.
+          viel netto bleibt — inklusive aller Sozialabgaben und Steuern für 2027.
         </p>
       </div>
 
@@ -129,7 +131,7 @@ export default function TeilzeitrechnerPage() {
             Netto nach Wochenstunden (Beispiel: {formatEUR(VOLLZEIT_BRUTTO)} bei Vollzeit)
           </h2>
           <p className="text-sm sm:text-base text-black/70 mt-1">
-            So verändert sich Brutto und Netto (Steuerklasse I, 2026), wenn Sie ausgehend von einer 40-Stunden-Woche in Teilzeit gehen.
+            So verändern sich Brutto und Netto (Steuerklasse I, kinderlos, {J}), wenn Sie ausgehend von einer 40-Stunden-Woche in Teilzeit gehen.
           </p>
         </div>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
@@ -156,6 +158,7 @@ export default function TeilzeitrechnerPage() {
             </tbody>
           </table>
         </div>
+        <p className="mt-3 text-xs text-black/55 leading-relaxed">{NETTO_2027.fussnote}</p>
       </section>
 
       <section data-section="" className="mb-16 bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/75 text-sm sm:text-base leading-relaxed space-y-5">
@@ -168,7 +171,7 @@ export default function TeilzeitrechnerPage() {
           Nettogehalts.
         </p>
         <p>
-          Beachten Sie bei sehr niedriger Stundenzahl die Grenzen zum <Link href="/minijob-rechner" className="text-[#E60A1C] font-semibold hover:underline">Minijob (603 €)</Link> und
+          Beachten Sie bei sehr niedriger Stundenzahl die Grenzen zum <Link href="/minijob-rechner" className="text-[#E60A1C] font-semibold hover:underline">Minijob (633 €)</Link> und
           zum Midijob-Übergangsbereich. Für die genaue Berechnung eines konkreten Betrags nutzen Sie den{" "}
           <Link href="/gehaltsrechner" className="text-[#E60A1C] font-semibold hover:underline">Gehaltsrechner</Link> oder
           den <Link href="/stundenlohn-rechner" className="text-[#E60A1C] font-semibold hover:underline">Stundenlohn-Rechner</Link>.

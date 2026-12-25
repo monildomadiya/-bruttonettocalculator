@@ -47,9 +47,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const d = daten(bundesland);
   if (!d) return {};
   const url = `https://bruttonettocalculator.com/brueckentage-rechner/${bundesland}`;
-  const title = `Brückentage ${FEIERTAGE_JAHR} ${d.l.bl.name}: ${d.plan.frei} Tage frei mit ${BUDGET} Urlaubstagen`;
+  const lang = `Brückentage ${FEIERTAGE_JAHR} ${d.l.bl.name}: ${d.plan.frei} Tage frei mit ${BUDGET} Urlaubstagen`;
+  const title = lang.length <= 62 ? lang : `Brückentage ${FEIERTAGE_JAHR} ${d.l.bl.name}: ${d.plan.frei} Tage frei`;
   const description = d.beste
-    ? `Brückentage ${FEIERTAGE_JAHR} ${d.l.bl.praep}: ${d.beste.urlaub.length} Urlaubstage reichen für ${d.beste.freieTage} freie Tage am Stück (${d.beste.anlass}). Mit ${BUDGET} Urlaubstagen sind ${d.plan.frei} freie Tage drin — alle ${d.opts.length} Kombinationen im Überblick.`
+    ? `Brückentage ${FEIERTAGE_JAHR} ${d.l.bl.praep}: ${d.beste.urlaub.length} Urlaubstage für ${d.beste.freieTage} freie Tage am Stück (${d.beste.anlass}). ${BUDGET} Urlaubstage ergeben ${d.plan.frei} freie Tage.`
     : `Brückentage ${FEIERTAGE_JAHR} ${d.l.bl.praep} mit allen Feiertagen, Urlaubstagen und freien Tagen am Stück.`;
   return {
     title,

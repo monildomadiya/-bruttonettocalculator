@@ -19,10 +19,10 @@ import { abschlagTabelle, beitragJeEntgeltpunkt, berechneRentenabschlag, formatA
 
 const PATH = "/rentenabschlag-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Rentenabschlag-Rechner 2026/2027: Abschlag in Euro & Ausgleich";
+const TITLE = "Rentenabschlag-Rechner 2027: Abschlag in Euro & Ausgleich";
 const DESCRIPTION =
-  "Rentenabschlag berechnen: 0,3 % je Monat, bis 14,4 % bei Rente mit 63. Was es in Euro kostet, ab welchem Alter sich Warten lohnt und was der Ausgleich der Abschläge kostet.";
-const STAND = "19. Dezember 2026";
+  "Rentenabschlag berechnen: 0,3 % je Monat, bis 14,4 % bei Rente mit 63. Was das in Euro kostet, wann sich Warten lohnt und was der Ausgleich kostet.";
+const STAND = "25. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -57,6 +57,8 @@ const BEISPIELE = RENTEN.map((rente) => ({
   r: berechneRentenabschlag({ geburt: GEB_1964, rentenart: "langjaehrig", beginn: BEGINN_63, renteOhneAbschlag: rente, zahlungsjahr: 2027 }),
 }));
 const B1500 = BEISPIELE[1].r;
+/** Wer mit 63 auch aufhört zu arbeiten: fehlende Beiträge aus 48 Monaten bei 45.000 € Jahresgehalt. */
+const LUECKE = berechneRentenabschlag({ geburt: GEB_1964, rentenart: "langjaehrig", beginn: BEGINN_63, renteOhneAbschlag: 1500, gehaltJahr: 45000, zahlungsjahr: 2027 });
 const JAHRGAENGE = [1960, 1961, 1962, 1963, 1964].map((jg) => {
   const arten = rentenarten(new Date(jg, 5, 15));
   const lj = arten.find((a) => a.key === "langjaehrig")!;
@@ -72,7 +74,7 @@ const faqs = [
   },
   {
     q: "Wie viel Euro kostet die Rente mit 63?",
-    a: `Bei 14,4 % Abschlag und ${formatEUR(1500)} Rente ohne Abschlag sind es ${formatEUR(B1500.abschlagEuro)} im Monat, also ${formatEUR(B1500.renteMit)} statt ${formatEUR(1500)} — lebenslang. Hören Sie früher auf zu arbeiten, kommen die fehlenden Beiträge dazu: Bei 45.000 € Jahresgehalt sind vier Jahre rund 3,5 Entgeltpunkte, also etwa 147 € weniger Rente vor Abschlag.`,
+    a: `Bei 14,4 % Abschlag und ${formatEUR(1500)} Rente ohne Abschlag sind es ${formatEUR(B1500.abschlagEuro)} im Monat, also ${formatEUR(B1500.renteMit)} statt ${formatEUR(1500)}, und zwar lebenslang. Hören Sie früher auf zu arbeiten, kommen die fehlenden Beiträge dazu: Bei 45.000 € Jahresgehalt sind vier Jahre rund ${LUECKE.epLuecke.toLocaleString("de-DE", { maximumFractionDigits: 1 })} Entgeltpunkte, also etwa ${Math.round(LUECKE.lueckeEuro)} € weniger Rente vor Abschlag.`,
   },
   {
     q: "Gilt der Rentenabschlag lebenslang?",
@@ -108,12 +110,12 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Rentenabschlag-Rechner 2026/2027"
+        name="Rentenabschlag-Rechner 2027"
         url={URL}
         breadcrumbLabel="Rentenabschlag-Rechner"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-19"
+        dateModified="2026-12-25"
       />
       <RentenabschlagRechner />
 
@@ -241,7 +243,7 @@ export default function Page() {
               Zugangsfaktor nach § 77 Abs. 2 SGB VI (1 − 0,003 je Monat). Ausgleichszahlung nach § 187a Abs. 3 in Verbindung mit § 187
               Abs. 3 SGB VI: Beitragssatz 18,6 % (2026 und 2027, Bekanntmachung vom 8.12.2026) auf das vorläufige Durchschnittsentgelt
               (2026: 51.944 €, 2027: 53.452 €), geteilt durch den Zugangsfaktor. Entgeltpunkte aus der Rente mit dem aktuellen
-              Rentenwert 42,52 €; fehlende Beiträge mit dem Durchschnittsentgelt 2026, höchstens bis zur Beitragsbemessungsgrenze.
+              Rentenwert 42,52 €; fehlende Beiträge mit dem Durchschnittsentgelt 2027, höchstens bis zur Beitragsbemessungsgrenze.
               Altersgrenzen nach §§ 35–37, 235–236a SGB VI. Unser Rechenkern ist gegen handgerechnete Fälle getestet.
             </p>
             <p>

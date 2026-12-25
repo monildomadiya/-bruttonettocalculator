@@ -20,7 +20,7 @@ const PATH = "/lohnfortzahlung-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
 const TITLE = "Lohnfortzahlung-Rechner 2027: 6 Wochen, danach Krankengeld";
 const DESCRIPTION =
-  "Lohnfortzahlung im Krankheitsfall berechnen: Ende der 6 Wochen, Wartezeit im neuen Job, dieselbe Krankheit, Krankengeld danach und Nettoverlust pro Monat. Nach EFZG, Stand 2027.";
+  "Wann enden die 6 Wochen Lohnfortzahlung? Rechner für Enddatum, Wartezeit im neuen Job, dieselbe Krankheit, Krankengeld danach und Nettoverlust im Monat.";
 const STAND = "19. Dezember 2026";
 
 export const metadata: Metadata = {
@@ -113,7 +113,7 @@ export default function Page() {
         breadcrumbLabel="Lohnfortzahlung-Rechner"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-19"
+        dateModified="2026-12-25"
       />
       <LohnfortzahlungRechner />
 

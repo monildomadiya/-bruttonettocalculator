@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import { LANGUAGE_CLUSTER } from "@/lib/expat/cluster";
 import Link from "next/link";
 import { Calculator as CalcIcon, ChevronRight, Globe, BarChart3, HeartPulse, Layers, ArrowRight } from "lucide-react";
-import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
-import {
-  GUENSTIGSTE_KASSE,
-  TEUERSTE_KASSE,
-  DURCHSCHNITT_ZUSATZBEITRAG_2026,
-  ALLGEMEINER_BEITRAGSSATZ,
-} from "@/data/krankenkassen";
+import { calculateNetto } from "@/lib/taxCalculator";
+import { ALLGEMEINER_BEITRAGSSATZ } from "@/data/krankenkassen";
+import { DURCHSCHNITT, guenstigsteKasse, satzImJahr, teuersteKasse } from "@/data/kassenliste";
+import { SEITENJAHR, VORJAHR } from "@/lib/seitenjahr";
+import { pageStand } from "@/lib/pageDates";
 import Calculator from "@/components/Calculator";
 import AccordionFaq from "@/components/AccordionFaq";
 import { pageImageUrl } from "@/lib/pageImage";
@@ -29,18 +27,27 @@ import { pageImageUrl } from "@/lib/pageImage";
 const BASE = "https://bruttonettocalculator.com";
 const CANONICAL = `${BASE}/en/tax-calculator-germany`;
 
+/** English pages show amounts the English way: €2,593.50. */
+const eur = (n: number, digits = 2) =>
+  "€" + n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const rechne = (brutto: number, sk: 1 | 3, jahr: 2026 | 2027 = SEITENJAHR, kvZusatzbeitrag?: number) =>
+  calculateNetto({ bruttoMonat: brutto, jahr, verheiratet: sk === 3, kinderlosUeber23: true, kirche: false, steuerklasse: sk, kvZusatzbeitrag });
+const N4000 = rechne(4000, 1).nettoMonat;
+const TITLE = "Germany Salary & Tax Calculator 2027 – Gross to Net";
+const DESCRIPTION = `Free brutto netto calculator for Germany 2027: ${eur(4000, 0)} gross is ${eur(N4000, 0)} net in tax class I. Income tax and social security for all 6 tax classes.`;
+
 export const metadata: Metadata = {
   // GSC Okt. 2026: "tax calculator germany" / "german tax calculator" bring the
   // impressions (7.000 in 28 days, 0,3 % CTR); the old title led with "Brutto Netto".
   // Semrush DE 18.12.2026: "salary calculator germany" 4.400/Monat — jetzt im Titel.
-  title: "Germany Salary & Tax Calculator 2026 – Gross to Net (Brutto Netto)",
-  description:
-    "Free brutto netto calculator for Germany 2026: turn gross salary into net pay — income tax, solidarity surcharge and social contributions, all 6 tax classes.",
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     "brutto netto calculator",
     "brutto netto calculator english",
     "brutto netto meaning",
     "salary calculator germany",
+    "salary calculator germany 2027",
     "german tax calculator",
     "germany gross to net calculator",
     "gross net calculator germany",
@@ -53,9 +60,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     images: [pageImageUrl("/en/tax-calculator-germany")],
-    title: "Germany Salary & Tax Calculator 2026 – Gross to Net (Brutto Netto)",
-    description:
-      "Turn gross into net pay in Germany — income tax, solidarity surcharge and all social security contributions, for all six tax classes. Free, in English.",
+    title: TITLE,
+    description: DESCRIPTION,
     url: CANONICAL,
     locale: "en_US",
     type: "website",
@@ -63,17 +69,24 @@ export const metadata: Metadata = {
   },
 };
 
-const REFERENCE = [2500, 3000, 4000, 5000, 6000];
+const REFERENCE = [2500, 3000, 4000, 5000, 6000, 8000];
 const TAX_CLASS_LABEL: Record<number, string> = {
   1: "Class I — Single",
   3: "Class III — Married (main earner)",
 };
 
-/* ── Official 2026 figures (same constants the engine uses) ───────────── */
+/* ── Figures from January 2027 (same constants the engine uses). Wage tax runs on
+   the 2026 tariff until the income tax reform is passed. ───────────────── */
 const GRUNDFREIBETRAG = 12348;
 const SOLI_THRESHOLD = 20350;
-const BBG_KV_PV = 69750;
-const BBG_RV_ALV = 101400;
+const BBG_KV_PV = 76500;
+const BBG_RV_ALV = 106200;
+const CHEAPEST = guenstigsteKasse(SEITENJAHR);
+const DEAREST = teuersteKasse(SEITENJAHR);
+const rate = (k: typeof CHEAPEST) => satzImJahr(k, SEITENJAHR);
+/** Net difference per year between the cheapest and the most expensive nationwide insurer at €4,000 gross. */
+const INSURER_GAP =
+  12 * (rechne(4000, 1, SEITENJAHR, rate(CHEAPEST) / 100).nettoMonat - rechne(4000, 1, SEITENJAHR, rate(DEAREST) / 100).nettoMonat);
 
 const CONTRIBUTIONS = [
   { name: "Pension insurance", german: "Rentenversicherung", total: "18.6%", employee: "9.3%", ceiling: BBG_RV_ALV },
@@ -89,19 +102,23 @@ const faqs = [
   },
   {
     q: "How is net salary calculated in Germany?",
-    a: "From your gross salary, social security contributions are deducted first (pension 9.3%, health approximately 8.75%, long-term care 1.8% or 2.4% if you are over 23 and have no children, unemployment 1.3% — these are the employee shares). Income tax (Lohnsteuer) is then calculated on the remaining taxable income under § 32a EStG, plus the solidarity surcharge and, if applicable, church tax. What remains is your net salary.",
+    a: "From your gross salary, social security contributions are deducted first (pension 9.3%, health approximately 8.75%, long-term care 1.8%, or 2.7% if you are 23 or older and have no children, unemployment 1.3% — these are the employee shares). Income tax (Lohnsteuer) is then calculated on the remaining taxable income under § 32a EStG, plus the solidarity surcharge and, if applicable, church tax. What remains is your net salary.",
   },
   {
     q: "What are the German tax classes (Steuerklassen)?",
     a: "Germany has six tax classes: I (single), II (single parent), III (married, higher earner), IV (married, equal earners), V (married, lower earner) and VI (second job). Your tax class determines how much wage tax is withheld each month. Class III has the lowest deductions, class VI the highest. The class only affects monthly withholding — your final tax liability is settled in the annual tax return.",
   },
   {
-    q: "What is the tax-free allowance in Germany for 2026?",
-    a: `The basic tax-free allowance (Grundfreibetrag) is €${GRUNDFREIBETRAG.toLocaleString("en-US")} for single people and €${(GRUNDFREIBETRAG * 2).toLocaleString("en-US")} for jointly assessed couples in 2026. Income up to this amount is not subject to income tax.`,
+    q: "What is the tax-free allowance in Germany for 2027?",
+    a: `From January 2027 employers keep using the 2026 allowance (Grundfreibetrag): ${eur(GRUNDFREIBETRAG, 0)} for single people and ${eur(GRUNDFREIBETRAG * 2, 0)} for jointly assessed couples. A planned reform would raise it to €12,564, but parliament has not passed it yet.`,
+  },
+  {
+    q: "What changes for salaries in Germany in 2027?",
+    a: `Employees aged 23 or older without children pay 2.7% instead of 2.4% for long-term care insurance. The income ceilings for contributions rise to ${eur(BBG_KV_PV, 0)} a year (health, care) and ${eur(BBG_RV_ALV, 0)} (pension, unemployment). The minimum wage is €14.60 an hour. At ${eur(4000, 0)} gross in tax class I, net pay is ${eur(N4000)} a month, compared with ${eur(rechne(4000, 1, VORJAHR).nettoMonat)} in 2026.`,
   },
   {
     q: "How much is health insurance in Germany?",
-    a: `The general contribution rate is ${ALLGEMEINER_BEITRAGSSATZ.toString().replace(".", ".")}% and is identical at every statutory health insurer. What differs is the supplementary rate (Zusatzbeitrag) each fund sets itself: in 2026 it ranges from ${GUENSTIGSTE_KASSE.zusatzbeitrag.toFixed(2)}% (${GUENSTIGSTE_KASSE.name}) to ${TEUERSTE_KASSE.zusatzbeitrag.toFixed(2)}% (${TEUERSTE_KASSE.name}), against an official average of ${DURCHSCHNITT_ZUSATZBEITRAG_2026.toFixed(1)}%. Employer and employee split both rates equally, so switching to a cheaper fund can be worth several hundred euros of net pay a year.`,
+    a: `The general contribution rate is ${ALLGEMEINER_BEITRAGSSATZ.toString().replace(".", ".")}% and is identical at every statutory health insurer. What differs is the supplementary rate (Zusatzbeitrag) each fund sets itself: in 2027 it ranges from ${rate(CHEAPEST).toFixed(2)}% (${CHEAPEST.name}) to ${rate(DEAREST).toFixed(2)}% (${DEAREST.name}) among insurers open nationwide, against an official average of ${DURCHSCHNITT[2027].toFixed(1)}%. Employer and employee split both rates equally. At ${eur(4000, 0)} gross a month the gap is worth about ${eur(INSURER_GAP, 0)} net a year.`,
   },
   {
     q: "Do I have to pay church tax in Germany?",
@@ -109,11 +126,11 @@ const faqs = [
   },
   {
     q: "What is the solidarity surcharge (Solidaritätszuschlag)?",
-    a: `A 5.5% surcharge on your income tax. Since 2021 it only applies to higher incomes: in 2026 it starts once your annual income tax exceeds €${SOLI_THRESHOLD.toLocaleString("en-US")} for single filers (€${(SOLI_THRESHOLD * 2).toLocaleString("en-US")} jointly), and it phases in gradually above that threshold. Roughly 90% of taxpayers no longer pay it at all.`,
+    a: `A 5.5% surcharge on your income tax. Since 2021 it only applies to higher incomes: it starts once your annual income tax exceeds €${SOLI_THRESHOLD.toLocaleString("en-US")} for single filers (€${(SOLI_THRESHOLD * 2).toLocaleString("en-US")} jointly), and it phases in gradually above that threshold. Roughly 90% of taxpayers no longer pay it at all.`,
   },
   {
     q: "Is this German salary calculator free?",
-    a: "Yes. The calculator is completely free, requires no registration and stores no personal data. All calculations run in your browser using the official German figures for 2026.",
+    a: "Yes. The calculator is completely free, requires no registration and stores no personal data. All calculations run in your browser. Wage tax follows the official algorithm of the German Ministry of Finance.",
   },
 ];
 
@@ -134,29 +151,24 @@ const appSchema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
   isPartOf: { "@id": `${BASE}/#website` },
-  name: "Brutto Netto Calculator Germany 2026",
+  name: "Brutto Netto Calculator Germany 2027",
+  dateModified: pageStand("/en/tax-calculator-germany").iso,
   url: CANONICAL,
   inLanguage: "en",
-  description: "Free German gross-to-net (brutto netto) salary and income tax calculator for 2026 (§ 32a EStG), all 6 tax classes.",
+  description: "Free German gross-to-net (brutto netto) salary and income tax calculator for 2027 (§ 32a EStG), all 6 tax classes.",
 };
 
 export default function GermanyTaxCalculatorPage() {
-  const rows = REFERENCE.map((brutto) => {
-    const c1 = calculateNetto({ bruttoMonat: brutto, jahr: 2026, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
-    const c3 = calculateNetto({ bruttoMonat: brutto, jahr: 2026, verheiratet: true, kinderlosUeber23: true, kirche: false, steuerklasse: 3 });
-    return { brutto, net1: c1.nettoMonat, net3: c3.nettoMonat };
-  });
+  const rows = REFERENCE.map((brutto) => ({
+    brutto,
+    lastYear: rechne(brutto, 1, VORJAHR).nettoMonat,
+    net1: rechne(brutto, 1).nettoMonat,
+    net3: rechne(brutto, 3).nettoMonat,
+  }));
 
   // Worked example for the "what actually comes off" section — engine-computed
   // so it can never drift from the calculator above it.
-  const example = calculateNetto({
-    bruttoMonat: 4000,
-    jahr: 2026,
-    verheiratet: false,
-    kinderlosUeber23: true,
-    kirche: false,
-    steuerklasse: 1,
-  });
+  const example = rechne(4000, 1);
 
   return (
     <div lang="en" className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-16 pb-24 text-[#16181D]">
@@ -172,16 +184,16 @@ export default function GermanyTaxCalculatorPage() {
 
       <div className="mb-6 sm:mb-10 text-center flex flex-col items-center">
         <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-5">
-          <Globe size={14} /> Germany · Tax year 2026 · English
+          <Globe size={14} /> Germany · Tax year 2027 · English
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-3 sm:mb-5 max-w-4xl">
-          Brutto Netto <span className="text-gradient-accent">Calculator</span> Germany 2026
+          Brutto Netto <span className="text-gradient-accent">Calculator</span> Germany 2027
         </h1>
         <p className="text-base sm:text-xl text-black/80 max-w-3xl leading-relaxed mb-4">
           Turn your <strong className="text-[#16181D]">gross salary (Brutto)</strong> into{" "}
           <strong className="text-[#16181D]">net pay (Netto)</strong>. This free German tax calculator covers income
           tax (Lohnsteuer), the solidarity surcharge, church tax and every social security contribution — for all six
-          tax classes, updated for 2026.
+          tax classes, with the values that apply from January 2027. You can switch to 2026 in the calculator.
         </p>
         <p className="text-sm text-black/55 max-w-2xl">
           Prefer German? Use the <Link href="/" className="text-[#E60A1C] font-semibold hover:underline">Brutto-Netto-Rechner</Link>.
@@ -206,9 +218,9 @@ export default function GermanyTaxCalculatorPage() {
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
-            { label: "Brutto (gross)", value: formatEUR(example.bruttoMonat), note: "your contract figure" },
-            { label: "Deductions", value: `− ${formatEUR(example.sv.summeMonat + example.steuer.summeMonat)}`, note: "tax + social security" },
-            { label: "Netto (net)", value: formatEUR(example.nettoMonat), note: "paid into your account" },
+            { label: "Brutto (gross)", value: eur(example.bruttoMonat), note: "your contract figure" },
+            { label: "Deductions", value: `− ${eur(example.sv.summeMonat + example.steuer.summeMonat)}`, note: "tax + social security" },
+            { label: "Netto (net)", value: eur(example.nettoMonat), note: "paid into your account" },
           ].map((c) => (
             <div key={c.label} className="bg-white border border-black/[0.08] rounded-2xl p-5 shadow-sm">
               <div className="text-[10px] font-mono uppercase tracking-widest text-black/45 mb-1.5">{c.label}</div>
@@ -218,14 +230,14 @@ export default function GermanyTaxCalculatorPage() {
           ))}
         </div>
         <p className="text-xs text-black/45 mt-3">
-          Example: €4,000 gross per month, tax class I, no church tax, no children — calculated with the engine above.
+          Example: €4,000 gross per month, tax class I, no church tax, no children, January 2027.
         </p>
       </section>
 
       {/* ── What comes off ──────────────────────────────────────────────── */}
       <section data-section="" className="mb-16">
         <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#E60A1C] font-semibold bg-[#E60A1C]/10 border border-[#E60A1C]/20 px-3 py-1 rounded-full mb-2">
-          <Layers size={13} /> Social security · 2026
+          <Layers size={13} /> Social security · 2027
         </div>
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-3">
           What is deducted from your gross salary
@@ -262,12 +274,12 @@ export default function GermanyTaxCalculatorPage() {
           </table>
         </div>
         <p className="text-sm text-black/60 mt-4 max-w-3xl leading-relaxed">
-          Long-term care is <strong className="text-[#16181D]">2.4%</strong> instead of 1.8% if you are over 23 and have
-          no children, and slightly higher again in Saxony. On top of social security come income tax, the solidarity
+          Long-term care is <strong className="text-[#16181D]">2.7%</strong> instead of 1.8% if you are 23 or older and
+          have no children (2026: 2.4%), and half a point higher in Saxony. On top of social security come income tax, the solidarity
           surcharge (only above €{SOLI_THRESHOLD.toLocaleString("en-US")} of annual income tax) and church tax if you
           are a member.{" "}
-          <Link href="/beitragsbemessungsgrenze-2026" className="text-[#E60A1C] font-semibold hover:underline">
-            See all 2026 contribution ceilings
+          <Link href="/beitragsbemessungsgrenze-2027" className="text-[#E60A1C] font-semibold hover:underline">
+            See all 2027 contribution ceilings
           </Link>
           .
         </p>
@@ -284,10 +296,12 @@ export default function GermanyTaxCalculatorPage() {
         <p className="text-sm sm:text-base text-black/75 leading-relaxed max-w-3xl mb-5">
           If you are new to Germany you have to pick a statutory health insurer (Krankenkasse). The core rate of{" "}
           {ALLGEMEINER_BEITRAGSSATZ}% is fixed by law and identical everywhere — but each fund adds its own
-          supplementary rate. In 2026 that ranges from{" "}
-          <strong className="text-[#16181D]">{GUENSTIGSTE_KASSE.zusatzbeitrag.toFixed(2)}%</strong> to{" "}
-          <strong className="text-[#16181D]">{TEUERSTE_KASSE.zusatzbeitrag.toFixed(2)}%</strong>. Since benefits are
-          about 95% identical by law, that difference is close to free money.
+          supplementary rate. In 2027 that ranges from{" "}
+          <strong className="text-[#16181D]">{rate(CHEAPEST).toFixed(2)}%</strong> ({CHEAPEST.name}) to{" "}
+          <strong className="text-[#16181D]">{rate(DEAREST).toFixed(2)}%</strong> among the insurers open nationwide. At
+          €4,000 gross a month that is a difference of about{" "}
+          <strong className="text-[#16181D]">{eur(INSURER_GAP, 0)} net a year</strong>. The benefits are almost entirely
+          the same by law.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
@@ -301,7 +315,7 @@ export default function GermanyTaxCalculatorPage() {
             href="/krankenkasse/tk"
             className="inline-flex items-center gap-2 bg-white border border-black/[0.10] text-[#16181D] font-bold text-sm px-5 py-3 rounded-2xl hover:border-[#E60A1C]/40 transition-colors"
           >
-            TK supplementary rate 2026
+            TK supplementary rate 2027
           </Link>
         </div>
       </section>
@@ -310,20 +324,21 @@ export default function GermanyTaxCalculatorPage() {
       <section data-section="" className="mb-16">
         <div className="mb-6">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#E60A1C] font-semibold bg-[#E60A1C]/10 border border-[#E60A1C]/20 px-3 py-1 rounded-full mb-2">
-            <BarChart3 size={13} /> Gross to net · 2026
+            <BarChart3 size={13} /> Gross to net · 2027
           </div>
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">
             Net salary examples (per month)
           </h2>
           <p className="text-sm sm:text-base text-black/70 mt-1">
-            Approximate monthly net pay in Germany for 2026 (no church tax).
+            Monthly net pay in Germany from January 2027, no children, no church tax.
           </p>
         </div>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[520px]">
+          <table className="w-full text-left border-collapse min-w-[640px]">
             <thead>
               <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
                 <th className="py-4 px-5">Gross / month</th>
+                <th className="py-4 px-5 text-right">Class I in 2026</th>
                 <th className="py-4 px-5 text-right">{TAX_CLASS_LABEL[1]}</th>
                 <th className="py-4 px-5 text-right">{TAX_CLASS_LABEL[3]}</th>
               </tr>
@@ -331,9 +346,10 @@ export default function GermanyTaxCalculatorPage() {
             <tbody className="divide-y divide-black/10 text-sm sm:text-base">
               {rows.map((r) => (
                 <tr key={r.brutto} className="hover:bg-black/[0.04] transition-colors">
-                  <td className="py-4 px-5 font-bold text-[#16181D] font-mono">{formatEUR(r.brutto)}</td>
-                  <td className="py-4 px-5 text-right font-mono text-[#16181D] font-semibold">{formatEUR(r.net1)}</td>
-                  <td className="py-4 px-5 text-right font-mono text-emerald-600 font-semibold">{formatEUR(r.net3)}</td>
+                  <td className="py-4 px-5 font-bold text-[#16181D] font-mono">{eur(r.brutto, 0)}</td>
+                  <td className="py-4 px-5 text-right font-mono text-black/60">{eur(r.lastYear)}</td>
+                  <td className="py-4 px-5 text-right font-mono text-[#16181D] font-semibold">{eur(r.net1)}</td>
+                  <td className="py-4 px-5 text-right font-mono text-emerald-600 font-semibold">{eur(r.net3)}</td>
                 </tr>
               ))}
             </tbody>
@@ -346,8 +362,9 @@ export default function GermanyTaxCalculatorPage() {
         <p>
           Germany uses a <strong className="text-[#16181D]">progressive income tax</strong> system defined by § 32a of
           the Income Tax Act (EStG). Earnings up to the basic allowance of €{GRUNDFREIBETRAG.toLocaleString("en-US")}{" "}
-          (2026) are tax-free. Above that, the marginal rate rises from 14% to a top rate of 42% (from €69,879 of
-          taxable income) and 45% for very high incomes (from €277,826).
+          are tax-free. Above that, the marginal rate rises from 14% to a top rate of 42% (from €69,879 of
+          taxable income) and 45% for very high incomes (from €277,826). Employers keep using these 2026 values from January
+          2027 until the planned income tax reform is passed.
         </p>
         <p>
           Your <strong className="text-[#16181D]">tax class</strong> does not change how much tax you owe over the year

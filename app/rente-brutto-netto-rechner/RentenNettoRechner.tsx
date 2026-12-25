@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { PiggyBank, Info } from "lucide-react";
-import { calculateRentenNetto, besteuerungsanteilProzent, RENTNER_SV_2026 } from "@/lib/renteNetto";
+import { calculateRentenNetto, besteuerungsanteilProzent, pvSatzRentner, pvZuschlagRentner, RENTNER_SV_2026 } from "@/lib/renteNetto";
 import type { Steuerjahr } from "@/lib/taxCalculator";
 
 const eur = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
@@ -14,7 +14,7 @@ const BEGINN_JAHRE = Array.from({ length: 2027 - 2005 + 1 }, (_, i) => 2027 - i)
 export default function RentenNettoRechner() {
   const [brutto, setBrutto] = useState(1800);
   const [bruttoStr, setBruttoStr] = useState("1800");
-  const [jahr, setJahr] = useState<Steuerjahr>(2026);
+  const [jahr, setJahr] = useState<Steuerjahr>(2027);
   const [beginn, setBeginn] = useState(2026);
   const [kinderlos, setKinderlos] = useState(false);
   const [zbStr, setZbStr] = useState("2,9");
@@ -46,7 +46,7 @@ export default function RentenNettoRechner() {
             <PiggyBank size={20} className="text-[#E60A1C]" aria-hidden="true" /> Ihre Rente
           </h2>
           <div className="flex items-center gap-1 bg-black/[0.04] border border-black/[0.10] rounded-2xl p-1 text-sm font-semibold" role="group" aria-label="Steuerjahr">
-            {([2026, 2027] as const).map((j) => (
+            {([2027, 2026] as const).map((j) => (
               <button
                 key={j}
                 type="button"
@@ -127,7 +127,7 @@ export default function RentenNettoRechner() {
         <div className="grid grid-cols-2 gap-3">
           <label className="flex items-center gap-2 text-sm font-semibold text-black/75 cursor-pointer">
             <input type="checkbox" checked={kinderlos} onChange={(e) => setKinderlos(e.target.checked)} className="accent-[#E60A1C] w-4 h-4" />
-            Kinderlos (+0,6 % PV)
+            Kinderlos (+{pct(pvZuschlagRentner(jahr) * 100)} PV)
           </label>
           <select
             aria-label="Kirchensteuer"
@@ -162,7 +162,7 @@ export default function RentenNettoRechner() {
           {[
             ["Bruttorente", eur(res.bruttoRenteMonat)],
             [`Krankenversicherung (7,3 % + ${pct2((zb * 100) / 2)})`, "− " + eur(res.kvMonat)],
-            [`Pflegeversicherung (${kinderlos ? "4,2" : "3,6"} %)`, "− " + eur(res.pvMonat)],
+            [`Pflegeversicherung (${pct(pvSatzRentner(jahr, kinderlos) * 100)})`, "− " + eur(res.pvMonat)],
             ["Einkommensteuer, Soli, Kirchensteuer", "− " + eur(res.steuerMonat)],
           ].map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-3 py-2.5">
@@ -186,7 +186,7 @@ export default function RentenNettoRechner() {
         <p className="flex items-start gap-2 text-xs text-black/55 leading-relaxed">
           <Info size={14} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           {res.steuerIstEntwurf
-            ? "2027: Steuer nach dem Gesetzentwurf (BT-Drs. 21/8235), noch nicht beschlossen. Kranken- und Pflegeversicherung mit den Sätzen 2026 — der Zusatzbeitrag 2027 wird erst im Herbst festgelegt."
+            ? "2027: Steuer nach dem Gesetzentwurf (BT-Drs. 21/8235), noch nicht beschlossen. Kranken- und Pflegeversicherung mit den Werten ab Januar 2027. Den Zusatzbeitrag Ihrer Kasse können Sie oben anpassen."
             : "2026: amtlicher Tarif, pflichtversichert in der KVdR, Einzelveranlagung ohne weitere Einkünfte."}
         </p>
       </div>

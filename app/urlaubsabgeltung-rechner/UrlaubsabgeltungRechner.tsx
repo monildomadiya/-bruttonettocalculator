@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Calculator, Info, Palmtree } from "lucide-react";
-import { formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
+import { formatEUR, type Steuerjahr, type Steuerklasse } from "@/lib/taxCalculator";
 import { urlaubImAustrittsjahr, urlaubsabgeltungRechnen } from "@/lib/urlaubsabgeltung";
 import { Hauptwert, Karte, ToolHero, Zeile, feld, pct } from "@/components/ToolKit";
 
@@ -12,6 +12,7 @@ export default function UrlaubsabgeltungRechner() {
   const [brutto, setBrutto] = useState(3500);
   const [tageWoche, setTageWoche] = useState(5);
   const [monat, setMonat] = useState(6);
+  const [jahr, setJahr] = useState<Steuerjahr>(2027);
   const [sk, setSk] = useState<Steuerklasse>(1);
   const [kinderlos, setKinderlos] = useState(true);
   const [kirche, setKirche] = useState(false);
@@ -25,14 +26,14 @@ export default function UrlaubsabgeltungRechner() {
   const tage = modus === "direkt" ? Math.max(0, offen) : Math.max(0, anspruch.anspruch - genommen);
   const r = urlaubsabgeltungRechnen({
     bruttoMonat: Math.max(0, brutto), tageWoche, offeneTage: tage, austrittsMonat: monat,
-    steuerklasse: sk, kirche, kinderlosUeber23: kinderlos,
+    steuerklasse: sk, kirche, kinderlosUeber23: kinderlos && sk !== 2, jahr,
   });
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
       <ToolHero badge={<><Palmtree size={14} /> § 7 Abs. 4 BUrlG · netto</>} titel="Urlaubsabgeltung-Rechner:" akzent="Resturlaub netto">
-        Wie viel Geld Sie für <strong className="text-[#16181D]">nicht genommenen Urlaub</strong> beim Jobwechsel bekommen — brutto
-        nach § 11 BUrlG und netto nach Lohnsteuer und Sozialabgaben, inklusive Teilurlaub im Austrittsjahr.
+        Wie viel Geld Sie für <strong className="text-[#16181D]">nicht genommenen Urlaub</strong> beim Jobwechsel bekommen: brutto
+        nach § 11 BUrlG und netto nach Lohnsteuer und Sozialabgaben 2027, mit Teilurlaub im Austrittsjahr.
       </ToolHero>
 
       <section className="max-w-6xl mx-auto px-5 pt-2 pb-12 sm:py-12">
@@ -52,8 +53,21 @@ export default function UrlaubsabgeltungRechner() {
                 </div>
                 <div>
                   <label htmlFor="ua-monat" className="block text-sm font-semibold text-black/70 mb-2">Austritt zum Ende</label>
-                  <select id="ua-monat" value={monat} onChange={(e) => setMonat(Number(e.target.value))} className={feld}>
-                    {MONATE.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
+                  <select
+                    id="ua-monat"
+                    value={`${jahr}-${monat}`}
+                    onChange={(e) => {
+                      const [j, m] = e.target.value.split("-").map(Number);
+                      setJahr(j as Steuerjahr);
+                      setMonat(m);
+                    }}
+                    className={feld}
+                  >
+                    {([2027, 2026] as const).map((j) => (
+                      <optgroup key={j} label={String(j)}>
+                        {MONATE.map((n, i) => <option key={n} value={`${j}-${i + 1}`}>{n} {j}</option>)}
+                      </optgroup>
+                    ))}
                   </select>
                 </div>
                 <div>
@@ -64,7 +78,9 @@ export default function UrlaubsabgeltungRechner() {
                 </div>
               </div>
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-black/75">
-                <label className="flex items-center gap-2"><input type="checkbox" checked={kinderlos} onChange={(e) => setKinderlos(e.target.checked)} /> kinderlos, über 23</label>
+                {sk !== 2 && (
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={kinderlos} onChange={(e) => setKinderlos(e.target.checked)} /> kinderlos, ab 23 Jahren</label>
+                )}
                 <label className="flex items-center gap-2"><input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)} /> Kirchensteuer</label>
               </div>
 
@@ -101,7 +117,7 @@ export default function UrlaubsabgeltungRechner() {
                   )}
                   <p className="text-xs text-black/60 leading-relaxed">
                     Anspruch im Austrittsjahr: <strong>{anspruch.anspruch.toLocaleString("de-DE", { maximumFractionDigits: 1 })} Tage</strong>
-                    {anspruch.anteilig ? " (anteilig, § 5 BUrlG)" : " (voller Jahresurlaub, Austritt in der zweiten Jahreshälfte)"} — offen:{" "}
+                    {anspruch.anteilig ? " (anteilig, § 5 BUrlG)" : " (voller Jahresurlaub, Austritt in der zweiten Jahreshälfte)"}, offen:{" "}
                     <strong>{tage.toLocaleString("de-DE", { maximumFractionDigits: 1 })} Tage</strong>.
                   </p>
                 </div>
@@ -119,8 +135,8 @@ export default function UrlaubsabgeltungRechner() {
               <Zeile label="Netto-Quote" wert={pct(r.nettoQuotePct)} />
               <p className="flex gap-2 text-xs text-black/60 px-1 leading-relaxed">
                 <Info size={13} className="flex-shrink-0 mt-0.5" />
-                Versteuert als sonstiger Bezug mit dem Lohn von {r.beschaeftigungsMonate} Monaten bis zum Austritt — deshalb oft
-                weniger Lohnsteuer als befürchtet. Wer im selben Jahr einen neuen Job hat, zahlt mit der Steuererklärung
+                Versteuert als sonstiger Bezug mit dem Lohn von {r.beschaeftigungsMonate}{" "}
+                {r.beschaeftigungsMonate === 1 ? "Monat" : "Monaten"} bis zum Austritt, deshalb oft weniger Lohnsteuer als befürchtet. Wer im selben Jahr einen neuen Job hat, zahlt mit der Steuererklärung
                 eventuell etwas nach.{r.naeherung ? " Im Midijob-Bereich ist das Ergebnis eine Näherung." : ""}
               </p>
             </div>

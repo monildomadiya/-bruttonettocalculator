@@ -34,7 +34,7 @@ export default function UebergangsgeldRechner() {
       }),
     [brutto, nettoEigen, einmal, mitKind, sk, kirche],
   );
-  const kg = useMemo(() => krankengeldTag(brutto, r.nettoMonat, !mitKind), [brutto, r.nettoMonat, mitKind]);
+  const kg = useMemo(() => krankengeldTag(brutto, r.nettoMonat, !mitKind, 2027), [brutto, r.nettoMonat, mitKind]);
 
   return (
     <div className="bg-[#F4F5F7] text-[#16181D]">
@@ -46,7 +46,7 @@ export default function UebergangsgeldRechner() {
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Übergangsgeld-Rechner{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2026</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Wie viel Übergangsgeld zahlt die Rentenversicherung während der Reha? Aus Ihrem Brutto und Netto, mit
@@ -155,7 +155,7 @@ export default function UebergangsgeldRechner() {
 
             <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
               <Info size={12} className="flex-shrink-0 mt-0.5" />
-              Nach §§ 66, 67 SGB IX für Angestellte. Netto mit unserer Lohnsteuer-Engine 2026, wenn Sie keins eingeben. Während
+              Nach §§ 66, 67 SGB IX für Angestellte. Ohne eigene Eingabe rechnen wir das Netto wie ab Januar 2027 abgerechnet. Während
               der Lohnfortzahlung (meist 6 Wochen) gibt es kein Übergangsgeld. Steuerfrei, aber mit Progressionsvorbehalt.
               Verbindlich rechnet die Deutsche Rentenversicherung.
             </p>

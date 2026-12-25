@@ -13,7 +13,7 @@ import {
 const faqs = [
   {
     q: "Wie viel ist bei der Aktivrente steuerfrei?",
-    a: "Bis zu 2.000 € Arbeitslohn pro Monat (§ 3 Nr. 21 EStG). Der Freibetrag gilt seit dem 1. Januar 2026 und ist monatsbezogen: Wer in einem Monat nur 1.200 € verdient, verliert die restlichen 800 € — sie lassen sich nicht in einen anderen Monat verschieben und auch nicht aufs Jahr addieren.",
+    a: "Bis zu 2.000 € Arbeitslohn pro Monat (§ 3 Nr. 21 EStG). Der Freibetrag gilt seit dem 1. Januar 2026 und ist monatsbezogen: Wer in einem Monat nur 1.200 € verdient, verliert die restlichen 800 €. Sie lassen sich nicht in einen anderen Monat verschieben und auch nicht aufs Jahr addieren.",
   },
   {
     q: "Wer bekommt die Aktivrente?",
@@ -25,7 +25,7 @@ const faqs = [
   },
   {
     q: "Warum sinkt die Steuer um mehr als 2.000 € im Jahr?",
-    a: "Weil 2.000 € im Monat freigestellt werden, also bis zu 24.000 € im Jahr — und zwar an der Spitze Ihres Einkommens. Rente und Lohn addieren sich im progressiven Tarif. Fällt der Lohn als steuerpflichtiges Einkommen weg, entfällt genau der am höchsten besteuerte Teil.",
+    a: "Weil 2.000 € im Monat freigestellt werden, also bis zu 24.000 € im Jahr, und zwar an der Spitze Ihres Einkommens. Rente und Lohn addieren sich im progressiven Tarif. Fällt der Lohn als steuerpflichtiges Einkommen weg, entfällt genau der am höchsten besteuerte Teil.",
   },
   {
     q: "Lohnt sich die Aktivrente neben einer vollen Rente?",
@@ -39,7 +39,7 @@ export default function AktivrenteRechner() {
   const [lohnMonat, setLohnMonat] = useState(2000);
   const [renteMonat, setRenteMonat] = useState(1500);
   const [rentenbeginn, setRentenbeginn] = useState(2026);
-  const [jahr, setJahr] = useState<2026 | 2027>(2026);
+  const [jahr, setJahr] = useState<2026 | 2027>(2027);
   const [kinderlos, setKinderlos] = useState(false);
   const [kirchensteuer, setKirchensteuer] = useState(0);
   const [offen, setOffen] = useState<number | null>(0);
@@ -161,8 +161,8 @@ export default function AktivrenteRechner() {
                     onChange={(e) => setJahr(Number(e.target.value) as 2026 | 2027)}
                     className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 font-bold focus:border-[#E60A1C] outline-none"
                   >
-                    <option value={2026}>2026 (amtlich)</option>
                     <option value={2027}>2027 (Entwurf)</option>
+                    <option value={2026}>2026 (amtlich)</option>
                   </select>
                   <p className="text-xs text-black/50 mt-1">
                     {r.istEntwurf ? "Tarif nach Gesetzentwurf" : "Amtlicher Tarif"}
@@ -252,7 +252,7 @@ export default function AktivrenteRechner() {
                 <TriangleAlert size={18} className="shrink-0 text-amber-600 mt-0.5" />
                 <p className="text-black/70">
                   <strong>{formatEUR(r.freibetragUngenutztMonat)} des Freibetrags verfallen jeden Monat.</strong>{" "}
-                  Der Freibetrag ist monatsbezogen — nicht genutzte Beträge lassen sich weder vortragen noch
+                  Der Freibetrag gilt je Monat. Nicht genutzte Beträge lassen sich weder vortragen noch
                   aufs Jahr addieren. Bei {formatEUR(AKTIVRENTE_FREIBETRAG_MONAT)} Monatslohn wäre er voll
                   ausgeschöpft.
                 </p>
@@ -320,7 +320,7 @@ export default function AktivrenteRechner() {
           <p className="text-xs text-black/50 mt-4">
             Gerechnet mit dem ermäßigten Krankenversicherungssatz von 14,0 % (kein Krankengeldanspruch,
             § 243 SGB V), dem durchschnittlichen Zusatzbeitrag von 2,9 % und ohne Arbeitnehmerbeiträge zur
-            Renten- und Arbeitslosenversicherung — so wird eine Beschäftigung nach der Regelaltersgrenze mit
+            Renten- und Arbeitslosenversicherung. So wird eine Beschäftigung nach der Regelaltersgrenze mit
             Vollrente abgerechnet.
           </p>
         </div>

@@ -56,7 +56,7 @@ export interface UeberganggeldErgebnis {
 const r2 = (x: number) => Math.round(x * 100) / 100;
 
 export function uebergangsgeld(e: UeberganggeldEingabe): UeberganggeldErgebnis {
-  const jahr: Steuerjahr = e.jahr ?? 2026;
+  const jahr: Steuerjahr = e.jahr ?? 2027;
   const brutto = Math.max(0, e.bruttoMonat);
   const sk = e.steuerklasse ?? 1;
   const nettoMonat =
@@ -67,7 +67,7 @@ export function uebergangsgeld(e: UeberganggeldEingabe): UeberganggeldErgebnis {
           jahr,
           steuerklasse: sk,
           verheiratet: sk === 3 || sk === 4 || sk === 5,
-          kinderlosUeber23: !e.mitKind,
+          kinderlosUeber23: !e.mitKind && sk !== 2,
           kirche: e.kirche ?? false,
           kinderfreibetraege: e.mitKind ? 1 : 0,
         }).nettoMonat

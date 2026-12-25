@@ -55,7 +55,7 @@ export default function KinderzuschlagRechner() {
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Kinderzuschlag-Rechner{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2026</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Prüfen Sie, ob Ihnen Kinderzuschlag zusteht und wie hoch er ist. Der Rechner folgt dem Rechenweg der Familienkasse:
@@ -183,7 +183,8 @@ export default function KinderzuschlagRechner() {
             )}
             <p className="mt-4 text-xs text-black/50 flex gap-1.5">
               <Info size={13} className="flex-shrink-0 mt-0.5" />
-              Lohnsteuer 2026 (Elternpaar: Klasse III bzw. IV/IV, Alleinerziehende: Klasse II). Ohne Vermögen und ohne Wohngeld.
+              Nettolohn 2026, weil die sechs Monate vor dem Antrag zählen (Elternpaar: Klasse III bzw. IV/IV, Alleinerziehende:
+              Klasse II). Ohne Vermögen und ohne Wohngeld.
               Den verbindlichen Betrag setzt die Familienkasse fest. Alle Angaben ohne Gewähr.
             </p>
           </div>

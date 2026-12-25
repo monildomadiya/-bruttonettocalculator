@@ -8,23 +8,25 @@ import ReviewerByline from "@/components/ReviewerByline";
 import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 const CANONICAL = "https://bruttonettocalculator.com/durchschnittsgehalt-deutschland";
 
 // Snippet numbers from the engine, not typed in: "durchschnittsgehalt deutschland
 // netto" and its variants ask for the netto figure, which the title lacked.
 const nettoMonatVon = (bruttoJahr: number) =>
-  calculateNetto({ bruttoMonat: bruttoJahr / 12, jahr: 2026, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 }).nettoMonat;
+  calculateNetto({ bruttoMonat: bruttoJahr / 12, jahr: SEITENJAHR, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 }).nettoMonat;
 const eur0 = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 0 });
 const NETTO_DURCHSCHNITT = eur0(nettoMonatVon(DESTATIS_JAHR_2025.durchschnittJahr));
 const NETTO_MEDIAN = eur0(nettoMonatVon(DESTATIS_JAHR_2025.medianJahr));
 
 export const metadata: Metadata = {
-  title: `Durchschnittsgehalt Deutschland 2026: ${NETTO_DURCHSCHNITT} € netto`,
+  title: `Durchschnittsgehalt Deutschland 2026/2027: ${NETTO_DURCHSCHNITT} € netto`,
   description: `Durchschnittsgehalt Deutschland: ${eur0(DESTATIS_JAHR_2025.durchschnittJahr)} € brutto im Jahr = ca. ${NETTO_DURCHSCHNITT} € netto im Monat, Median ${NETTO_MEDIAN} € netto (Destatis, Steuerklasse 1).`,
   keywords: [
     "durchschnittsgehalt deutschland",
     "durchschnittsgehalt deutschland 2026",
+    "durchschnittsgehalt deutschland 2027",
     "durchschnittseinkommen deutschland",
     "mediangehalt deutschland",
     "durchschnittsgehalt netto",
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
   alternates: { canonical: CANONICAL },
   openGraph: {
     images: [pageImageUrl("/durchschnittsgehalt-deutschland")],
-    title: "Durchschnittsgehalt Deutschland 2026 — brutto, netto & Perzentil-Vergleich",
+    title: "Durchschnittsgehalt Deutschland: brutto, netto & Vergleich",
     description:
       "64.441 € Durchschnitt, 54.066 € Median (Destatis). Vergleichen Sie Ihr Gehalt mit der amtlichen Verdienstverteilung.",
     url: CANONICAL,
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Durchschnittsgehalt Deutschland 2026: 64.441 € brutto",
+    title: "Durchschnittsgehalt Deutschland: 64.441 € brutto",
     description: "Durchschnitt, Median und Perzentile der amtlichen Destatis-Verdienststatistik — plus Netto-Rechner.",
   },
 };
@@ -56,7 +58,7 @@ const d = DESTATIS_JAHR_2025;
 function nettoVon(bruttoJahr: number) {
   return calculateNetto({
     bruttoMonat: bruttoJahr / 12,
-    jahr: 2026,
+    jahr: SEITENJAHR,
     verheiratet: false,
     kinderlosUeber23: true,
     kirche: false,
@@ -113,7 +115,7 @@ export default function DurchschnittsgehaltPage() {
     },
     {
       q: "Was bleibt vom Durchschnittsgehalt netto übrig?",
-      a: `Von ${formatEUR(d.durchschnittJahr)} Bruttojahresgehalt bleiben in Steuerklasse I (kinderlos, ohne Kirchensteuer, Rechengrößen 2026) rund ${formatEUR(nettoDurchschnitt.nettoMonat)} netto pro Monat bzw. ${formatEUR(nettoDurchschnitt.nettoJahr)} im Jahr. Die Abgabenquote liegt damit bei etwa ${(100 - (nettoDurchschnitt.nettoJahr / d.durchschnittJahr) * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} % aus Lohnsteuer, Solidaritätszuschlag und Sozialversicherungsbeiträgen.`,
+      a: `Von ${formatEUR(d.durchschnittJahr)} Bruttojahresgehalt bleiben in Steuerklasse I (kinderlos, ohne Kirchensteuer, Abrechnung ab Januar 2027) rund ${formatEUR(nettoDurchschnitt.nettoMonat)} netto pro Monat bzw. ${formatEUR(nettoDurchschnitt.nettoJahr)} im Jahr. Die Abgabenquote liegt damit bei etwa ${(100 - (nettoDurchschnitt.nettoJahr / d.durchschnittJahr) * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} % aus Lohnsteuer, Solidaritätszuschlag und Sozialversicherungsbeiträgen.`,
     },
     {
       q: "Warum ist der Median wichtiger als der Durchschnitt?",
@@ -132,8 +134,8 @@ export default function DurchschnittsgehaltPage() {
       a: `Die höchsten Medianverdienste erzielten 2025 die Energieversorgung mit ${formatEUR(77522)} und Finanz- und Versicherungsdienstleistungen mit ${formatEUR(76594)} im Jahr. Am unteren Ende lagen das Gastgewerbe mit ${formatEUR(35545)} sowie Land- und Forstwirtschaft und Fischerei mit ${formatEUR(35689)} — ein Abstand von mehr als dem Doppelten zwischen der bestbezahlten und der schlechtestbezahlten Branche.`,
     },
     {
-      q: "Sind das die Zahlen für 2026?",
-      a: `Es sind die aktuellsten amtlichen Zahlen. Die Verdienststatistik des Statistischen Bundesamtes erscheint mit rund einem Jahr Verzug: Die Werte für das Berichtsjahr 2025 wurden am ${d.veroeffentlicht} veröffentlicht, Zahlen für 2026 liegen noch nicht vor. Die Netto-Berechnungen auf dieser Seite verwenden dagegen bereits die Steuer- und Sozialversicherungswerte 2026.`,
+      q: "Sind das die Zahlen für 2026 oder 2027?",
+      a: `Es sind die aktuellsten amtlichen Zahlen. Die Verdienststatistik des Statistischen Bundesamtes erscheint mit rund einem Jahr Verzug: Die Werte für das Berichtsjahr 2025 wurden am ${d.veroeffentlicht} veröffentlicht, Zahlen für 2026 folgen voraussichtlich im Frühjahr 2027. Die Netto-Beträge auf dieser Seite sind dagegen schon so gerechnet, wie ab Januar 2027 abgerechnet wird.`,
     },
     {
       q: "Zählen Urlaubs- und Weihnachtsgeld mit?",
@@ -244,7 +246,7 @@ export default function DurchschnittsgehaltPage() {
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-3xl">
           Das Statistische Bundesamt veröffentlicht nicht nur Mittelwerte, sondern auch die Schwellen der
           Einkommensverteilung. Die Netto-Spalte ist mit unserem Rechenkern für Steuerklasse I (kinderlos, ohne
-          Kirchensteuer, Rechengrößen 2026) berechnet:
+          Kirchensteuer, Abrechnung ab Januar 2027) berechnet:
         </p>
         <div className="overflow-x-auto rounded-2xl border border-black/[0.10] shadow-sm">
           <table className="w-full text-sm bg-[#FFFFFF] min-w-[640px]">
@@ -277,7 +279,7 @@ export default function DurchschnittsgehaltPage() {
           <Info size={14} className="shrink-0 mt-0.5" />
           <span>
             Quelle: {d.quelle}. Bruttojahresverdienste vollzeitbeschäftigter Arbeitnehmer inklusive
-            steuerpflichtiger Sonderzahlungen. Netto-Werte eigene Berechnung mit den Rechengrößen 2026.
+            steuerpflichtiger Sonderzahlungen. Netto-Werte eigene Berechnung für die Abrechnung ab Januar 2027.
           </span>
         </div>
       </div>
@@ -364,7 +366,7 @@ export default function DurchschnittsgehaltPage() {
         </p>
         <div className="flex flex-wrap gap-2.5">
           <Link
-            href={`/?brutto=${Math.round(d.durchschnittJahr / 12)}&jahr=2026&sk=1#rechner`}
+            href={`/?brutto=${Math.round(d.durchschnittJahr / 12)}&jahr=2027&sk=1#rechner`}
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold bg-[#E60A1C] hover:bg-[#c50918] text-white px-4 py-2.5 rounded-xl transition-colors"
           >
             Eigenes Gehalt berechnen <ArrowRight size={14} />

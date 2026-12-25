@@ -1,6 +1,7 @@
 import type { BlogPost } from "@/lib/blog";
-import { estFormel2026, soliBerechnen } from "@/lib/taxCalculator";
+import { einkommensteuerFuerZvE, soliBerechnen } from "@/lib/taxCalculator";
 import { besteuerungsanteilProzent, WK_PAUSCHBETRAG_RENTE } from "@/lib/renteNetto";
+import { calculateAktivrente } from "@/lib/aktivrente";
 
 /*
  * Regeln laut BMF "Fragen und Antworten zur Aktivrente" (geprüft 05.10.2026) und
@@ -42,7 +43,7 @@ function steuerJahr(lohnMonat: number, aktivrente: boolean) {
     0,
     renteJahr * ANTEIL - WK_PAUSCHBETRAG_RENTE + (pflichtig - anp) - renteJahr * SV_RENTE - svLohnAbziehbar - 36,
   );
-  const est = estFormel2026(zvE);
+  const est = einkommensteuerFuerZvE(zvE, 1);
   return est + soliBerechnen(est, false);
 }
 
@@ -52,17 +53,20 @@ const ZEILEN = [1000, 2000, 2500, 3000].map((lohn) => {
   return { lohn, ohne, mit, ersparnis: ohne - mit };
 });
 const z2000 = ZEILEN.find((z) => z.lohn === 2000)!;
+/** Dasselbe Beispiel mit dem Tarif 2027 aus dem Regierungsentwurf. */
+const ERSPARNIS_2027 = calculateAktivrente({ renteMonat: RENTE, rentenbeginn: BEGINN, jahr: 2027, kinderlos: false, lohnMonat: 2000 }).ersparnisJahr;
 
 export const post: BlogPost = {
   slug: "aktivrente",
-  headline: "Aktivrente 2026: 2.000 € steuerfrei – was netto bleibt",
-  metaTitle: "Aktivrente 2026: 2.000 € steuerfrei – was netto bleibt",
+  headline: "Aktivrente 2027: 2.000 € steuerfrei – was netto bleibt",
+  metaTitle: "Aktivrente 2027: 2.000 € steuerfrei – was netto bleibt",
   metaDescription:
-    "Aktivrente: Wer nach der Regelaltersgrenze weiterarbeitet, verdient bis 2.000 € im Monat steuerfrei. Wer profitiert und welche Abgaben bleiben.",
+    "Auch 2027 bleiben nach der Regelaltersgrenze bis 2.000 € Lohn im Monat steuerfrei. Wer profitiert, welche Abgaben bleiben und was die Aktivrente netto bringt.",
   excerpt:
     "Seit Januar 2026 bleiben bis zu 2.000 € Arbeitslohn im Monat steuerfrei, wenn Sie nach Erreichen der Regelaltersgrenze weiterarbeiten. Für wen das gilt, welche Abgaben trotzdem anfallen und was die Aktivrente netto bringt.",
   focusKeyword: "aktivrente",
   secondaryKeywords: [
+    "aktivrente 2027",
     "aktivrente steuerfrei",
     "aktivrente sozialabgaben",
     "aktivrente steuerfalle",
@@ -73,8 +77,8 @@ export const post: BlogPost = {
   category: "Rente & Vorsorge",
   tags: ["Aktivrente", "Rente", "Weiterarbeiten", "Steuerfreibetrag", "Regelaltersgrenze"],
   publishedISO: "2026-10-05",
-  updatedISO: "2026-10-05",
-  answer: `Die Aktivrente ist ein Steuerfreibetrag: Wer die Regelaltersgrenze erreicht hat und weiter als Arbeitnehmer arbeitet, verdient seit 1. Januar 2026 bis zu 2.000 € im Monat steuerfrei (§ 3 Nr. 21 EStG). Eine Rente müssen Sie dafür nicht beziehen. Kranken- und Pflegebeiträge fallen weiter an. Bei 1.500 € Rente und 2.000 € Lohn spart die Aktivrente rund ${eur(z2000.ersparnis)} Steuern im Jahr.`,
+  updatedISO: "2026-12-25",
+  answer: `Die Aktivrente ist ein Steuerfreibetrag: Wer die Regelaltersgrenze erreicht hat und weiter als Arbeitnehmer arbeitet, verdient seit 1. Januar 2026 bis zu 2.000 € im Monat steuerfrei (§ 3 Nr. 21 EStG). Eine Rente müssen Sie dafür nicht beziehen. Kranken- und Pflegebeiträge fallen weiter an. Bei 1.500 € Rente und 2.000 € Lohn spart die Aktivrente rund ${eur(z2000.ersparnis)} Steuern im Jahr. 2027 gilt sie unverändert weiter.`,
   keyFacts: [
     { label: "Steuerfrei", value: "bis 2.000 € Arbeitslohn / Monat" },
     { label: "Höchstens pro Jahr", value: "24.000 €" },
@@ -98,7 +102,7 @@ export const post: BlogPost = {
 <p><strong>Ausgeschlossen</strong> sind Selbständige, Beamtinnen und Beamte, Abgeordnete und Minijobber. Wer neben der Rente nur einen Minijob hat, profitiert also nicht; der Minijob ist für Beschäftigte ohnehin steuerfrei, mehr dazu im Beitrag <a href="/blog/minijob-2027">Minijob 2027</a>.</p>
 
 <h2>Wie viel spart die Aktivrente?</h2>
-<p>Das hängt davon ab, wie hoch Ihr übriges Einkommen ist. Beispiel mit 1.500 € gesetzlicher Rente (Rentenbeginn 2026, steuerpflichtiger Anteil 84 %), Steuer pro Jahr nach der Steuererklärung:</p>
+<p>Das hängt davon ab, wie hoch Ihr übriges Einkommen ist. Beispiel mit 1.500 € gesetzlicher Rente (Rentenbeginn 2026, steuerpflichtiger Anteil 84 %), Steuer pro Jahr nach der Steuererklärung für 2026:</p>
 <table>
   <thead>
     <tr><th>Lohn pro Monat</th><th>Steuer ohne Aktivrente</th><th>Steuer mit Aktivrente</th><th>Ersparnis pro Jahr</th></tr>
@@ -108,6 +112,7 @@ export const post: BlogPost = {
   </tbody>
 </table>
 <p>Einkommensteuer und Solidaritätszuschlag 2026, Einzelveranlagung, ohne Kirchensteuer und weitere Einkünfte. Kranken- und Pflegeversicherung auf den Lohn mit dem ermäßigten Beitragssatz für Vollrentner, auf die Rente als Rentner. Ab 2.000 € Lohn bleibt der steuerfreie Betrag bei 24.000 € im Jahr. Die Ersparnis steigt danach nur noch, weil dieser Betrag sonst mit einem höheren Grenzsteuersatz belastet würde; der Lohn über 2.000 € wird normal versteuert.</p>
+<p><strong>Und 2027?</strong> Der Freibetrag bleibt bei 2.000 € im Monat. Kommt die geplante Steuerreform, sinkt die Ersparnis im Beispiel mit 2.000 € Lohn leicht auf ${eur(ERSPARNIS_2027)}, weil dann auch ohne Aktivrente weniger Steuer anfiele. Beschlossen ist der neue Tarif noch nicht.</p>
 
 <h2>Welche Sozialabgaben fallen an?</h2>
 <p>Die Aktivrente befreit nur von der Steuer, nicht von Beiträgen. Kranken- und Pflegeversicherung zahlen Sie weiter. Wer eine volle Altersrente bezieht und die Regelaltersgrenze erreicht hat, zahlt in der Regel keinen eigenen Beitrag zur Renten- und Arbeitslosenversicherung; der Arbeitgeber zahlt seinen Rentenbeitrag trotzdem. Wer den Rentenbeginn aufschiebt, bleibt dagegen rentenversicherungspflichtig und erhöht so seine spätere Rente.</p>
@@ -124,7 +129,7 @@ export const post: BlogPost = {
 <h2>Lohnt sich das Weiterarbeiten?</h2>
 <p>Neben der Steuerersparnis zählt, was Sie netto vom Lohn behalten und wie sich Ihre Rente entwickelt. Wer die Rente aufschiebt, bekommt für jeden Monat 0,5 % Zuschlag. Wie viel ein zusätzliches Arbeitsjahr an Rentenpunkten bringt, zeigt der <a href="/rentenpunkte-rechner">Rentenpunkte-Rechner</a>; das Netto Ihres Lohns rechnet der <a href="/">Brutto-Netto-Rechner</a>.</p>
 
-<p><em>Stand: 5. Oktober 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</em></p>
+<p><em>Stand: 25. Dezember 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</em></p>
 `,
   faqs: [
     {

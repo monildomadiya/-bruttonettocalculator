@@ -3,14 +3,10 @@
 import { useMemo, useState } from "react";
 import { GraduationCap, Calculator, Info } from "lucide-react";
 import { calculateNetto, formatEUR, AZUBI_GERINGVERDIENERGRENZE, type Steuerklasse } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import { MINDESTAUSBILDUNG } from "@/lib/ausbildungsverguetung";
 
-/** Mindestausbildungsvergütung bei Ausbildungsbeginn 2026 (§ 17 BBiG, BIBB). */
-const MINDEST_2026 = [
-  { jahr: 1, betrag: 724 },
-  { jahr: 2, betrag: 854 },
-  { jahr: 3, betrag: 977 },
-  { jahr: 4, betrag: 1014 },
-];
+const MINDEST = MINDESTAUSBILDUNG[2027].map((betrag, i) => ({ jahr: i + 1, betrag }));
 
 export default function AzubiRechner() {
   const [brutto, setBrutto] = useState(1000);
@@ -22,10 +18,10 @@ export default function AzubiRechner() {
     () =>
       calculateNetto({
         bruttoMonat: Math.max(0, brutto || 0),
-        jahr: 2026,
+        jahr: SEITENJAHR,
         steuerklasse: sk,
         verheiratet: sk === 3 || sk === 4 || sk === 5,
-        kinderlosUeber23: kinderlos23,
+        kinderlosUeber23: kinderlos23 && sk !== 2,
         kirche,
         auszubildend: true,
       }),
@@ -40,7 +36,7 @@ export default function AzubiRechner() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-48 bg-[#E60A1C]/10 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <GraduationCap size={14} /> Ausbildung · Brutto Netto · 2026
+            <GraduationCap size={14} /> Ausbildung · Brutto Netto · 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Ausbildung{" "}
@@ -72,9 +68,9 @@ export default function AzubiRechner() {
                   onChange={(e) => setBrutto(Number(e.target.value))}
                   className="w-full bg-[#FFFFFF] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none"
                 />
-                <p className="mt-3 mb-2 text-xs font-semibold text-black/60">Mindestvergütung bei Ausbildungsbeginn 2026:</p>
+                <p className="mt-3 mb-2 text-xs font-semibold text-black/60">Mindestvergütung bei Ausbildungsbeginn 2027:</p>
                 <div className="flex flex-wrap gap-2">
-                  {MINDEST_2026.map((m) => (
+                  {MINDEST.map((m) => (
                     <button
                       key={m.jahr}
                       type="button"
@@ -112,7 +108,7 @@ export default function AzubiRechner() {
                 </label>
                 <label className="flex items-center gap-3 text-sm font-medium text-black/80 cursor-pointer">
                   <input type="checkbox" checked={kinderlos23} onChange={(e) => setKinderlos23(e.target.checked)} className="h-4 w-4 accent-[#E60A1C]" />
-                  23 Jahre oder älter und kinderlos (+0,6 % Pflegeversicherung)
+                  23 Jahre oder älter und kinderlos (+0,9 % Pflegeversicherung)
                 </label>
               </div>
             </div>
@@ -123,7 +119,7 @@ export default function AzubiRechner() {
               <GraduationCap size={22} className="text-[#E60A1C]" /> Netto in der Ausbildung
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
-              <Info size={13} className="flex-shrink-0" /> Steuerjahr 2026, Ø-Zusatzbeitrag 2,9 % — keine Steuerberatung
+              <Info size={13} className="flex-shrink-0" /> Wie ab Januar 2027 abgerechnet, Ø-Zusatzbeitrag 2,9 %. Keine Steuerberatung.
             </div>
             <div className="space-y-3" aria-live="polite">
               {[

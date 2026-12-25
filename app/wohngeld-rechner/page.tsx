@@ -3,24 +3,25 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import WohngeldRechner from "./WohngeldRechner";
 import CalculatorSchema from "@/components/CalculatorSchema";
-import { formatEUR } from "@/lib/taxCalculator";
+import { ARBEITNEHMER_PAUSCHBETRAG, formatEUR } from "@/lib/taxCalculator";
 import {
-  WOHNGELD_QUELLEN, einkommensgrenze, heizkostenentlastung, wohngeldRechnen,
-  type Einkommensquelle, type WgRecht,
+  WOHNGELD_QUELLEN, einkommensgrenze, heizkostenentlastung, hoechstbetrag, klimakomponente, wohngeldRechnen,
+  type Einkommensquelle,
 } from "@/lib/wohngeld";
 import mietenstufen from "@/data/mietenstufen.json";
 import { pageImageUrl } from "@/lib/pageImage";
+import { PAGE_LAST_UPDATED } from "@/lib/pageDates";
 
 const PATH = "/wohngeld-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Wohngeld-Rechner 2027: Kürzung & neue Mietenstufen";
+const TITLE = "Wohngeldrechner 2027: Höhe und neue Mietenstufen";
 const DESCRIPTION =
-  "Wohngeld 2026 und 2027 berechnen: Laut Regierungsentwurf keine Erhöhung, halbierte Heizkostenkomponente und neue Mietenstufen für 1.880 Orte – mit Vergleich.";
+  "Wohngeld 2027 berechnen, mit der neuen Mietenstufe Ihres Wohnorts. Dazu Tabellen mit Höchstbeträgen und Einkommensgrenzen. Die Kürzung ist vom Tisch.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  keywords: ["wohngeld rechner", "wohngeld 2027", "wohngeld rechner 2027", "wohngeld 2026", "mietenstufe 2027", "wohngeld kürzung 2027", "wohngeld berechnen"],
+  keywords: ["wohngeldrechner 2027", "wohngeld rechner", "wohngeld 2027", "wohngeld tabelle 2027", "mietenstufen 2027", "wohngeld einkommensgrenze 2027", "wohngeld berechnen"],
   alternates: { canonical: URL },
   openGraph: {
     images: [pageImageUrl(PATH)],
@@ -43,7 +44,7 @@ const GROSSSTAEDTE = [
   "Magdeburg, Landeshauptstadt", "Krefeld, Stadt", "Freiburg im Breisgau, Stadt",
 ];
 
-/** Amtliche BMWSB-Rechenbeispiele 2025 (Mietenstufe festgehalten), einmal nach heutigem Recht, einmal nach dem Entwurf. */
+/** Amtliche BMWSB-Rechenbeispiele, Stand 1.1.2025. Die Formel gilt 2027 unverändert weiter. */
 const BEISPIELE: { titel: string; personen: number; stufe: number; miete: number; quellen: Einkommensquelle[]; alleinerziehend?: boolean; schwerbehindert?: number }[] = [
   { titel: "Rentnerin allein, 1.300 € Rente, Stufe I", personen: 1, stufe: 1, miete: 335, quellen: [{ art: "rente", bruttoMonat: 1300, steuern: false }] },
   { titel: "Single mit ALG I 1.350 €, Stufe IV", personen: 1, stufe: 4, miete: 470, quellen: [{ art: "ohneAbzug", bruttoMonat: 1350, steuern: false }] },
@@ -53,49 +54,58 @@ const BEISPIELE: { titel: string; personen: number; stufe: number; miete: number
   { titel: "Familie, 2 Kinder, München (Stufe VII)", personen: 4, stufe: 7, miete: 1225, quellen: [{ art: "arbeitnehmer", bruttoMonat: 2490, steuern: true }, { art: "minijob", bruttoMonat: 556, steuern: false }] },
 ];
 
+const STUFEN = [1, 2, 3, 4, 5, 6, 7];
+/** Haushalte für die Tabelle nach Mietenstufe: Miete jeweils über dem Höchstbetrag der Stufe VII oder nah daran. */
+const NACH_STUFE: { titel: string; personen: number; miete: number; quellen: Einkommensquelle[]; alleinerziehend?: boolean }[] = [
+  { titel: "Rente 1.200 €, 1 Person", personen: 1, miete: 600, quellen: [{ art: "rente", bruttoMonat: 1200, steuern: false }] },
+  { titel: "Lohn 1.700 €, 1 Person", personen: 1, miete: 600, quellen: [{ art: "arbeitnehmer", bruttoMonat: 1700, steuern: true }] },
+  { titel: "Lohn 2.200 €, allein mit 2 Kindern", personen: 3, miete: 900, quellen: [{ art: "arbeitnehmer", bruttoMonat: 2200, steuern: true }], alleinerziehend: true },
+  { titel: "Lohn 3.200 €, Paar mit 2 Kindern", personen: 4, miete: 1100, quellen: [{ art: "arbeitnehmer", bruttoMonat: 3200, steuern: true }] },
+];
+
 export default function Page() {
   const mitVorjahr = ORTE.filter((o) => o[3] !== null);
   const hoeher = mitVorjahr.filter((o) => o[4] > (o[3] as number)).length;
   const niedriger = mitVorjahr.filter((o) => o[4] < (o[3] as number)).length;
   const staedte = GROSSSTAEDTE.map((n) => ORTE.find((o) => o[2] === "g" && o[0] === n)).filter((o): o is Ort => !!o);
 
-  const beispiele = BEISPIELE.map((b) => {
-    const calc = (recht: WgRecht) =>
-      wohngeldRechnen({ recht, personen: b.personen, mietenstufe: b.stufe, bruttokaltmiete: b.miete,
-        einkommen: { quellen: b.quellen, alleinerziehend: b.alleinerziehend ?? false, schwerbehindert: b.schwerbehindert ?? 0 } }).wohngeld;
-    return { ...b, w26: calc("2026"), w27: calc("2027") };
-  });
-  const grenzen = [1, 2, 3, 4, 5].map((p) => ({ p, g26: einkommensgrenze("2026", p, 4), g27: einkommensgrenze("2027", p, 4) }));
-  const b1 = beispiele[0];
+  const wohngeld2027 = (h: { personen: number; miete: number; quellen: Einkommensquelle[]; alleinerziehend?: boolean; schwerbehindert?: number }, stufe: number) =>
+    wohngeldRechnen({ recht: "2027", personen: h.personen, mietenstufe: stufe, bruttokaltmiete: h.miete,
+      einkommen: { quellen: h.quellen, alleinerziehend: h.alleinerziehend ?? false, schwerbehindert: h.schwerbehindert ?? 0 } }).wohngeld;
+  /** Bruttolohn eines Alleinverdieners mit Steuern und Sozialabgaben zu einem Gesamteinkommen (§§ 14–16 WoGG). */
+  const alsLohn = (gesamt: number) => Math.floor((gesamt / 0.7 + ARBEITNEHMER_PAUSCHBETRAG.amtlich2026 / 12) / 10) * 10;
+  const eur = (n: number) => `${n.toLocaleString("de-DE")} €`;
+  const hoechst = (p: number, s: number) => hoechstbetrag(p, s) + klimakomponente(p);
+  const single = NACH_STUFE[1];
 
   const faqs = [
     {
       q: "Wird das Wohngeld 2027 erhöht?",
-      a: "Nach dem Regierungsentwurf nein. Eigentlich schreibt § 43 WoGG alle zwei Jahre eine Anpassung an Preise und Mieten vor, zuletzt zum 1.1.2025. Der Gesetzentwurf zur Vereinfachung und Fortentwicklung des Wohngeldgesetzes setzt die Anpassung zum 1.1.2027 aus, halbiert die dauerhafte Heizkostenkomponente und erhöht den Parameter „c“ der Wohngeldformel. Laut Entwurf spart das 2027 je 738 Mio. € bei Bund und Ländern, ab 2029 je 1,08 Mrd. € im Jahr; rund 68.000 Haushalte würden ins Bürgergeld und 75.000 in die Sozialhilfe wechseln.",
+      a: "Nein. Eigentlich wird das Wohngeld alle zwei Jahre an Mieten und Preise angepasst, zuletzt zum 1. Januar 2025. Die Anpassung zum 1. Januar 2027 fällt nach § 43 Abs. 11 WoGG einmalig aus. Höchstbeträge, Heizkostenentlastung und Formel bleiben damit auf dem Stand von 2025. Mehr oder weniger Wohngeld bekommen Sie 2027 vor allem dann, wenn Ihr Wohnort eine andere Mietenstufe erhält.",
     },
     {
-      q: "Wie viel weniger Wohngeld gibt es 2027?",
-      a: `Das hängt vom Einkommen ab. Im amtlichen Beispiel der alleinstehenden Rentnerin (1.300 € Rente, Mietenstufe I) sinkt das Wohngeld von ${formatEUR(b1.w26)} auf ${formatEUR(b1.w27)} im Monat. Allein die Heizkostenentlastung fällt für eine Person von ${formatEUR(heizkostenentlastung(1, "2026"))} auf ${formatEUR(heizkostenentlastung(1, "2027"))}. Haushalte nahe der Einkommensgrenze verlieren den Anspruch ganz; zugleich steigt der Mindestbetrag von 10 auf 15 €.`,
+      q: "Wird das Wohngeld 2027 gekürzt?",
+      a: "Die geplante Kürzung kommt nicht. Der Regierungsentwurf wollte die Heizkostenkomponente halbieren und das Einkommen stärker anrechnen. Der Bundestag hat beides vor dem Beschluss am 11. Dezember 2026 gestrichen, der Bundesrat hat am 18. Dezember 2026 zugestimmt (BR-Drs. 738/26). Weniger bekommen kann, wessen Ort in eine niedrigere Mietenstufe rutscht oder wer bisher höhere Werbungskosten als den Pauschbetrag abgezogen hat.",
     },
     {
       q: "Welche Mietenstufe hat meine Stadt 2027?",
-      a: `Der Entwurf ordnet alle Gemeinden ab 10.000 Einwohnern und alle Kreise neu zu — erstmals seit 2023. Von ${mitVorjahr.length} vergleichbaren Einträgen steigen ${hoeher} um mindestens eine Stufe, ${niedriger} sinken. Hamburg fällt von Stufe VI auf V, Münster und Essen steigen. Ihren Ort finden Sie über die Suche im Rechner.`,
+      a: `Zum 1. Januar 2027 werden alle Gemeinden ab 10.000 Einwohnern und alle Kreise neu eingestuft, erstmals seit 2023. Von ${mitVorjahr.length.toLocaleString("de-DE")} vergleichbaren Einträgen steigen ${hoeher}, ${niedriger} sinken. Hamburg fällt von Stufe VI auf V, Münster steigt von IV auf V und Essen von III auf IV. Ihren Ort finden Sie über die Suche im Rechner.`,
     },
     {
-      q: "Ist die Wohngeld-Kürzung 2027 schon beschlossen?",
-      a: "Nein. Das Kabinett hat den Entwurf am 6. Juli 2026 beschlossen (BR-Drs. 474/26). Der Bundesrat hat am 25. September 2026 Stellung genommen und vor allem die Aussetzung der Anpassung und die Halbierung der Heizkostenkomponente kritisiert. Bundestag und Bundesrat müssen noch zustimmen. Kommt das Gesetz nicht, müsste das Wohngeld nach § 43 WoGG zum 1.1.2027 regulär erhöht werden.",
+      q: "Wie viel darf man verdienen, um Wohngeld zu bekommen?",
+      a: `Das hängt von Haushaltsgröße, Miete und Mietenstufe ab. In Mietenstufe IV bekommt ein Single mit hoher Miete 2027 noch bis rund ${eur(alsLohn(einkommensgrenze("2027", 1, 4)))} brutto im Monat Wohngeld, ein Haushalt mit zwei Personen und einem Verdiener bis rund ${eur(alsLohn(einkommensgrenze("2027", 2, 4)))} und mit vier Personen bis rund ${eur(alsLohn(einkommensgrenze("2027", 4, 4)))}. Kindergeld zählt nicht mit.`,
     },
     {
-      q: "Lohnt es sich, Wohngeld noch 2026 zu beantragen?",
-      a: "Ja, wenn Sie Anspruch haben. Nach der Übergangsregel des Entwurfs (§ 42e WoGG) gilt: Wer Wohngeld vor dem 1.1.2027 bewilligt bekommen hat, behält den Betrag bis zum Ende des Bewilligungszeitraums. Wird über einen bis 31.12.2026 gestellten Antrag erst 2027 entschieden und wäre das neue Wohngeld niedriger, bleibt es für den ganzen Bewilligungszeitraum beim höheren Dezember-Betrag. Wohngeld gibt es ab dem Monat des Antrags, der Bewilligungszeitraum dauert in der Regel zwölf Monate.",
+      q: "Was passiert mit meinem laufenden Wohngeldbescheid?",
+      a: "Ein Bescheid aus der Zeit vor dem 1. Januar 2027 gilt bis zum Ende des Bewilligungszeitraums nach den alten Regeln weiter, auch mit der alten Mietenstufe (§ 41 Abs. 2 WoGG). Haben Sie 2026 beantragt, aber noch keinen Bescheid, gilt für die Monate bis Dezember das alte und ab Januar 2027 das neue Recht. Wohngeld gibt es ab dem Monat des Antrags, der Bewilligungszeitraum dauert in der Regel zwölf Monate.",
     },
     {
       q: "Was zählt beim Wohngeld als Einkommen?",
-      a: "Das Bruttoeinkommen aller Haushaltsmitglieder abzüglich Werbungskosten-Pauschbetrag und pauschal je 10 % für Steuern, Kranken- und Pflegeversicherung sowie Rentenversicherung (§ 16 WoGG). Kindergeld zählt nicht, Unterhalt, Unterhaltsvorschuss und Arbeitslosengeld I zählen voll. Ab 2027 sollen bei Arbeitnehmern nur noch die Werbungskosten-Pauschbeträge abgezogen werden, höhere Werbungskosten nicht mehr.",
+      a: "Das Bruttoeinkommen aller Haushaltsmitglieder, abzüglich Werbungskosten-Pauschbetrag und pauschal je 10 % für Steuern, für Kranken- und Pflegeversicherung und für die Rentenversicherung (§ 16 WoGG). Kindergeld zählt nicht. Unterhalt, Unterhaltsvorschuss und Arbeitslosengeld I zählen voll. Ab 2027 werden bei Arbeitnehmern und Rentnern nur noch die Pauschbeträge abgezogen, höhere Werbungskosten nicht mehr. Der Rentenzuschlag für Kindererziehung (Mütterrente III) zählt 2027 nicht als Einkommen (§ 47 WoGG).",
     },
     {
       q: "Wie viel Vermögen darf ich beim Wohngeld haben?",
-      a: "Heute gilt nach der Verwaltungsvorschrift: kein Wohngeld bei verwertbarem Vermögen über 60.000 € für die erste und 30.000 € für jede weitere Person. Der Entwurf schreibt diese Grenze ab 2027 ins Gesetz und deckelt sie bei 120.000 € für den ganzen Haushalt.",
+      a: "60.000 € für die erste Person und 30.000 € für jede weitere, ab 2027 aber höchstens 120.000 € für den ganzen Haushalt. Bisher stand die Grenze nur in einer Verwaltungsvorschrift, ab 1. Januar 2027 steht sie in § 21 Abs. 2 WoGG.",
     },
   ];
 
@@ -105,82 +115,119 @@ export default function Page() {
         name="Wohngeld-Rechner 2027"
         url={URL}
         breadcrumbLabel="Wohngeld-Rechner"
-        description="Kostenloser Wohngeld-Rechner nach § 19 WoGG: Wohngeld 2026 nach geltendem Recht und ab 2027 nach dem Regierungsentwurf (BR-Drs. 474/26), mit Mietenstufen-Suche für alle Gemeinden ab 10.000 Einwohnern und alle Kreise."
+        description="Kostenloser Wohngeld-Rechner nach § 19 WoGG: Wohngeld 2027 und 2026 im Vergleich, mit den neuen Mietenstufen aller Gemeinden ab 10.000 Einwohnern und aller Kreise."
+        dateModified={PAGE_LAST_UPDATED[PATH]}
         faqs={faqs}
       />
       <WohngeldRechner />
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">Was sich beim Wohngeld 2027 ändern soll</h2>
-        <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">Geltendes Recht seit 1.1.2025 gegenüber dem Regierungsentwurf ab 1.1.2027.</p>
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">Wohngeld 2027: Das ändert sich zum 1. Januar</h2>
+        <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
+          Der Bundestag hat die Wohngeldreform am 11. Dezember 2026 beschlossen, der Bundesrat am 18. Dezember zugestimmt. Die
+          geplante Kürzung bei den Heizkosten ist gestrichen. Es bleibt bei einer Nullrunde, und viele Orte bekommen eine neue
+          Mietenstufe.
+        </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[600px]">
             <thead>
               <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
                 <th className="py-3.5 px-5">Regel</th>
                 <th className="py-3.5 px-5">2025/2026</th>
-                <th className="py-3.5 px-5 text-[#16181D] font-bold">ab 2027 (Entwurf)</th>
+                <th className="py-3.5 px-5 text-[#16181D] font-bold">ab 2027</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/10 text-sm sm:text-base">
-              <tr><td className="py-3 px-5 font-semibold">Anpassung an Preise und Mieten</td><td className="py-3 px-5">alle zwei Jahre (§ 43)</td><td className="py-3 px-5">zum 1.1.2027 ausgesetzt</td></tr>
-              <tr><td className="py-3 px-5 font-semibold">Heizkostenentlastung, 1 Person</td><td className="py-3 px-5 font-mono">{formatEUR(heizkostenentlastung(1, "2026"))}</td><td className="py-3 px-5 font-mono">{formatEUR(heizkostenentlastung(1, "2027"))}</td></tr>
-              <tr><td className="py-3 px-5 font-semibold">Heizkostenentlastung, 4 Personen</td><td className="py-3 px-5 font-mono">{formatEUR(heizkostenentlastung(4, "2026"))}</td><td className="py-3 px-5 font-mono">{formatEUR(heizkostenentlastung(4, "2027"))}</td></tr>
-              <tr><td className="py-3 px-5 font-semibold">Parameter „c“, 1 Person</td><td className="py-3 px-5 font-mono">0,0000408</td><td className="py-3 px-5 font-mono">0,00006446</td></tr>
-              <tr><td className="py-3 px-5 font-semibold">Höchstbeträge und Klimakomponente</td><td className="py-3 px-5">Stand 2025</td><td className="py-3 px-5">unverändert</td></tr>
-              <tr><td className="py-3 px-5 font-semibold">Mindestbetrag</td><td className="py-3 px-5 font-mono">10 €</td><td className="py-3 px-5 font-mono">15 €</td></tr>
-              <tr><td className="py-3 px-5 font-semibold">Vermögensgrenze</td><td className="py-3 px-5">60.000 € + 30.000 € je weitere Person (Verwaltungsvorschrift)</td><td className="py-3 px-5">gleich, im Gesetz, höchstens 120.000 €</td></tr>
-              <tr><td className="py-3 px-5 font-semibold">Mietenstufen der Gemeinden</td><td className="py-3 px-5">Zuordnung seit 1.1.2023</td><td className="py-3 px-5">neu: {hoeher} höher, {niedriger} niedriger</td></tr>
+              <tr><td className="py-3 px-5 font-semibold">Mietenstufen der Gemeinden</td><td className="py-3 px-5">Zuordnung seit 1.1.2023</td><td className="py-3 px-5">neu: {hoeher} Orte und Kreise höher, {niedriger} niedriger</td></tr>
+              <tr><td className="py-3 px-5 font-semibold">Anpassung an Preise und Mieten</td><td className="py-3 px-5">zuletzt zum 1.1.2025</td><td className="py-3 px-5">fällt einmalig aus</td></tr>
+              <tr><td className="py-3 px-5 font-semibold">Höchstbeträge und Formel</td><td className="py-3 px-5">Stand 2025</td><td className="py-3 px-5">unverändert</td></tr>
+              <tr><td className="py-3 px-5 font-semibold">Heizkostenentlastung</td><td className="py-3 px-5">{formatEUR(heizkostenentlastung(1))} (1 Person), {formatEUR(heizkostenentlastung(4))} (4 Personen)</td><td className="py-3 px-5">unverändert</td></tr>
+              <tr><td className="py-3 px-5 font-semibold">Mindestbetrag</td><td className="py-3 px-5">10 € im Monat</td><td className="py-3 px-5">15 € im Monat</td></tr>
+              <tr><td className="py-3 px-5 font-semibold">Werbungskosten bei Lohn und Rente</td><td className="py-3 px-5">Pauschbetrag oder höhere Kosten mit Nachweis</td><td className="py-3 px-5">nur noch der Pauschbetrag</td></tr>
+              <tr><td className="py-3 px-5 font-semibold">Vermögensgrenze</td><td className="py-3 px-5">60.000 € + 30.000 € je weitere Person</td><td className="py-3 px-5">gleich, aber höchstens 120.000 € je Haushalt</td></tr>
+              <tr><td className="py-3 px-5 font-semibold">Freibetrag 1.800 € im Jahr</td><td className="py-3 px-5">bei Grad der Behinderung 100, darunter nur mit Pflege</td><td className="py-3 px-5">bei Grad der Behinderung 100 oder ab Pflegegrad 3</td></tr>
+              <tr><td className="py-3 px-5 font-semibold">Auszahlung</td><td className="py-3 px-5">in der Regel aufs Konto</td><td className="py-3 px-5">nur noch auf ein Konto</td></tr>
             </tbody>
           </table>
         </div>
         <p className="mt-3 text-xs sm:text-sm text-black/55">
           Quellen: <a href={`${WOHNGELD_QUELLEN.woggUrl}__12.html`} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">§ 12</a>,{" "}
           <a href={`${WOHNGELD_QUELLEN.woggUrl}__19.html`} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">§ 19 WoGG</a> mit Anlagen 1–3;{" "}
-          <a href={WOHNGELD_QUELLEN.entwurfUrl} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">{WOHNGELD_QUELLEN.entwurf}</a> (Art. 1 Nr. 8, 12, 26, 28, 29; Art. 2).
+          <a href={WOHNGELD_QUELLEN.gesetzUrl} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">Gesetzesbeschluss, {WOHNGELD_QUELLEN.gesetz}</a>;{" "}
+          <a href={WOHNGELD_QUELLEN.zustimmungUrl} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">Zustimmung des Bundesrates</a>;{" "}
+          <a href={WOHNGELD_QUELLEN.ausschussUrl} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">{WOHNGELD_QUELLEN.ausschuss}</a> (gestrichene Kürzungen).
         </p>
       </section>
 
-      <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">Wohngeld 2026 und 2027 im Vergleich</h2>
+      <section id="tabelle" data-section="" className="max-w-6xl mx-auto px-5 py-6">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">Wohngeld-Tabelle 2027 nach Mietenstufe</h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
-          Die amtlichen Rechenbeispiele des Bundesbauministeriums — unser Rechner trifft die 2026er-Werte auf den Euro — und dieselben
-          Haushalte nach dem Entwurf, bei gleicher Mietenstufe.
+          So viel macht die Mietenstufe aus: Ein Single mit {eur(1700)} brutto und {eur(single.miete)} Bruttokaltmiete bekommt in Stufe III{" "}
+          {eur(wohngeld2027(single, 3))} Wohngeld im Monat, in Stufe IV {eur(wohngeld2027(single, 4))}. Steigt Ihr Ort 2027 um eine Stufe, lohnt
+          sich der Blick in den Rechner.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[600px]">
+          <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
-              <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
-                <th className="py-3.5 px-5">Haushalt</th>
-                <th className="py-3.5 px-5 text-right">Miete</th>
-                <th className="py-3.5 px-5 text-right">2026</th>
-                <th className="py-3.5 px-5 text-right text-[#16181D] font-bold">2027</th>
-                <th className="py-3.5 px-5 text-right">Differenz</th>
+              <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs text-black/70 align-bottom">
+                <th className="py-3.5 px-5">Mietenstufe</th>
+                {NACH_STUFE.map((h) => (
+                  <th key={h.titel} className="py-3.5 px-4 text-right font-semibold">{h.titel}<span className="block font-normal text-black/55">Miete {eur(h.miete)}</span></th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-black/10 text-sm sm:text-base">
-              {beispiele.map((b) => (
-                <tr key={b.titel}>
-                  <td className="py-3 px-5">{b.titel}</td>
-                  <td className="py-3 px-5 text-right font-mono">{formatEUR(b.miete)}</td>
-                  <td className="py-3 px-5 text-right font-mono">{formatEUR(b.w26)}</td>
-                  <td className="py-3 px-5 text-right font-mono font-bold">{formatEUR(b.w27)}</td>
-                  <td className="py-3 px-5 text-right font-mono">{formatEUR(b.w27 - b.w26)}</td>
+              {STUFEN.map((s) => (
+                <tr key={s}>
+                  <td className="py-3 px-5 font-semibold">Stufe {R[s]}</td>
+                  {NACH_STUFE.map((h) => <td key={h.titel} className="py-3 px-4 text-right font-mono">{eur(wohngeld2027(h, s))}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p className="mt-3 text-xs sm:text-sm text-black/55">
-          Quelle der Fälle: BMWSB, „Beispiele für die Berechnung des Wohngelds“, Stand 1.1.2025. 2027 mit Arbeitnehmer-Pauschbetrag 1.430 €
-          laut Entwurf des Einkommensteuerreformgesetzes 2027.
+          Bruttobeträge im Monat, Miete ohne Heizung und Warmwasser. Lohn mit Steuern und Sozialabgaben, Rente ohne Steuer.
         </p>
+      </section>
+
+      <section id="hoechstbetraege" data-section="" className="max-w-6xl mx-auto px-5 py-6">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">Höchstbeträge für die Miete 2027</h2>
+        <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
+          Bis zu diesem Betrag zählt Ihre Bruttokaltmiete, die Klimakomponente ist eingerechnet. Ist die Miete höher, wird nur der
+          Höchstbetrag angesetzt. Dazu kommt die Heizkostenentlastung ({formatEUR(heizkostenentlastung(1))} für eine Person,{" "}
+          {formatEUR(heizkostenentlastung(2))} für zwei).
+        </p>
+        <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs text-black/70">
+                <th className="py-3.5 px-5">Personen</th>
+                {STUFEN.map((s) => <th key={s} className="py-3.5 px-3 text-right font-semibold">Stufe {R[s]}</th>)}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-black/10 text-sm">
+              {[1, 2, 3, 4, 5].map((p) => (
+                <tr key={p}>
+                  <td className="py-3 px-5 font-semibold">{p}</td>
+                  {STUFEN.map((s) => <td key={s} className="py-3 px-3 text-right font-mono whitespace-nowrap">{formatEUR(hoechst(p, s))}</td>)}
+                </tr>
+              ))}
+              <tr>
+                <td className="py-3 px-5 font-semibold">jede weitere</td>
+                {STUFEN.map((s) => <td key={s} className="py-3 px-3 text-right font-mono whitespace-nowrap">{formatEUR(hoechst(6, s) - hoechst(5, s))}</td>)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs sm:text-sm text-black/55">Quelle: Anlage 1 zu § 12 Abs. 1 WoGG in der Fassung ab 1. Januar 2027 (Gesamtbetrag aus Höchstbetrag und Klimakomponente).</p>
       </section>
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">Mietenstufen 2027 der Großstädte</h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
-          Je höher die Stufe, desto mehr Miete wird angerechnet. Alle {ORTE.length.toLocaleString("de-DE")} Gemeinden und Kreise finden Sie über die Suche im Rechner.
+          Je höher die Stufe, desto mehr Miete wird angerechnet. Alle {ORTE.length.toLocaleString("de-DE")} Einträge (Gemeinden ab 10.000 Einwohnern
+          und Kreise) finden Sie über die Suche im Rechner. Für kleinere Gemeinden gilt die Stufe des Kreises.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[600px]">
@@ -208,50 +255,83 @@ export default function Page() {
         </div>
         <p className="mt-3 text-xs sm:text-sm text-black/55">
           Quellen: <a href={WOHNGELD_QUELLEN.wogvUrl} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">Anlage zur Wohngeldverordnung</a> (seit 1.1.2023);
-          2027: Anlage in Art. 2 der {WOHNGELD_QUELLEN.entwurf}, Daten der Wohngeldstatistik 2023/2024.
+          2027: Art. 2 des Gesetzes, {WOHNGELD_QUELLEN.gesetz}, nach Daten der Wohngeldstatistik 2023 und 2024.
         </p>
       </section>
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">Einkommensgrenzen beim Wohngeld 2026 und 2027</h2>
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">Einkommensgrenzen beim Wohngeld 2027</h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
-          Höchstes monatliches Gesamteinkommen (nach Abzügen und Freibeträgen), bei dem noch Wohngeld gezahlt wird — Mietenstufe IV,
-          Miete in Höhe des Höchstbetrags. Bei einem Arbeitnehmer mit Steuern und Sozialabgaben entspricht das einem Bruttolohn von
-          etwa Gesamteinkommen ÷ 0,7 + 102,50 €.
+          Bis zu diesem Bruttolohn im Monat gibt es noch Wohngeld, wenn eine Person im Haushalt verdient und die Miete den Höchstbetrag
+          erreicht. In Klammern steht das Gesamteinkommen nach § 13 WoGG, also nach allen pauschalen Abzügen. Bei niedrigerer Miete
+          liegt die Grenze tiefer.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[600px]">
+          <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
-              <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
+              <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs text-black/70">
                 <th className="py-3.5 px-5">Personen</th>
-                <th className="py-3.5 px-5 text-right">2026</th>
-                <th className="py-3.5 px-5 text-right text-[#16181D] font-bold">2027 (Entwurf)</th>
-                <th className="py-3.5 px-5 text-right">Differenz</th>
+                {[1, 3, 4, 5, 7].map((s) => <th key={s} className="py-3.5 px-4 text-right font-semibold">Stufe {R[s]}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-black/10 text-sm sm:text-base">
-              {grenzen.map((g) => (
-                <tr key={g.p}>
-                  <td className="py-3 px-5 font-mono font-semibold">{g.p}</td>
-                  <td className="py-3 px-5 text-right font-mono">{formatEUR(g.g26)}</td>
-                  <td className="py-3 px-5 text-right font-mono font-bold">{formatEUR(g.g27)}</td>
-                  <td className="py-3 px-5 text-right font-mono">{formatEUR(g.g27 - g.g26)}</td>
+              {[1, 2, 3, 4, 5].map((p) => (
+                <tr key={p}>
+                  <td className="py-3 px-5 font-semibold">{p}</td>
+                  {[1, 3, 4, 5, 7].map((s) => {
+                    const g = einkommensgrenze("2027", p, s);
+                    return (
+                      <td key={s} className="py-3 px-4 text-right font-mono whitespace-nowrap">
+                        {eur(alsLohn(g))}<span className="block text-xs text-black/55">({eur(g)})</span>
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <p className="mt-3 text-xs sm:text-sm text-black/55">Bruttolohn mit Lohnsteuer und Sozialabgaben, auf volle 10 € abgerundet. Kindergeld zählt nicht als Einkommen.</p>
+      </section>
+
+      <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">Amtliche Rechenbeispiele</h2>
+        <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
+          Das Bundesbauministerium veröffentlicht Musterfälle zum Wohngeld. Unser Rechner trifft sie auf den Euro genau. Weil Formel und
+          Höchstbeträge gleich bleiben, gelten die Beträge auch 2027.
+        </p>
+        <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[520px]">
+            <thead>
+              <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
+                <th className="py-3.5 px-5">Haushalt</th>
+                <th className="py-3.5 px-5 text-right">Miete</th>
+                <th className="py-3.5 px-5 text-right text-[#16181D] font-bold">Wohngeld</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-black/10 text-sm sm:text-base">
+              {BEISPIELE.map((b) => (
+                <tr key={b.titel}>
+                  <td className="py-3 px-5">{b.titel}</td>
+                  <td className="py-3 px-5 text-right font-mono whitespace-nowrap">{eur(b.miete)}</td>
+                  <td className="py-3 px-5 text-right font-mono font-bold whitespace-nowrap">{eur(wohngeld2027(b, b.stufe))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs sm:text-sm text-black/55">Quelle der Fälle: BMWSB, „Beispiele für die Berechnung des Wohngelds“, Stand 1. Januar 2025.</p>
       </section>
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">Wohngeld, Bürgergeld oder Kinderzuschlag?</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">Wohngeld, Grundsicherungsgeld oder Kinderzuschlag?</h2>
           <p>
             Wohngeld ist ein Zuschuss für Haushalte, die ihren Lebensunterhalt selbst decken, aber die Miete nicht ganz tragen können.
-            Wer Bürgergeld oder Grundsicherung bezieht, bekommt die Wohnkosten dort und ist vom Wohngeld ausgeschlossen. Ob Sie mit
-            Wohngeld besser fahren, zeigen der{" "}
-            <Link href="/buergergeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Bürgergeld-Rechner</Link> und — im
-            Alter — der{" "}
+            Wer Grundsicherungsgeld (bis Juni 2026 Bürgergeld) oder Grundsicherung im Alter bezieht, bekommt die Wohnkosten dort und ist
+            vom Wohngeld ausgeschlossen. Was für Sie günstiger ist, zeigen der{" "}
+            <Link href="/buergergeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Grundsicherungsgeld-Rechner</Link> und
+            für Ältere der{" "}
             <Link href="/grundsicherung-rechner" className="text-[#E60A1C] font-semibold hover:underline">Grundsicherung-Rechner</Link>.
             Familien mit Wohngeld haben oft zusätzlich Anspruch auf{" "}
             <Link href="/kinderzuschlag-rechner" className="text-[#E60A1C] font-semibold hover:underline">Kinderzuschlag</Link>; das Kindergeld 2027 rechnet der{" "}

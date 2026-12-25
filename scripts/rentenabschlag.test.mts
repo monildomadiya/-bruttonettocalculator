@@ -63,14 +63,14 @@ const e = ra.berechneRentenabschlag({ geburt: geb, rentenart: "schwerbehindert",
 eq("SB 36 Monate", e.monateVorzeitig, 36);
 eq("SB 10,8 %", e.abschlagProzent, 10.8);
 
-// Beitragslücke: 50.000 €/Jahr, 48 Monate früher aufhören.
+// Beitragslücke: 50.000 €/Jahr, 48 Monate früher aufhören (Durchschnittsentgelt 2027: 53.452 €).
 const f = ra.berechneRentenabschlag({ geburt: geb, rentenart: "langjaehrig", beginn: new Date(2027, 6, 1), renteOhneAbschlag: 1500, gehaltJahr: 50000 });
-eq("EP-Lücke 200.000 / 51.944", f.epLuecke, 3.8503, 0.0001);
-eq("Lücke in € (3,8503 × 42,52)", f.lueckeEuro, 163.71);
-eq("Rente mit Abschlag und Lücke", f.renteMit, Math.round((1500 / 42.52 - 200000 / 51944) * 0.856 * 42.52 * 100) / 100);
+eq("EP-Lücke 200.000 / 53.452", f.epLuecke, 3.7417, 0.0001);
+eq("Lücke in € (3,7417 × 42,52)", f.lueckeEuro, 159.1);
+eq("Rente mit Abschlag und Lücke", f.renteMit, Math.round((1500 / 42.52 - 200000 / 53452) * 0.856 * 42.52 * 100) / 100);
 // Gehalt über der BBG wird gekappt.
 const g = ra.berechneRentenabschlag({ geburt: geb, rentenart: "langjaehrig", beginn: new Date(2027, 6, 1), renteOhneAbschlag: 1500, gehaltJahr: 200000 });
-eq("BBG-Kappung 101.400", g.epLuecke, (101400 / 12 * 48) / 51944, 0.0001);
+eq("BBG-Kappung 106.200", g.epLuecke, (106200 / 12 * 48) / 53452, 0.0001);
 
 // Tabelle.
 const t = ra.abschlagTabelle([12, 48]);

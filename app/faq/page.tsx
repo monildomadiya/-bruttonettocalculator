@@ -4,11 +4,11 @@ import AccordionFaq from "@/components/AccordionFaq";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
-  title: "Häufige Fragen (FAQ) — Brutto Netto Rechner 2026",
+  title: "Häufige Fragen zu Brutto und Netto 2027 (FAQ)",
   description: "Alle wichtigen Antworten rund um Brutto, Netto, Lohnsteuer, Steuerklassen und Abgaben in Deutschland.",
   alternates: { canonical: "https://bruttonettocalculator.com/faq" },
   openGraph: {
-    title: "Häufige Fragen (FAQ) | Brutto Netto Rechner 2026",
+    title: "Häufige Fragen zu Brutto und Netto 2027 (FAQ)",
     description: "Alle wichtigen Antworten rund um Brutto, Netto, Lohnsteuer, Steuerklassen und Abgaben in Deutschland.",
     url: "https://bruttonettocalculator.com/faq",
     locale: "de_DE",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "FAQ | Brutto Netto Rechner 2026",
+    title: "FAQ zu Brutto und Netto 2027",
     description: "Antworten zu Brutto, Netto, Steuerklassen & Abgaben in Deutschland.",
     images: [pageImageUrl("/faq")],
   },
@@ -45,10 +45,10 @@ const faqJsonLd = {
     },
     {
       "@type": "Question",
-      name: "Wie hoch ist der Grundfreibetrag 2026?",
+      name: "Wie hoch ist der Grundfreibetrag 2026 und 2027?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Der Grundfreibetrag liegt 2026 bei 12.348 € für Alleinstehende und 24.696 € für gemeinsam veranlagte Ehepaare. Bis zu diesem Betrag fällt keine Einkommensteuer an.",
+        text: "Der Grundfreibetrag liegt bei 12.348 € für Alleinstehende und 24.696 € für gemeinsam veranlagte Ehepaare. Diese Werte gelten 2026 und beim Lohnsteuerabzug auch ab Januar 2027. Die geplante Steuerreform sieht 12.564 € für 2027 vor, ist aber noch nicht beschlossen.",
       },
     },
     {
@@ -56,7 +56,7 @@ const faqJsonLd = {
       name: "Welche Abzüge hat man vom Brutto zum Netto?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Die Hauptabzüge sind: Lohnsteuer (Einkommensteuer), Solidaritätszuschlag, ggf. Kirchensteuer sowie die Arbeitnehmeranteile zur Renten- (9,3 %), Kranken- (ca. 8,75 %), Pflege- (1,8 % oder 2,4 % ohne Kinder) und Arbeitslosenversicherung (1,3 %).",
+        text: "Die Hauptabzüge sind: Lohnsteuer (Einkommensteuer), Solidaritätszuschlag, ggf. Kirchensteuer sowie die Arbeitnehmeranteile zur Renten- (9,3 %), Kranken- (ca. 8,75 %), Pflege- (1,8 % oder ab 2027 2,7 % ohne Kinder) und Arbeitslosenversicherung (1,3 %).",
       },
     },
     {
@@ -81,15 +81,15 @@ const faqs = [
   },
   {
     q: "Ändert sich mein Nettogehalt jedes Jahr?",
-    a: "Ja — Steuerformeln, Freibeträge und Sozialversicherungs-Beitragsbemessungsgrenzen werden jährlich angepasst, auch bei gleichbleibendem Brutto.",
+    a: "Meistens ja, auch bei gleichem Brutto. 2027 steigen die Beitragsbemessungsgrenzen und der Pflegezuschlag für Kinderlose, viele Krankenkassen ändern ihren Zusatzbeitrag. Die Lohnsteuer bleibt ab Januar 2027 vorerst wie 2026.",
   },
   {
-    q: "Wie hoch ist der Grundfreibetrag 2026?",
-    a: "Der Grundfreibetrag liegt 2026 bei 12.348 € für Alleinstehende und 24.696 € für gemeinsam veranlagte Ehepaare. Bis zu diesem Betrag fällt keine Einkommensteuer an.",
+    q: "Wie hoch ist der Grundfreibetrag 2026 und 2027?",
+    a: "Der Grundfreibetrag liegt bei 12.348 € für Alleinstehende und 24.696 € für gemeinsam veranlagte Ehepaare. Diese Werte gelten 2026 und beim Lohnsteuerabzug auch ab Januar 2027. Die geplante Steuerreform sieht 12.564 € für 2027 vor, ist aber noch nicht beschlossen.",
   },
   {
     q: "Welche Abzüge hat man vom Brutto zum Netto?",
-    a: "Die Hauptabzüge sind: Lohnsteuer (Einkommensteuer), Solidaritätszuschlag, ggf. Kirchensteuer sowie die Arbeitnehmeranteile zur Renten- (9,3 %), Kranken- (ca. 8,75 %), Pflege- (1,8 % oder 2,4 % ohne Kinder) und Arbeitslosenversicherung (1,3 %).",
+    a: "Die Hauptabzüge sind: Lohnsteuer (Einkommensteuer), Solidaritätszuschlag, ggf. Kirchensteuer sowie die Arbeitnehmeranteile zur Renten- (9,3 %), Kranken- (ca. 8,75 %), Pflege- (1,8 % oder ab 2027 2,7 % ohne Kinder) und Arbeitslosenversicherung (1,3 %).",
   },
   {
     q: "Was ist der Unterschied zwischen den Steuerklassen?",

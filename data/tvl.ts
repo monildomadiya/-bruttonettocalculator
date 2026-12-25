@@ -1,6 +1,13 @@
 /**
- * TV-L Entgelttabelle, gültig ab 01.04.2026 (bis 28.02.2027).
+ * TV-L Entgelttabellen: 01.04.2026 bis 28.02.2027 (TVL_2026) und 01.03.2027 bis
+ * 31.12.2027 (TVL_2027).
  *
+ * TVL_2027, gelesen am 25.12.2026: Landesamt für Finanzen Rheinland-Pfalz,
+ * „TV-L Entgelte ab 01.03.2027“, gegengeprüft mit Anlage B zum TV-L
+ * (FernUni Hagen, „Anlage 2c“); beide stimmen auf den Cent überein. E 15Ü nur
+ * in der ersten Quelle. Test: +2,0 % auf TVL_2026 (scripts/neue-rechner.test.mts).
+ *
+ * TVL_2026:
  * Quelle: Bayerisches Landesamt für Finanzen, Leitstelle Bezügeabrechnung,
  * „Entgelttabelle TV-L (mit Stundenentgelt)“, Stand 01.04.2026 (PDF).
  * Gegengeprüft mit oeffentlichen-dienst.de (alle Werte identisch). Die
@@ -13,16 +20,22 @@
  * NICHT enthalten: E 13Ü (Sonderstufen 4a/4b), TV-L Pflege/S-Tabellen,
  * TV-H (Hessen).
  *
- * WARTUNG: Zum 01.03.2027 die neue amtliche Tabelle erheben (nicht selbst
- * hochrechnen — Rundung und Mindestbeträge legt die Tabelle fest).
+ * WARTUNG: Ab März 2027 die Spalte „Januar und Februar 2027“ auf der Seite
+ * entfernen; zum 01.01.2028 die nächste amtliche Tabelle erheben (nicht selbst
+ * hochrechnen).
  */
 
 export const TVL_GUELTIG_AB = "1. April 2026";
 export const TVL_GUELTIG_BIS = "28. Februar 2027";
-export const TVL_STAND = "4. Oktober 2026";
 export const TVL_QUELLE = {
   titel: "Bayerisches Landesamt für Finanzen: Entgelttabelle TV-L ab 01.04.2026",
   url: "https://www.lff.bayern.de/media/ljinedqr/2026_03_09_entgeltttv-l-plusstundenentgelt-01042026.pdf",
+};
+export const TVL_2027_GUELTIG_AB = "1. März 2027";
+export const TVL_2027_GUELTIG_BIS = "31. Dezember 2027";
+export const TVL_2027_QUELLE = {
+  titel: "Landesamt für Finanzen Rheinland-Pfalz: TV-L Entgelte ab 01.03.2027",
+  url: "https://www.lff.rlp.de/fileadmin/user_upload/LFF/PDF/service/gehaltstabellen/TV-L/2027_03_01_Arbeitnehmer.pdf",
 };
 export const TVL_EINIGUNG_URL =
   "https://www.tdl-online.de/fileadmin/downloads/tarifrunden/Einigungspapier_2026_-_v._14.2.2026__02.55_Uhr__final.pdf";
@@ -59,4 +72,26 @@ export const TVL_2026: TvlGruppe[] = [
   { slug: "e2ue", label: "E 2Ü", eg: 2, stufen: [2811.20, 3030.72, 3114.64, 3217.96, 3288.97, 3385.81] },
   { slug: "e2", label: "E 2", eg: 2, stufen: [2742.84, 2953.24, 3017.80, 3082.36, 3230.84, 3385.81] },
   { slug: "e1", label: "E 1", eg: 1, stufen: [null, 2534.49, 2565.06, 2601.78, 2638.51, 2730.30] },
+];
+
+/** Gleiche Gruppen und Reihenfolge wie TVL_2026. */
+export const TVL_2027: TvlGruppe[] = [
+  { slug: "e15ue", label: "E 15Ü", eg: 15, stufen: [6994.28, 7739.08, 8445.94, 8909.53, 9023.57, null] },
+  { slug: "e15", label: "E 15", eg: 15, stufen: [5771.55, 6188.65, 6409.05, 7191.91, 7784.71, 8011.61] },
+  { slug: "e14", label: "E 14", eg: 14, stufen: [5246.46, 5626.22, 5937.84, 6409.05, 7131.05, 7338.37] },
+  { slug: "e13", label: "E 13", eg: 13, stufen: [4854.56, 5208.21, 5474.23, 5991.03, 6705.45, 6899.98] },
+  { slug: "e12", label: "E 12", eg: 12, stufen: [4397.12, 4691.40, 5314.62, 5861.84, 6568.65, 6759.07] },
+  { slug: "e11", label: "E 11", eg: 11, stufen: [4261.92, 4533.76, 4843.40, 5314.62, 5998.64, 6171.97] },
+  { slug: "e10", label: "E 10", eg: 10, stufen: [4119.19, 4385.95, 4691.40, 5002.99, 5595.85, 5757.08] },
+  { slug: "e9b", label: "E 9b", eg: 9, stufen: [3692.50, 3948.23, 4115.77, 4578.77, 4972.60, 5115.17] },
+  { slug: "e9a", label: "E 9a", eg: 9, stufen: [3692.50, 3948.23, 4004.09, 4115.77, 4578.77, 4708.08] },
+  { slug: "e8", label: "E 8", eg: 8, stufen: [3487.91, 3732.20, 3871.43, 4004.09, 4150.70, 4241.44] },
+  { slug: "e7", label: "E 7", eg: 7, stufen: [3300.55, 3539.11, 3718.60, 3857.49, 3969.19, 4066.90] },
+  { slug: "e6", label: "E 6", eg: 6, stufen: [3250.30, 3486.44, 3618.14, 3752.78, 3843.51, 3941.24] },
+  { slug: "e5", label: "E 5", eg: 5, stufen: [3135.45, 3367.91, 3499.61, 3624.73, 3725.39, 3794.66] },
+  { slug: "e4", label: "E 4", eg: 4, stufen: [3008.22, 3242.80, 3407.42, 3499.61, 3591.82, 3651.06] },
+  { slug: "e3", label: "E 3", eg: 3, stufen: [2973.88, 3203.28, 3269.13, 3374.49, 3460.10, 3532.54] },
+  { slug: "e2ue", label: "E 2Ü", eg: 2, stufen: [2867.42, 3091.33, 3176.93, 3282.32, 3354.75, 3453.53] },
+  { slug: "e2", label: "E 2", eg: 2, stufen: [2797.70, 3012.30, 3078.16, 3144.01, 3295.46, 3453.53] },
+  { slug: "e1", label: "E 1", eg: 1, stufen: [null, 2585.18, 2616.36, 2653.82, 2691.28, 2784.91] },
 ];

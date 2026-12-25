@@ -6,7 +6,9 @@ import {
   TrendingUp, HelpCircle, Calendar, Sparkles, Building2,
   ChevronRight, BarChart3, ArrowDown,
 } from "lucide-react";
-import { calculateNetto, formatEUR, Steuerjahr, Steuerklasse, isMidijob2026, midijobArbeitnehmerBemessungMonat } from "@/lib/taxCalculator";
+import { calculateNetto, formatEUR, Steuerklasse, isMidijob, midijobArbeitnehmerBemessungMonat, uebergangsbereich } from "@/lib/taxCalculator";
+import { SEITENJAHR as J, VORJAHR } from "@/lib/seitenjahr";
+import { NETTO_2027 } from "@/lib/config2027";
 import { getCommonGrossSalaryAmounts, getSteuerklasse1Amounts, getCommonAnnualSalaryAmounts, getNettoInBruttoAmounts, getSteuerklasseVariantPages, getWagePercentileContext, WAGE_STATS_2026 } from "@/data/wage-stats";
 import { getPostBySlug } from "@/lib/blog";
 import Calculator from "@/components/Calculator";
@@ -180,8 +182,8 @@ function buildMetadata(parsed: ParsedSlug): Metadata {
     const fmt = new Intl.NumberFormat("de-DE").format(amount);
     const eur = (n: number) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
     const canonicalUrl = `https://bruttonettocalculator.com/rechner/${amount}-euro-netto-in-brutto`;
-    const title = `${fmt} € Netto in Brutto 2026 – benötigtes Bruttogehalt`;
-    const description = `Für ${fmt} € netto im Monat brauchen Sie 2026 in Steuerklasse 1 rund ${eur(r.bruttoMonat)} brutto. Alle 6 Steuerklassen, mit Kirchensteuer und 2027.`;
+    const title = `${fmt} € Netto in Brutto ${J} – benötigtes Bruttogehalt`;
+    const description = `Für ${fmt} € netto im Monat brauchen Sie ${J} in Steuerklasse 1 rund ${eur(r.bruttoMonat)} brutto. Alle 6 Steuerklassen, mit Kirchensteuer und Vergleich zu ${VORJAHR}.`;
     return {
       title,
       description,
@@ -203,13 +205,13 @@ function buildMetadata(parsed: ParsedSlug): Metadata {
   // Annual-salary page ("<amount> € Jahresgehalt in Netto")
   if (parsed.jahresgehalt) {
     const monat = amount / 12;
-    const resJahr = calculateNetto({ bruttoMonat: monat, jahr: 2026, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
+    const resJahr = calculateNetto({ bruttoMonat: monat, jahr: J, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
     const fmtJahr = new Intl.NumberFormat("de-DE").format(amount);
     const fmtNettoJahr = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(resJahr.nettoJahr);
     const fmtNettoMonat = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(resJahr.nettoMonat);
     const canonicalUrl = `https://bruttonettocalculator.com/rechner/${amount}-euro-jahresgehalt-brutto-netto`;
-    const title = `${fmtJahr} € Jahresgehalt in Netto 2026 – Brutto Netto Rechner`;
-    const description = `${fmtJahr} € brutto im Jahr sind in Steuerklasse I ca. ${fmtNettoJahr} netto im Jahr bzw. ${fmtNettoMonat} im Monat (2026). Alle 6 Steuerklassen, Abzüge und Monatswerte im Detail.`;
+    const title = `${fmtJahr} € Jahresgehalt in Netto ${J} – Brutto Netto Rechner`;
+    const description = `${fmtJahr} € brutto im Jahr sind in Steuerklasse I ca. ${fmtNettoJahr} netto im Jahr bzw. ${fmtNettoMonat} im Monat (${J}). Alle 6 Steuerklassen, Abzüge und Monatswerte im Detail.`;
     return {
       title,
       description,
@@ -231,25 +233,25 @@ function buildMetadata(parsed: ParsedSlug): Metadata {
   const focusSk: Steuerklasse = steuerklasse ?? 1;
 
   const focusRes = calculateNetto({
-    bruttoMonat: amount, jahr: 2026,
+    bruttoMonat: amount, jahr: J,
     verheiratet: focusSk === 3 || focusSk === 4 || focusSk === 5,
-    kinderlosUeber23: true, kirche: false, steuerklasse: focusSk,
+    kinderlosUeber23: focusSk !== 2, kirche: false, steuerklasse: focusSk,
   });
   const formattedBrutto = new Intl.NumberFormat("de-DE").format(amount);
   const formattedNetto = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(focusRes.nettoMonat);
-  const midijobSuffix = isMidijob2026(amount) ? " (Midijob)" : "";
+  const midijobSuffix = isMidijob(amount, J) ? " (Midijob)" : "";
 
   // Steuerklasse-focused page (exact-match for "<amount> brutto in netto steuerklasse N")
   if (steuerklasse !== null) {
     const canonicalUrl = `https://bruttonettocalculator.com/rechner/${amount}-euro-brutto-netto-steuerklasse-${steuerklasse}`;
-    const title = `${formattedBrutto} € Brutto in Netto Steuerklasse ${steuerklasse} (2026)`;
+    const title = `${formattedBrutto} € Brutto in Netto Steuerklasse ${steuerklasse} (${J})`;
     // Unter ~155 Zeichen halten, sonst schneidet Google ab. Auch mit der
     // längsten SK_SHORT-Variante (Steuerklasse 4, 41 Zeichen) bleibt sie darunter.
-    const description = `${formattedBrutto} € brutto in Steuerklasse ${steuerklasse} sind 2026 ca. ${formattedNetto} netto im Monat${midijobSuffix} — ${SK_SHORT[steuerklasse]}. Alle Abzüge & Stundenwerte.`;
+    const description = `${formattedBrutto} € brutto in Steuerklasse ${steuerklasse} sind ${J} ca. ${formattedNetto} netto im Monat${midijobSuffix} — ${SK_SHORT[steuerklasse]}. Alle Abzüge & Stundenwerte.`;
     return {
       title,
       description,
-      keywords: `${amount} brutto in netto steuerklasse ${steuerklasse}, ${amount} euro brutto steuerklasse ${steuerklasse}, ${amount} brutto netto steuerklasse ${steuerklasse} 2026, ${amount} brutto wieviel netto steuerklasse ${steuerklasse}, gehaltsrechner steuerklasse ${steuerklasse}`,
+      keywords: `${amount} brutto in netto steuerklasse ${steuerklasse}, ${amount} euro brutto steuerklasse ${steuerklasse}, ${amount} brutto netto steuerklasse ${steuerklasse} ${J}, ${amount} brutto wieviel netto steuerklasse ${steuerklasse}, gehaltsrechner steuerklasse ${steuerklasse}`,
       alternates: { canonical: canonicalUrl },
       openGraph: {
         images: [pageImageFromCanonical(canonicalUrl)],
@@ -265,14 +267,14 @@ function buildMetadata(parsed: ParsedSlug): Metadata {
   }
 
   // All-Steuerklassen page (unchanged)
-  const title = `${formattedBrutto} € Brutto in Netto 2026 – Rechner & Steuerklassen`;
-  const description = `${formattedBrutto} € brutto sind in Steuerklasse I ca. ${formattedNetto} netto im Monat (2026)${midijobSuffix}. Alle 6 Steuerklassen, Abzüge, Jahreswerte und Lohnvergleich im Detail.`;
+  const title = `${formattedBrutto} € Brutto in Netto ${J} – Rechner & Steuerklassen`;
+  const description = `${formattedBrutto} € brutto sind in Steuerklasse I ca. ${formattedNetto} netto im Monat (${J})${midijobSuffix}. Alle 6 Steuerklassen, Abzüge, Jahreswerte und Lohnvergleich im Detail.`;
   const canonicalUrl = `https://bruttonettocalculator.com/rechner/${amount}-euro-brutto-netto`;
 
   return {
     title,
     description,
-    keywords: `${amount} euro brutto netto, ${amount} brutto wieviel netto, ${amount} brutto steuerklasse 1, gehaltsrechner ${amount} euro, brutto netto rechner 2026`,
+    keywords: `${amount} euro brutto netto, ${amount} brutto wieviel netto, ${amount} brutto steuerklasse 1, gehaltsrechner ${amount} euro, brutto netto rechner ${J}`,
     alternates: {
       canonical: canonicalUrl,
     },
@@ -316,13 +318,13 @@ export default async function LongTailSalaryPage(props: PageProps) {
 
   const formattedBrutto = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(amount);
 
-  // Calculate across all 6 Steuerklassen for 2026
+  // Calculate across all 6 Steuerklassen for the page year
   const resultsAllSK = ([1, 2, 3, 4, 5, 6] as Steuerklasse[]).map((sk) => {
     const res = calculateNetto({
       bruttoMonat: amount,
-      jahr: 2026,
+      jahr: J,
       verheiratet: sk === 3 || sk === 4 || sk === 5,
-      kinderlosUeber23: true,
+      kinderlosUeber23: sk !== 2, // Klasse II setzt ein Kind voraus
       kirche: false,
       steuerklasse: sk,
     });
@@ -334,13 +336,16 @@ export default async function LongTailSalaryPage(props: PageProps) {
   const focusRes = resultsAllSK.find((r) => r.sk === focusSk)!.res;
   const focusNettoQuote = (focusRes.nettoMonat / amount) * 100;
 
-  // Comparison between tax years 2026 vs 2027
-  const comparisonYears = ([2026, 2027] as Steuerjahr[]).map((yr) => {
-    const resSK1 = calculateNetto({ bruttoMonat: amount, jahr: yr, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
-    const resSK3 = calculateNetto({ bruttoMonat: amount, jahr: yr, verheiratet: true, kinderlosUeber23: true, kirche: false, steuerklasse: 3 });
-    const resSK5 = calculateNetto({ bruttoMonat: amount, jahr: yr, verheiratet: true, kinderlosUeber23: true, kirche: false, steuerklasse: 5 });
-    return { yr, resSK1, resSK3, resSK5 };
-  });
+  // Jahresvergleich: Abrechnung ab Januar, Vorjahr und der Reformentwurf.
+  const nettoFuer = (sk: 1 | 3 | 5, jahr: typeof J, szenario?: "entwurf2027") =>
+    calculateNetto({ bruttoMonat: amount, jahr, szenario, verheiratet: sk !== 1, kinderlosUeber23: true, kirche: false, steuerklasse: sk }).nettoMonat;
+  const vergleich = [
+    { titel: `${J}`, zusatz: "ab Januar", sk1: nettoFuer(1, J), sk3: nettoFuer(3, J), sk5: nettoFuer(5, J) },
+    { titel: `${VORJAHR}`, zusatz: "Vorjahr", sk1: nettoFuer(1, VORJAHR), sk3: nettoFuer(3, VORJAHR), sk5: nettoFuer(5, VORJAHR) },
+    { titel: `${J} mit Reform`, zusatz: "Entwurf", sk1: nettoFuer(1, J, "entwurf2027"), sk3: nettoFuer(3, J, "entwurf2027"), sk5: nettoFuer(5, J, "entwurf2027") },
+  ];
+  const diffVorjahr = vergleich[0].sk1 - vergleich[1].sk1;
+  const plusReform = vergleich[2].sk1 - vergleich[0].sk1;
 
   // Unique German context from wage-stats
   const context = getWagePercentileContext(amount);
@@ -375,7 +380,9 @@ export default async function LongTailSalaryPage(props: PageProps) {
   const wlIndex = whitelist.indexOf(amount);
   const prevAmount = wlIndex > 0 ? whitelist[wlIndex - 1] : null;
   const nextAmount = wlIndex >= 0 && wlIndex < whitelist.length - 1 ? whitelist[wlIndex + 1] : null;
-  const isMidijobAmount = isMidijob2026(amount);
+  const isMidijobAmount = isMidijob(amount, J);
+  const midijobVon = uebergangsbereich(J).untergrenze + 0.01;
+  const midijobBemessung = midijobArbeitnehmerBemessungMonat(amount, J);
 
   /*
    * Empfohlener Ratgeber-Artikel, passend zur Gehaltshöhe.
@@ -424,15 +431,15 @@ export default async function LongTailSalaryPage(props: PageProps) {
   const salaryFaqs = [
     ...(isSkPage ? [{
       q: `Wie viel netto sind ${nf(amount)} € brutto in Steuerklasse ${focusSk}?`,
-      a: `${nf(amount)} € brutto in Steuerklasse ${focusSk} (${SK_SHORT[focusSk]}, ohne Kirchensteuer) ergeben 2026 rund ${formatEUR(focusRes.nettoMonat)} netto im Monat (${formatEUR(focusRes.nettoJahr)} im Jahr). Abgezogen werden ca. ${formatEUR(focusRes.steuer.summeMonat)} Steuern und ${formatEUR(focusRes.sv.summeMonat)} Sozialabgaben. Das entspricht einer Netto-Quote von ${focusNettoQuote.toFixed(1).replace(".", ",")} %.`,
+      a: `${nf(amount)} € brutto in Steuerklasse ${focusSk} (${SK_SHORT[focusSk]}, ohne Kirchensteuer) ergeben ${J} rund ${formatEUR(focusRes.nettoMonat)} netto im Monat (${formatEUR(focusRes.nettoJahr)} im Jahr). Abgezogen werden ca. ${formatEUR(focusRes.steuer.summeMonat)} Steuern und ${formatEUR(focusRes.sv.summeMonat)} Sozialabgaben. Das entspricht einer Netto-Quote von ${focusNettoQuote.toFixed(1).replace(".", ",")} %.`,
     }] : []),
     {
       q: `Wie viel sind ${nf(amount)} Euro brutto in netto?`,
-      a: `In Steuerklasse I (ledig, ohne Kirchensteuer) bleiben von ${nf(amount)} € brutto rund ${formatEUR(sk1Res.nettoMonat)} netto im Monat, also etwa ${formatEUR(sk1Res.nettoJahr)} im Jahr (2026). Der genaue Betrag hängt von Steuerklasse, Bundesland, Kirchensteuer und Freibeträgen ab.`,
+      a: `In Steuerklasse I (ledig, ohne Kirchensteuer) bleiben von ${nf(amount)} € brutto rund ${formatEUR(sk1Res.nettoMonat)} netto im Monat, also etwa ${formatEUR(sk1Res.nettoJahr)} im Jahr (${J}). Der genaue Betrag hängt von Steuerklasse, Bundesland, Kirchensteuer und Freibeträgen ab.`,
     },
     {
       q: `Wie viel netto sind ${nf(amount)} € brutto in Steuerklasse 1?`,
-      a: `${nf(amount)} € brutto in Steuerklasse 1 (ledig, kinderlos ab 23, ohne Kirchensteuer) ergeben 2026 rund ${formatEUR(sk1Res.nettoMonat)} netto im Monat (${formatEUR(sk1Res.nettoJahr)} im Jahr). Abgezogen werden ca. ${formatEUR(sk1Res.steuer.summeMonat)} Steuern und ${formatEUR(sk1Res.sv.summeMonat)} Sozialabgaben.`,
+      a: `${nf(amount)} € brutto in Steuerklasse 1 (ledig, kinderlos ab 23, ohne Kirchensteuer) ergeben ${J} rund ${formatEUR(sk1Res.nettoMonat)} netto im Monat (${formatEUR(sk1Res.nettoJahr)} im Jahr). Abgezogen werden ca. ${formatEUR(sk1Res.steuer.summeMonat)} Steuern und ${formatEUR(sk1Res.sv.summeMonat)} Sozialabgaben.`,
     },
     {
       q: `Wie viel netto sind ${nf(amount)} € brutto in Steuerklasse 3?`,
@@ -444,11 +451,15 @@ export default async function LongTailSalaryPage(props: PageProps) {
     },
     {
       q: `Was sind ${nf(amount)} € brutto im Jahr?`,
-      a: `${nf(amount)} € brutto im Monat entsprechen ${formatEUR(amount * 12)} brutto im Jahr. Nach Steuern und Sozialabgaben bleiben davon in Steuerklasse I rund ${formatEUR(sk1Res.nettoJahr)} netto im Jahr (2026, unverbindlich).`,
+      a: `${nf(amount)} € brutto im Monat entsprechen ${formatEUR(amount * 12)} brutto im Jahr. Nach Steuern und Sozialabgaben bleiben davon in Steuerklasse I rund ${formatEUR(sk1Res.nettoJahr)} netto im Jahr (${J}, unverbindlich).`,
+    },
+    {
+      q: `Wie viel Netto bleibt von ${nf(amount)} € brutto ${J} im Vergleich zu ${VORJAHR}?`,
+      a: `In Steuerklasse I sind es ab Januar ${J} ${formatEUR(vergleich[0].sk1)} netto im Monat, ${Math.abs(diffVorjahr) < 0.005 ? `genauso viel wie ${VORJAHR}` : `${formatEUR(Math.abs(diffVorjahr))} ${diffVorjahr < 0 ? "weniger" : "mehr"} als ${VORJAHR}`}. ${NETTO_2027.satz} Kommt die geplante Steuerreform wie im Gesetzentwurf, wären es ${formatEUR(vergleich[2].sk1)}.`,
     },
     ...(isMidijobAmount ? [{
       q: `Warum ist ${nf(amount)} € brutto ein Midijob?`,
-      a: `${nf(amount)} € liegt im Übergangsbereich (Midijob) 2026, der von 603,01 € bis 2.000 € reicht. In diesem Bereich zahlen Arbeitnehmer reduzierte Sozialversicherungsbeiträge: Diese werden nicht vom vollen Brutto, sondern von einer verminderten beitragspflichtigen Einnahme von rund ${formatEUR(midijobArbeitnehmerBemessungMonat(amount))} berechnet. Dadurch bleibt netto mehr übrig als bei einer regulären Beschäftigung.`,
+      a: `${nf(amount)} € liegt im Übergangsbereich (Midijob) ${J}, der von ${formatEUR(midijobVon)} bis 2.000 € reicht. In diesem Bereich zahlen Arbeitnehmer reduzierte Sozialversicherungsbeiträge: Diese werden nicht vom vollen Brutto, sondern von einer verminderten beitragspflichtigen Einnahme von rund ${formatEUR(midijobBemessung)} berechnet. Dadurch bleibt netto mehr übrig als bei einer regulären Beschäftigung.`,
     }] : []),
   ];
 
@@ -460,11 +471,11 @@ export default async function LongTailSalaryPage(props: PageProps) {
     ? `${formattedBrutto} Brutto Netto Steuerklasse ${focusSk}`
     : `${formattedBrutto} Brutto Netto`;
   const webpageName = isSkPage
-    ? `${formattedBrutto} Euro brutto in netto Steuerklasse ${focusSk} (2026)`
-    : `${formattedBrutto} Euro brutto in netto 2026`;
+    ? `${formattedBrutto} Euro brutto in netto Steuerklasse ${focusSk} (${J})`
+    : `${formattedBrutto} Euro brutto in netto ${J}`;
   const webpageDescription = isSkPage
-    ? `${formattedBrutto} € brutto ergeben in Steuerklasse ${focusSk} ca. ${formatEUR(focusRes.nettoMonat)} netto im Monat (2026).`
-    : `${formattedBrutto} € brutto ergeben in Steuerklasse I ca. ${formatEUR(sk1Res.nettoMonat)} netto im Monat (2026).`;
+    ? `${formattedBrutto} € brutto ergeben in Steuerklasse ${focusSk} ca. ${formatEUR(focusRes.nettoMonat)} netto im Monat (${J}).`
+    : `${formattedBrutto} € brutto ergeben in Steuerklasse I ca. ${formatEUR(sk1Res.nettoMonat)} netto im Monat (${J}).`;
   const schemaJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -528,22 +539,22 @@ export default async function LongTailSalaryPage(props: PageProps) {
         {isSkPage ? (
           <>
             <h1 className="font-display text-3xl sm:text-5xl font-black text-[#16181D] mb-4 tracking-tight leading-tight">
-              <span className="text-gradient-accent">{formattedBrutto} Brutto</span> in Netto – Steuerklasse {focusSk} (2026)
+              <span className="text-gradient-accent">{formattedBrutto} Brutto</span> in Netto – Steuerklasse {focusSk} ({J})
             </h1>
             <p className="text-lg sm:text-xl text-black/80 w-full max-w-4xl leading-relaxed mb-6">
               Wieviel bleibt von {formattedBrutto} Brutto in <strong className="text-[#16181D]">Steuerklasse {focusSk}</strong> ({SK_SHORT[focusSk]}) übrig?
-              Ihr Nettogehalt beträgt 2026 rund <strong className="text-[#E60A1C] font-extrabold bg-[#E60A1C]/10 px-2 py-0.5 rounded border border-[#E60A1C]/40">{formatEUR(focusRes.nettoMonat)}</strong> im Monat
+              Ihr Nettogehalt beträgt {J} rund <strong className="text-[#E60A1C] font-extrabold bg-[#E60A1C]/10 px-2 py-0.5 rounded border border-[#E60A1C]/40">{formatEUR(focusRes.nettoMonat)}</strong> im Monat
               ({formatEUR(focusRes.nettoJahr)} im Jahr). Unten sehen Sie zusätzlich alle 6 Steuerklassen im direkten Vergleich und die detaillierten Abzüge.
             </p>
           </>
         ) : (
           <>
             <h1 className="font-display text-3xl sm:text-5xl font-black text-[#16181D] mb-4 tracking-tight leading-tight">
-              <span className="text-gradient-accent">{formattedBrutto} Brutto</span> in Netto 2026
+              <span className="text-gradient-accent">{formattedBrutto} Brutto</span> in Netto {J}
             </h1>
             <p className="text-lg sm:text-xl text-black/80 w-full max-w-4xl leading-relaxed mb-6">
               Wieviel bleibt von {formattedBrutto} Brutto monatlich übrig? In Steuerklasse 1 (ledig, ohne Kirchensteuer)
-              beträgt Ihr Nettogehalt im Jahr 2026 rund <strong className="text-[#E60A1C] font-extrabold bg-[#E60A1C]/10 px-2 py-0.5 rounded border border-[#E60A1C]/40">{formatEUR(sk1Res.nettoMonat)}</strong> im Monat
+              beträgt Ihr Nettogehalt im Jahr {J} rund <strong className="text-[#E60A1C] font-extrabold bg-[#E60A1C]/10 px-2 py-0.5 rounded border border-[#E60A1C]/40">{formatEUR(sk1Res.nettoMonat)}</strong> im Monat
               ({formatEUR(sk1Res.nettoJahr)} im Jahr). Hier finden Sie alle 6 Steuerklassen im Vergleich und die detaillierten Abzüge.
             </p>
           </>
@@ -567,10 +578,10 @@ export default async function LongTailSalaryPage(props: PageProps) {
             <TrendingUp size={18} /> Midijob-Hinweis: reduzierte Sozialabgaben
           </div>
           <p className="text-sm sm:text-base text-black/80 leading-relaxed">
-            {formattedBrutto} liegt im <strong className="text-[#16181D]">Übergangsbereich (Midijob) 2026</strong>,
-            der von 603,01 € bis 2.000 € reicht. Ihre Sozialversicherungsbeiträge werden hier nicht vom vollen
+            {formattedBrutto} liegt im <strong className="text-[#16181D]">Übergangsbereich (Midijob) {J}</strong>,
+            der von {formatEUR(midijobVon)} bis 2.000 € reicht. Ihre Sozialversicherungsbeiträge werden hier nicht vom vollen
             Bruttogehalt berechnet, sondern von einer reduzierten beitragspflichtigen Einnahme von rund{" "}
-            <strong className="text-[#16181D]">{formatEUR(midijobArbeitnehmerBemessungMonat(amount))}</strong>.
+            <strong className="text-[#16181D]">{formatEUR(midijobBemessung)}</strong>.
             Dadurch zahlen Sie weniger Sozialabgaben und behalten mehr netto — Ihr voller Rentenanspruch bleibt
             trotzdem erhalten. Die Werte in diesem Rechner berücksichtigen die Midijob-Formel bereits.
           </p>
@@ -609,7 +620,7 @@ export default async function LongTailSalaryPage(props: PageProps) {
           {formattedBrutto} Brutto in Zahlen
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6">
-          Konkrete Kennzahlen für ein Bruttogehalt von {formattedBrutto} im Monat (Steuerklasse I, 2026).
+          Konkrete Kennzahlen für ein Bruttogehalt von {formattedBrutto} im Monat (Steuerklasse I, {J}).
         </p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[
@@ -646,7 +657,7 @@ export default async function LongTailSalaryPage(props: PageProps) {
               {formattedBrutto}: Alle 6 Steuerklassen im Vergleich
             </h2>
             <p className="text-sm sm:text-base text-black/70 mt-1">
-              Monatliche Netto-Auswertung für das Steuerjahr 2026 (ohne Kirchensteuer, kinderlos ab 23 Jahren).
+              Monatliche Netto-Auswertung für das Steuerjahr {J} (ohne Kirchensteuer, kinderlos ab 23, Klasse II mit Kind).
             </p>
           </div>
         </div>
@@ -710,7 +721,7 @@ export default async function LongTailSalaryPage(props: PageProps) {
           {formattedBrutto} Brutto in Netto in Steuerklasse {focusSk}
         </h2>
         <p className="text-base sm:text-lg text-black/80 leading-relaxed mb-6">
-          {SK_INTRO[focusSk]} Von {formattedBrutto} brutto bleiben 2026 rund{" "}
+          {SK_INTRO[focusSk]} Von {formattedBrutto} brutto bleiben {J} rund{" "}
           <strong className="text-[#E60A1C] font-extrabold">{formatEUR(focusRes.nettoMonat)}</strong> netto im Monat
           ({formatEUR(focusRes.nettoJahr)} im Jahr) — das entspricht einer Netto-Quote von{" "}
           <strong className="text-[#16181D]">{focusNettoQuote.toFixed(1).replace(".", ",")} %</strong>.
@@ -759,46 +770,55 @@ export default async function LongTailSalaryPage(props: PageProps) {
             ))}
       </div>
 
-      {/* Table 2: 2-Year Tax Comparison (2026 vs 2027) */}
+      {/* Jahresvergleich: ab Januar, Vorjahr, Reformentwurf */}
       <div className="mb-16">
         <div className="mb-6">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#E60A1C] font-semibold bg-[#E60A1C]/10 border border-[#E60A1C]/20 px-3 py-1 rounded-full mb-2">
             <Calendar size={13} /> Jahresvergleich
           </div>
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">
-            Vergleich Steuerjahr 2026 vs. 2027 (Vorschau)
+            {formattedBrutto} brutto: Netto {J} und {VORJAHR} im Vergleich
           </h2>
           <p className="text-sm sm:text-base text-black/70 mt-1">
-            Wie sich das Nettogehalt von {formattedBrutto} im Zuge der geplanten Steuerentlastungen entwickelt.
+            {Math.abs(diffVorjahr) < 0.005 ? (
+              <>In Steuerklasse I bleibt ab Januar {J} genauso viel netto wie {VORJAHR}.</>
+            ) : (
+              <>
+                In Steuerklasse I bleiben ab Januar {J} <strong className="text-[#16181D]">{formatEUR(Math.abs(diffVorjahr))} {diffVorjahr < 0 ? "weniger" : "mehr"}</strong> netto
+                im Monat als {VORJAHR}.
+              </>
+            )}{" "}
+            Kommt die geplante Steuerreform wie im Gesetzentwurf, wären es {formatEUR(plusReform)} im Monat mehr als ab Januar.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {comparisonYears.map(({ yr, resSK1, resSK3, resSK5 }) => (
-            <div key={yr} className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl p-6 sm:p-8 shadow-xl">
-              <div className="flex items-center justify-between border-b border-black/[0.08] pb-4 mb-5">
-                <span className="font-display font-black text-2xl text-[#16181D]">Steuerjahr {yr}</span>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          {vergleich.map(({ titel, zusatz, sk1, sk3, sk5 }) => (
+            <div key={titel} className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl p-5 sm:p-6 shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.08] pb-4 mb-5">
+                <span className="font-display font-black text-xl sm:text-2xl text-[#16181D]">{titel}</span>
                 <span className="text-xs font-mono uppercase bg-black/[0.05] px-3 py-1 rounded-full text-black/80 font-bold">
-                  § 32a EStG
+                  {zusatz}
                 </span>
               </div>
               <div className="space-y-4 text-sm sm:text-base">
                 <div className="flex justify-between items-center p-3 rounded-xl bg-black/[0.04]">
-                  <span className="text-black/80">Steuerklasse I (Ledig):</span>
-                  <span className="font-mono font-bold text-[#16181D] text-lg">{formatEUR(resSK1.nettoMonat)} <span className="text-xs font-normal text-black/50">/ Mon.</span></span>
+                  <span className="text-black/80">Steuerklasse I</span>
+                  <span className="font-mono font-bold text-[#16181D] text-lg">{formatEUR(sk1)}</span>
                 </div>
                 <div className="flex justify-between items-center p-3 rounded-xl bg-black/[0.04]">
-                  <span className="text-black/80">Steuerklasse III (Verheiratet):</span>
-                  <span className="font-mono font-bold text-emerald-600 text-lg">{formatEUR(resSK3.nettoMonat)} <span className="text-xs font-normal text-black/50">/ Mon.</span></span>
+                  <span className="text-black/80">Steuerklasse III</span>
+                  <span className="font-mono font-bold text-emerald-600 text-lg">{formatEUR(sk3)}</span>
                 </div>
                 <div className="flex justify-between items-center p-3 rounded-xl bg-black/[0.04]">
-                  <span className="text-black/80">Steuerklasse V (Zweitverdiener):</span>
-                  <span className="font-mono font-bold text-rose-600 text-lg">{formatEUR(resSK5.nettoMonat)} <span className="text-xs font-normal text-black/50">/ Mon.</span></span>
+                  <span className="text-black/80">Steuerklasse V</span>
+                  <span className="font-mono font-bold text-rose-600 text-lg">{formatEUR(sk5)}</span>
                 </div>
               </div>
             </div>
           ))}
         </div>
+        <p className="mt-3 text-xs sm:text-sm text-black/55">Netto im Monat, kinderlos ab 23, ohne Kirchensteuer. {NETTO_2027.fussnote}</p>
       </div>
 
       {/* Interactive Calculator Pre-filled */}
@@ -811,7 +831,7 @@ export default async function LongTailSalaryPage(props: PageProps) {
             Passen Sie Kirchensteuer, Bundesland, Kinderfreibeträge und Steuerjahr hier direkt interaktiv an:
           </p>
         </div>
-        <Calculator initialBrutto={amount} initialJahr={2026} initialSk={focusSk} deepLink={false} />
+        <Calculator initialBrutto={amount} initialJahr={J} initialSk={focusSk} deepLink={false} />
       </div>
 
       {/* FAQ — amount-specific (visible + FAQPage schema) */}
@@ -872,7 +892,7 @@ export default async function LongTailSalaryPage(props: PageProps) {
               </h4>
             </div>
             <Link
-              href={`/?brutto=${amount}&jahr=2026&sk=${focusSk}#rechner`}
+              href={`/?brutto=${amount}&jahr=${J}&sk=${focusSk}#rechner`}
               className="text-xs font-bold text-[#16181D] hover:underline inline-flex items-center gap-1 mt-4 bg-black/[0.05] px-3 py-2 rounded-xl border border-black/[0.08]"
             >
               Hauptrechner öffnen &rarr;

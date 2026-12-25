@@ -2,26 +2,19 @@
  * Sozialabgaben 2026 vs. 2027 — Arbeitnehmer- und Arbeitgeberbeiträge im
  * direkten Vergleich.
  *
- * Bewusst getrennt von `calculateNetto`: Die Engine rechnet 2027 wie der
- * PAP-2027-Entwurf (BBG 2027, Pflegezuschlag 0,9 %, sonst Sätze 2026). Diese Seite geht weiter und
- * lässt auch RV-Satz und Zusatzbeitrag 2027 variieren. Jede 2027-Annahme ist deshalb ein
- * Parameter, den die Oberfläche offenlegt und der Nutzer verstellen kann.
+ * Bewusst getrennt von `calculateNetto`: Der Rechner zeigt Arbeitnehmer- und
+ * Arbeitgeberanteil je Zweig und trennt den Effekt der Grenzen vom Effekt der Sätze.
  *
- * Stand der 2027-Werte:
- *  - Beitragsbemessungsgrenzen: Rechengrößen-Verordnung 2027, vom Kabinett am
- *    vom Bundesrat am 20.11.2026 beschlossen (BR-Drs. 576/26)
- *    (`SV_RECHENGROESSEN_2027_ENTWURF`, Status in `BBG_2027_STATUS`).
- *  - Rentenbeitragssatz: bleibt laut Rentenversicherungsbericht 2025 der
- *    Bundesregierung (19.11.2025) bis einschließlich 2027 bei 18,6 %; erst 2028
- *    steigt er. 18,8 % ist nur das Risikoszenario, falls der Bundeszuschuss
- *    gekürzt wird (DRV: +0,2 Punkte) — im Rechner zuschaltbar.
- *  - Durchschnittlicher KV-Zusatzbeitrag: vom BMG am 30.10.2026 auf unveränderte
- *    2,9 % festgelegt (§ 242a SGB V), auf Grundlage des GKV-Schätzerkreises vom
- *    14.10.2026 (`ZUSATZBEITRAG_2027_FESTLEGUNG` in data/krankenkassen.ts).
- *  - Pflegeversicherung: Grundbeitrag 3,6 % bleibt; der Kinderlosenzuschlag
- *    soll nach dem Regierungsentwurf des Pflegeneuordnungsgesetzes (Kabinett
- *    30.09.2026) von 0,6 auf 0,9 Punkte steigen — im Rechner zuschaltbar.
- *  - Arbeitslosenversicherung: 2,6 % (§ 341 SGB III), keine Änderung.
+ * Werte 2027, alle endgültig (Stand 25.12.2026):
+ *  - Beitragsbemessungsgrenzen: Rechengrößen-Verordnung 2027, vom Bundesrat am
+ *    20.11.2026 beschlossen (BR-Drs. 576/26), Status in `BBG_2027_STATUS`.
+ *  - Rentenversicherung: 18,6 % (BMAS-Mitteilung vom 21.12.2026). Für 2028 rechnet
+ *    der Rentenversicherungsbericht 2026 mit 19,8 %.
+ *  - Durchschnittlicher KV-Zusatzbeitrag: 2,9 % (BMG, 30.10.2026, § 242a SGB V).
+ *    Die Sätze der einzelnen Kassen stehen in data/kassenliste.ts.
+ *  - Pflegeversicherung: Grundbeitrag 3,6 %; Zuschlag für Kinderlose 0,9 statt 0,6
+ *    Punkte (Pflegeneuordnungsgesetz, Bundestag 11.12., Bundesrat 18.12.2026).
+ *  - Arbeitslosenversicherung: 2,6 % (§ 341 SGB III).
  *
  * Nicht abgebildet: Übergangsbereich (Midijob, bis 2.000 €), Minijobs,
  * Privatversicherte, knappschaftliche Rentenversicherung.
@@ -56,32 +49,22 @@ export const SV_2026: SvJahresWerte = {
   alvSatz: BBG_2026.anSatzAlv * 2,
 };
 
-/**
- * Erwarteter RV-Beitragssatz 2027: unverändert 18,6 % (Rentenversicherungsbericht
- * 2025: „bleibt er bis zum Jahr 2027 stabil“, danach 19,8 % in 2028).
- * https://www.bundesregierung.de/breg-de/aktuelles/rentenbericht-2025-2394260
- */
-export const RV_SATZ_2027_ERWARTET = 0.186;
-
-/**
- * Risikoszenario: Kürzt der Bund den Zuschuss an die Rentenversicherung um
- * 4 Mrd. €, steigt der Satz laut DRV schon 2027 um rund 0,2 Punkte.
- */
-export const RV_SATZ_2027_RISIKO = 0.188;
+/** RV-Beitragssatz 2027, unverändert (BMAS, „Das ändert sich im neuen Jahr“, 21.12.2026). */
+export const RV_SATZ_2027 = 0.186;
 
 /** Kinderlosenzuschlag PV 2027 laut Pflegeneuordnungsgesetz (Bundestag 11.12.2026, Bundesrat 18.12.2026). */
-export const PV_KINDERLOSENZUSCHLAG_2027_ENTWURF = PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF;
+export const PV_KINDERLOSENZUSCHLAG_2027 = PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF;
 
-/** 2027 mit den Grenzen der Rechengrößen-Verordnung 2027; Sätze als Parameter. */
-export function sv2027(opts: { rvSatz: number; kvZusatzbeitrag: number; pvKinderlosenzuschlag?: number }): SvJahresWerte {
+/** Alle Werte 2027; der Zusatzbeitrag hängt von der Kasse ab. */
+export function sv2027(kvZusatzbeitrag: number = SV_2026.kvZusatzbeitrag): SvJahresWerte {
   return {
     kvPvBbgJahr: SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgJahr,
     rvAlvBbgJahr: SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgJahr,
     kvSatz: SV_2026.kvSatz,
-    kvZusatzbeitrag: opts.kvZusatzbeitrag,
+    kvZusatzbeitrag,
     pvSatz: SV_2026.pvSatz,
-    pvKinderlosenzuschlag: opts.pvKinderlosenzuschlag ?? SV_2026.pvKinderlosenzuschlag,
-    rvSatz: opts.rvSatz,
+    pvKinderlosenzuschlag: PV_KINDERLOSENZUSCHLAG_2027,
+    rvSatz: RV_SATZ_2027,
     alvSatz: SV_2026.alvSatz,
   };
 }

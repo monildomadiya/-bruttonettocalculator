@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import { NETTO_2027 } from "@/lib/config2027";
 
 /**
  * Server-rendered SEO content for the Stundenlohnrechner. Explains both
@@ -8,14 +10,14 @@ import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
  * calculateNetto so they match the interactive calculator.
  */
 const STUNDEN_PRO_MONAT = (40 * 52) / 12; // 173,33 h bei 40-Stunden-Woche
-const EXAMPLE_SALARIES = [2000, 2500, 3000, 3500, 4000, 4500];
+const EXAMPLE_SALARIES = [2000, 2500, 3000, 3500, 4000, 4500, 5000];
 
 function stundenlohnFor(bruttoMonat: number) {
   const netto = calculateNetto({
     bruttoMonat,
-    jahr: 2026,
+    jahr: SEITENJAHR,
     verheiratet: false,
-    kinderlosUeber23: false,
+    kinderlosUeber23: true,
     kirche: false,
     steuerklasse: 1,
   }).nettoMonat;
@@ -39,8 +41,8 @@ export default function StundenlohnContent() {
             Ihren <strong className="text-[#16181D]">Stundenlohn</strong> rechnen Sie so um: Multiplizieren Sie
             den Stundenlohn mit den Wochenstunden und mit 52 Wochen und teilen Sie durch 12 – das ergibt das
             Brutto-Monatsgehalt. Umgekehrt gilt: Monatsgehalt&nbsp;×&nbsp;12&nbsp;÷&nbsp;(Wochenstunden&nbsp;×&nbsp;52)
-            = Stundenlohn. Wie viel davon netto pro Stunde bleibt, zeigt der Rechner oben – auf Basis der
-            gesetzlichen Werte 2026, unverbindlich.
+            = Stundenlohn. Wie viel davon netto pro Stunde bleibt, zeigt der Rechner oben mit den
+            Werten 2027.
           </p>
         </div>
       </section>
@@ -78,8 +80,8 @@ export default function StundenlohnContent() {
           Monatsgehalt in Stundenlohn: Beispiele
         </h2>
         <p className="text-black/65 text-sm sm:text-base mb-5 max-w-3xl">
-          Brutto- und Netto-Stundenlohn bei einer 40-Stunden-Woche (Steuerklasse&nbsp;I, ohne Kirchensteuer,
-          2026). Berechnet mit derselben Engine wie der Rechner oben.
+          Brutto- und Netto-Stundenlohn 2027 bei einer 40-Stunden-Woche (Steuerklasse&nbsp;I, kinderlos, ohne
+          Kirchensteuer), gerechnet wie im Rechner oben.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-sm overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[520px]">
@@ -102,7 +104,7 @@ export default function StundenlohnContent() {
           </table>
         </div>
         <p className="text-xs text-black/50 mt-3">
-          Unverbindliche Berechnung. Ihr Netto-Stundenlohn hängt von Steuerklasse, Bundesland und Freibeträgen ab.
+          {NETTO_2027.fussnote}
         </p>
       </section>
 

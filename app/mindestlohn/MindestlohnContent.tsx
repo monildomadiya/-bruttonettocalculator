@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { calculateArbeitgeberkosten, calculateNetto, formatEUR, type Steuerjahr } from "@/lib/taxCalculator";
-import { MINDESTLOHN, MINIJOB_GRENZE } from "@/lib/config2027";
+import { calculateArbeitgeberkosten, formatEUR } from "@/lib/taxCalculator";
+import { MINDESTLOHN, MINIJOB_GRENZE, NETTO_2027 } from "@/lib/config2027";
 import { mindestlohnTabelle2027, monatsBrutto } from "./mindestlohnWerte";
 
 /**
@@ -11,22 +11,20 @@ import { mindestlohnTabelle2027, monatsBrutto } from "./mindestlohnWerte";
  */
 const MINDESTLOHN_2026 = MINDESTLOHN[2026]; // 13,90 €
 const MINDESTLOHN_2027 = MINDESTLOHN[2027]; // 14,60 €
-const MINIJOB_GRENZE_2026 = MINIJOB_GRENZE[2026]; // = Mindestlohn × 130 / 3, aufgerundet
+const MINIJOB_GRENZE_2027 = MINIJOB_GRENZE[2027]; // = Mindestlohn × 130 / 3, aufgerundet
 const STUNDEN_PRO_MONAT_VZ = (40 * 13) / 3; // 173,33 h
 
 const BMAS =
   "https://www.bmas.de/DE/Arbeit/Arbeitsrecht/Mindestlohn/Informationen-zum-Mindestlohn/informationen-zum-mindestlohn-deutsch.html";
 
-const nettoSk1 = (bruttoMonat: number, jahr: Steuerjahr) =>
-  calculateNetto({ bruttoMonat, jahr, steuerklasse: 1, verheiratet: false, kinderlosUeber23: true, kirche: false }).nettoMonat;
-
 const ROEMISCH = ["I", "II", "III", "IV", "V", "VI"];
 
 export default function MindestlohnContent() {
-  const bruttoVollzeit = monatsBrutto(MINDESTLOHN_2026, 40);
+  const bruttoVollzeit = monatsBrutto(MINDESTLOHN_2027, 40);
   const tabelle = mindestlohnTabelle2027();
-  const ag = calculateArbeitgeberkosten(bruttoVollzeit, true);
-  const minijobMaxStundenMonat = MINIJOB_GRENZE_2026 / MINDESTLOHN_2026;
+  const vollzeit = tabelle[tabelle.length - 1];
+  const ag = calculateArbeitgeberkosten(bruttoVollzeit, true, undefined, 2027);
+  const minijobMaxStundenMonat = MINIJOB_GRENZE_2027 / MINDESTLOHN_2027;
   const minijobMaxStundenWoche = (minijobMaxStundenMonat * 12) / 52;
 
   return (
@@ -37,16 +35,15 @@ export default function MindestlohnContent() {
           <h2 id="ml-kurzantwort" className="text-lg sm:text-xl font-extrabold text-[#16181D] mb-2">Kurzantwort</h2>
           <p className="text-black/75 text-sm sm:text-base leading-relaxed">
             <strong className="text-[#16181D]">Ist der Mindestlohn brutto oder netto? Brutto.</strong>{" "}
-            Der gesetzliche Mindestlohn beträgt seit dem 1. Januar 2026{" "}
-            <strong className="text-[#16181D]">{MINDESTLOHN_2026.toLocaleString("de-DE", { minimumFractionDigits: 2 })} € brutto pro Stunde</strong>{" "}
-            und steigt zum 1. Januar 2027 auf{" "}
-            <strong className="text-[#16181D]">{MINDESTLOHN_2027.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €</strong>.
-            Beide Stufen sind bereits verbindlich beschlossen. Bei einer 40-Stunden-Woche entspricht der
-            Mindestlohn 2026 einem Bruttogehalt von rund{" "}
-            <strong className="text-[#16181D]">{formatEUR(bruttoVollzeit)} / Monat</strong>. Netto bleiben davon in
-            Steuerklasse I rund <strong className="text-[#16181D]">{formatEUR(nettoSk1(bruttoVollzeit, 2026))}</strong>, also etwa{" "}
-            {formatEUR(nettoSk1(bruttoVollzeit, 2026) / STUNDEN_PRO_MONAT_VZ)} pro Stunde. Ihren Wert zeigt der Rechner oben –
-            auf Basis der gesetzlichen Werte, unverbindlich.
+            Ab dem 1. Januar 2027 sind es{" "}
+            <strong className="text-[#16181D]">{MINDESTLOHN_2027.toLocaleString("de-DE", { minimumFractionDigits: 2 })} € brutto pro Stunde</strong>{" "}
+            (2026: {MINDESTLOHN_2026.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €). Bei 40 Stunden pro Woche
+            ergibt das <strong className="text-[#16181D]">{formatEUR(bruttoVollzeit)} brutto im Monat</strong>. Netto
+            bleiben davon in Steuerklasse I{" "}
+            <strong className="text-[#16181D]">{formatEUR(vollzeit.netto[0].netto)}</strong>, also{" "}
+            {formatEUR(vollzeit.netto[0].netto / STUNDEN_PRO_MONAT_VZ)} pro Stunde. Das sind{" "}
+            {formatEUR(vollzeit.plusSk1)} netto mehr als 2026. Für andere Stunden und Steuerklassen gibt es die Tabelle
+            darunter.
           </p>
         </div>
       </section>
@@ -58,9 +55,11 @@ export default function MindestlohnContent() {
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 leading-relaxed">
           Monatsbrutto und -netto beim Mindestlohn 2027 von {MINDESTLOHN_2027.toLocaleString("de-DE", { minimumFractionDigits: 2 })} € je
-          Stunde, für alle sechs Steuerklassen — ohne Kirchensteuer, kinderlos ab 23. Bei 40 Stunden bleiben 2027 in
-          Steuerklasse I rund{" "}
-          <strong className="text-[#16181D]">{formatEUR(tabelle[tabelle.length - 1].netto[0].netto)} netto</strong> im Monat.
+          Stunde, für alle sechs Steuerklassen, ohne Kirchensteuer, kinderlos ab 23 (Klasse II mit Kind). Bei 40 Stunden bleiben in
+          Steuerklasse I und IV{" "}
+          <strong className="text-[#16181D]">{formatEUR(vollzeit.netto[0].netto)}</strong>, in III{" "}
+          <strong className="text-[#16181D]">{formatEUR(vollzeit.netto[2].netto)}</strong> und in V{" "}
+          <strong className="text-[#16181D]">{formatEUR(vollzeit.netto[4].netto)}</strong> netto im Monat.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[860px] text-sm">
@@ -97,9 +96,7 @@ export default function MindestlohnContent() {
           </table>
         </div>
         <p className="mt-3 text-xs sm:text-sm text-black/55">
-          Monatsbrutto = Stundenlohn × Wochenstunden × 13 ÷ 3. Netto 2027 vorläufig: Steuertarif laut Gesetzentwurf zur
-          Einkommensteuerreform 2027, Sozialabgaben wie im Lohnsteuer-PAP-2027-Entwurf (Beitragsbemessungsgrenzen 2027, Pflegezuschlag für Kinderlose 0,9 %).
-          Bis 2.000 € gelten die reduzierten Midijob-Beiträge. Minijob (bis {MINIJOB_GRENZE[2027]} €): keine Lohnsteuer
+          Monatsbrutto = Stundenlohn × Wochenstunden × 13 ÷ 3. {NETTO_2027.fussnote} Bis 2.000 € gelten die reduzierten Midijob-Beiträge. Minijob (bis {MINIJOB_GRENZE[2027]} €): keine Lohnsteuer
           für Sie, nur 3,6 % Rentenbeitrag, sofern Sie sich nicht befreien lassen. „+ € vs. 2026“ vergleicht mit dem
           Mindestlohn 2026 von {MINDESTLOHN_2026.toLocaleString("de-DE", { minimumFractionDigits: 2 })} € bei gleichen Stunden.
         </p>
@@ -118,9 +115,9 @@ export default function MindestlohnContent() {
         </h2>
         <p>
           Die <strong className="text-[#16181D]">Minijob-Grenze</strong> ist seit 2022 dynamisch an den
-          Mindestlohn gekoppelt. Sie liegt 2026 bei{" "}
-          <strong className="text-[#16181D]">{formatEUR(MINIJOB_GRENZE_2026)} im Monat</strong>. Beim Mindestlohn
-          von {MINDESTLOHN_2026.toLocaleString("de-DE", { minimumFractionDigits: 2 })} € entspricht das maximal rund{" "}
+          Mindestlohn gekoppelt. Sie steigt 2027 von {MINIJOB_GRENZE[2026]} € auf{" "}
+          <strong className="text-[#16181D]">{MINIJOB_GRENZE_2027} € im Monat</strong>. Beim Mindestlohn
+          von {MINDESTLOHN_2027.toLocaleString("de-DE", { minimumFractionDigits: 2 })} € entspricht das maximal rund{" "}
           <strong className="text-[#16181D]">{minijobMaxStundenMonat.toFixed(1).replace(".", ",")} Stunden pro Monat</strong>{" "}
           bzw. etwa <strong className="text-[#16181D]">{minijobMaxStundenWoche.toFixed(1).replace(".", ",")} Stunden pro Woche</strong>.
           Wer mehr arbeitet, überschreitet die Grenze und rutscht in eine sozialversicherungspflichtige

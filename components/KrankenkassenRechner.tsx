@@ -1,212 +1,182 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { HeartPulse, Info, TrendingDown, TrendingUp } from "lucide-react";
-import { calculateNetto, formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
-import {
-  KRANKENKASSEN_2026,
-  DURCHSCHNITT_ZUSATZBEITRAG_2026,
-  ALLGEMEINER_BEITRAGSSATZ,
-  GUENSTIGSTE_KASSE,
-  arbeitnehmeranteilProzent,
-  gesamtbeitragssatz,
-} from "@/data/krankenkassen";
+import Link from "next/link";
+import { HeartPulse } from "lucide-react";
+import { calculateNetto, formatEUR, type Steuerjahr, type Steuerklasse } from "@/lib/taxCalculator";
+import { DURCHSCHNITT, KASSENLISTE, findKasse, guenstigsteKasse, satzImJahr } from "@/data/kassenliste";
 
 /**
- * Krankenkassen-Rechner: zeigt, wie viel Netto der kassenindividuelle
- * Zusatzbeitrag kostet. Rechnet mit derselben Engine wie der Hauptrechner
- * (calculateNetto), nur mit dem Zusatzbeitrag der gewählten Kasse statt des
- * amtlichen Durchschnittswerts von 2,9 %.
+ * Netto ab Januar 2027 mit dem Zusatzbeitrag der eigenen Kasse, dazu der
+ * Unterschied zu 2026, zum Durchschnitt und zur günstigsten bundesweiten Kasse.
+ * Derselbe Rechner auf /brutto-netto-rechner-krankenkasse und auf jeder
+ * /krankenkasse/<slug>-Seite.
+ *
+ * Gerechnet wird wie im Hauptrechner (Voreinstellung der Engine für 2027):
+ * Lohnsteuer bis zur Steuerreform nach den Regeln 2026, Sozialabgaben 2027.
  */
-export default function KrankenkassenRechner({
-  initialSlug = "tk",
-}: {
-  /** Vorausgewählte Kasse — die Kassen-Detailseiten starten mit ihrer eigenen. */
-  initialSlug?: string;
-} = {}) {
+
+const EIGENER_SATZ = "eigener-satz";
+const BUND = guenstigsteKasse(2027);
+const GRUPPEN = [
+  { label: "Bundesweit wählbar", kassen: KASSENLISTE.filter((k) => k.offen === "bund") },
+  { label: "In einzelnen Bundesländern", kassen: KASSENLISTE.filter((k) => k.offen !== "bund" && k.offen !== "betrieb") },
+  { label: "Nur für Betriebsangehörige", kassen: KASSENLISTE.filter((k) => k.offen === "betrieb") },
+];
+
+const pct = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
+const zahl = (s: string, max: number) => {
+  const v = parseFloat(s.replace(/\./g, "").replace(",", "."));
+  return isNaN(v) || v < 0 ? 0 : Math.min(v, max);
+};
+/** "+12,00 €", "−3,50 €" oder "±0,00 €" */
+const diff = (n: number) => (Math.abs(n) < 0.005 ? "±" : n > 0 ? "+" : "−") + formatEUR(Math.abs(n));
+const farbe = (n: number) => (n >= 0.005 ? "text-emerald-700" : n <= -0.005 ? "text-[#E60A1C]" : "text-[#16181D]");
+
+const feldCls =
+  "w-full rounded-xl border border-black/[0.15] px-4 py-3 font-semibold text-[#16181D] bg-[#FFFFFF] focus:outline-none focus:border-[#E60A1C]";
+const labelCls = "block text-sm font-semibold text-black/70 mb-2";
+
+export default function KrankenkassenRechner({ initialSlug = "tk" }: { initialSlug?: string }) {
   const [bruttoStr, setBruttoStr] = useState("4000");
-  const [kasseSlug, setKasseSlug] = useState(initialSlug);
+  const [slug, setSlug] = useState(initialSlug);
+  const [satzStr, setSatzStr] = useState("2,9");
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);
-  const [kinderlos, setKinderlos] = useState(true);
+  const [kinder, setKinder] = useState(0);
 
-  const brutto = useMemo(() => {
-    const parsed = parseFloat(bruttoStr.replace(/\./g, "").replace(",", "."));
-    if (isNaN(parsed) || parsed < 0) return 0;
-    return Math.min(parsed, 100000);
-  }, [bruttoStr]);
+  const brutto = zahl(bruttoStr, 100000);
+  const kasse = findKasse(slug);
+  const eigener = zahl(satzStr.replace(".", ","), 10);
+  const satz27 = kasse ? satzImJahr(kasse, 2027) : eigener;
+  const satz26 = kasse ? kasse.z26 : eigener;
 
-  const kasse = useMemo(
-    () => KRANKENKASSEN_2026.find((k) => k.slug === kasseSlug) ?? KRANKENKASSEN_2026[0],
-    [kasseSlug]
-  );
-
-  const ergebnis = useMemo(() => {
-    const base = {
-      bruttoMonat: brutto,
-      jahr: 2026 as const,
-      verheiratet: steuerklasse === 3,
-      kinderlosUeber23: kinderlos,
-      kirche: false,
-      steuerklasse,
-    };
-    const meine = calculateNetto({ ...base, kvZusatzbeitrag: kasse.zusatzbeitrag / 100 });
-    const durchschnitt = calculateNetto({
-      ...base,
-      kvZusatzbeitrag: DURCHSCHNITT_ZUSATZBEITRAG_2026 / 100,
-    });
-    const guenstigste = calculateNetto({
-      ...base,
-      kvZusatzbeitrag: GUENSTIGSTE_KASSE.zusatzbeitrag / 100,
-    });
+  const r = useMemo(() => {
+    const rechne = (jahr: Steuerjahr, satz: number) =>
+      calculateNetto({
+        bruttoMonat: brutto,
+        jahr,
+        steuerklasse,
+        verheiratet: steuerklasse === 3 || steuerklasse === 4 || steuerklasse === 5,
+        // Steuerklasse II gibt es nur mit Kind.
+        kinderlosUeber23: kinder === 0 && steuerklasse !== 2,
+        pvKinderUnter25: kinder,
+        kirche: false,
+        kvZusatzbeitrag: satz / 100,
+      });
+    const neu = rechne(2027, satz27);
     return {
-      meine,
-      diffZuDurchschnittMonat: meine.nettoMonat - durchschnitt.nettoMonat,
-      sparpotenzialMonat: guenstigste.nettoMonat - meine.nettoMonat,
-      sparpotenzialJahr: guenstigste.nettoJahr - meine.nettoJahr,
+      netto: neu.nettoMonat,
+      kv: neu.sv.kranken / 12,
+      pv: neu.sv.pflege / 12,
+      zu2026: neu.nettoMonat - rechne(2026, satz26).nettoMonat,
+      zuSchnitt: neu.nettoMonat - rechne(2027, DURCHSCHNITT[2027]).nettoMonat,
+      wechsel: rechne(2027, BUND.z27!).nettoMonat - neu.nettoMonat,
+      jeZehntel: (neu.nettoMonat - rechne(2027, satz27 + 0.1).nettoMonat) * 12,
     };
-  }, [brutto, kasse, steuerklasse, kinderlos]);
+  }, [brutto, satz26, satz27, steuerklasse, kinder]);
 
-  const anAnteilPct = arbeitnehmeranteilProzent(kasse.zusatzbeitrag);
-  const gesamtPct = gesamtbeitragssatz(kasse.zusatzbeitrag);
-  const teurerAlsDurchschnitt = kasse.zusatzbeitrag > DURCHSCHNITT_ZUSATZBEITRAG_2026;
+  const hinweis =
+    kasse?.status === "offen"
+      ? `Der Satz 2027 der ${kasse.name} ist noch nicht bekannt. Gerechnet wird mit dem bisherigen Satz.`
+      : kasse?.status === "geplant"
+        ? `${pct(satz27)} sind für 2027 angekündigt, ein Beschluss der ${kasse.name} ist noch nicht veröffentlicht.`
+        : null;
+
+  const zeilen = [
+    { label: "Krankenversicherung (Ihr Anteil)", wert: formatEUR(r.kv), cls: "text-[#16181D]" },
+    { label: "Pflegeversicherung (Ihr Anteil)", wert: formatEUR(r.pv), cls: "text-[#16181D]" },
+    {
+      label: satz26 === satz27 ? "Netto gegenüber 2026" : `Netto gegenüber 2026 (damals ${pct(satz26)})`,
+      wert: diff(r.zu2026),
+      cls: farbe(r.zu2026),
+    },
+    { label: `Netto gegenüber dem Durchschnitt (${pct(DURCHSCHNITT[2027])})`, wert: diff(r.zuSchnitt), cls: farbe(r.zuSchnitt) },
+  ];
 
   return (
-    <div className="bg-gradient-to-br from-[#F1F3F5] via-[#FFFFFF] to-[#FFFFFF] border border-black/[0.10] rounded-3xl p-5 sm:p-10 shadow-2xl relative overflow-hidden">
-      <div className="absolute -top-10 -right-10 w-64 h-64 bg-[#E60A1C]/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="flex items-center gap-2 text-[#E60A1C] font-bold text-sm sm:text-base mb-4 sm:mb-6 relative">
-        <HeartPulse size={18} />
-        <span>Netto mit dem Zusatzbeitrag Ihrer Krankenkasse</span>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 relative">
-        <label className="block">
-          <span className="text-xs font-mono uppercase tracking-wider text-black/50 block mb-1.5">
-            Bruttogehalt pro Monat
-          </span>
-          <div className="relative">
-            <input
-              type="text"
-              inputMode="decimal"
-              value={bruttoStr}
-              onChange={(e) => setBruttoStr(e.target.value)}
-              className="w-full bg-[#FFFFFF] border border-black/[0.10] focus:border-[#E60A1C]/60 rounded-xl px-4 py-3 font-mono font-bold text-lg text-[#16181D] outline-none transition-colors"
-              aria-label="Bruttogehalt pro Monat in Euro"
-            />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 font-mono font-bold">€</span>
-          </div>
-        </label>
-
-        <label className="block">
-          <span className="text-xs font-mono uppercase tracking-wider text-black/50 block mb-1.5">
-            Ihre Krankenkasse
-          </span>
-          <select
-            value={kasseSlug}
-            onChange={(e) => setKasseSlug(e.target.value)}
-            className="w-full bg-[#FFFFFF] border border-black/[0.10] focus:border-[#E60A1C]/60 rounded-xl px-4 py-3 font-bold text-base text-[#16181D] outline-none transition-colors"
-            aria-label="Krankenkasse auswählen"
-          >
-            {KRANKENKASSEN_2026.map((k) => (
-              <option key={k.slug} value={k.slug}>
-                {k.name} — {k.zusatzbeitrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %
-              </option>
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl p-5 sm:p-8 shadow-sm space-y-5">
+        <p className="text-lg sm:text-xl font-extrabold text-[#16181D] flex items-center gap-2">
+          <HeartPulse size={20} className="text-[#E60A1C]" aria-hidden="true" /> Ihre Angaben
+        </p>
+        <div>
+          <label htmlFor="kk-brutto" className={labelCls}>Bruttogehalt im Monat (€)</label>
+          <input id="kk-brutto" inputMode="decimal" value={bruttoStr} onChange={(e) => setBruttoStr(e.target.value)} className={`${feldCls} text-lg font-mono font-bold`} />
+        </div>
+        <div>
+          <label htmlFor="kk-kasse" className={labelCls}>Krankenkasse</label>
+          <select id="kk-kasse" value={slug} onChange={(e) => setSlug(e.target.value)} className={feldCls}>
+            <option value={EIGENER_SATZ}>Anderer Zusatzbeitrag</option>
+            {GRUPPEN.map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.kassen.map((k) => (
+                  <option key={k.slug} value={k.slug}>
+                    {k.name}: {pct(satzImJahr(k, 2027))}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
-        </label>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 relative">
-        <label className="block">
-          <span className="text-xs font-mono uppercase tracking-wider text-black/50 block mb-1.5">Steuerklasse</span>
-          <select
-            value={steuerklasse}
-            onChange={(e) => setSteuerklasse(Number(e.target.value) as Steuerklasse)}
-            className="w-full bg-[#FFFFFF] border border-black/[0.10] focus:border-[#E60A1C]/60 rounded-xl px-4 py-3 font-bold text-base text-[#16181D] outline-none transition-colors"
-            aria-label="Steuerklasse auswählen"
-          >
-            {([1, 2, 3, 4, 5, 6] as Steuerklasse[]).map((sk) => (
-              <option key={sk} value={sk}>
-                Steuerklasse {sk}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-3 bg-[#FFFFFF] border border-black/[0.10] rounded-xl px-4 py-3 cursor-pointer self-end">
-          <input
-            type="checkbox"
-            checked={kinderlos}
-            onChange={(e) => setKinderlos(e.target.checked)}
-            className="w-4 h-4 accent-[#E60A1C]"
-          />
-          <span className="text-sm text-[#16181D] font-medium leading-tight">
-            Kinderlos &amp; über 23 <span className="text-black/50">(+0,6 % Pflege)</span>
-          </span>
-        </label>
-      </div>
-
-      {/* Ergebnis */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 relative">
-        <div className="rounded-2xl border bg-[#E60A1C]/10 border-[#E60A1C]/40 p-4 sm:p-5">
-          <div className="text-xs font-mono uppercase tracking-wider text-black/50 mb-1.5">Ihr Netto / Monat</div>
-          <div className="font-mono font-extrabold text-xl sm:text-2xl text-[#E60A1C] break-all">
-            {formatEUR(ergebnis.meine.nettoMonat)}
-          </div>
-          <div className="text-xs text-black/55 mt-1">bei {kasse.name}</div>
         </div>
-        <div className="rounded-2xl border bg-[#FFFFFF] border-black/[0.08] p-4 sm:p-5">
-          <div className="text-xs font-mono uppercase tracking-wider text-black/50 mb-1.5">KV-Beitrag gesamt</div>
-          <div className="font-mono font-extrabold text-xl sm:text-2xl text-[#16181D]">
-            {gesamtPct.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %
+        {!kasse && (
+          <div>
+            <label htmlFor="kk-satz" className={labelCls}>Zusatzbeitrag (%)</label>
+            <input id="kk-satz" inputMode="decimal" value={satzStr} onChange={(e) => setSatzStr(e.target.value)} className={`${feldCls} text-lg font-mono font-bold`} />
           </div>
-          <div className="text-xs text-black/55 mt-1">
-            davon Sie: {anAnteilPct.toLocaleString("de-DE", { minimumFractionDigits: 3 })} %
+        )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="kk-sk" className={labelCls}>Steuerklasse</label>
+            <select id="kk-sk" value={steuerklasse} onChange={(e) => setSteuerklasse(Number(e.target.value) as Steuerklasse)} className={feldCls}>
+              {["I", "II", "III", "IV", "V", "VI"].map((n, i) => (
+                <option key={n} value={i + 1}>Steuerklasse {n}</option>
+              ))}
+            </select>
           </div>
-        </div>
-        <div className="rounded-2xl border bg-[#FFFFFF] border-black/[0.08] p-4 sm:p-5">
-          <div className="text-xs font-mono uppercase tracking-wider text-black/50 mb-1.5">
-            vs. Durchschnitt (2,9 %)
+          <div>
+            <label htmlFor="kk-kinder" className={labelCls}>Kinder</label>
+            <select id="kk-kinder" value={kinder} onChange={(e) => setKinder(Number(e.target.value))} className={feldCls}>
+              <option value={0}>Keine</option>
+              <option value={1}>1 Kind</option>
+              <option value={2}>2 unter 25 Jahren</option>
+              <option value={3}>3 unter 25 Jahren</option>
+              <option value={4}>4 unter 25 Jahren</option>
+              <option value={5}>5 und mehr unter 25</option>
+            </select>
           </div>
-          <div
-            className={`font-mono font-extrabold text-xl sm:text-2xl flex items-center gap-1.5 ${
-              teurerAlsDurchschnitt ? "text-[#E60A1C]" : "text-emerald-600"
-            }`}
-          >
-            {teurerAlsDurchschnitt ? <TrendingDown size={20} /> : <TrendingUp size={20} />}
-            {ergebnis.diffZuDurchschnittMonat >= 0 ? "+" : "−"}
-            {formatEUR(Math.abs(ergebnis.diffZuDurchschnittMonat)).replace("-", "")}
-          </div>
-          <div className="text-xs text-black/55 mt-1">Netto pro Monat</div>
         </div>
       </div>
 
-      {/* Sparpotenzial */}
-      {kasse.slug !== GUENSTIGSTE_KASSE.slug && ergebnis.sparpotenzialMonat > 0.5 && (
-        <div className="mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-50 p-4 sm:p-5 relative">
-          <div className="text-sm text-[#16181D] leading-relaxed">
-            <strong>Wechsel-Potenzial:</strong> Bei einem Wechsel zur derzeit günstigsten Kasse{" "}
-            <strong>{GUENSTIGSTE_KASSE.name}</strong> (
-            {GUENSTIGSTE_KASSE.zusatzbeitrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %) blieben Ihnen bei{" "}
-            {formatEUR(brutto)} Brutto rund{" "}
-            <strong className="text-emerald-700 font-mono">
-              {formatEUR(ergebnis.sparpotenzialMonat)} mehr netto pro Monat
-            </strong>{" "}
-            — das sind{" "}
-            <strong className="text-emerald-700 font-mono">{formatEUR(ergebnis.sparpotenzialJahr)} im Jahr</strong>.
-            Die Leistungen der gesetzlichen Kassen sind zu rund 95 % gesetzlich vorgeschrieben und damit identisch.
-          </div>
+      <div className="bg-[#F4F5F7] border border-black/[0.10] rounded-3xl p-5 sm:p-8 shadow-sm" aria-live="polite">
+        <div className="bg-[#16181D] text-white rounded-2xl px-5 py-4 mb-4">
+          <p className="text-sm text-white/75">Ihr Netto im Monat ab Januar 2027</p>
+          <p className="font-mono font-extrabold text-3xl mt-0.5">{formatEUR(r.netto)}</p>
+          <p className="text-sm text-white/75 mt-0.5">
+            {kasse ? kasse.name : "Eigener Satz"}, Zusatzbeitrag {pct(satz27)}
+          </p>
         </div>
-      )}
-
-      <div className="flex items-start gap-2 mt-5 text-xs text-black/50 leading-relaxed relative">
-        <Info size={14} className="shrink-0 mt-0.5" />
-        <span>
-          Rechenweg: allgemeiner Beitragssatz {ALLGEMEINER_BEITRAGSSATZ.toLocaleString("de-DE", { minimumFractionDigits: 1 })} %
-          (§ 241 SGB V) + Zusatzbeitrag {kasse.zusatzbeitrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} % Ihrer
-          Kasse = {gesamtPct.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %, davon tragen Arbeitnehmer und
-          Arbeitgeber je die Hälfte (§ 249 SGB V). Beitragsbemessungsgrenze KV/PV 2026: 5.812,50 € pro Monat — darüber
-          steigt der Beitrag nicht weiter. Vereinfachte Berechnung ohne Kinderfreibeträge und individuelle Freibeträge.
-        </span>
+        <dl className="bg-[#FFFFFF] rounded-2xl border border-black/[0.08] divide-y divide-black/[0.07] text-sm sm:text-base">
+          {zeilen.map((z) => (
+            <div key={z.label} className="flex justify-between gap-3 px-4 py-3">
+              <dt className="text-black/75">{z.label}</dt>
+              <dd className={`font-mono font-bold whitespace-nowrap ${z.cls}`}>{z.wert}</dd>
+            </div>
+          ))}
+        </dl>
+        {r.wechsel >= 0.005 && (
+          <p className="mt-4 rounded-2xl border border-emerald-600/25 bg-emerald-50 px-4 py-3 text-sm sm:text-base text-[#16181D]">
+            Mit der {BUND.name} ({pct(BUND.z27!)}) hätten Sie <strong>{formatEUR(r.wechsel)} im Monat</strong> mehr netto, im Jahr{" "}
+            {formatEUR(r.wechsel * 12)}.{" "}
+            <Link href="/zusatzbeitrag-2027" className="font-semibold text-[#E60A1C] hover:underline">Alle Kassen vergleichen</Link>
+          </p>
+        )}
+        {hinweis && <p className="mt-3 text-sm text-black/75">{hinweis}</p>}
+        <p className="mt-3 text-xs text-black/60 leading-relaxed">
+          Je 0,1 Prozentpunkte Zusatzbeitrag ändert sich Ihr Netto um {formatEUR(r.jeZehntel)} im Jahr.{" "}
+          {kinder === 0 && steuerklasse !== 2 ? "Kinderlose ab 23 zahlen 2027 zusätzlich 0,3 Prozentpunkte mehr für die Pflege. " : ""}
+          Ohne Kirchensteuer. Lohnsteuer wie 2026, bis die Steuerreform beschlossen ist, Sozialabgaben mit den Werten 2027. Keine
+          Steuerberatung.
+        </p>
       </div>
     </div>
   );

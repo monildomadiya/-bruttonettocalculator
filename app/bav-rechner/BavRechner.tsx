@@ -3,17 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { PiggyBank, Calculator, Info, ChevronDown, ArrowRight, TrendingUp } from "lucide-react";
-import { calculateNetto, formatEUR, BAV_2026, type Steuerklasse } from "@/lib/taxCalculator";
-
-const SV_FREI_MONAT = (BAV_2026.bbgRvJahr * BAV_2026.svFreiProzent) / 12;   // 338 €/Monat (2026)
-const STEUER_FREI_MONAT = (BAV_2026.bbgRvJahr * BAV_2026.steuerFreiProzent) / 12; // 676 €/Monat (2026)
-
-const faqs = [
-  { q: "Was ist eine Entgeltumwandlung (bAV)?", a: "Bei der Entgeltumwandlung wandeln Sie einen Teil Ihres Bruttogehalts in einen Beitrag zur betrieblichen Altersvorsorge um. Weil dieser Teil steuer- und sozialabgabenfrei ist (in den Grenzen), sinkt Ihr Nettogehalt deutlich weniger als der eingezahlte Betrag — der Staat fördert Ihre Vorsorge mit." },
-  { q: "Wie viel darf ich steuer- und abgabenfrei einzahlen?", a: "2026 sind Beiträge bis 8 % der Beitragsbemessungsgrenze RV (101.400 €) steuerfrei — das sind 676 €/Monat. Sozialabgabenfrei sind 4 %, also 338 €/Monat. Bis 338 € sparen Sie sowohl Steuern als auch Sozialabgaben; dieser Rechner rechnet in diesem voll geförderten Bereich." },
-  { q: "Muss mein Arbeitgeber etwas dazugeben?", a: "Ja. Für Entgeltumwandlungen seit 2022 muss der Arbeitgeber 15 % Zuschuss zahlen, soweit er selbst Sozialabgaben spart. Auf einen Beitrag von 100 € kommen also mindestens 15 € vom Arbeitgeber obendrauf." },
-  { q: "Hat die bAV auch Nachteile?", a: "Da Ihr sozialversicherungspflichtiges Brutto sinkt, fallen Ihre gesetzliche Rente und ggf. Kranken-/Arbeitslosengeld minimal geringer aus. In der Auszahlungsphase sind bAV-Renten außerdem steuer- und kranken­versicherungspflichtig. Für die meisten überwiegt dennoch die hohe Förderung in der Ansparphase." },
-];
+import KinderlosFeld from "@/components/KinderlosFeld";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import { calculateNetto, formatEUR, SV_RECHENGROESSEN_2027_ENTWURF as SV27, type Steuerklasse } from "@/lib/taxCalculator";
+import { AUFWAND_100, BAV_FAQS, STEUER_FREI_MONAT, SV_FREI_MONAT } from "./bavData";
 
 export default function BavRechner() {
   const [bruttoMonat, setBruttoMonat] = useState(3500);
@@ -25,9 +18,9 @@ export default function BavRechner() {
   const r = useMemo(() => {
     const beitragEff = Math.min(Math.max(0, beitrag), SV_FREI_MONAT);
     const common = {
-      jahr: 2026 as const,
+      jahr: SEITENJAHR,
       verheiratet: sk === 3,
-      kinderlosUeber23: kinderlos,
+      kinderlosUeber23: kinderlos && sk !== 2,
       kirche,
       steuerklasse: sk,
     };
@@ -48,10 +41,10 @@ export default function BavRechner() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-48 bg-[#E60A1C]/10 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <PiggyBank size={14} /> bAV · Entgeltumwandlung · 2026
+            <PiggyBank size={14} /> bAV · Entgeltumwandlung · 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-            bAV-Rechner{" "}
+            bAV-Rechner 2027{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">Entgeltumwandlung</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
@@ -80,7 +73,7 @@ export default function BavRechner() {
                 <input type="number" value={beitrag} onChange={(e) => setBeitrag(Number(e.target.value))}
                   className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none" />
                 <p className="text-xs text-black/50 mt-1">
-                  Voll gefördert (steuer- & abgabenfrei) bis {formatEUR(SV_FREI_MONAT)}/Monat (4 % der BBG 2026).
+                  Voll gefördert (steuer- & abgabenfrei) bis {formatEUR(SV_FREI_MONAT)}/Monat (4 % der BBG 2027).
                   {beitrag > SV_FREI_MONAT && (
                     <span className="text-amber-600 font-semibold"> Höhere Beträge werden auf diesen Wert begrenzt.</span>
                   )}
@@ -98,15 +91,10 @@ export default function BavRechner() {
                   <option value={6}>VI — Zweitjob</option>
                 </select>
               </div>
-              <label className="flex items-center gap-3 cursor-pointer select-none">
-                <input type="checkbox" checked={kinderlos} onChange={(e) => setKinderlos(e.target.checked)}
-                  className="w-5 h-5 accent-[#E60A1C]" />
-                <span className="text-sm font-semibold text-black/70">Kinderlos & über 23 (Pflege +0,6 %)</span>
-              </label>
-              <label className="flex items-center gap-3 cursor-pointer select-none">
-                <input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)}
-                  className="w-5 h-5 accent-[#E60A1C]" />
-                <span className="text-sm font-semibold text-black/70">Kirchensteuerpflichtig (9 %)</span>
+              <KinderlosFeld checked={kinderlos} onChange={setKinderlos} steuerklasse={sk} />
+              <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
+                <input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)} className="accent-[#E60A1C] w-4 h-4" />
+                Kirchensteuerpflichtig (9 %)
               </label>
             </div>
           </div>
@@ -117,7 +105,7 @@ export default function BavRechner() {
               <TrendingUp size={22} className="text-[#E60A1C]" /> Ihr Ergebnis
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
-              <Info size={13} className="flex-shrink-0" /> Vereinfachte Berechnung — keine Steuer-/Anlageberatung
+              <Info size={13} className="flex-shrink-0" /> Netto wie ab Januar 2027 abgerechnet, Zusatzbeitrag 2,9 %. Keine Steuer- oder Anlageberatung.
             </div>
             <div className="bg-emerald-50 border border-emerald-500/25 rounded-2xl px-6 py-6 text-center mb-4">
               <div className="text-sm font-semibold text-black/60 mb-1">Ihr Netto sinkt nur um</div>
@@ -152,20 +140,20 @@ export default function BavRechner() {
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">Entgeltumwandlung 2026: So viel bringt die bAV</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">Entgeltumwandlung 2027: So viel bringt die bAV</h2>
           <p>
             Bei der <strong className="text-[#16181D]">betrieblichen Altersvorsorge (bAV)</strong> per
             <strong className="text-[#16181D]"> Entgeltumwandlung</strong> zahlen Sie aus dem Bruttogehalt in einen
             Vorsorgevertrag ein. Weil der Beitrag <strong className="text-[#16181D]">steuer- und sozialabgabenfrei</strong> ist,
-            reduziert er Ihr Nettogehalt spürbar weniger als die eingezahlte Summe: Aus 100 € Beitrag werden je nach
-            Steuersatz oft nur 50–60 € echter Netto-Aufwand.
+            reduziert er Ihr Nettogehalt spürbar weniger als die eingezahlte Summe: 100 € Beitrag kosten bei 3.500 € brutto in
+            Steuerklasse I {formatEUR(AUFWAND_100)} netto.
           </p>
           <p>
-            2026 sind Beiträge bis <strong className="text-[#16181D]">8 % der Beitragsbemessungsgrenze RV</strong>
-            (101.400 €) steuerfrei — {formatEUR(STEUER_FREI_MONAT)}/Monat — und bis
-            <strong className="text-[#16181D]"> 4 % ({formatEUR(SV_FREI_MONAT)}/Monat) sozialabgabenfrei</strong>. Dieser
-            Rechner arbeitet im voll geförderten 4 %-Bereich. Zusätzlich muss Ihr Arbeitgeber seit 2022 mindestens
-            <strong className="text-[#16181D]"> 15 % Zuschuss</strong> geben.
+            2027 sind Beiträge bis <strong className="text-[#16181D]">8 % der Beitragsbemessungsgrenze RV</strong>{" "}
+            ({SV27.rvAlvBbgJahr.toLocaleString("de-DE")} €) steuerfrei — {formatEUR(STEUER_FREI_MONAT)}/Monat — und bis{" "}
+            <strong className="text-[#16181D]">4 % ({formatEUR(SV_FREI_MONAT)}/Monat) sozialabgabenfrei</strong>. Dieser
+            Rechner arbeitet im voll geförderten 4 %-Bereich. Zusätzlich muss Ihr Arbeitgeber mindestens{" "}
+            <strong className="text-[#16181D]">15 % Zuschuss</strong> geben, soweit er selbst Sozialabgaben spart.
           </p>
           <p>
             Zu beachten: Da Ihr sozialversicherungspflichtiges Brutto sinkt, fällt Ihre{" "}
@@ -182,7 +170,7 @@ export default function BavRechner() {
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6 pb-12">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-8">Häufige Fragen zur bAV / Entgeltumwandlung</h2>
         <div className="space-y-3">
-          {faqs.map((faq, i) => (
+          {BAV_FAQS.map((faq, i) => (
             <details key={i} className="group bg-[#F4F5F7] border border-black/[0.08] rounded-2xl overflow-hidden">
               <summary className="flex items-center justify-between px-6 py-5 cursor-pointer list-none hover:bg-black/[0.04] transition-colors">
                 <span className="font-semibold text-[#16181D] text-sm sm:text-base pr-4">{faq.q}</span>

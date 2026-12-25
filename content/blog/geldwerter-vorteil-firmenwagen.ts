@@ -1,14 +1,20 @@
 import type { BlogPost } from "@/lib/blog";
+import { eur0, werteNetto } from "@/lib/ratgeberWerte";
+
+/** Netto-Kosten des geldwerten Vorteils bei 4.000 € brutto, Steuerklasse I, kinderlos, ab Januar 2027. */
+const kosten = (vorteil: number) => werteNetto(4000).nettoMonat - (werteNetto(4000 + vorteil).nettoMonat - vorteil);
+const VERBRENNER = kosten(720);
+const E_AUTO = kosten(180);
 
 export const post: BlogPost = {
   slug: "geldwerter-vorteil-firmenwagen",
-  headline: "Geldwerter Vorteil 2026: Firmenwagen, 1-%-Regel und Fahrtenbuch im Vergleich",
-  metaTitle: "Geldwerter Vorteil Firmenwagen 2026: 1 % oder 0,25 %",
+  headline: "Geldwerter Vorteil 2027: Firmenwagen, 1-%-Regel und Fahrtenbuch im Vergleich",
+  metaTitle: "Geldwerter Vorteil Firmenwagen 2027: 1 % oder 0,25 %",
   metaDescription:
     "Geldwerter Vorteil beim Dienstwagen: 1 % vom Listenpreis, bei E-Autos nur 0,25 %, plus 0,03 % je Entfernungskilometer. Wann das Fahrtenbuch lohnt.",
   excerpt:
     "Ein Firmenwagen zur Privatnutzung ist steuerpflichtiger Arbeitslohn. Was die 1-%-Regel wirklich kostet, warum E-Autos nur ein Viertel davon zahlen und ab wann sich das Fahrtenbuch rechnet.",
-  focusKeyword: "geldwerter vorteil firmenwagen 2026",
+  focusKeyword: "geldwerter vorteil firmenwagen 2027",
   secondaryKeywords: [
     "1 prozent regelung firmenwagen",
     "geldwerter vorteil berechnen",
@@ -20,7 +26,7 @@ export const post: BlogPost = {
   category: "Job & Sonderfälle",
   tags: ["Firmenwagen", "Geldwerter Vorteil", "Dienstwagen", "1-Prozent-Regel", "Elektroauto"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
     "Der geldwerte Vorteil für die Privatnutzung eines Firmenwagens beträgt pauschal 1 % des inländischen Bruttolistenpreises pro Monat. Bei reinen Elektrofahrzeugen bis 100.000 € Listenpreis sind es nur 0,25 %, bei Plug-in-Hybriden und teureren E-Autos 0,5 %. Zusätzlich werden für Fahrten zwischen Wohnung und Arbeitsstätte 0,03 % des Listenpreises je Entfernungskilometer angesetzt.",
   keyFacts: [
@@ -61,9 +67,9 @@ export const post: BlogPost = {
   </tbody>
 </table>
 
-<p>Diese 720 € werden Ihrem Bruttogehalt zugerechnet, versteuert und verbeitragt — ausgezahlt wird der Betrag nicht. Bei einem typischen Abgabensatz von rund 40 % kostet der Wagen also etwa <strong>288 € netto im Monat</strong>. Ihren exakten Wert rechnet der <a href="/firmenwagenrechner">Firmenwagenrechner</a> aus.</p>
+<p>Diese 720 € werden Ihrem Bruttogehalt zugerechnet, darauf fallen Steuern und Sozialabgaben an. Ausgezahlt wird der Betrag nicht. Bei 4.000 € Gehalt in Steuerklasse I kostet der Wagen damit <strong>${eur0(VERBRENNER)} netto im Monat</strong>. Ihren eigenen Wert rechnet der <a href="/firmenwagenrechner">Firmenwagenrechner</a> aus.</p>
 
-<p><strong>Gegenrechnung nicht vergessen:</strong> Die Fahrten zur Arbeit dürfen Sie gleichzeitig als Werbungskosten ansetzen — mit 0,38 € je Entfernungskilometer seit 2026. Bei 20 km und 220 Arbeitstagen sind das 1.672 € im Jahr, die den versteuerten Vorteil teilweise ausgleichen. Details in der <a href="/blog/pendlerpauschale-2026-38-cent">Pendlerpauschale 2026</a>.</p>
+<p><strong>Gegenrechnung nicht vergessen:</strong> Die Fahrten zur Arbeit dürfen Sie gleichzeitig als Werbungskosten ansetzen, 2027 wie 2026 mit 0,38 € je Entfernungskilometer. Bei 20 km und 220 Arbeitstagen sind das 1.672 € im Jahr, die den versteuerten Vorteil teilweise ausgleichen. Details in der <a href="/blog/pendlerpauschale-2026-38-cent">Pendlerpauschale 2026</a>.</p>
 
 <h2>Elektroautos: der große Steuervorteil</h2>
 <p>Für emissionsfreie Fahrzeuge hat der Gesetzgeber die Bemessungsgrundlage stark reduziert:</p>
@@ -93,7 +99,7 @@ export const post: BlogPost = {
   </tbody>
 </table>
 
-<p>Bei rund 40 % Abgabenbelastung spart das etwa <strong>216 € netto im Monat</strong> — rund 2.600 € im Jahr. Für die Fahrzeugwahl ist das oft der ausschlaggebende Punkt.</p>
+<p>Bei 4.000 € Gehalt in Steuerklasse I kostet das E-Auto ${eur0(E_AUTO)} netto im Monat statt ${eur0(VERBRENNER)}. Das sind <strong>rund ${eur0((VERBRENNER - E_AUTO) * 12)} weniger im Jahr</strong>.</p>
 
 <p>Zusätzlich ist das <strong>Laden beim Arbeitgeber steuerfrei</strong>, und für privat geladenen Strom kann der Arbeitgeber eine steuerfreie Pauschale erstatten.</p>
 
@@ -141,7 +147,7 @@ export const post: BlogPost = {
 <h2>Lohnt sich der Firmenwagen überhaupt?</h2>
 <p>Die ehrliche Rechnung stellt den Nettoaufwand den Kosten eines privaten Fahrzeugs gegenüber. Zum Firmenwagen gehören in der Regel Versicherung, Steuer, Wartung, Reifen und häufig auch der Kraftstoff — Posten, die beim Privatwagen zusätzlich anfallen.</p>
 
-<p>Grobe Orientierung: Bei einem Verbrenner mit 45.000 € Listenpreis und 20 km Arbeitsweg zahlen Sie rund 288 € netto im Monat und bekommen dafür ein Fahrzeug inklusive aller laufenden Kosten. Ein vergleichbarer Privatwagen kostet mit Abschreibung, Versicherung, Steuer und Wartung deutlich mehr. Bei einem E-Auto verschiebt sich das Verhältnis noch einmal klar zugunsten des Firmenwagens.</p>
+<p>Grobe Orientierung: Bei einem Verbrenner mit 45.000 € Listenpreis und 20 km Arbeitsweg zahlen Sie bei 4.000 € Gehalt rund ${eur0(VERBRENNER)} netto im Monat und bekommen dafür ein Fahrzeug inklusive aller laufenden Kosten. Ein vergleichbarer Privatwagen kostet mit Abschreibung, Versicherung, Steuer und Wartung deutlich mehr. Bei einem E-Auto verschiebt sich das Verhältnis noch einmal klar zugunsten des Firmenwagens.</p>
 
 <p>Kritisch wird es bei sehr geringer Privatnutzung, sehr hohem Listenpreis oder wenn stattdessen eine Gehaltserhöhung möglich wäre — dann lohnt der direkte Vergleich mit dem <a href="/gehaltserhoehung-rechner">Gehaltserhöhungs-Rechner</a>.</p>
 `,
@@ -159,7 +165,7 @@ export const post: BlogPost = {
     {
       question: "Was kostet mich ein Firmenwagen netto?",
       answer:
-        "Bei 45.000 € Listenpreis und 20 km Arbeitsweg beträgt der geldwerte Vorteil 720 € im Monat. Bei rund 40 % Steuer- und Abgabenbelastung kostet das etwa 288 € netto monatlich. Als E-Auto sind es nur rund 72 € netto.",
+        `Bei 45.000 € Listenpreis und 20 km Arbeitsweg beträgt der geldwerte Vorteil 720 € im Monat. Bei 4.000 € Gehalt in Steuerklasse I kostet das ${eur0(VERBRENNER)} netto im Monat, als E-Auto nur ${eur0(E_AUTO)}.`,
     },
     {
       question: "Wann lohnt sich ein Fahrtenbuch statt der 1-%-Regel?",

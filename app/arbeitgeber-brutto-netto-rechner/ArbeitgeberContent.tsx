@@ -1,20 +1,21 @@
 import Link from "next/link";
-import { calculateArbeitgeberkosten, calculateNetto, formatEUR } from "@/lib/taxCalculator";
+import { calculateArbeitgeberkosten, calculateNetto, formatEUR, RECHENGROESSEN_2026, SV_RECHENGROESSEN_2027_ENTWURF as SV27 } from "@/lib/taxCalculator";
+import { SEITENJAHR as J, VORJAHR as V } from "@/lib/seitenjahr";
 
 /**
  * Server-rendered SEO content for the Arbeitgeberrechner page.
  * Employer costs come from calculateArbeitgeberkosten and the employee net from
- * calculateNetto — both use the central RECHENGROESSEN_2026 constants, so the
+ * calculateNetto — both use the engine's Rechengrößen of the year shown, so the
  * examples stay consistent with the interactive calculator. Nothing hardcoded.
  */
 const EXAMPLE_SALARIES = [3000, 4000, 5000];
 
 export default function ArbeitgeberContent() {
   const rows = EXAMPLE_SALARIES.map((brutto) => {
-    const ag = calculateArbeitgeberkosten(brutto, true);
+    const ag = calculateArbeitgeberkosten(brutto, true, undefined, J);
     const employee = calculateNetto({
       bruttoMonat: brutto,
-      jahr: 2026,
+      jahr: J,
       verheiratet: false,
       kinderlosUeber23: false,
       kirche: false,
@@ -22,6 +23,11 @@ export default function ArbeitgeberContent() {
     });
     return { brutto, ag, netto: employee.nettoMonat };
   });
+
+  const vier = rows.find((r) => r.brutto === 4000)!;
+  // Ab hier (Monatsbrutto über der alten KV/PV-Grenze) wird ein Mitarbeiter 2027 teurer.
+  const mehr = (b: number) =>
+    calculateArbeitgeberkosten(b, true, undefined, J).gesamtkostenMonat - calculateArbeitgeberkosten(b, true, undefined, V).gesamtkostenMonat;
 
   return (
     <div className="max-w-6xl mx-auto px-5">
@@ -33,8 +39,9 @@ export default function ArbeitgeberContent() {
             Ein Mitarbeiter kostet den Arbeitgeber deutlich mehr als sein Bruttogehalt. Zusätzlich trägt der
             Betrieb den <strong className="text-[#16181D]">Arbeitgeberanteil</strong> zur Sozialversicherung
             (rund <strong className="text-[#16181D]">21&nbsp;%</strong> des Bruttos) sowie die Umlagen U1, U2 und
-            U3 (ca. 1,9&nbsp;%). Aus 4.000&nbsp;€ Brutto werden so rund 4.900&nbsp;€ Gesamtkosten. Der Rechner oben
-            zeigt Arbeitgeberbrutto und Gesamtkosten – auf Basis der gesetzlichen Werte für 2026, unverbindlich.
+            U3 (ca. 1,9&nbsp;%). Aus 4.000&nbsp;€ Brutto werden so{" "}
+            <strong className="text-[#16181D]">{formatEUR(vier.ag.gesamtkostenMonat)}</strong> Gesamtkosten im Monat. Der Rechner oben
+            zeigt Arbeitgeberbrutto und Gesamtkosten – auf Basis der gesetzlichen Werte für {J}, unverbindlich.
           </p>
         </div>
       </section>
@@ -98,7 +105,25 @@ export default function ArbeitgeberContent() {
         </div>
         <p className="text-xs text-black/50 mt-3">
           Auf ein Jahr gerechnet entsprechen die Gesamtkosten dem Zwölffachen der Monatswerte. Unverbindliche
-          Berechnung nach den SV-Rechengrößen 2026; Umlagesätze sind kassenabhängig geschätzt (ca. 1,9&nbsp;%).
+          Berechnung nach den SV-Rechengrößen {J}; Umlagesätze sind kassenabhängig geschätzt (ca. 1,9&nbsp;%).
+        </p>
+      </section>
+
+      {/* Was sich 2027 ändert */}
+      <section className="py-6 text-black/75 text-sm sm:text-base leading-relaxed space-y-4" aria-labelledby="ag-2027">
+        <h2 id="ag-2027" className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">
+          Arbeitgeberkosten 2027: Was sich ändert
+        </h2>
+        <p>
+          Die Beitragssätze des Arbeitgebers bleiben gleich, die Beitragsbemessungsgrenzen steigen: in der Kranken- und
+          Pflegeversicherung von {formatEUR(RECHENGROESSEN_2026.kvPvBbgJahr / 12)} auf{" "}
+          <strong className="text-[#16181D]">{formatEUR(SV27.kvPvBbgMonat)}</strong> im Monat, in der Renten- und
+          Arbeitslosenversicherung von {formatEUR(RECHENGROESSEN_2026.rvAlvBbgJahr / 12)} auf{" "}
+          <strong className="text-[#16181D]">{formatEUR(SV27.rvAlvBbgMonat)}</strong>. Teurer werden deshalb nur
+          Mitarbeiter mit Gehältern über der alten Grenze: Bei 7.000&nbsp;€ Brutto sind es{" "}
+          {formatEUR(mehr(7000))} mehr im Monat, bei 9.000&nbsp;€ {formatEUR(mehr(9000))}. Der höhere Pflegezuschlag für
+          Kinderlose ab 2027 trifft den Arbeitgeber nicht, ihn zahlt allein der Arbeitnehmer. Mehr dazu:{" "}
+          <Link href="/beitragsbemessungsgrenze-2027" className="text-[#E60A1C] font-semibold hover:underline">Beitragsbemessungsgrenzen 2027</Link>.
         </p>
       </section>
 
@@ -111,13 +136,13 @@ export default function ArbeitgeberContent() {
           Renten-, Arbeitslosen-, Kranken- und Pflegeversicherung werden seit der Wiederherstellung der Parität
           grundsätzlich <strong className="text-[#16181D]">hälftig</strong> von Arbeitnehmer und Arbeitgeber
           getragen. Der Arbeitgeber zahlt seinen Anteil zusätzlich zum Bruttogehalt – bis zur jeweiligen
-          Beitragsbemessungsgrenze (2026: 69.750&nbsp;€ in KV/PV, 101.400&nbsp;€ in RV/ALV). Oberhalb dieser
+          Beitragsbemessungsgrenze (2027: 76.500&nbsp;€ in KV/PV, 106.200&nbsp;€ in RV/ALV). Oberhalb dieser
           Grenzen steigt der Beitrag nicht weiter.
         </p>
         <h3 className="text-lg sm:text-xl font-bold text-[#16181D]">Weitere Lohnnebenkosten</h3>
         <p>
           Über die reine Sozialversicherung hinaus kommen die Umlagen U1 (Entgeltfortzahlung im Krankheitsfall),
-          U2 (Mutterschaftsaufwendungen) und U3 (Insolvenzgeldumlage) hinzu. Je nach Betrieb und Krankenkasse
+          U2 (Mutterschaftsaufwendungen) und U3 (Insolvenzgeldumlage, 2027 nur 0,12&nbsp;% statt 0,15&nbsp;%) hinzu. Je nach Betrieb und Krankenkasse
           machen sie zusammen rund 1,5–2&nbsp;% aus. Nicht enthalten sind freiwillige Leistungen wie
           betriebliche Altersvorsorge, Zuschüsse oder Sachbezüge.
         </p>

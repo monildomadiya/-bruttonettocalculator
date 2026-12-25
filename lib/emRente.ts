@@ -19,7 +19,7 @@
  *   (SV-Rechengrößenverordnung 2027, Bundesrat 20.11.2026).
  */
 import { AKTUELLER_RENTENWERT_2026, calculateRentenNetto } from "@/lib/renteNetto";
-import { DURCHSCHNITTSENTGELT_2026 } from "@/lib/dienstrad";
+import { DURCHSCHNITTSENTGELT_2026, DURCHSCHNITTSENTGELT_2027 } from "@/lib/dienstrad";
 import { SV_RECHENGROESSEN_2027_ENTWURF, type Steuerjahr } from "@/lib/taxCalculator";
 
 export const EM = {
@@ -28,6 +28,8 @@ export const EM = {
   abschlagJeMonat: 0.003,
   maxAbschlag: 0.108,
   abschlagsfreiAb: 65,
+  /** Vorläufiges Durchschnittsentgelt des Jahres, für die Schätzung der Punkte aus dem Gehalt. */
+  durchschnittsentgelt: { 2026: DURCHSCHNITTSENTGELT_2026, 2027: DURCHSCHNITTSENTGELT_2027 } as Record<Steuerjahr, number>,
   bezugsgroesseMonat: { 2026: 3955, 2027: SV_RECHENGROESSEN_2027_ENTWURF.bezugsgroesseMonat } as Record<Steuerjahr, number>,
 } as const;
 
@@ -61,7 +63,7 @@ export function emRenteRechnen(input: EmInput) {
   const epBisher =
     input.bisherigeEp !== undefined && input.bisherigeEp > 0
       ? input.bisherigeEp
-      : ((Math.max(0, input.bruttoMonat) * 12) / DURCHSCHNITTSENTGELT_2026) * Math.max(0, input.beitragsjahre);
+      : ((Math.max(0, input.bruttoMonat) * 12) / EM.durchschnittsentgelt[input.jahr]) * Math.max(0, input.beitragsjahre);
   const belegungMonate = Math.max(12, (alter - 17) * 12);
   const epJeMonat = epBisher / belegungMonate;
   const zurechnungMonate = Math.max(0, (EM.zurechnungBis[input.jahr] - alter) * 12);

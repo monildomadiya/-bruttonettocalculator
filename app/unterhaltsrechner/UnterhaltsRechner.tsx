@@ -3,12 +3,13 @@
 import { useMemo, useState } from "react";
 import { Users, Calculator, Info, Plus, Minus } from "lucide-react";
 import { calculateNetto, formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
-import { berechneUnterhalt, DT_2026, SELBSTBEHALT } from "@/lib/unterhalt";
+import { berechneUnterhalt, DT, SELBSTBEHALT, type DtJahr } from "@/lib/unterhalt";
 
 const feld =
   "w-full bg-[#FFFFFF] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-semibold focus:border-[#E60A1C] outline-none";
 
 export default function UnterhaltsRechner() {
+  const [jahr, setJahr] = useState<DtJahr>(2027);
   const [modus, setModus] = useState<"netto" | "brutto">("netto");
   const [netto, setNetto] = useState(2800);
   const [brutto, setBrutto] = useState(4200);
@@ -23,18 +24,18 @@ export default function UnterhaltsRechner() {
     () =>
       calculateNetto({
         bruttoMonat: Math.max(0, brutto),
-        jahr: 2026,
+        jahr,
         steuerklasse: sk,
         verheiratet: sk === 3 || sk === 4 || sk === 5,
         kinderlosUeber23: false,
         kirche,
       }).nettoMonat,
-    [brutto, sk, kirche],
+    [brutto, jahr, sk, kirche],
   );
   const einkommen = Math.max(0, (modus === "netto" ? netto : nettoAusBrutto) - Math.max(0, abzuege));
   const r = useMemo(
-    () => berechneUnterhalt({ einkommen, alter: kinder, erwerbstaetig, bedarfskontrolle: bkb }),
-    [einkommen, kinder, erwerbstaetig, bkb],
+    () => berechneUnterhalt({ einkommen, alter: kinder, erwerbstaetig, bedarfskontrolle: bkb, jahr }),
+    [einkommen, kinder, erwerbstaetig, bkb, jahr],
   );
 
   const setAlter = (i: number, a: number) => setKinder((k) => k.map((x, j) => (j === i ? a : x)));
@@ -45,16 +46,16 @@ export default function UnterhaltsRechner() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <Users size={14} /> Düsseldorfer Tabelle · Stand 1.1.2026
+            <Users size={14} /> Düsseldorfer Tabelle · Stand 1.1.2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Unterhaltsrechner{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2026</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
-            Kindesunterhalt nach der <strong className="text-[#16181D]">Düsseldorfer Tabelle 2026</strong> — mit
-            Zahlbetrag nach Kindergeld, Selbstbehalt und Mangelfall. Auf Wunsch direkt aus dem Bruttogehalt.{" "}
-            <a href="#mindestunterhalt-2027" className="text-[#E60A1C] font-semibold hover:underline">Neue Beträge ab Januar 2027</a>
+            Kindesunterhalt nach der neuen <strong className="text-[#16181D]">Düsseldorfer Tabelle 2027</strong>: Zahlbetrag
+            nach Kindergeld, Selbstbehalt und Mangelfall. Auf Wunsch direkt aus dem Bruttogehalt.{" "}
+            <a href="#duesseldorfer-tabelle-2027" className="text-[#E60A1C] font-semibold hover:underline">Zur Tabelle 2027</a>
           </p>
         </div>
       </section>
@@ -66,6 +67,14 @@ export default function UnterhaltsRechner() {
               <Calculator size={22} className="text-[#E60A1C]" /> Einkommen des Unterhaltspflichtigen
             </h2>
             <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Unterhalt für das Jahr">
+                {([2027, 2026] as const).map((j) => (
+                  <button key={j} type="button" role="radio" aria-checked={jahr === j} onClick={() => setJahr(j)}
+                    className={`rounded-xl px-3 py-2.5 text-sm font-bold border transition-colors ${jahr === j ? "bg-[#E60A1C] text-white border-[#E60A1C]" : "bg-[#FFFFFF] text-[#16181D] border-black/[0.10]"}`}>
+                    {j === 2027 ? "ab Januar 2027" : "2026"}
+                  </button>
+                ))}
+              </div>
               <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Einkommen angeben als">
                 {(["netto", "brutto"] as const).map((m) => (
                   <button key={m} type="button" role="radio" aria-checked={modus === m} onClick={() => setModus(m)}
@@ -94,7 +103,7 @@ export default function UnterhaltsRechner() {
                       <input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)} className="h-4 w-4 accent-[#E60A1C]" /> Kirchensteuer
                     </label>
                   </div>
-                  <p className="text-xs text-black/60">Netto laut Brutto-Netto-Rechner 2026: <strong className="text-[#16181D]">{formatEUR(nettoAusBrutto)}</strong></p>
+                  <p className="text-xs text-black/60">Netto laut Brutto-Netto-Rechner {jahr}: <strong className="text-[#16181D]">{formatEUR(nettoAusBrutto)}</strong></p>
                 </div>
               )}
 
@@ -130,7 +139,7 @@ export default function UnterhaltsRechner() {
               <div className="space-y-2.5">
                 <label className="flex items-center gap-3 text-sm font-medium text-black/80 cursor-pointer">
                   <input type="checkbox" checked={erwerbstaetig} onChange={(e) => setErwerbstaetig(e.target.checked)} className="h-4 w-4 accent-[#E60A1C]" />
-                  Erwerbstätig (Selbstbehalt {formatEUR(SELBSTBEHALT.erwerbstaetig)}, sonst {formatEUR(SELBSTBEHALT.nichtErwerbstaetig)})
+                  Erwerbstätig (Selbstbehalt {formatEUR(SELBSTBEHALT[jahr].erwerbstaetig)}, sonst {formatEUR(SELBSTBEHALT[jahr].nichtErwerbstaetig)})
                 </label>
                 <label className="flex items-center gap-3 text-sm font-medium text-black/80 cursor-pointer">
                   <input type="checkbox" checked={bkb} onChange={(e) => setBkb(e.target.checked)} className="h-4 w-4 accent-[#E60A1C]" />
@@ -145,7 +154,7 @@ export default function UnterhaltsRechner() {
               <Users size={22} className="text-[#E60A1C]" /> Kindesunterhalt pro Monat
             </h2>
             <div className="flex items-center gap-2 mb-5 text-xs text-amber-700 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
-              <Info size={13} className="flex-shrink-0" /> Orientierung nach der Tabelle — keine Rechtsberatung
+              <Info size={13} className="flex-shrink-0" /> Düsseldorfer Tabelle {jahr}. Orientierung, keine Rechtsberatung
             </div>
             <div className="space-y-3" aria-live="polite">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 bg-[#FFFFFF] border border-black/[0.08] rounded-xl px-5 py-3">
@@ -172,10 +181,10 @@ export default function UnterhaltsRechner() {
                 {r.mangelfall
                   ? `Das Einkommen reicht nicht für den Mindestunterhalt aller Kinder: Über dem Selbstbehalt von ${formatEUR(r.selbstbehalt)} stehen ${formatEUR(Math.max(0, r.einkommen - r.selbstbehalt))} zur Verfügung, verteilt im Verhältnis der Zahlbeträge (Anm. C).`
                   : r.herabgestuft
-                  ? `Herabgestuft von Gruppe ${r.gruppeNachEinkommen} auf ${r.gruppe}, weil sonst der Bedarfskontrollbetrag von ${formatEUR(DT_2026[r.gruppeNachEinkommen - 1].bkb)} unterschritten würde.`
+                  ? `Herabgestuft von Gruppe ${r.gruppeNachEinkommen} auf ${r.gruppe}, weil sonst der Bedarfskontrollbetrag von ${formatEUR(DT[jahr][r.gruppeNachEinkommen - 1].bkb)} unterschritten würde.`
                   : r.gruppe === 1
                   ? `Ihr Selbstbehalt von ${formatEUR(r.selbstbehalt)} ist gewahrt.`
-                  : `Der Bedarfskontrollbetrag der Gruppe ${r.gruppe} (${formatEUR(DT_2026[r.gruppe - 1].bkb)}) ist eingehalten.`}
+                  : `Der Bedarfskontrollbetrag der Gruppe ${r.gruppe} (${formatEUR(DT[jahr][r.gruppe - 1].bkb)}) ist eingehalten.`}
                 {r.ueberTabelle ? " Über 11.200 € endet die Tabelle — der Bedarf wird dann nach den Umständen des Einzelfalls bestimmt." : ""}
               </p>
             </div>

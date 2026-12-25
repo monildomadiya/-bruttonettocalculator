@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Clock3, Calculator, ArrowRight, Info, ChevronDown } from "lucide-react";
 import { calculateNetto } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import KinderlosFeld from "@/components/KinderlosFeld";
 
 type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -26,6 +28,9 @@ const STEUERKLASSE_INFO: Record<Steuerklasse, string> = {
 function formatEuro(value: number): string {
   return value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 }
+
+/** Beispiel im Text: 18 € × 40 Std. = 3.120 € im Monat, Steuerklasse I, kinderlos. */
+const BEISPIEL = calculateNetto({ bruttoMonat: 3120, jahr: SEITENJAHR, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 }).nettoMonat;
 
 const faqs = [
   {
@@ -61,6 +66,7 @@ export default function StundenlohnRechner({ content }: { content?: React.ReactN
   const [wochenstunden, setWochenstunden] = useState(40);
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);
   const [kirche, setKirche] = useState(false);
+  const [kinderlos, setKinderlos] = useState(true);
 
   const result = useMemo(() => {
     const monatsStunden = (wochenstunden * 52) / 12;
@@ -73,9 +79,9 @@ export default function StundenlohnRechner({ content }: { content?: React.ReactN
 
     const netto = calculateNetto({
       bruttoMonat,
-      jahr: 2026,
+      jahr: SEITENJAHR,
       verheiratet: steuerklasse === 3 || steuerklasse === 5,
-      kinderlosUeber23: false,
+      kinderlosUeber23: kinderlos && steuerklasse !== 2,
       kirche,
       steuerklasse,
     });
@@ -90,7 +96,7 @@ export default function StundenlohnRechner({ content }: { content?: React.ReactN
       nettoMonat: netto.nettoMonat,
       nettoStundenlohn,
     };
-  }, [modus, stundenlohn, monatsgehalt, wochenstunden, steuerklasse, kirche]);
+  }, [modus, stundenlohn, monatsgehalt, wochenstunden, steuerklasse, kirche, kinderlos]);
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
@@ -112,7 +118,7 @@ export default function StundenlohnRechner({ content }: { content?: React.ReactN
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Der Stundenlohnrechner rechnet in <strong className="text-[#16181D]">beide Richtungen</strong>:
             Stundenlohn in Monats- und Jahresgehalt umrechnen — oder Ihr Stundengehalt aus dem
-            Monatsgehalt berechnen. Inklusive Netto-Stundenlohn nach Steuern und Sozialabgaben (2026).
+            Monatsgehalt berechnen. Inklusive Netto-Stundenlohn nach Steuern und Sozialabgaben, Stand 2027.
           </p>
         </div>
       </section>
@@ -223,11 +229,12 @@ export default function StundenlohnRechner({ content }: { content?: React.ReactN
                     ))}
                   </select>
                 </div>
-                <div className="flex items-end pb-1">
+                <div className="flex flex-col justify-end gap-2 pb-1">
                   <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
                     <input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)} className="accent-[#E60A1C] w-4 h-4" />
                     Kirchensteuer
                   </label>
+                  <KinderlosFeld checked={kinderlos} onChange={setKinderlos} steuerklasse={steuerklasse} />
                 </div>
               </div>
             </div>
@@ -241,7 +248,7 @@ export default function StundenlohnRechner({ content }: { content?: React.ReactN
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
               <Info size={13} className="flex-shrink-0" />
-              Vereinfachte Berechnung — keine Steuerberatung
+              Netto wie ab Januar 2027 abgerechnet, Zusatzbeitrag 2,9 %. Keine Steuerberatung.
             </div>
 
             <div className="space-y-3">
@@ -297,7 +304,7 @@ export default function StundenlohnRechner({ content }: { content?: React.ReactN
             Ihr <strong className="text-[#16181D]">Brutto-Stundenlohn</strong> ist nur die halbe Wahrheit —
             entscheidend ist, was nach Lohnsteuer und Sozialabgaben netto pro Stunde übrig bleibt.
             Der Stundenlohn-Rechner rechnet dazu zuerst Ihren Stundenlohn in ein Monatsbrutto um und
-            wendet anschließend die amtliche Berechnung nach § 32a EStG an.
+            wendet anschließend den amtlichen Programmablaufplan für die Lohnsteuer an.
           </p>
           <div className="bg-[#FFFFFF] border border-black/[0.08] rounded-2xl p-5">
             <p className="font-mono text-[#16181D] text-sm mb-2">Formel Monatsbrutto:</p>
@@ -306,7 +313,7 @@ export default function StundenlohnRechner({ content }: { content?: React.ReactN
             </p>
             <p className="mt-3 text-black/60 text-sm">
               Beispiel: 18 € × 40 Std. × 52 ÷ 12 = <strong className="text-[#16181D]">3.120 € Brutto/Monat</strong> —
-              in Steuerklasse I bleiben davon rund 2.147 € netto, also etwa <strong className="text-[#16181D]">12,39 € netto pro Stunde</strong>.
+              in Steuerklasse I bleiben davon kinderlos {formatEuro(BEISPIEL)} netto, also <strong className="text-[#16181D]">{formatEuro((BEISPIEL * 12) / (40 * 52))} netto pro Stunde</strong>.
             </p>
           </div>
           <h3 className="text-lg sm:text-xl font-bold text-[#16181D]">Was beeinflusst Ihren Netto-Stundenlohn?</h3>
@@ -317,7 +324,7 @@ export default function StundenlohnRechner({ content }: { content?: React.ReactN
           </ul>
           <p>
             Als Faustregel liegt der Netto-Stundenlohn je nach Steuerklasse rund <strong className="text-[#16181D]">25–35 % unter</strong> dem
-            Brutto-Stundenlohn. Wer den gesetzlichen Mindestlohn von 13,90 € (2026) bzw. 14,60 € (2027) verdient,
+            Brutto-Stundenlohn. Wer den gesetzlichen Mindestlohn von 14,60 € (2027, davor 13,90 €) verdient,
             kann so vorab sehen, wie viel davon tatsächlich auf dem Konto ankommt.
           </p>
         </div>
@@ -353,7 +360,7 @@ export default function StundenlohnRechner({ content }: { content?: React.ReactN
             </h2>
             <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">
               Mindestlohn-Rechner, Minijob-Rechner, Firmenwagenrechner &amp; mehr —
-              alle kostenlos und aktuell für 2026.
+              alle kostenlos und aktuell für 2027.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link href="/mindestlohn" className="inline-flex items-center gap-2 bg-black/[0.05] hover:bg-black/[0.06] border border-black/[0.10] text-[#16181D] font-bold px-6 py-3 rounded-xl transition-all text-sm">

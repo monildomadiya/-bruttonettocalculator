@@ -144,7 +144,8 @@ function szenario(input: AktivrenteInput, freibetragAktiv: boolean): AktivrenteS
   const renteMonat = Math.max(0, input.renteMonat);
   const { kvPvBbgJahr, pvZuschlagKinderlos } = rechengroessen(input.jahr);
   const zb = input.zusatzbeitrag ?? RENTNER_SV_2026.zusatzbeitragDurchschnitt;
-  const ctx = resolveSteuerkontext(input.jahr);
+  // Jahressteuer: 2027 nach dem Regierungsentwurf, auf der Seite so ausgewiesen.
+  const ctx = resolveSteuerkontext(input.jahr, "entwurf2027");
 
   const lohnJahr = lohnMonat * 12;
   const renteJahr = renteMonat * 12;
@@ -235,7 +236,7 @@ export function calculateAktivrente(input: AktivrenteInput): AktivrenteResult {
     freibetragGenutztMonat: genutzt,
     freibetragUngenutztMonat: AKTIVRENTE_FREIBETRAG_MONAT - genutzt,
     lohnUeberFreibetragMonat: Math.max(0, lohnMonat - AKTIVRENTE_FREIBETRAG_MONAT),
-    istEntwurf: resolveSteuerkontext(input.jahr).istEntwurf,
+    istEntwurf: resolveSteuerkontext(input.jahr, "entwurf2027").istEntwurf,
     jahr: input.jahr,
     kvPvBbgJahr,
   };

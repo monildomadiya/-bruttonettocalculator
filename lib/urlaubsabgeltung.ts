@@ -23,7 +23,7 @@
  * Austrittsmonat.
  */
 import { nettoEinmalzahlung, type EinmalzahlungResult } from "@/lib/einmalzahlung";
-import type { Steuerklasse } from "@/lib/taxCalculator";
+import type { Steuerjahr, Steuerklasse } from "@/lib/taxCalculator";
 
 /** Urlaubsentgelt je Arbeitstag nach § 11 BUrlG bei festem Monatsgehalt. */
 export function tagesentgelt(bruttoMonat: number, tageWoche: number): number {
@@ -66,6 +66,8 @@ export function urlaubImAustrittsjahr(
 }
 
 export interface UrlaubsabgeltungInput {
+  /** Jahr des Austritts, Standard 2027 (Lohnsteuer nach PAP 2026, Sozialabgaben 2027). */
+  jahr?: Steuerjahr;
   bruttoMonat: number;
   tageWoche: number;
   offeneTage: number;
@@ -86,6 +88,7 @@ export function urlaubsabgeltungRechnen(input: UrlaubsabgeltungInput): Urlaubsab
   const brutto = te * Math.max(0, input.offeneTage);
   const m = Math.min(12, Math.max(1, Math.round(input.austrittsMonat)));
   const r = nettoEinmalzahlung({
+    jahr: input.jahr ?? 2027,
     bruttoMonat: input.bruttoMonat,
     einmal: brutto,
     steuerklasse: input.steuerklasse,

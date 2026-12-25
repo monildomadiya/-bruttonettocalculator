@@ -5,11 +5,12 @@ import { Landmark, ShieldCheck, TrendingUp, Info } from "lucide-react";
 import { calculateBeamtenNetto, calculateNetto, formatEUR, Steuerklasse } from "@/lib/taxCalculator";
 
 /**
- * Interactive Brutto-Netto-Rechner für Beamte (2026).
+ * Interactive Brutto-Netto-Rechner für Beamte (2026 und ab Januar 2027).
  *
- * Beamte zahlen keine Sozialversicherungsbeiträge — nur Lohnsteuer (mit
- * Mindestvorsorgepauschale nach § 39b EStG), ggf. Soli und Kirchensteuer,
- * plus die private Krankenversicherung als Eigenleistung. Der eingebaute
+ * Beamte zahlen keine Sozialversicherungsbeiträge — nur Lohnsteuer, ggf. Soli
+ * und Kirchensteuer, plus die private Krankenversicherung als Eigenleistung.
+ * Seit 2026 mindern die gemeldeten PKV-Beiträge (ELStAM) die Lohnsteuer; die
+ * Mindestvorsorgepauschale gibt es nicht mehr. Der eingebaute
  * Vergleich mit einem regulären Angestellten (gleiches Brutto) ist das
  * Alleinstellungsmerkmal dieses Rechners.
  */
@@ -32,9 +33,9 @@ export default function BeamtenRechner() {
     if (brutto < 500) return null;
     return calculateNetto({
       bruttoMonat: brutto,
-      jahr: 2026,
+      jahr: 2027,
       verheiratet: sk === 3 || sk === 4 || sk === 5,
-      kinderlosUeber23: true,
+      kinderlosUeber23: sk !== 2,
       kirche,
       steuerklasse: sk,
     });
@@ -48,7 +49,7 @@ export default function BeamtenRechner() {
 
       <div className="flex items-center gap-2 text-[#E60A1C] font-bold text-sm sm:text-base mb-6 relative">
         <Landmark size={18} />
-        <span>Beamten-Rechner 2026</span>
+        <span>Beamten-Rechner 2027 &amp; 2026</span>
       </div>
 
       {/* Inputs */}
@@ -89,12 +90,12 @@ export default function BeamtenRechner() {
             className="w-full bg-[#FFFFFF] border border-black/[0.10] focus:border-[#E60A1C]/60 rounded-xl px-4 py-3 font-mono font-bold text-base text-[#16181D] outline-none transition-colors"
             aria-label="Steuerklasse wählen"
           >
-            <option value={1}>I — Ledig</option>
-            <option value={2}>II — Alleinerziehend</option>
-            <option value={3}>III — Verheiratet (Hauptverdiener)</option>
-            <option value={4}>IV — Verheiratet (gleich)</option>
-            <option value={5}>V — Verheiratet (Zweitverdiener)</option>
-            <option value={6}>VI — Zweitjob</option>
+            <option value={1}>I (ledig)</option>
+            <option value={2}>II (alleinerziehend)</option>
+            <option value={3}>III (verheiratet, Hauptverdiener)</option>
+            <option value={4}>IV (verheiratet, ähnliches Gehalt)</option>
+            <option value={5}>V (verheiratet, Zweitverdiener)</option>
+            <option value={6}>VI (Zweitjob)</option>
           </select>
         </label>
         <label className="flex items-center gap-3 bg-[#FFFFFF] border border-black/[0.10] rounded-xl px-4 py-3 cursor-pointer self-end">
@@ -149,17 +150,18 @@ export default function BeamtenRechner() {
               </div>
             </div>
             <p className="text-xs text-black/55 mt-4 leading-relaxed">
-              Der Angestellten-Wert nutzt denselben Rechenkern wie unser Hauptrechner (GKV mit 2,9 % Zusatzbeitrag,
-              kinderlos ab 23). Beim Beamten sind {formatEUR(pkv)} PKV-Eigenanteil bereits abgezogen.
+              Angestellter: gesetzlich versichert mit 2,9 % Zusatzbeitrag und den Sozialabgaben 2027, ohne Kinder (in Klasse II
+              mit Kind). Beim Beamten sind {formatEUR(pkv)} PKV-Eigenanteil bereits abgezogen.
             </p>
           </div>
 
           <div className="flex items-start gap-2 mt-5 text-xs text-black/50 leading-relaxed">
             <Info size={14} className="shrink-0 mt-0.5" />
             <span>
-              Vereinfachte Orientierung nach § 39b EStG (Mindestvorsorgepauschale 12 %, max. 1.900 € bzw. 3.000 € in
-              Steuerklasse III). Besoldung, Familienzuschlag und Beihilfesatz sind länderabhängig — keine Gewähr, keine
-              Steuerberatung.
+              Lohnsteuer nach dem amtlichen Programmablaufplan 2026, der ab Januar 2027 vorerst weiter gilt. Die
+              Vorsorgepauschale ist der eingegebene PKV-Beitrag; bei der Lohnsteuer zählt davon genau genommen nur der
+              Basisanteil, den Ihre Versicherung meldet. Besoldung, Familienzuschlag und Beihilfesatz sind
+              je nach Land verschieden. Ohne Gewähr, keine Steuerberatung.
             </span>
           </div>
         </div>

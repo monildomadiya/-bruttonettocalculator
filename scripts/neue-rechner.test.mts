@@ -69,7 +69,7 @@ eq("1963 Regelaltersgrenze", re.formatAlter(re.regelaltersgrenze(1963)), "66 Jah
 
 // ── Einmalzahlung ─────────────────────────────────────────────────────────
 const e1 = ez.nettoEinmalzahlung({ bruttoMonat: 3500, einmal: 2975, steuerklasse: 1, kirche: false, kinderlosUeber23: false });
-eq("JSZ 2.975 € bei 3.500 €: volle SV (21,15 %)", e1.svSumme, 2975 * 0.2115);
+eq("JSZ 2.975 € bei 3.500 €: volle SV (21,15 %)", e1.svSumme, 629.22); // je Zweig auf Cent gerundet, ungerundet 629,2125
 console.log(`  · Lohnsteuer ${e1.lohnsteuer.toFixed(2)}, Soli ${e1.soli.toFixed(2)}, Netto ${e1.netto.toFixed(2)} (${e1.nettoQuotePct.toFixed(1)} %)`);
 // Gegenprobe: Steuer auf die Einmalzahlung = Differenz zweier Jahresrechnungen der Engine
 const ohne = calculateNetto({ bruttoMonat: 3500, jahr: 2026, steuerklasse: 1, verheiratet: false, kinderlosUeber23: false, kirche: false });
@@ -80,7 +80,7 @@ eq("7.000 €/Monat: RV/ALV voll beitragspflichtig", e2.svBasisRvAlv, 5000);
 const e3 = ez.nettoEinmalzahlung({ bruttoMonat: 5500, einmal: 4000, steuerklasse: 1, kirche: false, kinderlosUeber23: false });
 eq("5.500 €/Monat: KV/PV nur bis anteilige BBG", e3.svBasisKvPv, 69750 * 11 / 12 - 5500 * 11);
 
-// ── Unterhalt: Düsseldorfer Tabelle 2026 (OLG Düsseldorf) ───────────────
+// ── Unterhalt: Düsseldorfer Tabelle 2026 und 2027 (OLG Düsseldorf) ──────
 const uh = await import("../lib/unterhalt.ts");
 // Anhang „Tabelle Zahlbeträge“ — Stichproben
 eq("DT Zahlbetrag Gr. 1, 0–5", uh.zahlbetrag(uh.DT_2026[0], 3), 356.5);
@@ -91,25 +91,66 @@ eq("DT Zahlbetrag Gr. 15, ab 18", uh.zahlbetrag(uh.DT_2026[14], 19), 1137);
 eq("DT Gruppe für 2.100 €", uh.gruppeFuer(2100).nr, 1);
 eq("DT Gruppe für 2.100,50 €", uh.gruppeFuer(2100.5).nr, 2);
 eq("DT Gruppe für 6.400 €", uh.gruppeFuer(6400).nr, 11);
-// § 1612a Abs. 2 BGB: Bedarf = Prozentsatz × Mindestunterhalt, aufgerundet — reproduziert alle 45 Werte der DT 2026
-eq(
-  "DT 2026 aus Prozentsätzen nachgerechnet",
-  uh.DT_2026.every((g) => uh.MINDESTUNTERHALT[2026].every((m, i) => uh.bedarfAusProzent(m, g.prozent) === g.bedarf[i])),
-  true,
-);
+// Zahlbeträge 2027 aus der Pressemitteilung des OLG (21.12.2026) und buerger-geld.org
+eq("DT 2027 Zahlbetrag Gr. 1", [3, 8, 14, 18].map((a) => uh.zahlbetrag(uh.DT_2027[0], a)).join(), "367.5,441.5,539.5,455");
+eq("DT 2027 Zahlbetrag Gr. 4", [3, 8, 14, 18].map((a) => uh.zahlbetrag(uh.DT_2027[3], a)).join(), "442.5,527.5,640.5,563");
+eq("DT 2027 Zahlbetrag Gr. 8", [3, 8, 14, 18].map((a) => uh.zahlbetrag(uh.DT_2027[7], a)).join(), "586.5,693.5,834.5,770");
+// Regeln laut Pressemitteilung: Prozentsatz × Gruppe 1, aufgerundet; ab 18 Jahren 125 % des Bedarfs der Stufe 6–11 (714 €)
+eq("Bedarf ab 18 in Gruppe 1 = 125 % von 571 €", uh.bedarfAusProzent(571, 125), 714);
+for (const [jahr, dt] of [[2026, uh.DT_2026], [2027, uh.DT_2027]] as const)
+  eq(
+    `DT ${jahr}: alle 60 Bedarfssätze nachgerechnet`,
+    dt.filter((g) => [...uh.MINDESTUNTERHALT[jahr], dt[0].bedarf[3]].every((m, i) => uh.bedarfAusProzent(m, g.prozent) === g.bedarf[i])).length,
+    15,
+  );
+eq("Gruppen und Prozentsätze 2027 wie 2026", uh.DT_2027.every((g, i) => g.bis === uh.DT_2026[i].bis && g.von === uh.DT_2026[i].von && g.prozent === uh.DT_2026[i].prozent), true);
+eq("Bedarfskontrollbeträge 2027 = 2026 + 50 €", uh.DT_2027.slice(1).every((g, i) => g.bkb === uh.DT_2026[i + 1].bkb + 50), true);
 // Mindestunterhalt 2027/2028: 87 / 100 / 117 % des Existenzminimums (571 € bzw. 582 €), aufgerundet
 eq("Mindestunterhalt 2027", [87, 100, 117].map((p) => uh.bedarfAusProzent(571, p)).join(), uh.MINDESTUNTERHALT[2027].join());
 eq("Mindestunterhalt 2028", [87, 100, 117].map((p) => uh.bedarfAusProzent(582, p)).join(), uh.MINDESTUNTERHALT[2028].join());
 // Mangelfall-Beispiel aus Anm. C der Tabelle: 1.750 €, Kinder 18 (Schüler), 7, 5
-const mf = uh.berechneUnterhalt({ einkommen: 1750, alter: [18, 7, 5], erwerbstaetig: true, bedarfskontrolle: true });
+const mf = uh.berechneUnterhalt({ einkommen: 1750, alter: [18, 7, 5], erwerbstaetig: true, bedarfskontrolle: true, jahr: 2026 });
 eq("Mangelfall erkannt", mf.mangelfall, true);
 eq("Mangelfall K1 (OLG: 107,60)", mf.kinder[0].zahlbetrag, 107.6);
 eq("Mangelfall K2 (OLG: 105,02)", mf.kinder[1].zahlbetrag, 105.02);
 eq("Mangelfall K3 (OLG: 87,38)", mf.kinder[2].zahlbetrag, 87.38);
-// Bedarfskontrollbetrag: 3.000 € (Gr. 4, BKB 1.950), zwei Kinder 4 und 9
+// Mangelfall 2027: 1.800 € − 1.490 € = 310 €, verteilt nach 367,50 / 441,50 / 539,50
+const mf27 = uh.berechneUnterhalt({ einkommen: 1800, alter: [5, 7, 13], erwerbstaetig: true, bedarfskontrolle: true });
+eq("Mangelfall 2027", mf27.kinder.map((k) => k.zahlbetrag).join(), [367.5, 441.5, 539.5].map((z) => Math.round(z / 1348.5 * 310 * 100) / 100).join());
+// Bedarfskontrollbetrag: 3.000 € (Gr. 4, BKB 2.000), zwei Kinder 4 und 9
 const bk = uh.berechneUnterhalt({ einkommen: 3000, alter: [4, 9], erwerbstaetig: true, bedarfskontrolle: true });
 console.log(`  · 3.000 €, Kinder 4/9: Gruppe ${bk.gruppeNachEinkommen} → ${bk.gruppe}, Zahlbeträge ${bk.kinder.map((k) => k.zahlbetrag).join(" / ")}, bleibt ${bk.verbleibt}`);
-eq("BKB-Herabstufung hält den Kontrollbetrag ein", bk.verbleibt >= uh.DT_2026[bk.gruppe - 1].bkb || bk.gruppe === 1, true);
+eq("BKB-Herabstufung hält den Kontrollbetrag ein", bk.verbleibt >= uh.DT_2027[bk.gruppe - 1].bkb || bk.gruppe === 1, true);
+
+// ── Elterngeld: §§ 2, 2a, 2c, 2e, 2f BEEG ────────────────────────────────
+const eg = await import("../lib/elterngeld.ts");
+// Richtlinien zum BEEG 2f.2.3.2: 1.000 € Midijob, Grenze 2024 538 € → 877,35 €
+eq("Übergangszonenentgelt (Beispiel der Richtlinien)", eg.elterngeldSvBasis(1000, 538, 2000), 877.35);
+// smart-rechner.de (Geburt Juni 2027, Klasse III, 3.000 €): Steuer 38,33 €, Netto 2.229,17 €, 1.448,96 € + Bonus 144,90 €
+const eg3 = eg.elterngeldNetto({ bruttoMonat: 3000, steuerklasse: 3 });
+eq("Elterngeld Klasse III 3.000 €: Steuer", eg3.steuern, 38.33);
+eq("Elterngeld Klasse III 3.000 €: Netto", eg3.netto, 2229.17);
+eq("Elterngeld Klasse III 3.000 €: Basis + Geschwisterbonus", eg.elterngeld(eg3.netto, { geschwisterbonus: true }).basis, 1593.86);
+eq("Steuerklasse VI wird wie IV gerechnet", eg.elterngeldNetto({ bruttoMonat: 3000, steuerklasse: 6 }).netto, eg.elterngeldNetto({ bruttoMonat: 3000, steuerklasse: 4 }).netto);
+eq("Minijob: keine Steuer, keine Sozialabgaben", eg.elterngeldNetto({ bruttoMonat: 603, steuerklasse: 5 }).netto, 500.5);
+// Ersatzrate: Beispiele der Richtlinien 2.2.1 und 2.2.2 („für je zwei volle Euro“)
+eq("Ersatzrate", [389, 340, 996.01, 998, 1000, 1200, 1210, 1240, 3000].map((n) => eg.ersatzrate(n)).join(), "97.5,100,67.1,67.1,67,67,66.5,65,65");
+eq("Mindest-, Höchstbetrag und ElterngeldPlus", [0, 5000].map((n) => eg.elterngeld(n)).map((e) => e.basis + "/" + e.plus).join(), "300/150,1800/900");
+eq("Zwillinge am Höchstbetrag", eg.elterngeld(5000, { weitereMehrlinge: 1 }).basis, 2100);
+// BT-Drs. 21/9748 § 2 BEEG-E: 80/50 %, Deckel ab 2.375 bzw. 3.800 €, 100 % bis 600 €
+eq("Entwurf: Deckel", [2375, 3800].map((n) => eg.elterngeldEntwurf(n)).map((e) => e.ersteVier + "/" + e.weitere).join(), "1900/1187.5,1900/1900");
+eq("Entwurf: 600 € Netto → 100 % / 70 %", Object.values(eg.elterngeldEntwurf(600)).join(), "600,420");
+eq("Entwurf: Mindestbetrag 330 €", Object.values(eg.elterngeldEntwurf(0)).join(), "330,330");
+
+// ── TV-L ab 1. März 2027: +2,0 % auf jeden Tabellenwert ─────────────────
+const tvl27 = await import("../data/tvl.ts");
+const abweichung = tvl27.TVL_2026.flatMap((g: { slug: string; stufen: (number | null)[] }, i: number) =>
+  g.stufen.map((v, j) => {
+    const neu = tvl27.TVL_2027[i].slug === g.slug ? tvl27.TVL_2027[i].stufen[j] : NaN;
+    return v === null || neu === null ? (v === neu ? 0 : Infinity) : Math.abs(neu - v * 1.02);
+  }),
+);
+eq("TV-L 2027: 108 Felder, größte Abweichung von +2,0 % höchstens 1 Cent", abweichung.length === 108 && Math.max(...abweichung) <= 0.0101, true);
 
 // ── TV-L 2026 (LfF Bayern) ───────────────────────────────────────────────
 const tvl = await import("../data/tvl.ts");
@@ -179,7 +220,7 @@ const sw = kgm.schwelleFreibetrag(2027, "verheiratet");
 eq("Schwelle 2027: knapp darunter Kindergeld", kgm.kindergeldRechnen({ jahr: 2027, veranlagung: "verheiratet", brutto1: sw - 100, kinder: 1 }).kinder[0].freibetragGuenstiger, false);
 eq("Schwelle 2027: ab Schwelle Freibetrag", kgm.kindergeldRechnen({ jahr: 2027, veranlagung: "verheiratet", brutto1: sw, kinder: 1 }).kinder[0].freibetragGuenstiger, true);
 
-// Wohngeld: amtliche BMWSB-Rechenbeispiele, Stand 1.1.2025 (geltendes Recht 2026)
+// Wohngeld: amtliche BMWSB-Rechenbeispiele, Stand 1.1.2025 (Formel gilt auch 2027 weiter)
 const wg = await import("../lib/wohngeld.ts");
 type Q = { art: "arbeitnehmer" | "minijob" | "rente" | "ohneAbzug"; bruttoMonat: number; steuern: boolean };
 const wgFall = (personen: number, stufe: number, miete: number, quellen: Q[], extra: { alleinerziehend?: boolean; schwerbehindert?: number } = {}) =>
@@ -193,9 +234,11 @@ eq("BMWSB 5: Alleinerziehende, Stufe VI", wgFall(3, 6, 700, [{ art: "arbeitnehme
 eq("BMWSB 6: München, Minijob, Miete über Höchstbetrag", wgFall(4, 7, 1225, [{ art: "arbeitnehmer", bruttoMonat: 2490, steuern: true }, { art: "minijob", bruttoMonat: 556, steuern: false }]), 691);
 eq("BMWSB 7: Weimar, 4 Personen", wgFall(4, 3, 580, [{ art: "arbeitnehmer", bruttoMonat: 2240, steuern: false }]), 485);
 eq("BMWSB 9: 6 Personen, Stufe II", wgFall(6, 2, 780, [{ art: "arbeitnehmer", bruttoMonat: 4000, steuern: true }, { art: "rente", bruttoMonat: 645, steuern: false }]), 343);
-eq("Heizkosten 1 Person 2026 / Entwurf 2027", `${wg.heizkostenentlastung(1, "2026")} / ${wg.heizkostenentlastung(1, "2027")}`, "110.4 / 62.4");
-eq("Entwurf 2027: Fall 1 sinkt", wg.wohngeldRechnen({ recht: "2027", personen: 1, mietenstufe: 1, bruttokaltmiete: 335,
-  einkommen: { quellen: [{ art: "rente", bruttoMonat: 1300, steuern: false }], alleinerziehend: false, schwerbehindert: 0 } }).wohngeld < 110, true);
+eq("Heizkosten 1 Person, 2026 und 2027 gleich", wg.heizkostenentlastung(1), 110.4);
+const wgRentnerin = { personen: 1, mietenstufe: 1, bruttokaltmiete: 335,
+  einkommen: { quellen: [{ art: "rente" as const, bruttoMonat: 1300, steuern: false }], alleinerziehend: false, schwerbehindert: 0 } };
+eq("2027: Fall 1 unverändert (Kürzung gestrichen, BR-Drs. 738/26)", wg.wohngeldRechnen({ recht: "2027", ...wgRentnerin }).wohngeld, 110);
+eq("Mindestbetrag 10 → 15 €", `${wg.MINDESTBETRAG["2026"]} / ${wg.MINDESTBETRAG["2027"]}`, "10 / 15");
 
 // Dienstrad (gleich lautende Erlasse 9.1.2020, Rdnr. 2 und 6): 1 % eines auf volle 100 € abgerundeten Viertels der UVP
 const dr = await import("../lib/dienstrad.ts");
@@ -205,7 +248,7 @@ eq("Vorteil UVP 2.999 € (749,75 → 700)", dr.geldwerterVorteil(2999), 7);
 eq("S-Pedelec 6.000 €, 10 km (15 + 4,50)", dr.geldwerterVorteil(6000, "spedelec", 10), 19.5);
 const drIn = { bruttoMonat: 4000, steuerklasse: 1 as const, kinderlosUeber23: true, kirche: false, uvp: 3600, rate: 100, zuschuss: 0, typ: "fahrrad" as const, kmArbeitsweg: 0, laufzeitMonate: 36, uebernahme: 0, kaufRabattPct: 0 };
 const drR = dr.dienstradRechnen(drIn);
-const nn = (b: number) => calculateNetto({ bruttoMonat: b, jahr: 2026, steuerklasse: 1, verheiratet: false, kinderlosUeber23: true, kirche: false }).nettoMonat;
+const nn = (b: number) => calculateNetto({ bruttoMonat: b, jahr: 2027, steuerklasse: 1, verheiratet: false, kinderlosUeber23: true, kirche: false }).nettoMonat;
 eq("Belastung = Netto(4.000) − (Netto(4.000 − 100 + 9) − 9)", drR.belastung, nn(4000) - (nn(3909) - 9));
 eq("Belastung liegt zwischen Vorteil und Rate", drR.belastung > 9 && drR.belastung < 100, true);
 eq("AG zahlt ganze Rate: steuerfrei, keine Belastung", dr.dienstradRechnen({ ...drIn, zuschuss: 100 }).belastung, 0);

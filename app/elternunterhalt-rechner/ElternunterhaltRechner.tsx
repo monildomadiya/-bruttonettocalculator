@@ -17,7 +17,7 @@ export default function ElternunterhaltRechner() {
   const [sonstige, setSonstige] = useState(0);
   const [verheiratet, setVerheiratet] = useState(false);
   const [nettoEhegatte, setNettoEhegatte] = useState(0);
-  const [miete, setMiete] = useState(1000);
+  const [miete, setMiete] = useState<number>(EU.mieteInSelbstbehalt);
   const [altersvorsorge, setAltersvorsorge] = useState(0);
   const [kindesunterhalt, setKindesunterhalt] = useState(0);
   const [schulden, setSchulden] = useState(0);
@@ -47,15 +47,15 @@ export default function ElternunterhaltRechner() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <HeartHandshake size={14} /> 100.000-€-Grenze · Selbstbehalt 2.650 €
+            <HeartHandshake size={14} /> 100.000-€-Grenze · Selbstbehalt {eur0(EU.selbstbehalt)}
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Elternunterhalt-Rechner{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2026</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Muss ich für das Pflegeheim meiner Eltern zahlen, und wie viel? Mit der 100.000-€-Grenze, dem Selbstbehalt der
-            Düsseldorfer Tabelle 2026 und der neuen 70-%-Regel des BGH.
+            Düsseldorfer Tabelle 2027 und der 70-%-Regel des BGH.
           </p>
         </div>
       </section>
@@ -175,7 +175,7 @@ export default function ElternunterhaltRechner() {
                 {kindesunterhalt > 0 && <div className="flex justify-between gap-3 py-2"><dt>− Kindesunterhalt</dt><dd className="font-semibold whitespace-nowrap">{formatEUR(kindesunterhalt)}</dd></div>}
                 {schulden > 0 && <div className="flex justify-between gap-3 py-2"><dt>− Kreditraten</dt><dd className="font-semibold whitespace-nowrap">{formatEUR(schulden)}</dd></div>}
                 <div className="flex justify-between gap-3 py-2 font-bold"><dt>Bereinigtes Einkommen</dt><dd className="whitespace-nowrap">{formatEUR(r.bereinigt)}</dd></div>
-                <div className="flex justify-between gap-3 py-2"><dt>{verheiratet ? "Familienselbstbehalt" : "Selbstbehalt"} (DT 2026)</dt><dd className="font-semibold whitespace-nowrap">{formatEUR(r.selbstbehalt)}</dd></div>
+                <div className="flex justify-between gap-3 py-2"><dt>{verheiratet ? "Familienselbstbehalt" : "Selbstbehalt"} (DT 2027)</dt><dd className="font-semibold whitespace-nowrap">{formatEUR(r.selbstbehalt)}</dd></div>
                 {r.familienbedarf !== undefined && (
                   <div className="flex justify-between gap-3 py-2"><dt>Familienbedarf (+ 70 % des Mehreinkommens)</dt><dd className="font-semibold whitespace-nowrap">{formatEUR(r.familienbedarf)}</dd></div>
                 )}
@@ -187,8 +187,8 @@ export default function ElternunterhaltRechner() {
 
             <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
               <Info size={12} className="flex-shrink-0 mt-0.5" />
-              Orientierung nach der Düsseldorfer Tabelle 2026 und BGH XII ZB 6/24. Netto aus dem Jahresbrutto mit unserer
-              Lohnsteuer-Engine 2026 (ohne Kirchensteuer). Nicht berücksichtigt: Vermögen über 100.000 €, Geschwisterquote,
+              Orientierung nach der Düsseldorfer Tabelle 2027 und BGH XII ZB 6/24. Netto aus dem Jahresbrutto wie ab Januar
+              2027 abgerechnet (ohne Kirchensteuer). Nicht berücksichtigt: Vermögen über 100.000 €, Geschwisterquote,
               Taschengeldanspruch. Verbindlich entscheiden Sozialamt bzw. Familiengericht. Keine Rechtsberatung.
             </p>
           </div>

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Calculator, Home, Info, MapPin, Plus, Trash2 } from "lucide-react";
 import { formatEUR } from "@/lib/taxCalculator";
-import { wohngeldRechnen, type EinkommensArt, type Einkommensquelle, type WgRecht } from "@/lib/wohngeld";
+import { wohngeldRechnen, type EinkommensArt, type Einkommensquelle } from "@/lib/wohngeld";
 
 const feld =
   "w-full bg-[#FFFFFF] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-semibold focus:border-[#E60A1C] outline-none";
@@ -15,7 +15,7 @@ const ART_LABEL: Record<EinkommensArt, string> = {
   ohneAbzug: "ALG I, Unterhalt, Unterhaltsvorschuss",
 };
 
-/** [Name, Land, g|k|i, Stufe seit 2023 | null, Stufe ab 2027 laut Entwurf] */
+/** [Name, Land, g|k|i, Stufe seit 2023 | null, Stufe ab 2027] */
 type Ort = [string, string, string, number | null, number];
 const norm = (s: string) => s.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -48,7 +48,7 @@ export default function WohngeldRechner() {
   const waehleOrt = (o: Ort) => {
     setStufe27(o[4]);
     setStufe26(o[3] ?? o[4]);
-    setOrtName(`${o[2] === "k" ? "Kreis " : ""}${o[0]} (${o[1]})${o[3] === null ? " — 2026 nicht gesondert gelistet, es gilt die Stufe des Kreises" : ""}`);
+    setOrtName(`${o[2] === "k" ? "Kreis " : ""}${o[0]} (${o[1]})${o[3] === null ? " , 2026 nicht gesondert gelistet: Es gilt die Stufe des Kreises" : ""}`);
     setSuche("");
   };
 
@@ -66,15 +66,15 @@ export default function WohngeldRechner() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <Home size={14} /> § 19 WoGG · 2026 und Entwurf 2027
+            <Home size={14} /> Beschlossen: Wohngeld ab 1. Januar 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Wohngeld-Rechner{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
-            Wie viel Wohngeld Sie heute bekommen — und wie viel nach der geplanten Reform ab 1. Januar 2027:{" "}
-            <strong className="text-[#16181D]">keine Erhöhung, halbierte Heizkostenkomponente, neue Mietenstufen</strong>.
+            Berechnen Sie Ihr Wohngeld mit der neuen Mietenstufe Ihres Wohnorts.{" "}
+            <strong className="text-[#16181D]">Erhöht wird 2027 nichts, die geplante Kürzung ist aber gestrichen</strong>.
           </p>
         </div>
       </section>
@@ -169,7 +169,7 @@ export default function WohngeldRechner() {
                   <select aria-label="Personen mit GdB 100" value={schwerbehindert} onChange={(e) => setSchwerbehindert(Number(e.target.value))} className="border border-black/[0.12] rounded-lg px-2 py-1">
                     {[0, 1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
                   </select>
-                  Person(en) mit GdB 100
+                  Person(en) mit GdB 100 (ab 2027 auch Pflegegrad 3 bis 5)
                 </label>
               </div>
             </div>
@@ -180,8 +180,8 @@ export default function WohngeldRechner() {
               <Home size={22} className="text-[#E60A1C]" /> Ihr Wohngeld
             </h2>
             <div className="grid grid-cols-2 gap-3 mb-4">
-              <Kachel titel="2026 (geltendes Recht)" wert={r26.wohngeld} />
-              <Kachel titel="ab 2027 (Entwurf)" wert={r27.wohngeld} hervor />
+              <Kachel titel="ab Januar 2027" wert={r27.wohngeld} hervor />
+              <Kachel titel="bis Dezember 2026" wert={r26.wohngeld} />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-xl px-5 py-3 mb-4 border bg-white border-black/[0.08]">
               <span className="text-black/75 text-sm font-semibold">Veränderung 2027</span>
@@ -190,16 +190,16 @@ export default function WohngeldRechner() {
               </span>
             </div>
             <div className="space-y-2.5">
-              <Zeile label="Gesamteinkommen (nach Abzügen) / Monat" wert={`${formatEUR(r26.einkommen)} | ${formatEUR(r27.einkommen)}`} />
-              <Zeile label="Höchstbetrag + Klimakomponente" wert={`${formatEUR(r26.obergrenze)} | ${formatEUR(r27.obergrenze)}`} />
-              <Zeile label="Heizkostenentlastung" wert={`${formatEUR(r26.heizkosten)} | ${formatEUR(r27.heizkosten)}`} />
-              <Zeile label="Berücksichtigte Miete" wert={`${formatEUR(r26.mieteBeruecksichtigt)} | ${formatEUR(r27.mieteBeruecksichtigt)}`} />
+              <Zeile label="Gesamteinkommen nach Abzügen" wert={formatEUR(r27.einkommen)} />
+              <Zeile label={`Höchstbetrag für die Miete, Stufe ${ROEMISCH[stufe27]}`} wert={formatEUR(r27.obergrenze)} />
+              <Zeile label="Heizkostenentlastung" wert={formatEUR(r27.heizkosten)} />
+              <Zeile label="Berücksichtigte Miete mit Heizkosten" wert={formatEUR(r27.mieteBeruecksichtigt)} />
             </div>
             <p className="flex gap-2 text-xs text-black/60 px-1 mt-4 leading-relaxed">
               <Info size={13} className="flex-shrink-0 mt-0.5" />
-              Werte jeweils 2026 | 2027. {r26.unterMindestbetrag || r27.unterMindestbetrag ? "Unter dem Mindestbetrag (2026: 10 €, 2027: 15 €) wird kein Wohngeld gezahlt. " : ""}
-              2027 nach dem Regierungsentwurf (BR-Drs. 474/26), noch nicht beschlossen. Vermögen über 60.000 € (plus 30.000 € je weitere Person)
-              schließt Wohngeld in der Regel aus. Verbindlich entscheidet nur die Wohngeldbehörde.
+              {r26.unterMindestbetrag || r27.unterMindestbetrag ? "Unter dem Mindestbetrag (2026: 10 €, ab 2027: 15 €) wird kein Wohngeld gezahlt. " : ""}
+              Wer schon einen Bescheid hat, behält den Betrag bis zum Ende des Bewilligungszeitraums. Vermögen über 60.000 € (plus 30.000 € je
+              weitere Person, höchstens 120.000 €) schließt Wohngeld in der Regel aus. Verbindlich entscheidet nur die Wohngeldbehörde.
             </p>
           </div>
         </div>

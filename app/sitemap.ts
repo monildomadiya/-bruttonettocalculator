@@ -7,7 +7,7 @@ import { BUNDESLAENDER } from "@/data/bundeslaender";
 import { BRANCHEN } from "@/data/branchen";
 import { siteConfig } from "@/lib/authors";
 import { LANGUAGE_CLUSTER } from "@/lib/expat/cluster";
-import { pageStand, KRANKENKASSE_SEITEN_STAND } from "@/lib/pageDates";
+import { pageStand, FEIERTAGE_SEITEN_STAND, KRANKENKASSE_SEITEN_STAND } from "@/lib/pageDates";
 import { getPublishedPosts } from "@/lib/postsStore";
 
 /*
@@ -257,15 +257,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Feiertage und Brückentage 2027 je Bundesland — Inhalt kommt aus
-  // lib/feiertage.ts, ändert sich also nur mit dem Engine-Stand.
+  // lib/feiertage.ts, unabhängig vom Engine-Stand.
   for (const bl of BUNDESLAENDER) {
     sitemapEntries.push({
       url: `${base}/feiertage-2027/${bl.slug}`,
-      lastModified: engineUpdated,
+      lastModified: new Date(FEIERTAGE_SEITEN_STAND),
     });
     sitemapEntries.push({
       url: `${base}/brueckentage-rechner/${bl.slug}`,
-      lastModified: engineUpdated,
+      lastModified: new Date(FEIERTAGE_SEITEN_STAND),
     });
   }
 

@@ -20,20 +20,20 @@ import { fontVariables } from "@/lib/fonts";
 export const metadata: Metadata = {
   metadataBase: new URL("https://bruttonettocalculator.com"),
   title: {
-    default: "Brutto Netto Rechner 2026/2027 — Gehaltsrechner kostenlos",
+    default: "Brutto Netto Rechner 2027 & 2026 — Gehaltsrechner kostenlos",
     // No forced brand suffix: the domain "BruttoNettoCalculator.com" is 25 chars
     // and pushed every rendered <title> past Google's ~60-char limit, cutting off
     // the tail keywords. Each page now owns its full, self-contained title.
     template: "%s",
   },
   description:
-    "Kostenloser Brutto Netto Rechner 2026/2027 — Nettogehalt sofort berechnen: Lohnsteuer, Soli, alle 6 Steuerklassen, Firmenwagenrechner, Rentenrechner & Mindestlohn 2027. BKK Zusatzbeitrag 2026 bereits eingerechnet. Pfändungstabelle 2026 abrufbar.",
+    "Brutto Netto Rechner 2027 und 2026: Nettogehalt mit Lohnsteuer, Soli, allen 6 Steuerklassen und dem Zusatzbeitrag Ihrer Krankenkasse berechnen.",
   // Google has ignored the meta keywords tag since 2009; kept to a short,
   // honest handful only (no keyword stuffing). Ranking comes from on-page
   // content, not this tag.
   keywords: [
     "brutto netto rechner",
-    "brutto netto rechner 2026",
+    "brutto netto rechner 2027",
     "gehaltsrechner",
     "netto brutto rechner",
     "steuerklassen",
@@ -55,9 +55,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Brutto Netto Rechner 2026/2027 | Gehaltsrechner Deutschland kostenlos",
+    title: "Brutto Netto Rechner 2027 & 2026 | Gehaltsrechner Deutschland",
     description:
-      "Nettogehalt sofort berechnen — Lohnsteuer, Soli, alle 6 Steuerklassen, BKK/TK Zusatzbeitrag 2026, Mindestlohn 2027, Firmenwagenrechner & Pfändungstabelle 2026.",
+      "Nettogehalt 2027 berechnen: Lohnsteuer, Soli, alle 6 Steuerklassen und die Zusatzbeiträge aller Krankenkassen.",
     url: "https://bruttonettocalculator.com",
     siteName: "BruttoNettoCalculator.com",
     locale: "de_DE",
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
         url: "https://bruttonettocalculator.com/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Brutto Netto Rechner 2026/2027 — Gehaltsrechner Deutschland kostenlos",
+        alt: "Brutto Netto Rechner 2027 und 2026",
       },
     ],
   },

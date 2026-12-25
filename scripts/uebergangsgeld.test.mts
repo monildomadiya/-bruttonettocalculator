@@ -29,7 +29,10 @@ eq("mit 3.000 € Einmalzahlung", uebergangsgeld({ bruttoMonat: 3000, nettoMonat
 eq("80-%-Grenze greift", uebergangsgeld({ bruttoMonat: 3000, nettoMonat: 2600, mitKind: false }).tag, 54.4);
 // BBG-Kappung 2026: 101.400 / 360 = 281,67; 80 % = 225,33 × 68 % = 153,23
 eq("RE-Höchstwert 2026", regelentgeltMaxTag(2026), 281.67);
-eq("BBG-Kappung", uebergangsgeld({ bruttoMonat: 12000, nettoMonat: 9000, mitKind: false }).tag, 153.23);
+eq("BBG-Kappung 2026", uebergangsgeld({ jahr: 2026, bruttoMonat: 12000, nettoMonat: 9000, mitKind: false }).tag, 153.23);
+// 2027 (Standard): 106.200 / 360 = 295,00; 80 % = 236,00 × 68 % = 160,48, mit Kind × 75 % = 177,00
+eq("BBG-Kappung 2027", uebergangsgeld({ bruttoMonat: 12000, nettoMonat: 9000, mitKind: false }).tag, 160.48);
+eq("Höchstbetrag 2027 mit Kind", uebergangsgeld({ bruttoMonat: 12000, nettoMonat: 9000, mitKind: true }).tag, 177);
 eq("BBG 2027 (106.200 / 360)", regelentgeltMaxTag(2027), 295);
 // Monat = 30 Tage
 eq("Monat = Tag × 30", uebergangsgeld({ bruttoMonat: 3000, nettoMonat: 2000, mitKind: true }).monat, 1500);

@@ -6,14 +6,14 @@ import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
   // „brutto netto rechner mit firmenwagen" war Breakout in Google Trends DE (5.10.2026).
-  title: "Firmenwagenrechner: Brutto Netto mit Firmenwagen 2026",
+  title: "Firmenwagenrechner 2027: Brutto Netto mit Firmenwagen",
   description:
-    "Firmenwagenrechner 2026: geldwerten Vorteil nach der 1%-Regelung berechnen — inkl. Elektro-Sätze (0,25 %/0,5 %) und 0,03 %-Zuschlag für den Arbeitsweg.",
+    "Firmenwagenrechner 2027: geldwerten Vorteil nach der 1%-Regelung berechnen — inkl. Elektro-Sätze (0,25 %/0,5 %) und 0,03 %-Zuschlag für den Arbeitsweg.",
   keywords: [
     "Firmenwagenrechner",
-    "Firmenwagenrechner 2026",
+    "Firmenwagenrechner 2027",
     "Dienstwagenrechner",
-    "Dienstwagenrechner 2026",
+    "Dienstwagenrechner 2027",
     "dienstwagen versteuern",
     "dienstwagen 1 prozent regelung",
     "1%-Regelung",
@@ -24,18 +24,17 @@ export const metadata: Metadata = {
     "gehaltsrechner geldwerter vorteil",
     "gehaltsrechner mit auto",
     "gehaltsrechner mit firmenwagen",
-    "gehaltsrechner 2026 mit firmenwagen",
+    "gehaltsrechner 2027 mit firmenwagen",
     "brutto netto rechner firmenwagen",
     "brutto netto rechner mit firmenwagen",
-    "brutto netto rechner 2026 mit firmenwagen",
-    "brutto netto rechner 2025 mit firmenwagen",
-    "brutto netto rechner mit firmenwagen 2025",
+    "brutto netto rechner 2027 mit firmenwagen",
+    "brutto netto rechner mit firmenwagen 2027",
     "Firmenwagen versteuern",
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/firmenwagenrechner" },
   openGraph: {
     images: [pageImageUrl("/firmenwagenrechner")],
-    title: "Firmenwagenrechner 2026 — Geldwerter Vorteil & 1%-Regelung",
+    title: "Firmenwagenrechner 2027: geldwerter Vorteil & 1%-Regelung",
     description:
       "Geldwerten Vorteil des Firmenwagens nach der 1%-Regelung berechnen und aufs Nettogehalt anrechnen — inkl. Elektro-Sätze und Arbeitsweg-Zuschlag.",
     url: "https://bruttonettocalculator.com/firmenwagenrechner",
@@ -90,10 +89,10 @@ const appSchema = {
   "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-  name: "Firmenwagenrechner 2026 — Geldwerter Vorteil & 1%-Regelung",
+  name: "Firmenwagenrechner 2027: geldwerter Vorteil & 1%-Regelung",
   url: "https://bruttonettocalculator.com/firmenwagenrechner",
   description:
-    "Kostenloser Firmenwagenrechner für Deutschland — geldwerten Vorteil nach der 1%-Regelung berechnen und aufs Brutto-Netto-Gehalt anrechnen (2025/2026), inkl. Elektro-Sätze.",
+    "Kostenloser Firmenwagenrechner für Deutschland — geldwerten Vorteil nach der 1%-Regelung berechnen und aufs Brutto-Netto-Gehalt anrechnen (2027), inkl. Elektro-Sätze.",
 };
 
 export default function FirmenwagenrechnerPage() {
@@ -108,7 +107,7 @@ export default function FirmenwagenrechnerPage() {
           { href: "/", label: "Brutto-Netto-Rechner", desc: "Nettogehalt ohne Firmenwagen" },
           { href: "/arbeitgeber-brutto-netto-rechner", label: "Arbeitgeberrechner", desc: "Firmenwagen als Personalkosten" },
           { href: "/dienstrad-rechner", label: "Dienstrad-Rechner", desc: "Jobrad & E-Bike-Leasing netto" },
-          { href: "/gehaltsrechner", label: "Gehaltsrechner", desc: "Brutto-Netto-Gehalt 2026" },
+          { href: "/gehaltsrechner", label: "Gehaltsrechner", desc: "Brutto-Netto-Gehalt 2027" },
         ]}
       />
     </>

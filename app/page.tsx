@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Shield, ArrowRight, ChevronDown,
-  FileText, TrendingUp, Building2,
+  ArrowRight, FileText, TrendingUp, Building2, HeartPulse, PiggyBank, Car,
   MousePointerClick, SlidersHorizontal, Wallet,
   AlertTriangle, Sparkles, ArrowLeftRight, Scale,
 } from "lucide-react";
@@ -12,14 +11,17 @@ import { ORG_ID } from "@/lib/seo";
 import LatestPosts from "@/components/LatestPosts";
 import TableOfContents from "@/components/TableOfContents";
 import { LANGUAGE_CLUSTER } from "@/lib/expat/cluster";
-import { calculateNetto, formatEUR, GRUNDFREIBETRAG, ARBEITNEHMER_PAUSCHBETRAG, KINDERGELD, BBG_2026, SV_RECHENGROESSEN_2027_ENTWURF } from "@/lib/taxCalculator";
+import { calculateArbeitgeberkosten, calculateNetto, GRUNDFREIBETRAG, ARBEITNEHMER_PAUSCHBETRAG, KINDERGELD } from "@/lib/taxCalculator";
 import { pageImageUrl } from "@/lib/pageImage";
-import { WAGE_STATS_2026 } from "@/data/wage-stats";
-import { standardSteuerjahr, istWeihnachtsgeldSaison } from "@/lib/steuerjahr2027";
-import { LEGISLATION_STATUS, LOHNSTEUER_AB_JANUAR_2027 } from "@/lib/config2027";
-import { nettoJanuar2027 } from "@/lib/vergleich2027";
+import { WAGE_STATS_2026, grossAmountHref } from "@/data/wage-stats";
+import { KASSENLISTE, guenstigsteKasse, istWaehlbar, satzImJahr } from "@/data/kassenliste";
+import { istWeihnachtsgeldSaison } from "@/lib/steuerjahr2027";
+import { LEGISLATION_STATUS, LOHNSTEUER_AB_JANUAR_2027, MINDESTLOHN } from "@/lib/config2027";
+import { nettoFuerJahr, nettoJanuar2027, reformEntlastung } from "@/lib/vergleich2027";
+import { PAP_PRUEFUNG } from "@/lib/papPruefung";
 import { pageStand } from "@/lib/pageDates";
 import { PFAENDUNG } from "@/lib/pfaendung";
+import { MINDESTUNTERHALT } from "@/lib/unterhalt";
 import Werte2027Tabelle from "@/components/Werte2027Tabelle";
 import RechnerUmfang from "@/components/RechnerUmfang";
 
@@ -31,10 +33,9 @@ const STARTSEITE_STAND = pageStand("/");
 // Alle Top-Suchen der Startseite sind 2027-Suchen ("brutto netto rechner 2027",
 // Ø-Pos. 2,3, zuvor 1,3); 2026 bringt kaum noch Verkehr. Deshalb 2027 zuerst.
 const PAGE_TITLE = "Brutto Netto Rechner 2027 & 2026 — Gehaltsrechner kostenlos";
-// Konkrete Stände im Snippet: Konkurrenz-Snippets werben mit "Stand 17. Oktober"
-// und den neuen SV-Werten; unser CTR auf Pos. 2 halbierte sich im Oktober.
+// Das Snippet verspricht, was der Rechner als Erstes zeigt: das Netto ab Januar 2027.
 const PAGE_DESCRIPTION =
-  "Brutto Netto Rechner 2027 mit Steuerreform, BBG 2027 und Zusatzbeitrag 2,9 % – direkt im Vergleich zu 2026. Alle 6 Steuerklassen, kostenlos, ohne Anmeldung.";
+  "So viel Netto bleibt ab Januar 2027: Brutto Netto Rechner mit allen Steuerklassen und Krankenkassen, im Vergleich zu 2026 und zur Steuerreform. Kostenlos.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -55,115 +56,129 @@ export const metadata: Metadata = {
 
 /*
  * Kein eigenes `revalidate`: Das Root-Layout setzt bereits `revalidate = 3600`
- * (ISR, stündlich). Deshalb springt das Standard-Steuerjahr des Rechners
- * (`standardSteuerjahr()`) am 1.1.2027 binnen einer Stunde ohne Deploy auf 2027,
- * und der saisonale Weihnachtsgeld-Hinweis verschwindet im Januar von selbst.
- * Siehe lib/steuerjahr2027.ts.
+ * (ISR, stündlich), so verschwindet der saisonale Weihnachtsgeld-Hinweis im
+ * Januar von selbst. Siehe lib/steuerjahr2027.ts.
  */
 
-// Reformbeispiele für die FAQ, direkt aus der Engine (SK I, kinderlos, ohne KiSt,
-// Sozialabgaben auf dem Stand 2026 — also reiner Steuereffekt).
-const reformPlus = (brutto: number) => {
-  const basis = { bruttoMonat: brutto, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 as const };
-  return calculateNetto({ ...basis, jahr: 2027, sv2027: "beschlossen" }).nettoMonat - calculateNetto({ ...basis, jahr: 2026 }).nettoMonat;
-};
+const eur0 = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 0 });
 const eur2 = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const reform3000 = reformPlus(3000);
-const reform5000 = reformPlus(5000);
-// "brutto netto rechner 2027" wird von Google teils als Betrag gelesen ("Wie viel Netto
-// bleibt von 2027 Brutto?" in den Weiteren Fragen). Die FAQ beantwortet diese Lesart mit Engine-Werten.
-const netto2027Euro = (jahr: 2026 | 2027, kirche: boolean) =>
-  calculateNetto({ bruttoMonat: 2027, jahr, verheiratet: false, kinderlosUeber23: true, kirche, steuerklasse: 1 }).nettoMonat;
-// Ab welchem Brutto (50-€-Raster) kosten die BBG 2027 mehr, als die Steuerreform bringt?
-const svKippBrutto = (() => {
-  for (let brutto = 3000; brutto <= 12000; brutto += 50) {
-    const basis = { bruttoMonat: brutto, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 as const };
-    const plus = calculateNetto({ ...basis, jahr: 2027, sv2027: "entwurf" }).nettoMonat - calculateNetto({ ...basis, jahr: 2026 }).nettoMonat;
-    if (plus < 0) return brutto;
-  }
+const satz = (n: number) => `${eur2(n)} %`;
+
+// Alle Beispiele der Seite: Steuerklasse I, kinderlos, ohne Kirchensteuer — direkt aus der Engine.
+const LEDIG = { verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 } as const;
+const netto2026 = (brutto: number, kirche = false) => calculateNetto({ ...LEDIG, kirche, bruttoMonat: brutto, jahr: 2026 }).nettoMonat;
+/** So, wie Arbeitgeber ab Januar 2027 abrechnen: Lohnsteuer nach den Regeln 2026, Sozialabgaben 2027. */
+const januar = (brutto: number, kirche = false) => nettoJanuar2027(brutto, { kirche }).netto;
+/** Mit der Steuerreform laut Gesetzentwurf. */
+const mitReform = (brutto: number) => nettoFuerJahr(brutto, 2027).nettoMonat;
+
+const NETTO_ZEILEN = [2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000].map((brutto) => ({
+  brutto,
+  n2026: netto2026(brutto),
+  spalten: [januar(brutto), mitReform(brutto)].map((netto) => ({ netto, plus: netto - netto2026(brutto) })),
+}));
+
+// Ab welchem Brutto (50-€-Raster) kosten die Sozialabgaben 2027 mehr, als die Steuerreform bringt?
+const reformKippt = (() => {
+  for (let brutto = 3000; brutto <= 12000; brutto += 50) if (mitReform(brutto) < netto2026(brutto)) return brutto;
   return 12000;
 })();
 
-// Januar-Abrechnung 2027: Lohnsteuer noch nach den Regeln 2026, Sozialabgaben schon 2027.
-const januar3000 = nettoJanuar2027(3000).netto;
-const januar5000 = nettoJanuar2027(5000).netto;
+// 40 Stunden Mindestlohn: 14,60 € × 40 × 52 ÷ 12.
+const mindestlohnMonat = (MINDESTLOHN[2027] * 40 * 52) / 12;
 
-const faqs = [
+const KASSEN_BUNDESWEIT = KASSENLISTE.filter((k) => istWaehlbar(k));
+const kasseMin = guenstigsteKasse(2027);
+const kasseMax = KASSEN_BUNDESWEIT.reduce((a, b) => (satzImJahr(b, 2027) > satzImJahr(a, 2027) ? b : a));
+const KASSEN_HOEHER = KASSENLISTE.filter((k) => k.z27 !== null && k.z27 > k.z26).length;
+const KASSEN_NIEDRIGER = KASSENLISTE.filter((k) => k.z27 !== null && k.z27 < k.z26).length;
+
+const durchschnitt = WAGE_STATS_2026.averageGrossMonthly;
+
+interface Faq {
+  q: string;
+  a: string;
+  href?: string;
+  linkLabel?: string;
+}
+
+const faqs: Faq[] = [
   {
     q: "Wie viel Netto bekomme ich im Januar 2027?",
-    a: `Etwas weniger als im Dezember 2026, wenn Sie kinderlos sind oder über 5.812,50 € brutto verdienen; sonst gleich viel, solange Ihre Kasse den Zusatzbeitrag nicht ändert. Weil der Bundestag die Steuerreform 2026 nicht mehr beschließt, rechnen Arbeitgeber die Lohnsteuer ab Januar 2027 vorerst nach den Regeln 2026 weiter (BMF-Schreiben vom ${LOHNSTEUER_AB_JANUAR_2027.datum}). Die Sozialabgaben laufen dagegen schon nach den Werten 2027, auch mit dem höheren Pflegezuschlag für Kinderlose (0,9 %, seit dem 18. Dezember 2026 beschlossen). In Steuerklasse I, kinderlos und ohne Kirchensteuer, sind das bei 3.000 € brutto rund ${eur2(januar3000)} € netto und bei 5.000 € rund ${eur2(januar5000)} €. Kommt das Gesetz später, kann es rückwirkend gelten; der Arbeitgeber korrigiert dann in der Regel die Lohnsteuer.`,
+    a: `Von 3.000 € brutto bleiben in Steuerklasse I ${eur2(januar(3000))} € netto, von 5.000 € ${eur2(januar(5000))} € (kinderlos, ohne Kirchensteuer). Das sind ${eur0(netto2026(3000) - januar(3000))} € und ${eur0(netto2026(5000) - januar(5000))} € weniger als im Dezember 2026, weil der Pflegezuschlag für Kinderlose von 0,6 auf 0,9 Punkte steigt. Mit Kind bleibt das Netto bis 5.812,50 € brutto gleich, solange Ihre Krankenkasse den Zusatzbeitrag nicht ändert. Die Lohnsteuer berechnen Arbeitgeber ab Januar vorerst weiter nach den Regeln 2026 (BMF-Schreiben vom ${LOHNSTEUER_AB_JANUAR_2027.datum}).`,
   },
   {
-    q: "Wie berechnet man Netto aus Brutto?",
-    a: "Vom Bruttogehalt werden zunächst die Sozialabgaben abgezogen (Renten-, Kranken-, Pflege- und Arbeitslosenversicherung). Auf das verbleibende zu versteuernde Einkommen wird die Einkommensteuer nach § 32a EStG berechnet, zuzüglich Solidaritätszuschlag und ggf. Kirchensteuer. Was danach übrig bleibt, ist das Nettogehalt.",
-  },
-  {
-    q: "Wie hoch ist der Grundfreibetrag 2026?",
-    a: "Der Grundfreibetrag liegt 2026 bei 12.348 € für Alleinstehende und 24.696 € für gemeinsam veranlagte Ehepaare. Bis zu diesem Betrag fällt keine Einkommensteuer an.",
-  },
-  {
-    q: "Welche Abzüge hat man vom Brutto zum Netto?",
-    a: "Die Hauptabzüge sind: Lohnsteuer (Einkommensteuer), Solidaritätszuschlag, ggf. Kirchensteuer sowie die Arbeitnehmeranteile zur Renten- (9,3 %), Kranken- (ca. 8,75 %), Pflege- (1,8 % oder 2,4 % ohne Kinder) und Arbeitslosenversicherung (1,3 %).",
-  },
-  {
-    q: "Was ist der Unterschied zwischen den Steuerklassen?",
-    a: "Deutschland hat 6 Steuerklassen: I (ledig), II (Alleinerziehende), III (Verheiratete, höheres Einkommen), IV (Verheiratete, gleiches Einkommen), V (Verheiratete, geringeres Einkommen), VI (Zweiter Job). Steuerklasse III zahlt am wenigsten, VI am meisten Lohnsteuer.",
-  },
-  {
-    q: "Sind die Werte für 2027 schon final?",
-    a: `Noch nicht. Die Bundesregierung hat am 2. September 2026 den Gesetzentwurf zur Steuerreform 2027 beschlossen; seit dem 28. September liegt er dem Bundestag als Drucksache 21/8235 vor, eine Abstimmung ist für 2026 nicht mehr angesetzt. Dieser Rechner verwendet für 2027 die Werte des Entwurfs — Grundfreibetrag ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, Arbeitnehmer-Pauschbetrag ${ARBEITNEHMER_PAUSCHBETRAG.reform.toLocaleString("de-DE")} €, Kindergeld ${KINDERGELD.entwurf2027} €. Verbindlich werden sie erst nach Bundestag und Bundesrat. Bei den Sozialabgaben stehen die Beitragsbemessungsgrenzen 2027 und der durchschnittliche Zusatzbeitrag von 2,9 % fest.`,
-  },
-  {
-    q: "Wie hoch ist der Spitzensteuersatz 2026?",
-    a: "Der Spitzensteuersatz von 42 % greift ab einem zu versteuernden Einkommen von 69.879 €. Die sogenannte Reichensteuer von 45 % gilt ab 277.826 €.",
-  },
-  {
-    q: "Kann ich diesen Rechner als Brutto Netto Rechner 2027 nutzen?",
-    a: `Ja. Unter dem Ergebnis zeigt der Rechner immer Ihr Netto 2026 und Ihr Netto 2027 (Entwurf) nebeneinander, mit der Differenz pro Monat und Jahr. Stellen Sie das Steuerjahr auf 2027, sehen Sie zusätzlich alle Abzüge für 2027: Die Lohnsteuer folgt dann dem Gesetzentwurf zur Steuerreform (Grundfreibetrag ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, Arbeitnehmer-Pauschbetrag ${ARBEITNEHMER_PAUSCHBETRAG.reform.toLocaleString("de-DE")} €). Die Sozialabgaben 2027 rechnet er wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des Bundesfinanzministeriums: mit den Beitragsbemessungsgrenzen 2027 (vom Bundesrat am 20. November 2026 beschlossen) und 0,9 statt 0,6 Punkten Pflegezuschlag für Kinderlose. Zum Vergleich lässt sich unter „Sozialabgaben 2027“ auf den Stand 2026 umschalten.`,
-  },
-  {
-    q: "Ab wann gilt der Brutto Netto Rechner 2027?",
-    a: "Die Werte 2027 gelten für Gehälter, die ab dem 1. Januar 2027 gezahlt werden. Schon jetzt können Sie im Rechner das Steuerjahr 2027 wählen und Ihr Netto vorab berechnen. Ab dem 1. Januar 2027 ist 2027 hier automatisch voreingestellt. Sobald das Gesetz zur Steuerreform verkündet ist, ersetzen wir die vorläufigen Steuerwerte durch die endgültigen. Bis dahin zeigt die Einstellung „Ohne Reform“, womit Sie auf der Abrechnung für Januar 2027 rechnen können.",
+    q: "Welche Werte gelten 2027, und was ist noch offen?",
+    a: `Die Sozialabgaben stehen fest: Beitragsbemessungsgrenzen von 6.375 € (Kranken- und Pflegeversicherung) und 8.850 € (Renten- und Arbeitslosenversicherung) im Monat, 18,6 % Rentenbeitrag, im Durchschnitt 2,9 % Zusatzbeitrag und 0,9 % Pflegezuschlag für Kinderlose. Auch der Mindestlohn von 14,60 € und die Minijob-Grenze von 633 € gelten ab dem 1. Januar. Offen ist die Steuerreform 2027 (BT-Drucksache 21/8235). Bis sie beschlossen ist, bleiben der Grundfreibetrag bei ${eur0(GRUNDFREIBETRAG.amtlich2026)} €, der Arbeitnehmer-Pauschbetrag bei ${eur0(ARBEITNEHMER_PAUSCHBETRAG.amtlich2026)} € und das Kindergeld bei ${KINDERGELD.amtlich2026} €.`,
   },
   {
     q: "Wie viel mehr Netto bringt die Steuerreform 2027?",
-    a: `Wenig: Nach dem Gesetzentwurf bleiben bei 3.000 € brutto in Steuerklasse I rund ${eur2(reform3000)} € und bei 5.000 € rund ${eur2(reform5000)} € mehr netto im Monat (kinderlos, ohne Kirchensteuer, nur der Steuereffekt). Dagegen stehen höhere Sozialabgaben: Die Beitragsbemessungsgrenzen steigen (Bundesrat, 20. November 2026), und Kinderlose zahlen 0,9 statt 0,6 Punkte Pflegezuschlag (Bundestag 11. Dezember, Bundesrat 18. Dezember 2026). Kinderlose haben deshalb ab rund ${svKippBrutto.toLocaleString("de-DE")} € brutto insgesamt weniger netto als 2026.`,
+    a: `Nach dem Gesetzentwurf rund ${eur0(reformEntlastung(3000))} € im Monat bei 3.000 € brutto und ${eur0(reformEntlastung(5000))} € bei 5.000 € (Steuerklasse I, ohne Kirchensteuer). Bei Kinderlosen bleibt davon gegenüber 2026 kaum etwas übrig, weil zugleich der Pflegezuschlag steigt: ${eur2(mitReform(3000) - netto2026(3000))} € und ${eur2(mitReform(5000) - netto2026(5000))} €. Ab rund ${eur0(reformKippt)} € brutto haben sie auch mit der Reform weniger netto als 2026. Das Gesetz ist noch nicht beschlossen. Es kann rückwirkend zum 1. Januar 2027 gelten, dann korrigiert der Arbeitgeber die Lohnsteuer.`,
+    href: "/brutto-netto-rechner-2027",
+    linkLabel: "Steuerreform 2027 für Ihr Gehalt berechnen",
   },
   {
+    q: "Wie berechnet man Netto aus Brutto?",
+    a: `Vom Bruttogehalt gehen zwei Blöcke ab: die Sozialabgaben (Renten-, Kranken-, Pflege- und Arbeitslosenversicherung) und die Lohnsteuer, je nach Fall mit Solidaritätszuschlag und Kirchensteuer. Die Lohnsteuer fällt nicht auf das ganze Brutto an: Vorher werden der Arbeitnehmer-Pauschbetrag (${eur0(ARBEITNEHMER_PAUSCHBETRAG.amtlich2026)} €), der Sonderausgaben-Pauschbetrag (36 €) und eine Vorsorgepauschale abgezogen, und bis zum Grundfreibetrag von ${eur0(GRUNDFREIBETRAG.amtlich2026)} € bleibt das Einkommen steuerfrei.`,
+  },
+  {
+    q: "Welche Abzüge hat man vom Brutto zum Netto?",
+    a: "Arbeitnehmer zahlen 9,3 % Rentenversicherung, 1,3 % Arbeitslosenversicherung, 7,3 % Krankenversicherung plus die Hälfte des Zusatzbeitrags (im Durchschnitt zusammen 8,75 %) und 1,8 % Pflegeversicherung. Kinderlose ab 23 Jahren zahlen 2027 bei der Pflege 2,7 % (2026: 2,4 %), ab dem zweiten Kind wird es weniger, in Sachsen ist der Anteil 0,5 Punkte höher. Dazu kommen die Lohnsteuer, bei höheren Gehältern der Solidaritätszuschlag und für Kirchenmitglieder die Kirchensteuer.",
+    href: "/sozialabgaben-rechner-2027",
+    linkLabel: "Sozialabgaben 2027 berechnen",
+  },
+  {
+    q: "Wie hoch ist der Grundfreibetrag 2027?",
+    a: `Ab Januar 2027 gilt zunächst weiter der Grundfreibetrag von ${eur0(GRUNDFREIBETRAG.amtlich2026)} €, für Ehepaare ${eur0(GRUNDFREIBETRAG.amtlich2026 * 2)} €. Mit der Steuerreform soll er auf ${eur0(GRUNDFREIBETRAG.entwurf2027)} € steigen, für Ehepaare auf ${eur0(GRUNDFREIBETRAG.entwurf2027 * 2)} €. Bis zu diesem Betrag im Jahr zahlen Sie keine Einkommensteuer.`,
+    href: "/einkommensteuer-rechner-2027",
+    linkLabel: "Einkommensteuer 2027 berechnen",
+  },
+  {
+    q: "Ab wann zahlt man den Spitzensteuersatz?",
+    a: "Ab einem zu versteuernden Einkommen von 69.879 € im Jahr gelten 42 %, ab 277.826 € sind es 45 %. Das ist der Stand 2026 und vorerst auch 2027. Der höhere Satz trifft immer nur den Teil über der Grenze. Der Gesetzentwurf zur Steuerreform sieht 42 % ab 70.601 €, 45 % ab 250.000 € und neu 47 % ab 280.000 € vor.",
+    href: "/grenzsteuersatz-rechner",
+    linkLabel: "Eigenen Grenzsteuersatz berechnen",
+  },
+  {
+    q: "Was ist der Unterschied zwischen den Steuerklassen?",
+    a: "Klasse I gilt für Ledige, Geschiedene und Verwitwete, Klasse II für Alleinerziehende. Ehepaare haben beide Klasse IV oder die Kombination III und V, die sich bei sehr unterschiedlichen Gehältern im Monat lohnt. Klasse VI gilt für den zweiten Job. In Klasse III wird am wenigsten Lohnsteuer abgezogen, in Klasse VI am meisten. Die Klasse bestimmt nur die Vorauszahlung, die endgültige Steuer steht erst nach der Steuererklärung fest.",
+    href: "/steuerklassen",
+    linkLabel: "Alle Steuerklassen im Vergleich",
+  },
+  {
+    q: "Wie wirkt sich die Krankenkasse 2027 auf mein Netto aus?",
+    a: `Über den Zusatzbeitrag, den Sie zur Hälfte selbst zahlen. Ab Januar 2027 reicht er bei den bundesweit wählbaren Kassen von ${satz(satzImJahr(kasseMin, 2027))} (${kasseMin.name}) bis ${satz(satzImJahr(kasseMax, 2027))} (${kasseMax.name}). ${KASSEN_HOEHER} Kassen erhöhen zum Jahreswechsel, ${KASSEN_NIEDRIGER} senken. Bei 4.000 € brutto macht ein Prozentpunkt 20 € Beitrag im Monat aus, nach Steuern rund 14 €. Im Rechner können Sie Ihre Kasse auswählen, voreingestellt ist der amtliche Durchschnitt von 2,9 %.`,
+    href: "/zusatzbeitrag-2027",
+    linkLabel: "Zusatzbeitrag 2027 aller Krankenkassen",
+  },
+  {
+    q: "Wie hoch ist der Mindestlohn 2027 netto?",
+    a: `Der Mindestlohn steigt zum 1. Januar 2027 von 13,90 € auf 14,60 € brutto pro Stunde. Bei 40 Stunden pro Woche sind das rund ${eur0(mindestlohnMonat)} € brutto im Monat, davon bleiben in Steuerklasse I rund ${eur0(januar(mindestlohnMonat))} € netto (kinderlos, ohne Kirchensteuer).`,
+    href: "/mindestlohn",
+    linkLabel: "Mindestlohn 2027 für Ihre Stunden berechnen",
+  },
+  {
+    q: "Wie hoch ist das Durchschnittsgehalt in Deutschland?",
+    a: `Vollzeitbeschäftigte verdienten im April 2025 im Durchschnitt ${eur0(durchschnitt)} € brutto im Monat, ohne Sonderzahlungen. Das mittlere Gehalt (Median) lag laut Statistischem Bundesamt bei ${eur0(WAGE_STATS_2026.medianGrossMonthly)} €. Vom Durchschnittsgehalt bleiben ab Januar 2027 in Steuerklasse I rund ${eur0(januar(durchschnitt))} € netto (kinderlos, ohne Kirchensteuer).`,
+    href: "/durchschnittsgehalt-deutschland",
+    linkLabel: "Eigenes Gehalt mit dem Durchschnitt vergleichen",
+  },
+  {
+    // „brutto netto rechner 2027“ liest Google teils als Betrag („Wie viel Netto bleibt von 2027 Brutto?“).
     q: "Wie viel netto sind 2.027 € brutto?",
-    a: `Bei 2.027 € brutto im Monat bleiben 2026 in Steuerklasse I rund ${eur2(netto2027Euro(2026, false))} € netto (kinderlos, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag der Krankenkasse). Mit 9 % Kirchensteuer sind es rund ${eur2(netto2027Euro(2026, true))} €. Im Jahr 2027 sind es nach dem Gesetzentwurf zur Steuerreform rund ${eur2(netto2027Euro(2027, false))} € (Sozialabgaben wie im Lohnsteuer-Programmablaufplan 2027, Entwurf). Für eine andere Steuerklasse oder mit Kindern geben Sie 2.027 € einfach oben in den Rechner ein.`,
+    a: `Ab Januar 2027 bleiben von 2.027 € brutto in Steuerklasse I ${eur2(januar(2027))} € netto, 2026 sind es ${eur2(netto2026(2027))} € (kinderlos, ohne Kirchensteuer, Zusatzbeitrag 2,9 %). Mit 9 % Kirchensteuer sind es ab Januar ${eur2(januar(2027, true))} €.`,
   },
   {
-    q: "Warum sind die Werte für 2027 vorläufig?",
-    a: "Teils, teils — und der Unterschied ist wichtig. Noch offen ist nur die Steuerseite: Steuertarif, Grundfreibetrag (12.564 €), Arbeitnehmer-Pauschbetrag (1.430 €) und Kindergeld (267 €) stammen aus dem Regierungsentwurf, über den der Bundestag noch abstimmen muss. Die Sozialabgaben 2027 stehen dagegen fest: Der Bundesrat hat die Beitragsbemessungsgrenzen am 20. November 2026 beschlossen (6.375 € im Monat für Kranken- und Pflegeversicherung, 8.850 € für Renten- und Arbeitslosenversicherung), und das Bundesgesundheitsministerium hat den durchschnittlichen Zusatzbeitrag am 30. Oktober 2026 auf unveränderte 2,9 % festgelegt. Endgültig sind außerdem der Mindestlohn von 14,60 € und die Minijob-Grenze von 633 €.",
+    q: "Welches Netto zählt für die Düsseldorfer Tabelle 2027?",
+    a: `Das bereinigte Nettoeinkommen: Ihr Nettogehalt abzüglich etwa berufsbedingter Kosten und bestimmter Schulden. Die Düsseldorfer Tabelle 2027 gilt ab dem 1. Januar, der Mindestunterhalt steigt je nach Alter des Kindes auf ${MINDESTUNTERHALT[2027][0]}, ${MINDESTUNTERHALT[2027][1]} und ${MINDESTUNTERHALT[2027][2]} € im Monat.`,
+    href: "/unterhaltsrechner",
+    linkLabel: "Unterhalt 2027 berechnen",
   },
   {
-    q: "Gilt das Tool auch als Gehaltsrechner mit Auto (Firmenwagenrechner & 1%-Regelung)?",
-    a: "Ein Firmenwagen stellt einen geldwerten Vorteil dar, der das monatliche Bruttogehalt erhöht (meist über die 1%-Regelung). Als praktischer Firmenwagenrechner bzw. Gehaltsrechner mit Auto können Sie Ihren geldwerten Vorteil einfach zu Ihrem regulären Bruttolohn addieren und die voraussichtliche Lohnsteuer- sowie Sozialabgabenlast sofort online abschätzen.",
-  },
-  {
-    q: "Kann ich das Tool auch als Arbeitslosengeld Rechner zur Orientierung verwenden?",
-    a: "Ja. Das amtliche Arbeitslosengeld I (ALG I) beträgt in Deutschland 60 % (bzw. 67 % mit Kind) Ihres durchschnittlichen Nettoentgelts der letzten 12 Monate. Sie können unseren Gehaltsrechner ideal als Orientierungs-Arbeitslosengeld Rechner nutzen, indem Sie Ihr bisheriges Brutto eingeben und 60 % bzw. 67 % vom errechneten Nettogehalt ermitteln.",
-  },
-  {
-    q: "Was ist der GKV-Zusatzbeitrag 2026 und wie beeinflusst er das Nettogehalt?",
-    a: "Der vom Bundesgesundheitsministerium für 2026 festgelegte durchschnittliche Zusatzbeitragssatz der gesetzlichen Krankenkassen (GKV) beträgt 2,9 %. Ihre konkrete Krankenkasse (z. B. BKK, HKK oder TK) kann einen höheren oder niedrigeren Satz erheben. Unser Rechner verwendet den durchschnittlichen Satz von 2,9 % als Standardwert — der individuelle Kassensatz kann davon abweichen.",
-  },
-  {
-    q: "Was ist der Mindestlohn 2027?",
-    a: "Der gesetzliche Mindestlohn in Deutschland ist zum 1. Januar 2026 auf 13,90 € brutto pro Stunde gestiegen und steigt zum 1. Januar 2027 auf 14,60 €. Unser Lohnrechner 2027 zeigt Ihnen bereits heute, wie sich diese Erhöhung auf Ihr monatliches Nettogehalt in allen 6 Steuerklassen auswirken würde.",
-  },
-  {
-    q: "Was ist die Düsseldorfer Tabelle 2026?",
-    a: "Die Düsseldorfer Tabelle 2026 ist eine Leitlinie der deutschen Oberlandesgerichte für die Berechnung von Kindesunterhalt. Sie orientiert sich am Nettoeinkommen des Unterhaltspflichtigen. Unser Brutto Netto Rechner hilft Ihnen, Ihr genaues Nettoeinkommen zu ermitteln, das als Grundlage für die Düsseldorfer Tabelle 2026 dient.",
-  },
-  {
-    q: "Was ist die Pfändungstabelle 2026 und welcher Teil des Gehalts ist pfändungsfrei?",
-    a: `Die Pfändungstabelle (§ 850c ZPO) legt den pfändungsfreien Teil des Nettoeinkommens fest. Ohne Unterhaltspflicht sind seit dem ${PFAENDUNG.gueltigAb} monatlich ${PFAENDUNG.grundfreibetrag.toLocaleString("de-DE", { minimumFractionDigits: 2 })} € netto geschützt, bis zum ${PFAENDUNG.gueltigBis}. Unser Gehaltsrechner ermittelt zuerst Ihr Nettoeinkommen, damit Sie die Pfändungstabelle richtig anwenden können.`,
-  },
-  {
-    q: "Wie hoch ist das Durchschnittsgehalt in Deutschland 2026?",
-    a: `Laut Destatis verdienten Vollzeitbeschäftigte im April 2025 im Durchschnitt ${WAGE_STATS_2026.averageGrossMonthly.toLocaleString("de-DE")} € brutto im Monat (ohne Sonderzahlungen); das mittlere Gehalt (Median) lag bei ${WAGE_STATS_2026.medianGrossMonthly.toLocaleString("de-DE")} €. In Steuerklasse I bleiben 2026 vom Durchschnittsgehalt rund ${Math.round(calculateNetto({ bruttoMonat: WAGE_STATS_2026.averageGrossMonthly, jahr: 2026, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 }).nettoMonat).toLocaleString("de-DE")} € netto (kinderlos, ohne Kirchensteuer). Mit dem Rechner oben ermitteln Sie das Netto für jeden anderen Betrag.`,
+    q: "Wie viel vom Gehalt ist pfändungsfrei?",
+    a: `Ohne Unterhaltspflicht sind bis zum ${PFAENDUNG.gueltigBis} monatlich ${eur2(PFAENDUNG.grundfreibetrag)} € netto geschützt (§ 850c ZPO). Vom Betrag darüber ist ein Teil pfändbar. Mit jeder Person, für die Sie Unterhalt zahlen, steigt der geschützte Betrag.`,
+    href: "/pfaendungstabelle",
+    linkLabel: "Zur Pfändungstabelle",
   },
 ];
 
@@ -171,40 +186,44 @@ const infoCards = [
   {
     Icon:  FileText,
     title: "Was ist der Grundfreibetrag?",
-    text:  "Bis 12.348 € (2026, Alleinstehende) zahlen Sie keine Einkommensteuer. Er sichert das steuerliche Existenzminimum ab. Für Verheiratete gilt das Doppelte: 24.696 €. Auch der Kinderfreibetrag reduziert Ihre Steuerlast erheblich.",
-    accentColor: "#E60A1C",
+    text:  `Bis ${eur0(GRUNDFREIBETRAG.amtlich2026)} € im Jahr zahlen Sie keine Einkommensteuer, Ehepaare bis ${eur0(GRUNDFREIBETRAG.amtlich2026 * 2)} €. Der Wert gilt vorerst auch 2027, mit der Steuerreform sollen es ${eur0(GRUNDFREIBETRAG.entwurf2027)} € werden.`,
+    href: "/steuerfreibetrag-2026",
+    linkLabel: "Alle Freibeträge",
   },
   {
     Icon:  TrendingUp,
-    title: "Wie hoch ist der Spitzensteuersatz?",
-    text:  "Der Spitzensteuersatz von 42 % greift 2026 ab einem zvE von 69.879 €. Die Reichensteuer (45 %) gilt ab 277.826 €. Für Berechnungen von 60.000 Brutto in Netto ist dieser Satz entscheidend.",
-    accentColor: "#FFFFFF",
+    title: "Wann gilt der Spitzensteuersatz?",
+    text:  "42 % zahlen Sie ab 69.879 € zu versteuerndem Einkommen, aber nur auf den Teil darüber. Ab 277.826 € sind es 45 %.",
+    href: "/grenzsteuersatz-rechner",
+    linkLabel: "Grenzsteuersatz berechnen",
   },
   {
     Icon:  Building2,
     title: "Was zahlt der Arbeitgeber?",
-    text:  "Neben Ihrem Nettogehalt trägt der Arbeitgeber die andere Hälfte der Sozialversicherungsbeiträge (Rente, Kranken, Pflege, Arbeitslosen) sowie weitere Umlagen. Der BKK, HKK und TK Zusatzbeitrag 2026 ist bereits im Rechner hinterlegt.",
-    accentColor: "#E60A1C",
+    text:  `Er trägt die andere Hälfte der Sozialabgaben: Bei 4.000 € brutto kommen 2027 rund ${eur0(calculateArbeitgeberkosten(4000, false).ag.summeMonat)} € im Monat dazu, außerdem Umlagen und die Unfallversicherung.`,
+    href: "/arbeitgeber-brutto-netto-rechner",
+    linkLabel: "Arbeitgeberkosten berechnen",
   },
   {
-    Icon:  Wallet,
-    title: "Brutto Netto Rechner 2027",
-    text:  `Der Rechner zeigt Ihr Netto 2027 nach dem Gesetzentwurf zur Steuerreform (Grundfreibetrag ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €) immer direkt neben dem Netto 2026 — mit der Differenz pro Monat und Jahr.`,
-    accentColor: "#FFFFFF",
+    Icon:  HeartPulse,
+    title: "Was kostet Ihre Krankenkasse?",
+    text:  `Der Zusatzbeitrag entscheidet: 2027 liegt er im Durchschnitt bei 2,9 %, ${KASSEN_HOEHER} Kassen erhöhen und ${KASSEN_NIEDRIGER} senken zum Jahreswechsel.`,
+    href: "/zusatzbeitrag-2027",
+    linkLabel: "Alle Kassen vergleichen",
   },
   {
-    Icon:  SlidersHorizontal,
-    title: "Firmenwagenrechner (1%-Regelung)",
-    text:  "Als präziser Gehaltsrechner mit Auto bzw. Firmenwagenrechner berechnen Sie Ihren geldwerten Vorteil (1%-Regelung) direkt im Bruttolohn mit ein. Ideal für den Brutto Netto Rechner mit Firmenwagen.",
-    accentColor: "#E60A1C",
+    Icon:  Car,
+    title: "Was kostet ein Dienstwagen netto?",
+    text:  "Die private Nutzung zählt als Gehalt: im Monat 1 % des Listenpreises, bei E-Autos 0,25 oder 0,5 %. Dazu kommt der Arbeitsweg.",
     href: "/firmenwagenrechner",
+    linkLabel: "Firmenwagen berechnen",
   },
   {
-    Icon:  Shield,
-    title: "Rentenrechner & Arbeitslosengeld",
-    text:  "Nutzen Sie unser Tool als Brutto Netto Rentenrechner oder Orientierungs-Arbeitslosengeld Rechner. Errechnen Sie Ihr Nettoentgelt und leiten Sie daraus 60 % bzw. 67 % (mit Kind) ALG I oder Ihre Rente ab.",
-    accentColor: "#FFFFFF",
-    href: "/rentenrechner",
+    Icon:  PiggyBank,
+    title: "Was bleibt von der Rente?",
+    text:  "Von der gesetzlichen Rente gehen Kranken- und Pflegeversicherung ab, je nach Rentenbeginn und Höhe auch Steuern.",
+    href: "/rente-brutto-netto-rechner",
+    linkLabel: "Nettorente berechnen",
   },
 ];
 
@@ -212,22 +231,118 @@ const steps = [
   {
     Icon:  MousePointerClick,
     step:  "01",
-    title: "Gehalt & Jahr wählen",
-    desc:  "Tragen Sie Ihr Bruttogehalt ein und wählen Sie das Steuerjahr 2026 oder eine Vorschau für 2027.",
+    title: "Gehalt eingeben",
+    desc:  "Tragen Sie Ihr Bruttogehalt pro Monat ein. Der Rechner startet mit 2027 und lässt sich auf 2026 umstellen.",
   },
   {
     Icon:  SlidersHorizontal,
     step:  "02",
-    title: "Steuerklasse anpassen",
-    desc:  "Wählen Sie Ihre Steuerklasse (I bis VI), Bundesland, Kinderfreibetrag und Kirchensteuer-Pflicht.",
+    title: "Angaben anpassen",
+    desc:  "Wählen Sie Steuerklasse, Bundesland, Krankenkasse und Kinder. Kirchensteuer, private Krankenversicherung und Freibeträge sind möglich.",
   },
   {
     Icon:  Wallet,
     step:  "03",
-    title: "Netto sofort ablesen",
-    desc:  "Der Rechner ermittelt in Echtzeit Ihr voraussichtliches Nettogehalt, Lohnsteuer und alle Sozialabgaben.",
+    title: "Netto ablesen",
+    desc:  "Sie sehen Ihr Nettogehalt, jede einzelne Abgabe und den Unterschied zu 2026.",
   },
 ];
+
+/** Alle Rechner nach Thema: interne Links auf die wichtigsten Seiten. */
+const RECHNER_GRUPPEN: { titel: string; links: { label: string; href: string }[] }[] = [
+  {
+    titel: "Gehalt und Steuern",
+    links: [
+      { label: "Gehaltsrechner", href: "/gehaltsrechner" },
+      { label: "Netto-Brutto-Rechner", href: "/rechner/netto-zu-brutto" },
+      { label: "Brutto in Netto umrechnen", href: "/rechner/brutto-zu-netto" },
+      { label: "Brutto-Netto-Tabelle 2027", href: "/brutto-netto-gehaltstabelle" },
+      { label: "Jahresgehalt-Rechner", href: "/jahresgehalt-rechner" },
+      { label: "Gehaltserhöhung-Rechner", href: "/gehaltserhoehung-rechner" },
+      { label: "Lohnsteuerrechner", href: "/lohnsteuerrechner" },
+      { label: "Einkommensteuer-Rechner 2027", href: "/einkommensteuer-rechner-2027" },
+      { label: "Einkommensteuer-Rechner 2026", href: "/einkommensteuer-rechner" },
+      { label: "Steuerreform-Rechner 2027", href: "/brutto-netto-rechner-2027" },
+      { label: "Brutto Netto Rechner 2026", href: "/brutto-netto-rechner-2026" },
+      { label: "Steuerklassen", href: "/steuerklassen" },
+      { label: "Steuerklassenwechsel", href: "/steuerklassenwechsel-rechner" },
+      { label: "Steuerrückerstattung", href: "/steuerrueckerstattung-rechner" },
+      { label: "Pendlerpauschale", href: "/pendlerpauschale-rechner" },
+      { label: "Arbeitgeberkosten", href: "/arbeitgeber-brutto-netto-rechner" },
+      { label: "Lohnabrechnung prüfen", href: "/lohnabrechnung-rechner" },
+    ],
+  },
+  {
+    titel: "Krankenkasse und Sozialabgaben",
+    links: [
+      { label: "Zusatzbeitrag 2027 aller Kassen", href: "/zusatzbeitrag-2027" },
+      { label: "Netto je Krankenkasse", href: "/brutto-netto-rechner-krankenkasse" },
+      { label: "Sozialabgaben-Rechner 2027", href: "/sozialabgaben-rechner-2027" },
+      { label: "Beitragsbemessungsgrenze 2027", href: "/beitragsbemessungsgrenze-2027" },
+      { label: "Privat oder gesetzlich versichert", href: "/private-krankenversicherung-vs-gesetzlich" },
+      { label: "Minijob-Rechner", href: "/minijob-rechner" },
+      { label: "Midijob-Rechner", href: "/midijob-rechner" },
+      { label: "Krankengeld-Rechner", href: "/krankengeld-rechner" },
+    ],
+  },
+  {
+    titel: "Arbeit und Sonderzahlungen",
+    links: [
+      { label: "Mindestlohn 2027", href: "/mindestlohn" },
+      { label: "Stundenlohn-Rechner", href: "/stundenlohn-rechner" },
+      { label: "Teilzeitrechner", href: "/teilzeitrechner" },
+      { label: "Überstunden-Rechner", href: "/ueberstunden-rechner" },
+      { label: "Zuschläge für Nacht und Sonntag", href: "/zuschlaege-rechner" },
+      { label: "Firmenwagenrechner", href: "/firmenwagenrechner" },
+      { label: "Dienstrad-Rechner", href: "/dienstrad-rechner" },
+      { label: "Weihnachtsgeld-Rechner", href: "/weihnachtsgeld-rechner" },
+      { label: "Bonus-Steuerrechner", href: "/bonus-steuerrechner" },
+      { label: "Abfindungsrechner", href: "/abfindungsrechner" },
+      { label: "TVöD-Rechner", href: "/tvoed-rechner" },
+      { label: "TV-L-Rechner", href: "/tv-l-rechner" },
+      { label: "Beamten-Rechner", href: "/brutto-netto-rechner-beamte" },
+      { label: "Azubi-Rechner", href: "/ausbildung-brutto-netto-rechner" },
+      { label: "Werkstudent-Rechner", href: "/werkstudent-rechner" },
+    ],
+  },
+  {
+    titel: "Familie und Sozialleistungen",
+    links: [
+      { label: "Elterngeld-Rechner", href: "/elterngeld-rechner" },
+      { label: "Kindergeld-Rechner", href: "/kindergeld-rechner" },
+      { label: "Kinderzuschlag-Rechner", href: "/kinderzuschlag-rechner" },
+      { label: "Unterhaltsrechner", href: "/unterhaltsrechner" },
+      { label: "Wohngeld-Rechner", href: "/wohngeld-rechner" },
+      { label: "Arbeitslosengeld-Rechner", href: "/arbeitslosengeld-rechner" },
+      { label: "Kurzarbeitergeld-Rechner", href: "/kurzarbeitergeld-rechner" },
+      { label: "Bürgergeld-Rechner", href: "/buergergeld-rechner" },
+      { label: "Schonvermögen-Rechner", href: "/schonvermoegen-rechner" },
+      { label: "BAföG-Rechner", href: "/bafoeg-rechner" },
+      { label: "BAföG-Rückzahlung", href: "/bafoeg-rueckzahlung-rechner" },
+      { label: "Pfändungstabelle", href: "/pfaendungstabelle" },
+    ],
+  },
+  {
+    titel: "Rente und Vorsorge",
+    links: [
+      { label: "Rente brutto in netto", href: "/rente-brutto-netto-rechner" },
+      { label: "Rentenpunkte-Rechner", href: "/rentenpunkte-rechner" },
+      { label: "Rentenrechner", href: "/rentenrechner" },
+      { label: "Renteneintrittsalter", href: "/renteneintrittsalter-rechner" },
+      { label: "Rentenabschlag-Rechner", href: "/rentenabschlag-rechner" },
+      { label: "Aktivrente-Rechner", href: "/aktivrente-rechner" },
+      { label: "Betriebliche Altersvorsorge", href: "/bav-rechner" },
+      { label: "Altersvorsorgedepot 2027", href: "/altersvorsorgedepot-rechner" },
+      { label: "Riester-Rechner", href: "/riester-rechner" },
+      { label: "Witwenrente-Rechner", href: "/witwenrente-rechner" },
+      { label: "Grundsicherung im Alter", href: "/grundsicherung-rechner" },
+    ],
+  },
+];
+
+/** Beträge, die nicht schon in der Tabelle „Netto 2027“ verlinkt sind. */
+/** Nur Beträge aus INDEXABLE_BRUTTO (data/wage-stats.ts), sonst zeigt die Startseite auf noindex-Seiten. */
+const BELIEBTE_GEHAELTER = [1200, 2100, 2400, 2800, 3200, 3300, 3600, 3800, 4400, 5200, 6500, 6900];
 
 /* ── Structured Data (JSON-LD) ───────────────────────────────────────── */
 /**
@@ -259,14 +374,14 @@ const webApplicationSchema = {
   publisher: { "@id": ORG_ID },
   offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
   featureList: [
+    "Netto ab Januar 2027 im Vergleich zu 2026",
+    "Steuerreform 2027 laut Gesetzentwurf zum Umschalten",
     "Alle sechs Steuerklassen (I–VI)",
-    "Steuerjahre 2026 und 2027 im Vergleich",
-    "Krankenkassen-Zusatzbeitrag je Kasse",
+    `Zusatzbeitrag 2026 und 2027 für ${KASSENLISTE.length} gesetzliche Krankenkassen`,
+    "Kirchensteuer und Pflegeversicherung je Bundesland",
+    "Kinderfreibeträge und Pflegezuschlag für Kinderlose",
     "Private Krankenversicherung mit Arbeitgeberzuschuss",
     "Steuerfreibetrag nach § 39a EStG",
-    "Kirchensteuer je Bundesland",
-    "Kinderfreibeträge und Pflegezuschlag für Kinderlose",
-    "Reformszenarien 2027: ohne Reform, Regierungsentwurf, Stufe 2028",
   ],
 };
 
@@ -277,7 +392,7 @@ const webPageSchema = {
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
   "name": "Brutto Netto Rechner 2027 & 2026 für Deutschland",
   "url": "https://bruttonettocalculator.com",
-  "description": "Präziser Brutto Netto Rechner für Deutschland. Gehaltsberechnung nach § 32a EStG für das Steuerjahr 2026/2027 mit allen 6 Steuerklassen, BKK/TK Zusatzbeitrag 2026, Mindestlohn 2027, Firmenwagen (1%-Regelung) und Rentenrechner.",
+  "description": PAGE_DESCRIPTION,
   // Honest authorship/review signals: content is produced and reviewed by the
   // site's editorial team (Organization node in the global @graph), not a named
   // individual. See lib/authors.ts for why no personal reviewer is claimed.
@@ -308,26 +423,7 @@ const faqSchema = {
 // einzigen Element ("Startseite") beschreibt keinen Pfad und ist für die
 // Wurzel-URL sinnlos. Die Unterseiten behalten ihren Breadcrumb.
 
-// Ohne "€" in den Zellen (steht im Kopf/Fußtext): vier Spalten passen so auch bei 375 px ohne Querscrollen.
-const eurZahl = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-// Netto 2026 ↔ 2027 für den Antwortblock — direkt aus der Rechen-Engine.
-// Zwei 2027-Spalten: nur Steuerreform (Sozialabgaben Stand 2026) und so, wie der
-// Rechner 2027 voreingestellt rechnet (PAP-2027-Entwurf: BBG 2027, Pflegezuschlag
-// 0,9 %). Ab rund 6.000 € brutto
-// dreht das Vorzeichen — die "2027 weniger netto"-Frage, die Finanztip & Co.
-// gerade aufgreifen, beantwortet der Block so selbst.
-const netto2027Zeilen = [2500, 3800, 5000, 7000].map((brutto) => {
-  const basis = { bruttoMonat: brutto, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 as const };
-  const n2026 = calculateNetto({ ...basis, jahr: 2026 }).nettoMonat;
-  const n2027 = calculateNetto({ ...basis, jahr: 2027, sv2027: "beschlossen" }).nettoMonat;
-  const n2027Sv = calculateNetto({ ...basis, jahr: 2027, sv2027: "entwurf" }).nettoMonat;
-  const nJanuar = nettoJanuar2027(brutto).netto;
-  return { brutto, n2026, n2027, plus: n2027 - n2026, n2027Sv, plusSv: n2027Sv - n2026, nJanuar, plusJanuar: nJanuar - n2026 };
-});
-const zeile3800 = netto2027Zeilen.find((z) => z.brutto === 3800)!;
-const zeile7000 = netto2027Zeilen.find((z) => z.brutto === 7000)!;
-const eurRund = (n: number) => Math.round(Math.abs(n)).toLocaleString("de-DE");
+const link = "text-[#E60A1C] font-semibold hover:underline";
 
 export default function HomePage() {
   return (
@@ -335,14 +431,6 @@ export default function HomePage() {
       {/* ── Hero (Inspired by Dark Tech Reference) ──────────────────── */}
       <section className="hero-bg pb-8 sm:pb-28 px-4 sm:px-5 relative">
         <div className="w-full max-w-6xl mx-auto relative z-10 text-center flex flex-col items-center">
-
-          {/* Glowing Pill Badge */}
-          <div className="inline-flex items-center justify-center gap-2 sm:gap-2.5 bg-[#FFFFFF] border border-black/[0.12] rounded-full px-4 sm:px-6 py-2 sm:py-2.5 mb-4 sm:mb-8 animate-fade-up max-w-[95vw]">
-            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#E60A1C] animate-pulse flex-shrink-0" />
-            <span className="font-mono text-[11px] sm:text-sm uppercase tracking-wider sm:tracking-widest text-black/90 font-bold leading-tight">
-              AUF BASIS OFFIZIELLER WERTE · § 32A ESTG · 2027/2026
-            </span>
-          </div>
 
           {/* Headline */}
           <h1
@@ -355,66 +443,34 @@ export default function HomePage() {
             <span className="text-[#16181D]"> 2027 &amp; 2026 für Deutschland</span>
           </h1>
 
-          {/* Sub-headline — kurz halten: Der Rechner soll auf dem Handy möglichst
-              ohne Scrollen sichtbar sein. Die frühere Aufzählung fett gesetzter
-              Keywords ("auch als Lohnrechner 2027, Firmenwagenrechner, …") schob
-              ihn unter den Falz und las sich wie Keyword-Stuffing. */}
+          {/* Kurz halten: Der Rechner soll auf dem Handy möglichst ohne Scrollen
+              sichtbar sein. Inhaltsverzeichnis und Knöpfe stehen deshalb darunter
+              bzw. sind entfallen. */}
           <p
-            className="text-base sm:text-lg md:text-xl text-black/80 w-full max-w-3xl leading-relaxed mb-6 sm:mb-8 animate-fade-up font-normal px-2"
+            className="text-base sm:text-lg md:text-xl text-black/80 w-full max-w-3xl leading-relaxed mb-3 sm:mb-4 animate-fade-up font-normal px-2"
             style={{ animationDelay: "160ms" }}
           >
-            Nettogehalt in Sekunden berechnen — mit Lohnsteuer, Solidaritätszuschlag, Kirchensteuer
-            und allen Sozialabgaben für alle sechs Steuerklassen. Offizielle Werte 2026, für 2027
-            mit dem Gesetzentwurf zur Steuerreform.
+            Ihr Nettogehalt, wie es Arbeitgeber ab Januar 2027 abrechnen, im Vergleich zu 2026 und zur
+            geplanten Steuerreform.
           </p>
 
-          <p className="-mt-3 sm:-mt-5 mb-5 sm:mb-7 text-xs sm:text-sm text-black/60 font-medium animate-fade-up px-2">
-            Aktualisiert am <time dateTime={STARTSEITE_STAND.iso}>{STARTSEITE_STAND.display}</time> ·{" "}
-            {LEGISLATION_STATUS.kopf}
+          <p className="mb-5 sm:mb-8 text-xs sm:text-sm text-black/60 font-medium animate-fade-up px-2">
+            Aktualisiert am <time dateTime={STARTSEITE_STAND.iso}>{STARTSEITE_STAND.display}</time> · Lohnsteuer mit{" "}
+            {eur0(PAP_PRUEFUNG.faelle)} Fällen gegen den{" "}
+            <a href={PAP_PRUEFUNG.quelle} target="_blank" rel="noopener noreferrer" className="underline decoration-black/30 underline-offset-2 hover:text-[#16181D]">
+              amtlichen Programmablaufplan
+            </a>{" "}
+            geprüft
           </p>
-
-          <TableOfContents
-            centered
-            className="mb-4 sm:mb-6 text-left"
-            items={[
-              { id: "netto-2027", label: "Netto 2027" },
-              { id: "wissen", label: "Das sollten Sie wissen" },
-              { id: "gehaelter", label: "Beliebte Gehälter" },
-              { id: "schritte", label: "In 3 Schritten" },
-              { id: "steuerklassen-kombi", label: "III/V oder IV/IV?" },
-              { id: "faq", label: "Häufige Fragen" },
-              { id: "alle-rechner", label: "Alle Rechner" },
-            ]}
-          />
-
-          {/* CTA buttons — nur ab sm: Mobil steht der Rechner direkt darunter, ein
-              "Jetzt berechnen"-Sprungknopf schob ihn nur unter den Falz. */}
-          <div
-            className="hidden sm:flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 mb-4 sm:mb-8 animate-fade-up w-full sm:w-auto px-4 sm:px-0"
-            style={{ animationDelay: "240ms" }}
-          >
-            <a
-              href="#rechner"
-              className="btn-primary text-base sm:text-lg font-bold px-7 sm:px-9 py-4 rounded-full transition-all flex items-center justify-center gap-3 w-full sm:w-auto"
-            >
-              <Sparkles size={20} className="flex-shrink-0" /> Jetzt Gehalt berechnen
-            </a>
-            <Link
-              href="/lexikon"
-              className="btn-outline text-base sm:text-lg font-semibold px-7 sm:px-9 py-4 rounded-full border-black/[0.12] hover:border-[#E60A1C]/50 hover:bg-black/[0.05] transition-all flex items-center justify-center gap-3 w-full sm:w-auto"
-            >
-              Steuer-Lexikon <ArrowRight size={20} className="flex-shrink-0" />
-            </Link>
-          </div>
 
         </div>
       </section>
 
       {/* ── Calculator Section ───────────────────────────────────────── */}
       <section id="rechner" className="max-w-6xl mx-auto px-2.5 sm:px-5 mt-4 sm:-mt-16 pb-20 relative z-20 scroll-mt-24">
-        {/* jahresvergleich: Netto 2026 und 2027 (Entwurf) immer nebeneinander.
+        {/* jahresvergleich: Netto 2026, ab Januar 2027 und mit Steuerreform immer untereinander.
             standDisplay={null}: das einzige Datum der Seite steht unter der H1. */}
-        <Calculator initialJahr={standardSteuerjahr()} jahresvergleich standDisplay={null} />
+        <Calculator jahresvergleich standDisplay={null} />
 
         {/* Quick-intent links: surface adjacent tools at the moment of intent (SXO) */}
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -428,6 +484,12 @@ export default function HomePage() {
             className="group inline-flex items-center gap-2 bg-[#FFFFFF] hover:bg-[#F1F3F5] border border-[#E60A1C]/40 hover:border-[#E60A1C]/70 rounded-full px-5 py-2.5 text-sm font-bold text-[#16181D] shadow-sm transition-all"
           >
             <Sparkles size={16} className="text-[#E60A1C]" /> Steuerreform 2027: wie viel mehr Netto?
+          </Link>
+          <Link
+            href="/zusatzbeitrag-2027"
+            className="group inline-flex items-center gap-2 bg-[#FFFFFF] hover:bg-[#F1F3F5] border border-black/[0.12] hover:border-[#E60A1C]/50 rounded-full px-5 py-2.5 text-sm font-bold text-[#16181D] shadow-sm transition-all"
+          >
+            <HeartPulse size={16} className="text-[#E60A1C]" /> Zusatzbeitrag 2027 aller Kassen
           </Link>
           <Link
             href="/rechner/netto-zu-brutto"
@@ -464,12 +526,24 @@ export default function HomePage() {
           </Link>
         )}
 
+        <TableOfContents
+          centered
+          className="mt-8"
+          items={[
+            { id: "netto-2027", label: "Netto 2027" },
+            { id: "wissen", label: "Gut zu wissen" },
+            { id: "gehaelter", label: "Beliebte Gehälter" },
+            { id: "steuerklassen-kombi", label: "III/V oder IV/IV?" },
+            { id: "faq", label: "Häufige Fragen" },
+            { id: "alle-rechner", label: "Alle Rechner" },
+          ]}
+        />
       </section>
 
       {/* ── Netto 2027 — Antwort auf "brutto netto rechner 2027" ──────────
           Die Startseite rankt selbst für die 2027-Suche (nicht die Fachseite).
           Dieser Block beantwortet sie direkt: ein zitierfähiger Satz plus eine
-          Engine-Tabelle 2026 ↔ 2027 — Antwortmaschinen zitieren Tabellen. */}
+          Engine-Tabelle 2026 / ab Januar 2027 / mit Steuerreform. */}
       <section data-section="" id="netto-2027" className="max-w-6xl mx-auto px-5 pt-4 pb-12 sm:pb-16">
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl p-4 sm:p-10 shadow-sm">
           <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#E60A1C] font-semibold bg-[#E60A1C]/10 border border-[#E60A1C]/20 px-3 py-1 rounded-full mb-3">
@@ -479,49 +553,52 @@ export default function HomePage() {
             Brutto Netto Rechner 2027: So viel Netto bleibt 2027
           </h2>
           <p className="mt-3 text-sm sm:text-base text-black/75 leading-relaxed max-w-3xl">
-            Ihr Netto für 2027 zeigt der Rechner oben direkt neben dem Wert für 2026 — Bruttogehalt eingeben genügt,
-            für alle Abzüge stellen Sie das Steuerjahr auf <strong className="text-[#16181D]">2027</strong>. Gerechnet wird mit dem Gesetzentwurf zur
-            Steuerreform (BT-Drucksache 21/8235): Grundfreibetrag{" "}
-            {GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} € statt{" "}
-            {GRUNDFREIBETRAG.amtlich2026.toLocaleString("de-DE")} €, Arbeitnehmer-Pauschbetrag{" "}
-            {ARBEITNEHMER_PAUSCHBETRAG.reform.toLocaleString("de-DE")} €. Bei{" "}
-            {zeile3800.brutto.toLocaleString("de-DE")} € brutto bringt die Steuerreform allein rund {eurRund(zeile3800.plus)} € mehr
-            im Monat; mit den Sozialabgaben 2027 — höhere Beitragsbemessungsgrenzen und
-            0,9 statt 0,6 Punkte Pflegezuschlag für Kinderlose — bleiben {zeile3800.plusSv >= 0 ? `rund ${eurRund(zeile3800.plusSv)} € mehr` : `rund ${eurRund(zeile3800.plusSv)} € weniger`}.
-            Gutverdiener haben 2027 sogar <strong className="text-[#16181D]">weniger Netto</strong> — bei{" "}
-            {zeile7000.brutto.toLocaleString("de-DE")} € brutto rund {eurRund(zeile7000.plusSv)} € im Monat.
-            Die Steuerreform ist noch nicht beschlossen.
+            Von 3.000 € brutto bleiben ab Januar 2027 in Steuerklasse I{" "}
+            <strong className="text-[#16181D]">{eur2(januar(3000))} €</strong> netto, von 4.000 €{" "}
+            <strong className="text-[#16181D]">{eur2(januar(4000))} €</strong> und von 5.000 €{" "}
+            <strong className="text-[#16181D]">{eur2(januar(5000))} €</strong> (kinderlos, ohne Kirchensteuer). Das ist etwas
+            weniger als 2026, weil der Pflegezuschlag für Kinderlose von 0,6 auf 0,9 Punkte steigt. Mit Kind bleibt das Netto
+            bis 5.812,50 € brutto gleich, solange Ihre Krankenkasse den Zusatzbeitrag nicht ändert. Wer mehr verdient, zahlt
+            durch die höheren Beitragsbemessungsgrenzen drauf: bei 7.000 € brutto rund {eur0(netto2026(7000) - januar(7000))} € im Monat.
           </p>
           <p className="mt-3 text-sm sm:text-base text-black/75 leading-relaxed max-w-3xl">
-            <strong className="text-[#16181D]">Ihre Abrechnung im Januar 2027:</strong> Der Bundestag stimmt 2026 nicht mehr über
-            die Reform ab. Arbeitgeber rechnen die Lohnsteuer deshalb vorerst nach den Regeln 2026 weiter (
-            <a href={LOHNSTEUER_AB_JANUAR_2027.quelle} target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] font-semibold hover:underline">
+            Die Lohnsteuer ändert sich im Januar noch nicht. Die Steuerreform 2027 ist nicht beschlossen, Arbeitgeber rechnen
+            deshalb vorerst nach den Regeln 2026 weiter (
+            <a href={LOHNSTEUER_AB_JANUAR_2027.quelle} target="_blank" rel="noopener noreferrer" className={link}>
               BMF-Schreiben vom {LOHNSTEUER_AB_JANUAR_2027.datum}
             </a>
-            ), nur die Sozialabgaben 2027 gelten schon. Das steht in der Spalte „Januar 2027“.
+            ). Was die Reform bringen würde, zeigt die letzte Spalte.
           </p>
           <div className="mt-5 bg-[#F4F5F7] border border-black/[0.08] rounded-2xl overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs sm:text-base">
+              <caption className="sr-only">Netto pro Monat 2026, ab Januar 2027 und mit Steuerreform nach Bruttogehalt</caption>
               <thead>
-                <tr className="border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
-                  <th className="py-3 px-2 sm:px-4">Brutto (€)</th>
-                  <th className="py-3 px-2 sm:px-4 text-right">Netto 2026</th>
-                  <th className="py-3 px-2 sm:px-4 text-right">Netto 2027¹</th>
-                  <th className="py-3 px-2 sm:px-4 text-right">Netto 2027²</th>
-                  <th className="py-3 px-2 sm:px-4 text-right">Januar 2027³</th>
+                <tr className="border-b border-black/[0.10] text-xs text-black/70 align-bottom">
+                  <th scope="col" className="py-3 px-2 sm:px-4 font-semibold">Brutto</th>
+                  <th scope="col" className="py-3 px-2 sm:px-4 text-right font-semibold">2026</th>
+                  <th scope="col" className="py-3 px-2 sm:px-4 text-right font-bold text-[#16181D]">Ab Januar 2027</th>
+                  <th scope="col" className="py-3 px-2 sm:px-4 text-right font-semibold">Mit Reform (Entwurf)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/10">
-                {netto2027Zeilen.map((z) => (
+                {NETTO_ZEILEN.map((z) => (
                   <tr key={z.brutto}>
-                    <td className="py-3 px-2 sm:px-4 font-mono font-bold text-[#16181D] whitespace-nowrap">{eurZahl(z.brutto)}</td>
-                    <td className="py-3 px-2 sm:px-4 text-right font-mono whitespace-nowrap">{eurZahl(z.n2026)}</td>
-                    {([[z.n2027, z.plus], [z.n2027Sv, z.plusSv], [z.nJanuar, z.plusJanuar]] as const).map(([netto, plus], i) => (
+                    <th scope="row" className="py-3 px-2 sm:px-4 font-mono font-bold whitespace-nowrap">
+                      {grossAmountHref(z.brutto) ? (
+                        <Link href={grossAmountHref(z.brutto)!} className="text-[#16181D] underline decoration-black/25 underline-offset-4 hover:text-[#E60A1C]">
+                          {eur0(z.brutto)} €
+                        </Link>
+                      ) : (
+                        <>{eur0(z.brutto)} €</>
+                      )}
+                    </th>
+                    <td className="py-3 px-2 sm:px-4 text-right font-mono whitespace-nowrap">{eur2(z.n2026)}</td>
+                    {z.spalten.map(({ netto, plus }, i) => (
                       <td key={i} className="py-3 px-2 sm:px-4 text-right font-mono whitespace-nowrap">
-                        <span className="font-bold text-[#16181D]">{eurZahl(netto)}</span>
-                        <span className={`block text-[11px] sm:text-xs ${plus >= 0 ? "text-emerald-700" : "text-[#E60A1C]"}`}>
+                        <span className={i === 0 ? "font-bold text-[#16181D]" : ""}>{eur2(netto)}</span>
+                        <span className={`block text-[11px] sm:text-xs ${plus >= 0 ? "text-emerald-700" : "text-[#C40818]"}`}>
                           {Math.abs(plus) < 0.005 ? "±" : plus > 0 ? "+" : "−"}
-                          {eurZahl(Math.abs(plus))}
+                          {eur2(Math.abs(plus))}
                         </span>
                       </td>
                     ))}
@@ -530,25 +607,17 @@ export default function HomePage() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-black/50 mt-3 leading-relaxed">
-            Beträge in Euro pro Monat, Steuerklasse I, kinderlos, ohne Kirchensteuer; darunter die Differenz zu 2026.
-            Lohnsteuer 2027 bei ¹ und ² nach dem Gesetzentwurf. ¹ Nur die Steuerreform: Sozialabgaben mit den amtlichen Werten 2026.
-            ² So rechnet der Rechner 2027: Sozialabgaben wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf des BMF) — Beitragsbemessungsgrenzen 2027 (vom Bundesrat am 20.11.2026 beschlossen), Pflegezuschlag für Kinderlose 0,9 % (Bundestag 11.12.2026, Bundesrat 18.12.2026), Ø-Zusatzbeitrag 2,9 %.
-            ³ Lohnsteuer wie 2026, Sozialabgaben wie ².
-            Wie viel mehr Netto die Reform über alle Gehälter bringt und wie weit das Verfahren ist, zeigt der{" "}
-            <Link href="/brutto-netto-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">
-              Steuerreform-Rechner 2027
-            </Link>
-            .
+          <p className="text-xs text-black/60 mt-3 leading-relaxed">
+            Netto in Euro pro Monat, Steuerklasse I, kinderlos, ohne Kirchensteuer, Zusatzbeitrag 2,9 %. Kleine Zahl:
+            Unterschied zu 2026. Steuerreform laut Gesetzentwurf ({LEGISLATION_STATUS.drucksache}). Alle Steuerklassen stehen in der{" "}
+            <Link href="/brutto-netto-gehaltstabelle" className={link}>Brutto-Netto-Tabelle 2027</Link>.
           </p>
 
           <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#16181D] mt-8 mb-3">
             Was ändert sich 2027 beim Nettogehalt?
           </h3>
           <p className="text-sm sm:text-base text-black/75 leading-relaxed max-w-3xl mb-4">
-            Alle Werte, mit denen der Rechner 2027 rechnet, und wie verbindlich sie heute sind. Der Zusatzbeitrag 2027 steht
-            seit dem 30. Oktober 2026 amtlich fest (2,9 %). Bei der Steuerreform fehlt noch die 2./3. Lesung im Bundestag; sie ist
-            für 2026 nicht mehr angesetzt.
+            Sozialabgaben, Mindestlohn und Minijob-Grenze stehen fest. Offen ist nur die Steuerreform: {LEGISLATION_STATUS.schritt}.
           </p>
           <Werte2027Tabelle />
           <p className="text-sm text-black/70 leading-relaxed mt-4">
@@ -559,7 +628,7 @@ export default function HomePage() {
             {" · "}
             <Link href="/zusatzbeitrag-2027" className="text-[#E60A1C] font-semibold hover:underline">Zusatzbeitrag 2027 aller Kassen</Link>
             {" · "}
-            <Link href="/blog/mindestlohn-2027" className="text-[#E60A1C] font-semibold hover:underline">Mindestlohn 2027</Link>
+            <Link href="/mindestlohn" className="text-[#E60A1C] font-semibold hover:underline">Mindestlohn 2027</Link>
             {" · "}
             <Link href="/blog/minijob-2027" className="text-[#E60A1C] font-semibold hover:underline">Minijob 2027</Link>
           </p>
@@ -568,13 +637,12 @@ export default function HomePage() {
             Gehaltsrechner und Lohnrechner 2027
           </h3>
           <p className="text-sm sm:text-base text-black/75 leading-relaxed max-w-3xl">
-            Ob Sie ihn Gehaltsrechner, Lohnrechner oder Nettorechner nennen: Für Monatsgehalt und Stundenlohn gilt
-            dieselbe Rechnung. Wer nach Stunden bezahlt wird, rechnet den Lohn mit dem{" "}
-            <Link href="/stundenlohn-rechner" className="text-[#E60A1C] font-semibold hover:underline">Stundenlohn-Rechner</Link>{" "}
-            in ein Monatsbrutto um und stellt hier anschließend das Steuerjahr 2027 ein. Für ein Wunschnetto liefert
-            der{" "}
-            <Link href="/rechner/netto-zu-brutto" className="text-[#E60A1C] font-semibold hover:underline">Netto-Brutto-Rechner</Link>{" "}
-            das nötige Bruttogehalt.
+            Gehaltsrechner, Lohnrechner oder Nettolohnrechner meinen dieselbe Rechnung, ob Sie ein Monatsgehalt oder einen
+            Stundenlohn bekommen. Wer nach Stunden bezahlt wird, nimmt den{" "}
+            <Link href="/stundenlohn-rechner" className={link}>Stundenlohn-Rechner</Link>. Mit 13. oder 14. Gehalt passt der{" "}
+            <Link href="/jahresgehalt-rechner" className={link}>Jahresgehalt-Rechner</Link>, und für ein Wunschnetto
+            liefert der <Link href="/rechner/netto-zu-brutto" className={link}>Netto-Brutto-Rechner</Link> das nötige
+            Bruttogehalt.
           </p>
         </div>
       </section>
@@ -582,32 +650,29 @@ export default function HomePage() {
       {/* ── Umfang: eingerechnet / nicht eingerechnet ────────────────── */}
       <RechnerUmfang
         intro={
-          <>
-            Ein Nettolohn entsteht aus rund einem Dutzend Größen. Hier steht, welche davon dieser Rechner
-            anwendet und welche Fälle ein eigener Rechner besser abbildet — damit Sie ein Ergebnis einordnen
-            können, statt ihm vertrauen zu müssen.
-          </>
+          <>Welche Abgaben und Sonderfälle dieser Rechner kennt und wofür es hier einen eigenen Rechner gibt.</>
         }
         eingerechnet={[
-          { text: "Alle sechs Steuerklassen, Splittingtarif in Klasse III und das Faktorverfahren für Klasse IV" },
-          { text: `Grundfreibetrag (${formatEUR(GRUNDFREIBETRAG.amtlich2026)}), Arbeitnehmer-Pauschbetrag, Vorsorgepauschale und der Entlastungsbetrag für Alleinerziehende` },
-          { text: "Solidaritätszuschlag mit Freigrenze und Milderungszone sowie Kirchensteuer mit 8 % oder 9 %, beide gemindert um die Kinderfreibeträge" },
-          { text: "Sozialabgaben bis zu den Beitragsbemessungsgrenzen, mit kassenindividuellem Zusatzbeitrag", href: "/brutto-netto-rechner-krankenkasse", linkLabel: "Krankenkasse wählen" },
-          { text: "Pflegezuschlag für Kinderlose, die Abschläge für Kinder ab dem zweiten und die Sonderregel in Sachsen" },
-          { text: "Private Krankenversicherung statt GKV, Befreiung von der Rentenversicherung und ein Freibetrag aus dem Lohnsteuerabzug (§ 39a EStG)" },
-          { text: "Für 2027 zusätzlich der höhere Arbeitnehmer-Pauschbetrag von 1.430 € und der Pflegezuschlag von 0,9 % — beides Teil des Lohnsteuer-Programmablaufplans 2027, bei vielen anderen Rechnern noch nicht enthalten" },
+          { text: "Lohnsteuer in allen sechs Steuerklassen nach dem amtlichen Programmablaufplan, mit Arbeitnehmer-Pauschbetrag, Vorsorgepauschale und Entlastungsbetrag für Alleinerziehende" },
+          { text: "Solidaritätszuschlag mit Freigrenze und Milderungszone, Kirchensteuer mit 8 oder 9 % je Bundesland, beides gemindert um Kinderfreibeträge" },
+          { text: `Sozialabgaben bis zu den Beitragsbemessungsgrenzen, mit dem Zusatzbeitrag von ${KASSENLISTE.length} Krankenkassen:`, href: "/brutto-netto-rechner-krankenkasse", linkLabel: "Netto je Krankenkasse" },
+          { text: "Pflegezuschlag für Kinderlose, Abschläge ab dem zweiten Kind und die Sonderregel in Sachsen" },
+          { text: "Ermäßigte Sozialabgaben im Übergangsbereich (Midijob) bis 2.000 €:", href: "/midijob-rechner", linkLabel: "Midijob-Rechner" },
+          { text: "Private Krankenversicherung mit Arbeitgeberzuschuss und ein Freibetrag aus dem Lohnsteuerabzug (§ 39a EStG)" },
+          { text: "Für 2027 auf Wunsch die geplante Steuerreform mit beiden Stufen:", href: "/brutto-netto-rechner-2027", linkLabel: "Steuerreform-Rechner" },
         ]}
         nicht={[
-          { text: "Weihnachts- und Urlaubsgeld sowie andere Einmalzahlungen, die als sonstiger Bezug versteuert werden:", href: "/weihnachtsgeld-rechner", linkLabel: "Weihnachtsgeld-Rechner" },
-          { text: "Minijob und Übergangsbereich mit ihren eigenen Beitragsregeln:", href: "/midijob-rechner", linkLabel: "Midijob-Rechner" },
+          { text: "Minijob bis 633 € mit seinen eigenen Abgaben:", href: "/minijob-rechner", linkLabel: "Minijob-Rechner" },
+          { text: "Steuerklasse IV mit Faktor:", href: "/steuerklasse-4-mit-faktor", linkLabel: "Faktor berechnen" },
+          { text: "Weihnachtsgeld, Urlaubsgeld und andere Einmalzahlungen:", href: "/weihnachtsgeld-rechner", linkLabel: "Weihnachtsgeld-Rechner" },
           { text: "Dienstwagen als geldwerter Vorteil:", href: "/firmenwagenrechner", linkLabel: "Firmenwagenrechner" },
           { text: "Entgeltumwandlung in die betriebliche Altersvorsorge:", href: "/bav-rechner", linkLabel: "bAV-Rechner" },
-          { text: "Werbungskosten über der Pauschale — sie wirken erst in der Steuererklärung:", href: "/pendlerpauschale-rechner", linkLabel: "Pendlerpauschale berechnen" },
+          { text: "Werbungskosten über der Pauschale, sie wirken erst in der Steuererklärung:", href: "/pendlerpauschale-rechner", linkLabel: "Pendlerpauschale berechnen" },
           { text: "Kindergeld und die Günstigerprüfung gegen den Kinderfreibetrag:", href: "/kindergeld-rechner", linkLabel: "Kindergeld-Rechner" },
           { text: "Beamte und Pensionen, die keine Sozialabgaben zahlen:", href: "/brutto-netto-rechner-beamte", linkLabel: "Beamten-Rechner" },
-          { text: "Renten und Arbeit nach der Regelaltersgrenze:", href: "/rente-brutto-netto-rechner", linkLabel: "Rente brutto netto" },
+          { text: "Renten:", href: "/rente-brutto-netto-rechner", linkLabel: "Rente brutto in netto" },
         ]}
-        grundlage={`§ 32a und § 39b EStG, Lohnsteuer-Programmablaufplan des BMF, SGB V, VI und XI. Werte 2026 amtlich; Werte 2027: ${LEGISLATION_STATUS.short}.`}
+        grundlage="§ 32a und § 39b EStG, Programmablaufplan 2026 des BMF (gilt nach dem BMF-Schreiben vom 4. Dezember 2026 vorerst auch ab Januar 2027), SGB V, VI und XI, Rechengrößen der Sozialversicherung 2026 und 2027."
       />
 
       {/* ── Info Cards (Dark Tech Grid) ─────────────────────────────── */}
@@ -616,7 +681,7 @@ export default function HomePage() {
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-4">
             <Sparkles size={14} /> Wichtige Fakten
           </div>
-          <h2 id="wissen" className="font-display text-display-md font-extrabold text-[#16181D]">Das sollten Sie wissen</h2>
+          <h2 id="wissen" className="font-display text-display-md font-extrabold text-[#16181D]">Gut zu wissen</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {infoCards.map((card) => (
@@ -633,18 +698,18 @@ export default function HomePage() {
           </div>
           <h2 id="gehaelter" className="font-display text-display-md font-extrabold text-[#16181D]">Beliebte Gehälter berechnen</h2>
           <p className="text-black/70 text-base sm:text-lg mt-3 max-w-2xl mx-auto">
-            Direkt zum fertig berechneten Nettogehalt für ein konkretes Bruttogehalt — mit allen 6 Steuerklassen für 2026.
+            Das fertige Ergebnis für ein bestimmtes Bruttogehalt, in allen sechs Steuerklassen für 2027 und 2026.
           </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {[1200, 2800, 3000, 3300, 3500, 4000, 4400, 5000].map((amount) => (
+          {BELIEBTE_GEHAELTER.map((amount) => (
             <Link
               key={amount}
               href={`/rechner/${amount}-euro-brutto-netto`}
               className="group flex items-center justify-between gap-2 bg-[#FFFFFF] hover:bg-[#F1F3F5] border border-black/[0.10] hover:border-[#E60A1C]/50 rounded-2xl px-4 py-3.5 text-sm font-semibold text-[#16181D] shadow-sm transition-all"
             >
-              <span className="truncate">{amount.toLocaleString("de-DE")} € Brutto in Netto</span>
-              <ArrowRight size={14} className="text-[#E60A1C] flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <span>{amount.toLocaleString("de-DE")} € Brutto in Netto</span>
+              <ArrowRight size={14} className="hidden sm:block text-[#E60A1C] flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
             </Link>
           ))}
         </div>
@@ -755,7 +820,12 @@ export default function HomePage() {
           </div>
           <h2 id="faq" className="font-display text-display-md font-extrabold text-[#16181D]">Alles über Brutto & Netto</h2>
         </div>
-        <AccordionFaq faqs={faqs} />
+        <AccordionFaq
+          faqs={faqs.map((f) => ({
+            q: f.q,
+            a: f.href ? <>{f.a} <Link href={f.href} className={link}>{f.linkLabel}</Link></> : f.a,
+          }))}
+        />
       </section>
 
       {/* ── Alle Rechner (internal-link hub / HTML-sitemap for crawlers) ─ */}
@@ -766,61 +836,36 @@ export default function HomePage() {
           </div>
           <h2 id="alle-rechner" className="font-display text-display-md font-extrabold text-[#16181D]">Alle Rechner im Überblick</h2>
           <p className="text-black/70 text-base sm:text-lg mt-3 max-w-2xl mx-auto">
-            Über 30 kostenlose Rechner für Gehalt, Steuern und Sozialleistungen — alle aktuell für das Steuerjahr 2026/2027.
+            Kostenlose Rechner für Gehalt, Steuern, Sozialleistungen und Rente mit den Werten für 2027 und 2026.
           </p>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {[
-            { label: "Gehaltsrechner", href: "/gehaltsrechner" },
-            { label: "Lohnsteuerrechner", href: "/lohnsteuerrechner" },
-            { label: "Einkommensteuer-Rechner", href: "/einkommensteuer-rechner" },
-            { label: "Arbeitgeber-Rechner", href: "/arbeitgeber-brutto-netto-rechner" },
-            { label: "Steuerklassenwechsel", href: "/steuerklassenwechsel-rechner" },
-            { label: "Gehaltserhöhung-Rechner", href: "/gehaltserhoehung-rechner" },
-            { label: "Jahresgehalt-Rechner", href: "/jahresgehalt-rechner" },
-            { label: "Stundenlohn-Rechner", href: "/stundenlohn-rechner" },
-            { label: "Netto zu Brutto", href: "/rechner/netto-zu-brutto" },
-            { label: "Brutto zu Netto", href: "/rechner/brutto-zu-netto" },
-            { label: "Brutto-Netto-Tabelle", href: "/brutto-netto-gehaltstabelle" },
-            { label: "Brutto Netto Rechner 2026", href: "/brutto-netto-rechner-2026" },
-            { label: "Steuerreform-Rechner 2027", href: "/brutto-netto-rechner-2027" },
-            { label: "Teilzeitrechner", href: "/teilzeitrechner" },
-            { label: "Minijob-Rechner", href: "/minijob-rechner" },
-            { label: "Werkstudent-Rechner", href: "/werkstudent-rechner" },
-            { label: "Firmenwagenrechner", href: "/firmenwagenrechner" },
-            { label: "Abfindungsrechner", href: "/abfindungsrechner" },
-            { label: "Bonus-Steuerrechner", href: "/bonus-steuerrechner" },
-            { label: "Weihnachtsgeld-Rechner", href: "/weihnachtsgeld-rechner" },
-            { label: "Rentenrechner", href: "/rentenrechner" },
-            { label: "Rentenpunkte-Rechner", href: "/rentenpunkte-rechner" },
-            { label: "Riester-Rechner", href: "/riester-rechner" },
-            { label: "Grundsicherung-Rechner", href: "/grundsicherung-rechner" },
-            { label: "BAföG-Rückzahlung-Rechner", href: "/bafoeg-rueckzahlung-rechner" },
-            { label: "Schonvermögen-Rechner", href: "/schonvermoegen-rechner" },
-            { label: "Elterngeld-Rechner", href: "/elterngeld-rechner" },
-            { label: "Arbeitslosengeld-Rechner", href: "/arbeitslosengeld-rechner" },
-            { label: "Kurzarbeitergeld-Rechner", href: "/kurzarbeitergeld-rechner" },
-            { label: "Krankengeld-Rechner", href: "/krankengeld-rechner" },
-            { label: "Bürgergeld-Rechner", href: "/buergergeld-rechner" },
-            { label: "Witwenrente-Rechner", href: "/witwenrente-rechner" },
-            { label: "BAföG-Rechner", href: "/bafoeg-rechner" },
-            { label: "Pendlerpauschale-Rechner", href: "/pendlerpauschale-rechner" },
-            { label: "Steuerklassen", href: "/steuerklassen" },
-            { label: "Mindestlohn 2026/2027", href: "/mindestlohn" },
-            { label: "Pfändungstabelle 2026", href: "/pfaendungstabelle" },
-            { label: "Steuer-Lexikon", href: "/lexikon" },
-            { label: "Häufige Fragen (FAQ)", href: "/faq" },
-          ].map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              className="group flex items-center justify-between gap-2 bg-[#FFFFFF] hover:bg-[#F1F3F5] border border-black/[0.10] hover:border-[#E60A1C]/50 rounded-2xl px-4 py-3.5 text-sm font-semibold text-[#16181D] shadow-sm transition-all"
-            >
-              <span className="truncate">{label}</span>
-              <ArrowRight size={14} className="text-[#E60A1C] flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
-            </Link>
+        <div className="space-y-8">
+          {RECHNER_GRUPPEN.map((g) => (
+            <div key={g.titel}>
+              <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#16181D] mb-3">{g.titel}</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                {g.links.map(({ label, href }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="group flex items-center justify-between gap-2 bg-[#FFFFFF] hover:bg-[#F1F3F5] border border-black/[0.10] hover:border-[#E60A1C]/50 rounded-2xl px-3.5 sm:px-4 py-3 text-sm font-semibold text-[#16181D] shadow-sm transition-all"
+                  >
+                    <span className="min-w-0 [hyphens:auto] [overflow-wrap:anywhere]">{label}</span>
+                    <ArrowRight size={14} aria-hidden="true" className="hidden sm:block text-[#E60A1C] flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </Link>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
+        <p className="mt-8 text-center text-sm text-black/70">
+          Begriffe nachschlagen:{" "}
+          <Link href="/lexikon" className={link}>Steuer-Lexikon</Link>
+          {" · "}
+          <Link href="/faq" className={link}>Häufige Fragen zu allen Rechnern</Link>
+          {" · "}
+          <Link href="/blog" className={link}>Ratgeber</Link>
+        </p>
       </section>
 
       {/* ── Ready CTA Banner ──────────────────────────────────────────── */}
@@ -835,7 +880,7 @@ export default function HomePage() {
               Bereit für Ihre Gehaltsberechnung?
             </h3>
             <p className="text-black/85 text-base sm:text-lg leading-relaxed font-normal">
-              Ohne Anmeldung, 100% anonym und auf Basis der amtlichen Rechengrößen für das Steuerjahr 2026/2027.
+              Ohne Anmeldung, mit den amtlichen Werten für 2027 und 2026. Die Rechnung läuft direkt in Ihrem Browser.
             </p>
           </div>
           <a
@@ -852,10 +897,10 @@ export default function HomePage() {
         <div className="flex items-start gap-4 bg-[#F4F5F7] rounded-3xl p-6 sm:p-8 border border-black/[0.10] text-sm sm:text-base text-black/80 leading-relaxed shadow-lg">
           <AlertTriangle size={22} className="flex-shrink-0 mt-0.5 text-[#E60A1C]" />
           <p>
-            <strong className="text-[#16181D] font-bold">Alle Berechnungen ohne Gewähr.</strong>
-            Dieser Rechner ersetzt keine Steuerberatung. Grundlage: § 32a EStG (Fassung ab
-            Veranlagungszeitraum 2026) sowie die Sozialversicherungs-Rechengrößen-Verordnung 2026; für
-            2027 der Regierungsentwurf zur Steuerreform und die vom Kabinett beschlossene Rechengrößen-Verordnung 2027 (vorläufig).
+            <strong className="text-[#16181D] font-bold">Alle Berechnungen ohne Gewähr.</strong>{" "}
+            Dieser Rechner ersetzt keine Steuerberatung. Grundlage sind der amtliche Programmablaufplan 2026 für die Lohnsteuer,
+            der vorerst auch ab Januar 2027 gilt, und die Rechengrößen der Sozialversicherung 2026 und 2027. Die Steuerreform
+            2027 rechnet er nach dem Gesetzentwurf.
           </p>
         </div>
       </section>
@@ -870,13 +915,13 @@ export default function HomePage() {
 
 /* ── InfoCard (Dark Tech Luxury Style) ─────────────────────────────── */
 function InfoCard({
-  Icon, title, text, accentColor, href,
+  Icon, title, text, href, linkLabel,
 }: {
   Icon: React.ElementType;
-  title: string; text: string; accentColor: string; href?: string;
+  title: string; text: string; href: string; linkLabel: string;
 }) {
   return (
-    <div className="bg-[#FFFFFF] hover:bg-[#F1F3F5] relative rounded-3xl border border-black/[0.10] p-8 overflow-hidden transition-all duration-300 hover:border-[#E60A1C]/50 hover:-translate-y-1 shadow-lg group">
+    <div className="bg-[#FFFFFF] hover:bg-[#F1F3F5] relative rounded-3xl border border-black/[0.10] p-6 sm:p-8 overflow-hidden transition-all duration-300 hover:border-[#E60A1C]/50 hover:-translate-y-1 shadow-lg group">
       {/* Top accent glow */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#E60A1C] to-transparent opacity-50 group-hover:opacity-100 transition-opacity" />
 
@@ -888,14 +933,12 @@ function InfoCard({
       </div>
       <h3 className="font-display font-extrabold text-[#16181D] mb-3 text-xl">{title}</h3>
       <p className="text-base text-black/80 leading-relaxed font-normal">{text}</p>
-      {href && (
-        <Link
-          href={href}
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#E60A1C] hover:text-[#FF4D5E] transition-colors"
-        >
-          Jetzt berechnen <ArrowRight size={14} />
-        </Link>
-      )}
+      <Link
+        href={href}
+        className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#E60A1C] hover:underline"
+      >
+        {linkLabel} <ArrowRight size={14} aria-hidden="true" />
+      </Link>
     </div>
   );
 }

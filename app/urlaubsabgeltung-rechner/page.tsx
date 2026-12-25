@@ -9,9 +9,9 @@ import { pageImageUrl } from "@/lib/pageImage";
 
 const PATH = "/urlaubsabgeltung-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Urlaubsabgeltung-Rechner 2026: Resturlaub brutto & netto";
+const TITLE = "Urlaubsabgeltung-Rechner 2027: Resturlaub brutto & netto";
 const DESCRIPTION =
-  "Urlaubsabgeltung berechnen: Geld für nicht genommenen Urlaub bei Kündigung — Tagessatz nach § 11 BUrlG, Teilurlaub nach § 5 und das echte Netto nach Lohnsteuer und Sozialabgaben.";
+  "Urlaubsabgeltung berechnen: Was offener Urlaub bei Kündigung brutto und netto bringt. Mit Tagessatz, Teilurlaub im Austrittsjahr, Steuer und Sozialabgaben.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -44,11 +44,11 @@ export default function Page() {
     },
     {
       q: "Wie viel Steuern zahle ich auf die Urlaubsabgeltung?",
-      a: `Sie ist ein sonstiger Bezug: Die Lohnsteuer ist die Differenz der Jahreslohnsteuer mit und ohne Abgeltung. Weil beim Austritt nur der Lohn bis zum Austrittsmonat zählt, ist sie oft niedriger als bei einer Sonderzahlung im Dezember. Beispiel: 10 Tage bei ${formatEUR(3500)} (Klasse I) — Austritt Ende Juni ${formatEUR(bsp.steuerSumme)} Steuern, Austritt Ende Dezember ${formatEUR(bspDez.steuerSumme)}.`,
+      a: `Sie ist ein sonstiger Bezug: Die Lohnsteuer ist die Differenz der Jahreslohnsteuer mit und ohne Abgeltung. Weil beim Austritt nur der Lohn bis zum Austrittsmonat zählt, ist sie oft niedriger als bei einer Sonderzahlung im Dezember. Beispiel: 10 Tage bei ${formatEUR(3500)} (Klasse I): Austritt Ende Juni ${formatEUR(bsp.steuerSumme)} Steuern, Austritt Ende Dezember ${formatEUR(bspDez.steuerSumme)}.`,
     },
     {
       q: "Wird Urlaubsabgeltung höher versteuert als normales Gehalt?",
-      a: "Nein, es gilt derselbe Tarif — es fehlt nur die Verteilung auf zwölf Monate. Die Lohnsteuer wird mit der Jahrestabelle berechnet, nicht mit der Monatstabelle, deshalb wirkt sie nicht wie ein doppeltes Monatsgehalt. Zu viel einbehaltene Steuer kommt mit der Steuererklärung zurück.",
+      a: "Nein, es gilt derselbe Tarif. Die Lohnsteuer wird mit der Jahrestabelle berechnet, nicht mit der Monatstabelle. Die Abgeltung wird also nicht wie ein doppeltes Monatsgehalt besteuert. Zu viel einbehaltene Steuer kommt mit der Steuererklärung zurück.",
     },
     {
       q: "Fallen auf die Urlaubsabgeltung Sozialabgaben an?",
@@ -59,8 +59,12 @@ export default function Page() {
       a: `Wer in der ersten Jahreshälfte ausscheidet, bekommt ein Zwölftel des Jahresurlaubs je vollem Monat (§ 5 BUrlG); ab einem halben Tag wird aufgerundet. Bei 30 Tagen und Austritt Ende März sind das ${urlaubImAustrittsjahr(30, 5, 3).anspruch} Tage. Wer nach erfüllter Wartezeit in der zweiten Jahreshälfte geht, behält den vollen gesetzlichen Urlaub; den vertraglichen Mehrurlaub darf der Vertrag anteilig kürzen.`,
     },
     {
+      q: "Verfällt mein Resturlaub zum Jahresende?",
+      a: "Nicht automatisch. Urlaub muss zwar im laufenden Jahr genommen werden und lässt sich nur aus dringenden betrieblichen oder persönlichen Gründen bis zum 31. März mitnehmen (§ 7 Abs. 3 BUrlG). Der gesetzliche Urlaub verfällt aber nur, wenn der Arbeitgeber Sie vorher konkret auf die offenen Tage und den drohenden Verfall hingewiesen hat (Bundesarbeitsgericht, 19.02.2019, 9 AZR 423/16). Ohne Hinweis bleibt er bestehen und wird beim Austritt mit abgegolten.",
+    },
+    {
       q: "Kann ich mir Urlaub im laufenden Job auszahlen lassen?",
-      a: "Den gesetzlichen Mindesturlaub nicht — er dient der Erholung und muss in Freizeit genommen werden. Abgegolten wird er nur, wenn das Arbeitsverhältnis endet. Für vertraglichen Mehrurlaub kann der Vertrag etwas anderes regeln. Achten Sie auf Ausschlussfristen im Arbeits- oder Tarifvertrag, oft drei Monate.",
+      a: "Den gesetzlichen Mindesturlaub nicht. Er dient der Erholung und muss in Freizeit genommen werden. Abgegolten wird er nur, wenn das Arbeitsverhältnis endet. Für vertraglichen Mehrurlaub kann der Vertrag etwas anderes regeln. Achten Sie auf Ausschlussfristen im Arbeits- oder Tarifvertrag, oft drei Monate.",
     },
   ];
 
@@ -70,14 +74,15 @@ export default function Page() {
         name="Urlaubsabgeltung-Rechner"
         url={URL}
         breadcrumbLabel="Urlaubsabgeltung-Rechner"
-        description="Kostenloser Urlaubsabgeltung-Rechner: Tagessatz nach § 11 BUrlG, Teilurlaub im Austrittsjahr und Netto der Auszahlung nach Lohnsteuer und Sozialabgaben 2026."
+        description="Kostenloser Urlaubsabgeltung-Rechner: Tagessatz nach § 11 BUrlG, Teilurlaub im Austrittsjahr und Netto der Auszahlung nach Lohnsteuer und Sozialabgaben 2027."
         faqs={faqs}
+        dateModified="2026-12-25"
       />
       <UrlaubsabgeltungRechner />
 
       <Abschnitt
-        titel="Urlaubsabgeltung für 10 Tage: brutto und netto"
-        intro="5-Tage-Woche, Austritt Ende Juni, Steuerklasse I, kinderlos, ohne Kirchensteuer — berechnet mit der Lohnsteuer-Engine 2026."
+        titel="Urlaubsabgeltung 2027 für 10 Tage: brutto und netto"
+        intro="5-Tage-Woche, Austritt Ende Juni 2027, Steuerklasse I, kinderlos, ohne Kirchensteuer. Lohnsteuer nach dem amtlichen Rechenweg, Sozialabgaben 2027."
       >
         <Tabelle
           kopf={["Monatsbrutto", "Netto", "Brutto", "Tagessatz", "Netto-Quote"]}
@@ -94,8 +99,8 @@ export default function Page() {
           zeilen={BRUTTOS.map((b) => [formatEUR(b), formatEUR(tagesentgelt(b, 5)), formatEUR(tagesentgelt(b, 4)), formatEUR(tagesentgelt(b, 3)), formatEUR(tagesentgelt(b, 6))])}
         />
         <p className="mt-3 text-xs sm:text-sm text-black/55">
-          Teilzeit mit weniger Tagen pro Woche: Tagessatz höher, aber auch weniger Urlaubstage — die Abgeltung pro Urlaubswoche bleibt
-          gleich. Provisionen und regelmäßige Zulagen zählen zum Durchschnitt, Überstundenvergütung nicht.
+          Teilzeit mit weniger Tagen pro Woche: Der Tagessatz ist höher, dafür gibt es weniger Urlaubstage. Die Abgeltung pro
+          Urlaubswoche bleibt gleich. Provisionen und regelmäßige Zulagen zählen zum Durchschnitt, Überstundenvergütung nicht.
         </p>
       </Abschnitt>
 
@@ -103,8 +108,8 @@ export default function Page() {
         <p>
           Die Urlaubsabgeltung ersetzt Urlaub, der wegen des Austritts nicht mehr genommen werden kann. Sie ist etwas anderes als das{" "}
           <Link href="/urlaubsgeld-rechner" className={linkKlasse}>Urlaubsgeld</Link>, eine freiwillige oder tarifliche Sonderzahlung,
-          und als eine <Link href="/abfindungsrechner" className={linkKlasse}>Abfindung</Link>, die nach der Fünftelregelung besteuert
-          werden kann — die Urlaubsabgeltung nicht. Wie viele Tage Ihnen insgesamt zustehen, rechnet der{" "}
+          und als eine <Link href="/abfindungsrechner" className={linkKlasse}>Abfindung</Link>. Die kann nach der Fünftelregelung besteuert
+          werden, die Urlaubsabgeltung nicht. Wie viele Tage Ihnen insgesamt zustehen, rechnet der{" "}
           <Link href="/urlaubsanspruch-rechner" className={linkKlasse}>Urlaubsanspruch-Rechner</Link>, Ihren letzten Arbeitstag der{" "}
           <Link href="/kuendigungsfrist-rechner" className={linkKlasse}>Kündigungsfrist-Rechner</Link>.
         </p>
@@ -115,7 +120,7 @@ export default function Page() {
         </p>
         <p className="text-xs text-black/55">
           Rechtsgrundlagen: §§ 3, 5, 7 Abs. 4, 11 BUrlG; § 39b Abs. 3 EStG (sonstige Bezüge); § 23a SGB IV (einmalig gezahltes
-          Arbeitsentgelt). Keine Rechtsberatung — maßgeblich sind Arbeits- und Tarifvertrag.
+          Arbeitsentgelt). Keine Rechtsberatung, maßgeblich sind Arbeits- und Tarifvertrag. Stand: 25. Dezember 2026.
         </p>
       </Textblock>
 

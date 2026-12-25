@@ -15,10 +15,10 @@ import { formatEUR } from "@/lib/taxCalculator";
  */
 
 const URL = "https://bruttonettocalculator.com/kinderzuschlag-rechner";
-const TITLE = "Kinderzuschlag-Rechner 2026: Anspruch & Höhe (bis 297 €)";
+const TITLE = "Kinderzuschlag-Rechner 2027: Anspruch & Höhe (bis 297 €)";
 const DESCRIPTION =
-  "Kinderzuschlag berechnen: Anspruch, Höhe je Kind und Einkommensgrenze nach dem Rechenweg der Familienkasse. Bis 297 € pro Kind, mit Tabelle 2026.";
-const STAND = "18. Dezember 2026";
+  "Kinderzuschlag berechnen: Anspruch, Höhe je Kind und Einkommensgrenze nach dem Rechenweg der Familienkasse. Bis 297 € pro Kind, mit Tabelle 2027.";
+const STAND = "25. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -27,7 +27,6 @@ export const metadata: Metadata = {
     "kinderzuschlag rechner",
     "kinderzuschlag",
     "kinderzuschlag berechnen",
-    "kinderzuschlag 2026",
     "kinderzuschlag einkommensgrenze",
     "kinderzuschlag 2027",
     "kiz rechner",
@@ -58,8 +57,8 @@ const bsp = kinderzuschlagBerechnen({ ...PAAR, bruttoA: 3000, bruttoB: 0 });
 
 const faqs = [
   {
-    q: "Wie hoch ist der Kinderzuschlag 2026?",
-    a: `Höchstens ${KIZ.hoechstbetrag} € pro Kind und Monat, seit dem ${KIZ.hoechstbetragSeit} unverändert. Darin steckt der Sofortzuschlag von 25 €. Der Kinderzuschlag kommt zum Kindergeld (${KIZ.kindergeld} €) hinzu.`,
+    q: "Wie hoch ist der Kinderzuschlag 2027?",
+    a: `Bis zu ${KIZ.hoechstbetrag} € pro Kind und Monat, wie schon seit dem ${KIZ.hoechstbetragSeit}. Darin steckt der Sofortzuschlag von 25 €. Unter diesen Betrag darf der Höchstbetrag nach § 6a Abs. 2 BKGG nicht fallen; den amtlichen Wert für 2027 hat die Familienkasse noch nicht veröffentlicht (Stand ${STAND}). Der Kinderzuschlag kommt zum Kindergeld (${KIZ.kindergeld} €) hinzu.`,
   },
   {
     q: "Wer hat Anspruch auf Kinderzuschlag?",
@@ -82,8 +81,8 @@ const faqs = [
     a: "Online oder schriftlich bei der Familienkasse der Bundesagentur für Arbeit. Bewilligt wird jeweils für sechs Monate; Änderungen im laufenden Zeitraum wirken sich meist erst beim nächsten Antrag aus. Nachweise sind in der Regel die Einkommen der letzten sechs Monate und die Miete.",
   },
   {
-    q: "Wie hoch ist der Kinderzuschlag 2027?",
-    a: "Ein amtlicher Höchstbetrag für 2027 steht noch nicht fest. Nach § 6a Abs. 2 BKGG darf er nicht unter den Vorjahresbetrag fallen. Sobald die Familienkasse den Wert veröffentlicht, aktualisieren wir den Rechner.",
+    q: "Welches Einkommen zählt beim Kinderzuschlag?",
+    a: "Der Durchschnitt der sechs Monate vor dem Bewilligungszeitraum (§ 6a Abs. 8 BKGG). Wer im Januar 2027 beantragt, weist also den Lohn von Juli bis Dezember 2026 nach. Eine Gehaltserhöhung im laufenden Bewilligungszeitraum ändert in der Regel nichts.",
   },
 ];
 
@@ -91,18 +90,18 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Kinderzuschlag-Rechner 2026"
+        name="Kinderzuschlag-Rechner 2027"
         url={URL}
         breadcrumbLabel="Kinderzuschlag-Rechner"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-18"
+        dateModified="2026-12-25"
       />
       <KinderzuschlagRechner />
 
       <div className="bg-[#F4F5F7]">
         <div className="max-w-6xl mx-auto px-5 pb-6">
-          <Section id="antwort" variant="card" title="Kinderzuschlag 2026 in Kürze" prose>
+          <Section id="antwort" variant="card" title="Kinderzuschlag 2027 in Kürze" prose>
             <p>
               Der Kinderzuschlag (KiZ) unterstützt Familien, deren Einkommen für die Eltern selbst reicht, aber nicht für den
               ganzen Haushalt. Er beträgt <strong>bis zu {KIZ.hoechstbetrag} € pro Kind und Monat</strong> und wird zusätzlich
@@ -117,7 +116,7 @@ export default function Page() {
             </p>
           </Section>
 
-          <Section id="tabelle" variant="card" title="Kinderzuschlag-Tabelle 2026 nach Einkommen" prose>
+          <Section id="tabelle" variant="card" title="Kinderzuschlag-Tabelle 2027 nach Einkommen" prose>
             <p>
               Kinderzuschlag pro Monat bei einem Verdiener, ohne Unterhalt für die Kinder und ohne weiteres Einkommen. Paar: zwei
               Kinder (4 und 8 Jahre), 1.000 € Warmmiete. Alleinerziehend: ein Kind (5 Jahre), 750 € Warmmiete.
@@ -221,7 +220,7 @@ export default function Page() {
           <Section id="so-rechnen-wir" variant="muted" title="So rechnen wir" prose>
             <p>
               Rechenweg nach § 6a BKGG und der Durchführungsanweisung Kinderzuschlag der Familienkasse (Stand {KIZ.daStand});
-              unser Rechenkern ist gegen deren Rechenbeispiele getestet. Nettolohn mit unserer Lohnsteuer-Engine 2026
+              unser Rechenkern ist gegen deren Rechenbeispiele getestet. Nettolohn mit den Werten 2026, weil die sechs Monate vor dem Antrag zählen
               (Elternpaar mit einem Verdiener Klasse III, sonst IV/IV; Alleinerziehende Klasse II). Nicht berücksichtigt:
               Vermögen, Wohngeld und abweichende Mehrbedarfe. Den verbindlichen Betrag setzt die Familienkasse fest.
             </p>

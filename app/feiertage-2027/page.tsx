@@ -19,7 +19,7 @@ const PATH = "/feiertage-2027";
 const URL = `https://bruttonettocalculator.com${PATH}`;
 const TITLE = "Feiertage 2027: alle Termine nach Bundesland";
 const DESCRIPTION =
-  "Feiertage 2027 für alle 16 Bundesländer mit Wochentag und Datum. Vier bundesweite Feiertage fallen 2027 auf ein Wochenende — die Übersicht zeigt, welches Land wie viele nutzbare Feiertage behält.";
+  "Feiertage 2027 für alle 16 Bundesländer mit Datum und Wochentag. Vier bundesweite Feiertage fallen aufs Wochenende: So viele freie Tage bleiben je Land.";
 
 export const metadata: Metadata = {
   title: TITLE,

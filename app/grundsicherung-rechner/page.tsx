@@ -6,16 +6,16 @@ import { pageImageUrl } from "@/lib/pageImage";
 import { GRUNDSICHERUNG_ALTER_FAQS } from "@/lib/grundsicherungAlterFaqs";
 
 export const metadata: Metadata = {
-  title: "Grundsicherung-Rechner 2026 — Anspruch im Alter berechnen",
+  title: "Grundsicherung-Rechner 2027: Anspruch im Alter berechnen",
   description:
-    "Grundsicherung-Rechner 2026: Anspruch im Alter & bei Erwerbsminderung berechnen — Regelbedarf 563 €, plus Unterkunftskosten, minus Einkommen.",
+    "Grundsicherung 2027 im Alter und bei Erwerbsminderung berechnen: Regelbedarf 563 € plus Warmmiete minus Rente, mit Freibetrag für 33 Jahre Grundrentenzeiten.",
   keywords: [
     "grundsicherung rechner",
     "grundsicherung im alter berechnen",
-    "grundsicherung 2026",
     "grundsicherung 2027",
+    "grundsicherung im alter 2027",
     "wie hoch ist die grundsicherung für rentner",
-    "regelbedarf 2026",
+    "regelbedarf 2027",
     "grundsicherung anspruch",
     "sozialhilfe rechner",
     "grundsicherung erwerbsminderung",
@@ -23,9 +23,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://bruttonettocalculator.com/grundsicherung-rechner" },
   openGraph: {
     images: [pageImageUrl("/grundsicherung-rechner")],
-    title: "Grundsicherung-Rechner 2026 — Anspruch im Alter berechnen",
+    title: "Grundsicherung-Rechner 2027: Anspruch im Alter berechnen",
     description:
-      "Möglichen Anspruch auf Grundsicherung im Alter & bei Erwerbsminderung berechnen — Regelbedarf 563 €, Unterkunft, minus Einkommen.",
+      "Regelbedarf 563 € plus Warmmiete minus Rente: möglichen Anspruch 2027 berechnen, mit Freibetrag für Grundrentenzeiten.",
     url: "https://bruttonettocalculator.com/grundsicherung-rechner",
     locale: "de_DE",
     type: "website",
@@ -53,10 +53,10 @@ const appSchema = {
   "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-  name: "Grundsicherung-Rechner 2026 Deutschland",
+  name: "Grundsicherung-Rechner 2027",
   url: "https://bruttonettocalculator.com/grundsicherung-rechner",
   description:
-    "Kostenloser Grundsicherung-Rechner — möglichen Anspruch auf Grundsicherung im Alter und bei Erwerbsminderung 2026 berechnen.",
+    "Kostenloser Rechner für die Grundsicherung im Alter und bei Erwerbsminderung 2027: Regelbedarf, Warmmiete, Rente und Freibetrag nach § 82a SGB XII.",
 };
 
 export default function GrundsicherungRechnerPage() {

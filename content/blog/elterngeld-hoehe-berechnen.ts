@@ -1,16 +1,23 @@
 import type { BlogPost } from "@/lib/blog";
+import { elterngeld, elterngeldEntwurf, elterngeldNetto } from "@/lib/elterngeld";
+import { eur2, werteNetto } from "@/lib/ratgeberWerte";
+
+// Beispiel 3.000 € brutto; Rechenweg §§ 2c, 2e, 2f BEEG in lib/elterngeld.ts
+const N1 = elterngeldNetto({ bruttoMonat: 3000, steuerklasse: 1 });
+const EG = ([1, 3, 5] as const).map((steuerklasse) => elterngeld(elterngeldNetto({ bruttoMonat: 3000, steuerklasse }).netto).basis);
+const REFORM = elterngeldEntwurf(N1.netto);
 
 export const post: BlogPost = {
   slug: "elterngeld-hoehe-berechnen",
-  headline: "Elterngeld 2026: Höhe, Dauer und warum es nur 14 Monate gibt",
-  metaTitle: "Elterngeld 2026: Höhe, Dauer & Einkommensgrenze",
+  headline: "Elterngeld 2027: Höhe, Dauer und warum es nur 14 Monate gibt",
+  metaTitle: "Elterngeld 2027: Höhe, Dauer & Einkommensgrenze",
   metaDescription:
-    "Elterngeld 2026: 65–67 % vom Netto, mindestens 300 €, höchstens 1.800 €. Einkommensgrenze 175.000 €, ElterngeldPlus und der Steuerklassen-Trick vor der Geburt.",
+    "Elterngeld 2027: 65 bis 67 % vom Netto, mindestens 300 €, höchstens 1.800 €. Mit Einkommensgrenze, ElterngeldPlus, Steuerklasse und der geplanten Reform.",
   excerpt:
     "65 bis 67 Prozent vom Netto klingt einfach — gemeint ist aber ein eigens berechnetes Elterngeld-Netto, nicht Ihre Gehaltsabrechnung. Wie gerechnet wird, warum es 12+2 Monate sind und welcher Schritt vor der Geburt vierstellig wirkt.",
-  focusKeyword: "wie hoch elterngeld 2026",
+  focusKeyword: "wie hoch elterngeld 2027",
   secondaryKeywords: [
-    "elterngeld berechnen 2026",
+    "elterngeld berechnen 2027",
     "elterngeld höchstbetrag 1800",
     "elterngeld einkommensgrenze 175000",
     "was ist elterngeld plus",
@@ -20,7 +27,7 @@ export const post: BlogPost = {
   category: "Familie & Kinder",
   tags: ["Elterngeld", "ElterngeldPlus", "Elternzeit", "Familie", "Lohnersatzleistung"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
     "Das Basiselterngeld beträgt 65 bis 67 % des Elterngeld-Nettos der zwölf Monate vor der Geburt, mindestens 300 € und höchstens 1.800 € im Monat. Gezahlt wird es 12 Monate, plus 2 Partnermonate, wenn beide Elternteile Elterngeld beziehen — daher die verbreiteten 14 Monate. Ab einem zu versteuernden Jahreseinkommen von 175.000 € entfällt der Anspruch vollständig.",
   keyFacts: [
@@ -35,7 +42,9 @@ export const post: BlogPost = {
 <p>Elterngeld gehört zu den Leistungen, bei denen die Rechnung fast niemand vorher richtig macht — und der wichtigste Schritt liegt oft schon Monate vor der Geburt.</p>
 
 <h2>Wie hoch ist das Elterngeld?</h2>
-<p>Grundlage ist das <strong>Elterngeld-Netto</strong> der zwölf Kalendermonate vor dem Geburtsmonat. Das ist nicht die Zahl auf Ihrer Gehaltsabrechnung: Die Elterngeldstelle nimmt das Bruttoentgelt und zieht davon pauschal ab — Steuern nach Ihrer Steuerklasse, Sozialabgaben und einen Werbungskosten-Pauschbetrag von 83,33 € monatlich.</p>
+<p>Grundlage ist das <strong>Elterngeld-Netto</strong> der zwölf Kalendermonate vor dem Geburtsmonat. Das ist nicht die Zahl auf Ihrer Gehaltsabrechnung: Die Elterngeldstelle nimmt das laufende Brutto und zieht davon ab: 102,50 € Arbeitnehmer-Pauschbetrag (1.230 € im Jahr), pauschal 21 % Sozialabgaben und die Steuern nach Ihrer Steuerklasse. Weihnachtsgeld und andere Einmalzahlungen zählen nicht mit.</p>
+
+<p>Beispiel mit 3.000 € brutto in Steuerklasse I: 3.000 € − 102,50 € − ${eur2(N1.sozialabgaben)} Sozialabgaben − ${eur2(N1.steuern)} Steuern = <strong>${eur2(N1.netto)}</strong> Elterngeld-Netto. Davon 65 % sind <strong>${eur2(EG[0])}</strong> im Monat. Auf dem Gehaltszettel stehen ab Januar 2027 ${eur2(werteNetto(3000).nettoMonat)} netto (kinderlos); wer damit rechnet, erwartet zu viel.</p>
 
 <p>Auf dieses Elterngeld-Netto wird die Ersatzrate angewendet:</p>
 
@@ -53,7 +62,11 @@ export const post: BlogPost = {
 
 <p>Gedeckelt wird das Ergebnis bei <strong>1.800 €</strong>, der Mindestbetrag von <strong>300 €</strong> steht auch Eltern ohne vorheriges Einkommen zu. Der Höchstbetrag ist mit einem Elterngeld-Netto von rund 2.770 € erreicht — wer mehr verdient, bekommt trotzdem nur 1.800 €. Eine Orientierung liefert der <a href="/elterngeld-rechner">Elterngeld-Rechner</a>.</p>
 
-<p><strong>Beide Beträge sind seit Einführung 2007 unverändert.</strong> Real hat das Elterngeld dadurch erheblich an Wert verloren; eine Anpassung ist politisch angekündigt, aber nicht beschlossen.</p>
+<p><strong>Beide Beträge sind seit Einführung 2007 unverändert.</strong> Real hat das Elterngeld dadurch erheblich an Wert verloren. Der Reformentwurf hebt sie für Geburten ab dem 1. November 2027 auf 330 und 1.900 € an.</p>
+
+<h2>Reform 2027: was der Entwurf vorsieht</h2>
+<p>Das Kabinett hat die Reform am 12. November 2026 beschlossen, der Entwurf liegt als <a href="https://dserver.bundestag.de/btd/21/097/2109748.pdf" target="_blank" rel="noopener">Drucksache 21/9748</a> im Bundestag. Es bleibt bei zusammen 14 Monaten. Vier davon wären für jeden Elternteil reserviert, sechs frei verteilbar. Für die ersten vier Monate jedes Elternteils gäbe es 80 % des Elterngeld-Nettos, für jeden weiteren 50 %.</p>
+<p>Bei 3.000 € brutto in Klasse I wären das ${eur2(REFORM.ersteVier)} in den ersten vier Monaten und danach ${eur2(REFORM.weitere)}, statt heute durchgehend ${eur2(EG[0])}. Der Bundesrat hat die Staffel am 18. Dezember 2026 abgelehnt; beschlossen ist noch nichts. Für Kinder, die vor dem 1. November 2027 geboren werden, bleibt das heutige Recht. Den vollständigen Vergleich zeigt der <a href="/elterngeld-rechner">Elterngeld-Rechner</a>.</p>
 
 <h2>Warum nur 14 Monate?</h2>
 <p>Die häufigste Frage — und sie beruht auf einem Missverständnis. Es gibt nicht "14 Monate Elterngeld", sondern:</p>
@@ -64,7 +77,7 @@ export const post: BlogPost = {
   <li><strong>14 Monate für Alleinerziehende</strong>, die die Partnermonate allein nutzen dürfen.</li>
 </ul>
 
-<p>Die zwei Zusatzmonate sind also ein Anreiz, dass sich beide Elternteile beteiligen — nimmt ein Partner sie nicht in Anspruch, verfallen sie. Aufteilen können Sie die Monate frei, gleichzeitiger Bezug ist möglich.</p>
+<p>Die zwei Zusatzmonate sind also ein Anreiz, dass sich beide Elternteile beteiligen — nimmt ein Partner sie nicht in Anspruch, verfallen sie. Aufteilen können Sie die Monate frei. Gleichzeitig Basiselterngeld beziehen dürfen beide aber nur einen Monat lang, und nur in den ersten zwölf Lebensmonaten.</p>
 
 <h2>ElterngeldPlus: halber Betrag, doppelte Dauer</h2>
 <p>Ein Monat Basiselterngeld lässt sich in zwei Monate ElterngeldPlus umwandeln. Der monatliche Betrag halbiert sich, gedeckelt bei <strong>900 €</strong>.</p>
@@ -79,7 +92,7 @@ export const post: BlogPost = {
 <p>Maßgeblich ist das zu versteuernde Einkommen des Kalenderjahres vor der Geburt, nicht das Bruttogehalt. Es liegt typischerweise deutlich darunter — den Wert finden Sie im Steuerbescheid oder ermitteln ihn mit dem <a href="/einkommensteuer-rechner">Einkommensteuer-Rechner</a>. Es handelt sich um eine harte Grenze: ein Euro darüber bedeutet null Elterngeld.</p>
 
 <h2>Der Steuerklassen-Schritt vor der Geburt</h2>
-<p>Weil das Elterngeld-Netto mit der <strong>Steuerklasse</strong> berechnet wird, verändert ein Wechsel das Ergebnis erheblich. Wer vor der Geburt von Steuerklasse V in Klasse III wechselt, kann das Elterngeld um mehrere hundert Euro monatlich erhöhen — über 14 Monate ein vierstelliger Betrag.</p>
+<p>Weil das Elterngeld-Netto mit der <strong>Steuerklasse</strong> berechnet wird, verändert ein Wechsel das Ergebnis erheblich. Bei 3.000 € brutto sind es in Klasse V ${eur2(EG[2])}, in Klasse III ${eur2(EG[1])}: ${eur2(EG[1] - EG[2])} mehr in jedem Monat, über zwölf Monate ein vierstelliger Betrag.</p>
 
 <p><strong>Die Frist ist das Entscheidende.</strong> Die neue Steuerklasse muss in der <em>überwiegenden Zahl</em> der Monate des Bemessungszeitraums gegolten haben — also in mindestens sieben der zwölf Monate vor dem Geburtsmonat. Bei Müttern beginnt der Bemessungszeitraum vor dem Mutterschutz. Praktisch heißt das: <strong>Der Wechsel muss rund zehn Monate vor dem errechneten Geburtstermin beantragt sein.</strong></p>
 
@@ -116,7 +129,7 @@ export const post: BlogPost = {
 `,
   faqs: [
     {
-      question: "Wie hoch ist das Elterngeld 2026?",
+      question: "Wie hoch ist das Elterngeld 2027?",
       answer:
         "Das Basiselterngeld beträgt 65 bis 67 % des Elterngeld-Nettos der zwölf Monate vor der Geburt, mindestens 300 € und höchstens 1.800 € im Monat. Bei niedrigem Einkommen steigt die Ersatzrate gleitend bis auf 100 %.",
     },
@@ -155,6 +168,9 @@ export const post: BlogPost = {
   sources: [
     { label: "BEEG — Bundeselterngeld- und Elternzeitgesetz", url: "https://www.gesetze-im-internet.de/beeg/" },
     { label: "§ 2 BEEG — Höhe des Elterngeldes", url: "https://www.gesetze-im-internet.de/beeg/__2.html" },
+    { label: "§ 2f BEEG — Abzüge für Sozialabgaben", url: "https://www.gesetze-im-internet.de/beeg/__2f.html" },
+    { label: "BT-Drs. 21/9748 — Gesetzentwurf zur Reform des Elterngeldes", url: "https://dserver.bundestag.de/btd/21/097/2109748.pdf" },
+    { label: "BR-Drs. 675/26 (Beschluss) — Stellungnahme des Bundesrates", url: "https://www.bundesrat.de/SharedDocs/drucksachen/2026/0601-0700/675-26(B).pdf?__blob=publicationFile&v=1" },
     { label: "§ 32b EStG — Progressionsvorbehalt", url: "https://www.gesetze-im-internet.de/estg/__32b.html" },
   ],
 };

@@ -19,10 +19,10 @@ export default function GrenzsteuersatzRechner() {
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
-      <ToolHero badge={<><Percent size={14} /> § 32a EStG · 2026 & 2027</>} titel="Grenzsteuersatz-Rechner:" akzent="Ihr Steuersatz">
+      <ToolHero badge={<><Percent size={14} /> § 32a EStG · 2027 & 2026</>} titel="Grenzsteuersatz-Rechner:" akzent="Ihr Steuersatz">
         Wie viel Steuer auf den <strong className="text-[#16181D]">nächsten Euro</strong> fällt, wie hoch Ihr
         Durchschnittssteuersatz ist und was der <strong className="text-[#16181D]">Progressionsvorbehalt</strong> bei Elterngeld,
-        Arbeitslosen- oder Krankengeld kostet — für 2026 und den Tarif 2027.
+        Arbeitslosen- oder Krankengeld kostet. 2027 gilt vorerst der Tarif 2026 weiter, der Reformentwurf steht daneben.
       </ToolHero>
 
       <section className="max-w-6xl mx-auto px-5 pt-2 pb-12 sm:py-12">
@@ -64,25 +64,27 @@ export default function GrenzsteuersatzRechner() {
 
           <Karte titel="Ihr Ergebnis" icon={<Percent size={22} className="text-[#E60A1C]" />} live>
             <div className="space-y-2.5">
-              <Hauptwert label="Grenzsteuersatz 2026" wert={pct(r[0].grenzPct, 2)} />
-              <Zeile label="Grenzsteuersatz 2027 (Regierungsentwurf)" wert={pct(r[1].grenzPct, 2)} />
-              <Zeile label="Grenzbelastung inkl. Soli/KiSt 2026" wert={pct(r[0].grenzbelastungPct, 2)} />
-              <Zeile label="Von 100 € mehr bleiben 2026" wert={formatEUR(r[0].bleibtVon100)} />
-              <Zeile label="Durchschnittssteuersatz 2026 → 2027" wert={`${pct(r[0].durchschnittPct, 2)} → ${pct(r[1].durchschnittPct, 2)}`} />
-              <Zeile label="Einkommensteuer 2026 → 2027" wert={`${formatEUR(r[0].est)} → ${formatEUR(r[1].est)}`} />
-              <Zeile label="Tarifzone 2026" wert={r[0].zone} />
+              <Hauptwert label="Grenzsteuersatz 2026 und 2027 (geltender Tarif)" wert={pct(r[0].grenzPct, 2)} />
+              <Zeile label="Grenzbelastung mit Soli und Kirchensteuer" wert={pct(r[0].grenzbelastungPct, 2)} />
+              <Zeile label="Von 100 € mehr bleiben" wert={formatEUR(r[0].bleibtVon100)} />
+              <Zeile label="Durchschnittssteuersatz" wert={pct(r[0].durchschnittPct, 2)} />
+              <Zeile label="Einkommensteuer im Jahr" wert={formatEUR(r[0].est)} />
+              <Zeile label="Tarifzone" wert={r[0].zone} />
+              <div className="h-2" />
+              <Zeile label="Grenzsteuersatz mit Steuerreform 2027 (Entwurf)" wert={pct(r[1].grenzPct, 2)} />
+              <Zeile label="Einkommensteuer mit Steuerreform 2027 (Entwurf)" wert={formatEUR(r[1].est)} />
               {leistungen > 0 && (
                 <>
                   <div className="h-2" />
-                  <Zeile label="Besonderer Steuersatz (§ 32b) 2026" wert={pct(p[0].besondererSatzPct, 4)} />
-                  <Hauptwert label="Mehrsteuer durch Progressionsvorbehalt 2026" wert={formatEUR(p[0].mehrsteuer)} ton="rot" />
-                  <Zeile label="Mehrsteuer 2027" wert={formatEUR(p[1].mehrsteuer)} />
+                  <Zeile label="Besonderer Steuersatz (§ 32b)" wert={pct(p[0].besondererSatzPct, 4)} />
+                  <Hauptwert label="Mehrsteuer durch Progressionsvorbehalt" wert={formatEUR(p[0].mehrsteuer)} ton="rot" />
+                  <Zeile label="Mehrsteuer mit Steuerreform 2027 (Entwurf)" wert={formatEUR(p[1].mehrsteuer)} />
                 </>
               )}
               <p className="flex gap-2 text-xs text-black/60 px-1 leading-relaxed">
                 <Info size={13} className="flex-shrink-0 mt-0.5" />
-                Grenzsteuersatz = Tarifsatz auf den nächsten Euro (ohne Soli). Die Grenzbelastung enthält den Soli — in seiner
-                Milderungszone springt sie um bis zu 8,4 Punkte (20 % von 42 %). Progressionsvorbehalt ohne Soli und Kirchensteuer.
+                Der Grenzsteuersatz ist der Tarifsatz auf den nächsten Euro, ohne Soli. Die Grenzbelastung enthält den Soli: Kurz über
+                der Freigrenze kommen rund 5 Punkte dazu (11,9 % von 42 %). Progressionsvorbehalt ohne Soli und Kirchensteuer.
               </p>
             </div>
           </Karte>

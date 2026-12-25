@@ -1,28 +1,32 @@
 import type { Metadata } from "next";
 import BavRechner from "./BavRechner";
+import { BAV_FAQS } from "./bavData";
 import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
 
+const TITLE = "bAV-Rechner 2027: Entgeltumwandlung & Netto-Aufwand";
+const DESCRIPTION =
+  "bAV-Rechner 2027: Was kostet die Entgeltumwandlung netto? Steuerfrei bis 708 €, sozialabgabenfrei bis 354 € im Monat, dazu 15 % Arbeitgeberzuschuss.";
+
 export const metadata: Metadata = {
-  title: "bAV-Rechner 2026 — Entgeltumwandlung & Netto-Aufwand",
-  description:
-    "bAV-Rechner 2026: Was kostet die betriebliche Altersvorsorge netto? Entgeltumwandlung mit Steuer- und Sozialabgaben-Ersparnis plus 15 % AG-Zuschuss.",
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
     "bav rechner",
     "entgeltumwandlung rechner",
     "betriebliche altersvorsorge rechner",
     "bav netto berechnen",
     "entgeltumwandlung netto",
-    "bav 2026",
+    "bav 2027",
+    "entgeltumwandlung 2027",
     "gehaltsumwandlung rechner",
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/bav-rechner" },
   openGraph: {
     images: [pageImageUrl("/bav-rechner")],
-    title: "bAV-Rechner 2026 — Entgeltumwandlung & Netto-Aufwand",
-    description:
-      "Wie viel Netto kostet Ihre betriebliche Altersvorsorge? Entgeltumwandlung mit Steuer-/Abgabenersparnis und Arbeitgeberzuschuss berechnen.",
+    title: TITLE,
+    description: DESCRIPTION,
     url: "https://bruttonettocalculator.com/bav-rechner",
     locale: "de_DE",
     type: "website",
@@ -33,40 +37,7 @@ export const metadata: Metadata = {
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "Was ist eine Entgeltumwandlung (bAV)?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Bei der Entgeltumwandlung wandeln Sie einen Teil Ihres Bruttogehalts in einen Beitrag zur betrieblichen Altersvorsorge um. Da dieser Teil steuer- und sozialabgabenfrei ist, sinkt Ihr Nettogehalt weniger als der eingezahlte Betrag.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wie viel darf ich steuer- und abgabenfrei einzahlen?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "2026 sind Beiträge bis 8 % der Beitragsbemessungsgrenze RV (101.400 €) steuerfrei — 676 €/Monat — und bis 4 % (338 €/Monat) sozialabgabenfrei.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Muss mein Arbeitgeber etwas dazugeben?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Ja. Für Entgeltumwandlungen seit 2022 muss der Arbeitgeber 15 % Zuschuss zahlen, soweit er selbst Sozialabgaben spart.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Hat die bAV auch Nachteile?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Da das sozialversicherungspflichtige Brutto sinkt, fallen gesetzliche Rente und ggf. Lohnersatzleistungen minimal geringer aus; die bAV-Rente ist in der Auszahlungsphase steuer- und krankenversicherungspflichtig.",
-      },
-    },
-  ],
+  mainEntity: BAV_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
 const breadcrumbSchema = {
@@ -83,10 +54,9 @@ const appSchema = {
   "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-  name: "bAV-Rechner 2026 Deutschland",
+  name: "bAV-Rechner 2027",
   url: "https://bruttonettocalculator.com/bav-rechner",
-  description:
-    "Kostenloser bAV-Rechner — Netto-Aufwand einer Entgeltumwandlung zur betrieblichen Altersvorsorge inkl. Steuer-/Abgabenersparnis und Arbeitgeberzuschuss berechnen (2026).",
+  description: DESCRIPTION,
 };
 
 export default function BavRechnerPage() {

@@ -5,9 +5,9 @@ import RelatedCalculators from "@/components/RelatedCalculators";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
-  title: "Überstunden auszahlen Rechner 2026: Was bleibt netto?",
+  title: "Überstunden auszahlen Rechner 2027: Was bleibt netto?",
   description:
-    "Überstunden-Rechner 2026: Wie viel von ausgezahlten Überstunden netto bleibt — inklusive steuerfreier Zuschläge für Nacht-, Sonntags- und Feiertagsarbeit.",
+    "Überstunden-Rechner 2027: Wie viel von ausgezahlten Überstunden netto bleibt — inklusive steuerfreier Zuschläge für Nacht-, Sonntags- und Feiertagsarbeit.",
   keywords: [
     "Überstunden auszahlen Rechner",
     "Überstunden Rechner netto",
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://bruttonettocalculator.com/ueberstunden-rechner" },
   openGraph: {
     images: [pageImageUrl("/ueberstunden-rechner")],
-    title: "Überstunden auszahlen — Netto-Rechner 2026",
+    title: "Überstunden auszahlen: Netto-Rechner 2027",
     description: "Was von ausgezahlten Überstunden netto bleibt, inklusive steuerfreier Zuschläge nach § 3b EStG.",
     url: "https://bruttonettocalculator.com/ueberstunden-rechner",
     locale: "de_DE",
@@ -226,7 +226,7 @@ export default function UeberstundenRechnerPage() {
           { href: "/stundenlohn-rechner", label: "Stundenlohn-Rechner", desc: "Netto pro Stunde" },
           { href: "/gehaltserhoehung-rechner", label: "Gehaltserhöhung-Rechner", desc: "Netto von der Erhöhung" },
           { href: "/teilzeitrechner", label: "Teilzeitrechner", desc: "Netto bei reduzierter Stundenzahl" },
-          { href: "/", label: "Brutto-Netto-Rechner", desc: "Vollständiges Nettogehalt 2026" },
+          { href: "/", label: "Brutto-Netto-Rechner", desc: "Vollständiges Nettogehalt 2027" },
         ]}
       />
     </>

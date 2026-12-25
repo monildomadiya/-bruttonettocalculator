@@ -7,7 +7,7 @@ import { EM, emRenteRechnen } from "@/lib/emRente";
 import { Hauptwert, Karte, ToolHero, Zeile, feld, pct } from "@/components/ToolKit";
 
 export default function EmRenteRechner() {
-  const [jahr, setJahr] = useState<Steuerjahr>(2026);
+  const [jahr, setJahr] = useState<Steuerjahr>(2027);
   const [art, setArt] = useState<"voll" | "teil">("voll");
   const [alter, setAlter] = useState(52);
   const [ep, setEp] = useState(0);
@@ -24,9 +24,9 @@ export default function EmRenteRechner() {
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
-      <ToolHero badge={<><Accessibility size={14} /> § 43 SGB VI · Rentenbeginn 2026 &amp; 2027</>} titel="Erwerbsminderungsrente-Rechner:" akzent="brutto & netto">
-        Schätzen Sie Ihre <strong className="text-[#16181D]">EM-Rente</strong> — mit Zurechnungszeit bis {zbText}, Abschlag bis
-        10,8 % und dem, was nach Kranken-, Pflegeversicherung und Steuer übrig bleibt.
+      <ToolHero badge={<><Accessibility size={14} /> § 43 SGB VI · Rentenbeginn 2027 &amp; 2026</>} titel="Erwerbsminderungsrente-Rechner:" akzent="brutto & netto">
+        Schätzen Sie Ihre <strong className="text-[#16181D]">EM-Rente</strong> mit Zurechnungszeit bis {zbText}, Abschlag bis
+        10,8 % und dem Betrag, der nach Kranken-, Pflegeversicherung und Steuer übrig bleibt.
       </ToolHero>
 
       <section className="max-w-6xl mx-auto px-5 pt-2 pb-12 sm:py-12">
@@ -34,7 +34,7 @@ export default function EmRenteRechner() {
           <Karte titel="Ihre Angaben" icon={<Calculator size={22} className="text-[#E60A1C]" />}>
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Rentenbeginn">
-                {([2026, 2027] as const).map((j) => (
+                {([2027, 2026] as const).map((j) => (
                   <button key={j} type="button" role="radio" aria-checked={jahr === j} onClick={() => setJahr(j)} className={knopf(jahr === j)}>Beginn {j}</button>
                 ))}
               </div>
@@ -67,7 +67,7 @@ export default function EmRenteRechner() {
               </label>
               <p className="text-xs text-black/60 leading-relaxed">
                 Die Entgeltpunkte stehen in Ihrer Renteninformation. Ohne Angabe schätzen wir sie aus Gehalt und Beitragsjahren
-                (Durchschnittsentgelt 2026: 51.944 €).
+                (Durchschnittsentgelt {jahr}: {EM.durchschnittsentgelt[jahr].toLocaleString("de-DE")} €).
               </p>
             </div>
           </Karte>
@@ -80,7 +80,7 @@ export default function EmRenteRechner() {
               <Zeile label="Ohne Abschlag wären es" wert={formatEUR(r.ohneAbschlag)} />
               <Hauptwert label={`${art === "voll" ? "Volle" : "Teilweise"} EM-Rente brutto / Monat`} wert={formatEUR(r.brutto)} />
               <Zeile label="Kranken- und Pflegeversicherung" wert={`− ${formatEUR(r.kvPv)}`} />
-              <Zeile label={`Steuer (Tarif ${jahr})`} wert={`− ${formatEUR(r.steuer)}`} />
+              <Zeile label={jahr === 2027 ? "Steuer (Entwurf 2027)" : "Steuer (Tarif 2026)"} wert={`− ${formatEUR(r.steuer)}`} />
               <Zeile label="EM-Rente netto / Monat" wert={formatEUR(r.netto)} />
               <div className="h-2" />
               <Zeile

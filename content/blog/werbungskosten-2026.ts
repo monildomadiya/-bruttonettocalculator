@@ -20,7 +20,7 @@ export const post: BlogPost = {
   category: "Freibeträge & Abzüge",
   tags: ["Werbungskosten", "Steuererklärung", "Pauschbetrag", "Steuerrückerstattung", "Arbeitnehmer"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
     "Werbungskosten sind alle Ausgaben, die beruflich veranlasst sind. Jeder Arbeitnehmer bekommt automatisch den Arbeitnehmer-Pauschbetrag von 1.230 € angerechnet — ohne Nachweis. Höhere tatsächliche Kosten wirken sich nur aus, soweit sie diese 1.230 € übersteigen. Die größten Posten sind Fahrtkosten (0,38 €/km ab 2026), Arbeitsmittel, Fortbildung und doppelte Haushaltsführung.",
   keyFacts: [
@@ -40,7 +40,7 @@ export const post: BlogPost = {
 <p>Die Abgrenzung zu privaten Ausgaben entscheidet über die Anerkennung. Ein Anzug ist auch bei täglichem Bürotragen privat (bürgerliche Kleidung), eine Arbeitshose mit Firmenlogo dagegen absetzbar. Bei gemischt genutzten Gegenständen ist eine Aufteilung möglich, wenn der berufliche Anteil nachvollziehbar geschätzt werden kann — beim Laptop typischerweise 50 %, bei nachweisbar höherer beruflicher Nutzung mehr.</p>
 
 <h2>Der Arbeitnehmer-Pauschbetrag: die 1.230-Euro-Hürde</h2>
-<p>Jeder Arbeitnehmer erhält 1.230 € als Werbungskosten angerechnet — ohne Antrag, ohne Beleg, ohne Steuererklärung. Das Finanzamt zieht den Betrag automatisch ab.</p>
+<p>Jeder Arbeitnehmer bekommt für 2026 1.230 € als Werbungskosten angerechnet, ohne Antrag und ohne Beleg. Für 2027 ist eine Erhöhung auf 1.430 € geplant, beschlossen ist sie noch nicht.</p>
 
 <p><strong>Konsequenz:</strong> Ihre tatsächlichen Werbungskosten bringen nur etwas, soweit sie über 1.230 € hinausgehen. Wer 1.400 € nachweist, senkt sein zu versteuerndes Einkommen nicht um 1.400 €, sondern um 170 €. Bei 30 % Grenzsteuersatz sind das rund 51 € Erstattung.</p>
 

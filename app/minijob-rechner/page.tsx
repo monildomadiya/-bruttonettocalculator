@@ -5,9 +5,9 @@ import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
 
-const PAGE_TITLE = "Minijob-Rechner 2026/2027: Grenze 603 € und 633 € ab 2027";
+const PAGE_TITLE = "Minijob-Rechner 2027: 633-€-Grenze, Stunden & Netto";
 const PAGE_DESCRIPTION =
-  "Minijob-Rechner 2026/2027: Verdienstgrenze 603 €, ab 1.1.2027 633 €. Netto, Rentenversicherungs-Eigenanteil 3,6 % und Stunden mit Mindestlohn berechnen.";
+  "Minijob-Rechner 2027: Grenze 633 € im Monat, rund 43 Stunden mit Mindestlohn 14,60 €. Netto nach 3,6 % Rentenbeitrag berechnen und mit 2026 (603 €) vergleichen.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,

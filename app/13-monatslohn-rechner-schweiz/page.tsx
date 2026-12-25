@@ -10,7 +10,7 @@ const PATH = "/13-monatslohn-rechner-schweiz";
 const URL = `https://bruttonettocalculator.com${PATH}`;
 const TITLE = "13. Monatslohn Rechner Schweiz: pro rata & Stundenlohn";
 const DESCRIPTION =
-  "13. Monatslohn berechnen: anteilig bei Ein- oder Austritt (pro rata), 8,33 % im Stundenlohn und netto nach AHV/IV/EO, ALV und NBU. Mit Tabelle und den Regeln nach Art. 322d OR.";
+  "13. Monatslohn berechnen: anteilig bei Ein- oder Austritt (pro rata), 8,33 % im Stundenlohn und netto nach AHV, ALV und NBU. Mit Tabelle und Regeln.";
 
 export const metadata: Metadata = {
   title: TITLE,

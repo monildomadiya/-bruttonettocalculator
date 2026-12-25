@@ -114,7 +114,7 @@ export default function KrankengeldRechner() {
               <HeartPulse size={22} className="text-[#E60A1C]" /> Ihr Krankengeld
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
-              <Info size={13} className="flex-shrink-0" /> Vereinfachte Berechnung — keine Rechtsberatung
+              <Info size={13} className="flex-shrink-0" /> Nach §§ 47 und 47b SGB V, ohne Einmalzahlungen. Keine Rechtsberatung.
             </div>
             <div className="space-y-3">
               <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">

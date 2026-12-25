@@ -301,8 +301,8 @@ export default function WeihnachtsgeldContent() {
           <h2 id="methodik" className="text-lg sm:text-xl font-extrabold text-[#16181D]">So rechnen wir</h2>
           <p>
             Lohnsteuer: Jahreslohnsteuer 2026 auf den voraussichtlichen Jahresarbeitslohn mit und ohne Weihnachtsgeld
-            (Tarif § 32a EStG 2026; Klasse V/VI nach dem Programmablaufplan 2026). Soli und Kirchensteuer berücksichtigen
-            die Kinderfreibeträge nach § 51a EStG. Sozialabgaben: Arbeitnehmeranteile 2026 auf den Teil der Zahlung, der
+            nach dem amtlichen Programmablaufplan 2026 des BMF. Kinderfreibeträge ändern Lohn- und Kirchensteuer auf eine
+            Einmalzahlung nicht; sie entscheiden nur, ob Soli anfällt. Sozialabgaben: Arbeitnehmeranteile 2026 auf den Teil der Zahlung, der
             unter der anteiligen Beitragsbemessungsgrenze bis zum Auszahlungsmonat liegt. Vereinfachungen: keine
             individuellen Freibeträge, keine Midijob-Sonderregel für Einmalzahlungen, keine Märzklausel.
           </p>

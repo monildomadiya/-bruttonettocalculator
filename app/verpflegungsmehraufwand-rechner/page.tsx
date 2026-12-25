@@ -27,9 +27,9 @@ import {
 
 const PATH = "/verpflegungsmehraufwand-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Verpflegungsmehraufwand 2027: Rechner, Pauschalen & Sachbezugswerte";
+const TITLE = "Verpflegungsmehraufwand 2027: Rechner & Pauschalen";
 const DESCRIPTION =
-  "Verpflegungspauschale 2026/2027 berechnen: 14 € und 28 € pro Tag, Kürzung für Hotelfrühstück (5,60 €) und Mahlzeiten (11,20 €), steuerfreie Erstattung. Plus Sachbezugswerte 2027: 2,43 € / 4,70 €.";
+  "Verpflegungspauschale 2027 berechnen: 14 € und 28 € pro Tag, Kürzung für Frühstück (5,60 €) und Mahlzeiten (11,20 €), dazu die Sachbezugswerte 2027.";
 const STAND = "19. Dezember 2026";
 
 export const metadata: Metadata = {

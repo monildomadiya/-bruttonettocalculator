@@ -1,13 +1,40 @@
 import type { BlogPost } from "@/lib/blog";
+import { eur0, eur2, werteNetto } from "@/lib/ratgeberWerte";
+import { calculateNetto } from "@/lib/taxCalculator";
+import { KASSENLISTE, guenstigsteKasse, istWaehlbar, satzImJahr } from "@/data/kassenliste";
+
+/** Alle Beträge: 4.000 € brutto, Netto wie ab Januar 2027 abgerechnet. */
+const B = 4000;
+const netto = (o: Parameters<typeof werteNetto>[2] = {}) => werteNetto(B, 2027, o).nettoMonat;
+
+const guenstig = guenstigsteKasse(2027);
+const teuer = KASSENLISTE.filter((k) => k.offen === "bund" && istWaehlbar(k)).reduce((a, k) => (satzImJahr(k, 2027) > satzImJahr(a, 2027) ? k : a));
+const Z_MIN = satzImJahr(guenstig, 2027);
+const Z_MAX = satzImJahr(teuer, 2027);
+const satz = (n: number) => `${n.toLocaleString("de-DE", { minimumFractionDigits: 2 })} %`;
+
+const mitKindern = (kinder: number) =>
+  calculateNetto({ bruttoMonat: B, jahr: 2027, steuerklasse: 1, verheiratet: false, kinderlosUeber23: false, pvKinderUnter25: kinder, kirche: false }).nettoMonat;
+const NETTO_SACHSEN = calculateNetto({ bruttoMonat: B, jahr: 2027, steuerklasse: 1, verheiratet: false, kinderlosUeber23: true, kirche: false, sachsen: true }).nettoMonat;
+
+const SK1 = netto();
+const SK3 = netto({ steuerklasse: 3 });
+const SK5 = netto({ steuerklasse: 5 });
+const KIRCHE9 = SK1 - netto({ kirche: true, kirchensteuerSatz: 0.09 });
+const KIRCHE8 = SK1 - netto({ kirche: true, kirchensteuerSatz: 0.08 });
+const KASSE = netto({ kvZusatzbeitrag: Z_MIN / 100 }) - netto({ kvZusatzbeitrag: Z_MAX / 100 });
+const PERSON_A = calculateNetto({ bruttoMonat: B, jahr: 2027, steuerklasse: 3, verheiratet: true, kinderlosUeber23: false, pvKinderUnter25: 2, kirche: false, kvZusatzbeitrag: Z_MIN / 100 }).nettoMonat;
+const PERSON_B = netto({ steuerklasse: 5, kirche: true, kirchensteuerSatz: 0.09, kvZusatzbeitrag: Z_MAX / 100 });
+const ABSTAND = PERSON_A - PERSON_B;
 
 export const post: BlogPost = {
   slug: "gleiches-brutto-anderes-netto",
-  headline: "Gleiches Brutto, 600 € Unterschied im Netto — woran das liegt",
+  headline: `Gleiches Brutto, ${eur0(ABSTAND)} Unterschied im Netto: Woran das liegt`,
   metaTitle: "Gleiches Brutto, anderes Netto: Die 7 Gründe",
   metaDescription:
-    "Zwei Kollegen, gleiches Brutto, hunderte Euro Unterschied auf dem Konto. Die sieben Faktoren, die Ihr Netto bestimmen — und welche Sie selbst ändern können.",
+    `Zwei Kollegen, beide 4.000 € brutto: Einer bekommt ${eur0(PERSON_A)}, der andere ${eur0(PERSON_B)}. Die sieben Gründe mit Beträgen für 2027 und was Sie selbst ändern können.`,
   excerpt:
-    "Zwei Kollegen verdienen 4.000 € brutto — und bekommen 600 € unterschiedlich viel ausgezahlt. Kein Fehler der Lohnbuchhaltung, sondern sieben Stellschrauben. Vier davon können Sie selbst beeinflussen.",
+    `Zwei Kollegen verdienen 4.000 € brutto. Einer bekommt ${eur0(PERSON_A)} ausgezahlt, der andere ${eur0(PERSON_B)}. Das ist kein Fehler der Lohnbuchhaltung, sondern liegt an sieben Punkten. Vier davon können Sie selbst beeinflussen.`,
   focusKeyword: "gleiches brutto unterschiedliches netto",
   secondaryKeywords: [
     "warum weniger netto als kollege",
@@ -19,66 +46,59 @@ export const post: BlogPost = {
   category: "Steuerklassen & Gehalt",
   tags: ["Nettogehalt", "Steuerklassen", "Krankenkasse", "Kirchensteuer", "Lohnabrechnung"],
   publishedISO: "2026-08-23",
-  updatedISO: "2026-08-23",
+  updatedISO: "2026-12-25",
   answer:
-    "Das Bruttogehalt allein bestimmt Ihr Netto nicht. Sieben Faktoren kommen hinzu: Steuerklasse, Kirchensteuerpflicht, der Zusatzbeitrag Ihrer Krankenkasse, der Kinderlosenzuschlag in der Pflegeversicherung, das Bundesland, eingetragene Freibeträge und die betriebliche Altersvorsorge. Zusammen erklären sie bei gleichem Brutto Unterschiede von mehreren Hundert Euro im Monat.",
+    `Das Brutto allein bestimmt Ihr Netto nicht. Dazu kommen die Steuerklasse, die Kirchensteuer, der Zusatzbeitrag der Krankenkasse, die Zahl der Kinder, das Bundesland, eingetragene Freibeträge und die betriebliche Altersvorsorge. Am stärksten wirkt die Steuerklasse: Bei 4.000 € brutto liegen 2027 zwischen Klasse III und V ${eur0(SK3 - SK5)} im Monat.`,
   keyFacts: [
-    { label: "Steuerklasse III statt V", value: "bis zu 600 € Unterschied" },
-    { label: "Kirchensteuer", value: "8 % oder 9 % der Lohnsteuer" },
-    { label: "Zusatzbeitrag Krankenkasse", value: "Ø 2,9 %, Spanne größer" },
-    { label: "Kinderlos ab 23", value: "+0,6 % Pflegeversicherung" },
-    { label: "Pflegeversicherung Sachsen", value: "AN zahlt 1 Punkt mehr" },
-    { label: "Selbst beeinflussbar", value: "4 von 7 Faktoren" },
+    { label: "Steuerklasse III statt V", value: `${eur0(SK3 - SK5)} im Monat` },
+    { label: "Kirchensteuer in Klasse I", value: `${eur0(KIRCHE8)} bis ${eur0(KIRCHE9)}` },
+    { label: "Günstigste statt teuerste Kasse", value: `rund ${eur0(KASSE)}` },
+    { label: "Kinderlos ab 23 (2027)", value: "+0,9 Punkte Pflegebeitrag" },
+    { label: "Pflegeversicherung Sachsen", value: "Arbeitnehmer +0,5 Punkte" },
+    { label: "Selbst beeinflussbar", value: "4 von 7 Gründen" },
   ],
   content: `
-<p>Die Situation kennt fast jeder: Zwei Kolleginnen mit identischem Bruttogehalt vergleichen ihre Abrechnung — und die Beträge liegen Hunderte Euro auseinander. Der erste Verdacht fällt meist auf die Lohnbuchhaltung. Tatsächlich ist die Rechnung fast immer korrekt. Das Brutto ist nur der Ausgangspunkt; was davon übrig bleibt, entscheiden sieben weitere Faktoren.</p>
+<p>Zwei Kolleginnen mit demselben Bruttogehalt vergleichen ihre Abrechnung, und die Auszahlungen liegen Hunderte Euro auseinander. Der erste Verdacht fällt oft auf die Lohnbuchhaltung. Meist ist die Rechnung aber richtig. Alle Beträge in diesem Beitrag gelten für 4.000 € brutto im Monat und die Abrechnung ab Januar 2027.</p>
 
-<h2>1. Die Steuerklasse — der größte Hebel</h2>
-<p>Der mit Abstand stärkste Einflussfaktor. Bei 4.000 € Brutto liegt zwischen Steuerklasse III und Steuerklasse V leicht ein Unterschied von mehreren Hundert Euro monatlich.</p>
+<h2>1. Die Steuerklasse: der größte Unterschied</h2>
+<p>In Steuerklasse I bleiben von 4.000 € brutto ${eur2(SK1)}, in Klasse III ${eur2(SK3)} und in Klasse V ${eur2(SK5)} (jeweils kinderlos, ohne Kirchensteuer). Zwischen III und V liegen damit ${eur2(SK3 - SK5)} im Monat.</p>
 
-<p>Wichtig zu verstehen: Die Steuerklasse verändert <strong>nicht die Höhe Ihrer Jahressteuer</strong>, sondern nur, wie viel davon monatlich einbehalten wird. Ein Ehepaar mit der Kombination III/V hat unterm Strich dieselbe Steuerschuld wie mit IV/IV — nur ist sie anders auf die Partner verteilt. Der Ausgleich erfolgt spätestens über die Steuererklärung.</p>
+<p>Die Steuerklasse ändert aber <strong>nicht die Steuer für das ganze Jahr</strong>, sondern nur, wie viel jeden Monat einbehalten wird. Ein Ehepaar mit III/V schuldet am Ende dieselbe Steuer wie mit IV/IV. Ausgeglichen wird das über die Steuererklärung. Welche Kombination im Monat am meisten bringt, zeigt der <a href="/steuerklassenwechsel-rechner">Steuerklassenwechsel-Rechner</a>.</p>
 
-<p>Trotzdem lohnt die richtige Wahl: Wer monatlich mehr netto hat, kann das Geld nutzen, statt dem Finanzamt ein zinsloses Darlehen zu geben. Welche Kombination bei Ihnen passt, klärt der <a href="/steuerklassenwechsel-rechner">Steuerklassenwechsel-Rechner</a>.</p>
-
-<h2>2. Kirchensteuer — 8 oder 9 Prozent</h2>
-<p>Kirchenmitglieder zahlen zusätzlich 8 % (Bayern und Baden-Württemberg) oder 9 % (alle übrigen Bundesländer) <em>der Lohnsteuer</em> — nicht des Bruttogehalts. Das ist ein häufiges Missverständnis.</p>
-
-<p>Bei 4.000 € Brutto in Steuerklasse I bedeutet das je nach Bundesland rund 40 bis 50 € im Monat. Wer nicht Mitglied einer steuererhebenden Religionsgemeinschaft ist, hat diesen Posten schlicht nicht. Das allein erklärt bei zwei sonst identischen Kollegen bereits einen spürbaren Unterschied. Mehr dazu im Beitrag zur <a href="/blog/kirchensteuer-2026">Kirchensteuer 2026</a>.</p>
+<h2>2. Kirchensteuer: 8 oder 9 Prozent der Lohnsteuer</h2>
+<p>Kirchenmitglieder zahlen 8 % (Bayern und Baden-Württemberg) oder 9 % (alle anderen Länder), und zwar auf die <em>Lohnsteuer</em>, nicht auf das Brutto. Bei 4.000 € in Steuerklasse I sind das ${eur2(KIRCHE8)} oder ${eur2(KIRCHE9)} im Monat. Mehr dazu im Beitrag zur <a href="/blog/kirchensteuer-2026">Kirchensteuer</a>.</p>
 
 <h2>3. Der Zusatzbeitrag Ihrer Krankenkasse</h2>
-<p>Der allgemeine Beitragssatz von 14,6 % ist für alle gesetzlichen Kassen gleich. Der <strong>Zusatzbeitrag</strong> ist es nicht — er wird von jeder Kasse eigenständig festgelegt und liegt 2026 im Durchschnitt bei 2,9 %.</p>
+<p>Der allgemeine Beitragssatz von 14,6 % ist bei allen gesetzlichen Kassen gleich. Den <strong>Zusatzbeitrag</strong> legt jede Kasse selbst fest. Bei den bundesweit wählbaren Kassen reicht er ab Januar 2027 von ${satz(Z_MIN)} (${guenstig.name}) bis ${satz(Z_MAX)} (${teuer.name}).</p>
 
-<p>Die Spanne zwischen günstigen und teuren Kassen beträgt regelmäßig mehr als einen Prozentpunkt. Weil der Zusatzbeitrag paritätisch geteilt wird, trägt der Arbeitnehmer die Hälfte. Bei 4.000 € Brutto sind das je nach Kasse rund 20 € Unterschied im Monat — bei identischem Leistungskatalog, denn die Regelleistungen sind gesetzlich festgelegt.</p>
+<p>Die Hälfte trägt der Arbeitgeber. Netto macht der Abstand zwischen beiden Kassen bei 4.000 € brutto ${eur2(KASSE)} im Monat aus, im Jahr ${eur0(KASSE * 12)}. Die meisten Leistungen sind gesetzlich festgelegt und überall gleich, Unterschiede gibt es bei Service, Bonusprogrammen und Zusatzleistungen. Erhöht Ihre Kasse den Beitrag, dürfen Sie ohne die übliche Bindung von zwölf Monaten kündigen. Den passenden Vergleich mit allen Kassen finden Sie im <a href="/brutto-netto-rechner-krankenkasse">Rechner mit Krankenkassenauswahl</a>.</p>
 
-<p>Ein Kassenwechsel ist damit einer der wenigen Netto-Hebel, die ohne Nachteil funktionieren. Die Sonderkündigung ist möglich, sobald Ihre Kasse den Zusatzbeitrag erhöht. Vergleichen können Sie im <a href="/brutto-netto-rechner-krankenkasse">Brutto-Netto-Rechner mit Krankenkassenauswahl</a>.</p>
+<h2>4. Kinder: Kinderlose zahlen mehr Pflegebeitrag</h2>
+<p>Die Pflegeversicherung kostet 3,6 %, davon trägt der Arbeitnehmer die Hälfte. Kinderlose ab 23 Jahren zahlen einen Zuschlag, und zwar <strong>allein</strong>: 2026 sind es 0,6 Prozentpunkte, ab Januar 2027 0,9. Ab dem zweiten Kind sinkt der Beitrag um 0,25 Prozentpunkte je Kind unter 25 Jahren, höchstens um einen Punkt.</p>
 
-<h2>4. Kinderlos und über 23? Dann zahlen Sie mehr Pflegeversicherung</h2>
-<p>Die Pflegeversicherung kostet regulär 3,6 %. Wer über 23 Jahre alt und kinderlos ist, zahlt einen Zuschlag von 0,6 Prozentpunkten — und zwar <strong>allein</strong>, ohne Arbeitgeberbeteiligung.</p>
+<p>Bei 4.000 € brutto in Klasse I heißt das 2027: ${eur2(SK1)} netto ohne Kinder, ${eur2(mitKindern(1))} mit einem und ${eur2(mitKindern(3))} mit drei Kindern. Der Beitrag zum Thema <a href="/blog/pflegeversicherung-kinderlos">kinderlos in der Pflegeversicherung</a> erklärt, wer den Zuschlag zahlt und welchen Nachweis die Kasse braucht.</p>
 
-<p>Umgekehrt sinkt der Beitrag ab dem zweiten Kind gestaffelt: je Kind unter 25 Jahren um 0,25 Prozentpunkte, maximal um 1,0 Punkte bei fünf Kindern. Zwischen einem kinderlosen Angestellten und einem Kollegen mit drei Kindern liegen bei gleichem Brutto also allein hier rund 0,85 Prozentpunkte.</p>
-
-<h2>5. Das Bundesland — nicht nur wegen der Kirchensteuer</h2>
-<p>In <strong>Sachsen</strong> gilt eine Sonderregel: Weil dort der Buß- und Bettag als Feiertag erhalten blieb, tragen Arbeitnehmer einen Prozentpunkt der Pflegeversicherung mehr als anderswo. Der Arbeitgeber zahlt entsprechend weniger. Ein Beschäftigter in Dresden hat bei identischem Brutto also etwas weniger netto als einer in Hamburg.</p>
+<h2>5. Das Bundesland: Sachsen ist anders</h2>
+<p>In <strong>Sachsen</strong> blieb der Buß- und Bettag ein Feiertag. Dafür tragen Arbeitnehmer dort einen halben Prozentpunkt mehr Pflegebeitrag und der Arbeitgeber entsprechend weniger. Aus ${eur2(SK1)} netto werden so ${eur2(NETTO_SACHSEN)}. Dazu kommt der Unterschied bei der Kirchensteuer aus Punkt 2.</p>
 
 <h2>6. Eingetragene Freibeträge</h2>
-<p>Wer einen Lohnsteuer-Freibetrag eintragen lässt, bekommt monatlich mehr ausgezahlt. Typische Gründe:</p>
+<p>Wer beim Finanzamt einen Freibetrag eintragen lässt, bekommt jeden Monat mehr ausgezahlt. Typische Gründe:</p>
 
 <ul>
   <li>hohe Werbungskosten, etwa durch einen langen Arbeitsweg oder doppelte Haushaltsführung,</li>
   <li>Unterhaltszahlungen,</li>
   <li>außergewöhnliche Belastungen wie Pflegekosten,</li>
-  <li>ein anerkannter Behinderten-Pauschbetrag.</li>
+  <li>ein Behinderten-Pauschbetrag.</li>
 </ul>
 
-<p>Der Effekt ist kein Geschenk, sondern eine Verschiebung: Sie bekommen das Geld monatlich statt gebündelt nach der Steuererklärung. Bei einem Arbeitsweg von 40 km sind das schnell 100 € und mehr im Monat — nachrechnen können Sie das mit dem <a href="/pendlerpauschale-rechner">Pendlerpauschale-Rechner</a>.</p>
+<p>Geschenkt ist das nicht: Sie bekommen das Geld nur früher statt nach der Steuererklärung. Was der Arbeitsweg bringt, rechnet der <a href="/pendlerpauschale-rechner">Pendlerpauschale-Rechner</a> aus.</p>
 
 <h2>7. Betriebliche Altersvorsorge und vermögenswirksame Leistungen</h2>
-<p>Wer Teile des Gehalts in eine <a href="/bav-rechner">betriebliche Altersvorsorge</a> umwandelt, senkt sein Brutto — und damit sein Netto. Auf der Abrechnung sieht das aus wie weniger Geld, tatsächlich landet der Betrag in der Altersvorsorge. Beiträge sind bis 8 % der Beitragsbemessungsgrenze steuerfrei und bis 4 % sozialabgabenfrei.</p>
+<p>Wer einen Teil des Gehalts in eine <a href="/bav-rechner">betriebliche Altersvorsorge</a> umwandelt, hat weniger Brutto und damit weniger Netto auf der Abrechnung. Das Geld ist nicht weg, es fließt in die Vorsorge. Steuerfrei sind Beiträge bis 8 % der Beitragsbemessungsgrenze in der Rentenversicherung, frei von Sozialabgaben bis 4 %.</p>
 
-<p>Ähnlich bei vermögenswirksamen Leistungen: Der Arbeitgeberanteil erhöht das Brutto und wird voll verbeitragt, fließt aber direkt in den Sparvertrag.</p>
+<p>Bei vermögenswirksamen Leistungen erhöht der Zuschuss des Arbeitgebers das Brutto. Er wird normal versteuert und verbeitragt und geht dann direkt in den Sparvertrag.</p>
 
-<h2>Das Rechenbeispiel: 4.000 € Brutto, zwei Ergebnisse</h2>
-<p>Zwei Angestellte, beide 4.000 € brutto im Monat:</p>
+<h2>Rechenbeispiel: zweimal 4.000 € brutto, ${eur0(ABSTAND)} Unterschied</h2>
 
 <table>
   <thead>
@@ -87,55 +107,55 @@ export const post: BlogPost = {
   <tbody>
     <tr><td>Steuerklasse</td><td>III (verheiratet)</td><td>V (verheiratet)</td></tr>
     <tr><td>Kirchensteuer</td><td>nein</td><td>ja (9 %)</td></tr>
-    <tr><td>Zusatzbeitrag Kasse</td><td>1,8 %</td><td>3,5 %</td></tr>
+    <tr><td>Zusatzbeitrag der Kasse</td><td>${satz(Z_MIN)}</td><td>${satz(Z_MAX)}</td></tr>
     <tr><td>Kinder</td><td>zwei</td><td>keine, über 23</td></tr>
+    <tr><td><strong>Netto ab Januar 2027</strong></td><td><strong>${eur2(PERSON_A)}</strong></td><td><strong>${eur2(PERSON_B)}</strong></td></tr>
   </tbody>
 </table>
 
-<p>Jeder einzelne Faktor wirkt für sich genommen moderat. In Kombination summieren sie sich bei diesem Gehalt auf einen Unterschied von mehreren Hundert Euro im Monat — bei exakt gleichem Bruttogehalt. Rechnen Sie beide Konstellationen im <a href="/">Brutto-Netto-Rechner</a> gegeneinander, dann sehen Sie Ihre eigenen Zahlen statt Durchschnittswerte.</p>
+<p>Der größte Teil des Abstands stammt aus der Steuerklasse und gleicht sich bei Ehepaaren über die gemeinsame Steuererklärung aus. Kirchensteuer, Kassenbeitrag und Pflegezuschlag bleiben. Ihre eigene Kombination rechnen Sie im <a href="/">Brutto-Netto-Rechner</a> aus.</p>
 
 <h2>Was Sie davon selbst ändern können</h2>
-<p>Vier der sieben Faktoren liegen in Ihrer Hand:</p>
 
 <ol>
-  <li><strong>Steuerklasse</strong> — bei Ehepaaren jederzeit änderbar, für das laufende Jahr bis zum 30. November.</li>
-  <li><strong>Krankenkasse</strong> — Wechsel nach 12 Monaten Bindung, bei Beitragserhöhung sofort per Sonderkündigungsrecht.</li>
-  <li><strong>Freibeträge</strong> — per Antrag auf Lohnsteuer-Ermäßigung beim Finanzamt.</li>
-  <li><strong>Entgeltumwandlung</strong> — Höhe und Ob mit dem Arbeitgeber vereinbar.</li>
+  <li><strong>Krankenkasse:</strong> Wechsel nach zwölf Monaten Mitgliedschaft, bei einer Beitragserhöhung schon vorher. Die Kündigung wirkt zum Ende des übernächsten Monats.</li>
+  <li><strong>Steuerklasse:</strong> Ehepaare können mehrmals im Jahr wechseln, für das laufende Jahr bis zum 30. November.</li>
+  <li><strong>Freibeträge:</strong> Antrag auf Lohnsteuer-Ermäßigung beim Finanzamt.</li>
+  <li><strong>Entgeltumwandlung:</strong> Höhe und Beginn vereinbaren Sie mit dem Arbeitgeber.</li>
 </ol>
 
-<p>Kirchensteuer, Kinderzahl und Bundesland sind dagegen keine Stellschrauben, an denen man wegen der Lohnabrechnung dreht. Wer sein Netto verbessern will, fängt sinnvollerweise bei der Krankenkasse an — das ist der Hebel mit dem besten Verhältnis von Aufwand zu Wirkung.</p>
+<p>Die Krankenkasse ist der einfachste Anfang: Der Wechsel kostet nichts, und die eingesparten Beiträge bleiben dauerhaft im Portemonnaie.</p>
 `,
   faqs: [
     {
       question: "Warum hat mein Kollege bei gleichem Brutto mehr netto?",
       answer:
-        "Weil das Brutto nur der Ausgangswert ist. Steuerklasse, Kirchensteuerpflicht, der Zusatzbeitrag der Krankenkasse, der Kinderlosenzuschlag in der Pflegeversicherung, das Bundesland, eingetragene Freibeträge und eine eventuelle Entgeltumwandlung verändern das Ergebnis. In Kombination erklären diese Faktoren bei 4.000 € Brutto leicht mehrere Hundert Euro Unterschied.",
+        `Weil Steuerklasse, Kirchensteuer, Krankenkasse, Kinderzahl, Bundesland, Freibeträge und Entgeltumwandlung das Netto verändern. Bei 4.000 € brutto kann das zusammen mehrere Hundert Euro ausmachen: Im Beispiel dieses Beitrags bekommt eine Person ${eur0(PERSON_A)}, die andere ${eur0(PERSON_B)}.`,
     },
     {
       question: "Wie groß ist der Unterschied zwischen Steuerklasse III und V?",
       answer:
-        "Bei 4.000 € Brutto liegen zwischen Klasse III und Klasse V mehrere Hundert Euro im Monat. Die Steuerklasse ändert allerdings nicht die Jahressteuer, sondern nur deren monatliche Verteilung — bei Ehepaaren gleicht sich der Unterschied über die gemeinsame Veranlagung wieder aus.",
+        `Bei 4.000 € brutto sind es ${eur0(SK3 - SK5)} im Monat: ${eur0(SK3)} netto in Klasse III und ${eur0(SK5)} in Klasse V (ab Januar 2027, kinderlos, ohne Kirchensteuer). Die Steuer für das ganze Jahr bleibt gleich, der Unterschied wird über die gemeinsame Steuererklärung ausgeglichen.`,
     },
     {
-      question: "Wie viel macht der Krankenkassen-Zusatzbeitrag aus?",
+      question: "Wie viel macht der Zusatzbeitrag der Krankenkasse aus?",
       answer:
-        "Der Zusatzbeitrag liegt 2026 im Durchschnitt bei 2,9 %, die Spanne zwischen den Kassen beträgt regelmäßig über einen Prozentpunkt. Weil er paritätisch geteilt wird, trägt der Arbeitnehmer die Hälfte — bei 4.000 € Brutto sind das rund 20 € Unterschied im Monat bei gleichem Leistungsumfang.",
+        `Ein Prozentpunkt mehr Zusatzbeitrag kostet bei 4.000 € brutto 20 € im Monat, wegen der etwas niedrigeren Steuer netto rund ${eur0(netto({ kvZusatzbeitrag: 0.029 }) - netto({ kvZusatzbeitrag: 0.039 }))}. Zwischen der günstigsten und der teuersten bundesweit wählbaren Kasse liegen 2027 ${eur0(KASSE * 12)} netto im Jahr.`,
     },
     {
       question: "Warum zahle ich als Kinderloser mehr Pflegeversicherung?",
       answer:
-        "Kinderlose ab 23 Jahren zahlen einen Zuschlag von 0,6 Prozentpunkten auf den Pflegeversicherungsbeitrag, und zwar allein ohne Arbeitgeberbeteiligung. Umgekehrt sinkt der Beitrag ab dem zweiten Kind um je 0,25 Prozentpunkte pro Kind unter 25 Jahren, maximal um einen Prozentpunkt.",
+        "Kinderlose ab 23 Jahren zahlen einen Zuschlag, den der Arbeitgeber nicht mitträgt: 0,6 Prozentpunkte im Jahr 2026 und 0,9 Prozentpunkte ab Januar 2027. Eltern zahlen ab dem zweiten Kind unter 25 Jahren weniger, je Kind 0,25 Prozentpunkte und höchstens einen Punkt.",
     },
     {
       question: "Warum haben Arbeitnehmer in Sachsen weniger netto?",
       answer:
-        "In Sachsen blieb der Buß- und Bettag als Feiertag erhalten. Zum Ausgleich tragen Arbeitnehmer dort einen Prozentpunkt der Pflegeversicherung mehr als in den übrigen Bundesländern, der Arbeitgeber entsprechend weniger.",
+        `In Sachsen blieb der Buß- und Bettag ein Feiertag. Dafür zahlen Arbeitnehmer dort einen halben Prozentpunkt mehr Pflegebeitrag, bei 4.000 € brutto sind das netto rund ${eur0(SK1 - NETTO_SACHSEN)} im Monat.`,
     },
     {
-      question: "Welchen Faktor kann ich am schnellsten ändern?",
+      question: "Was kann ich am schnellsten ändern?",
       answer:
-        "Die Krankenkasse. Der Wechsel ist nach zwölf Monaten Bindung möglich und bei einer Beitragserhöhung sofort über das Sonderkündigungsrecht. Weil die Regelleistungen gesetzlich festgelegt sind, verlieren Sie dabei nichts — der eingesparte Zusatzbeitrag ist echter Netto-Zuwachs.",
+        "Die Krankenkasse. Nach zwölf Monaten Mitgliedschaft können Sie jederzeit wechseln, bei einer Beitragserhöhung auch früher. Die Kündigung wirkt zum Ende des übernächsten Monats, die neue Kasse erledigt die Formalitäten.",
     },
   ],
   relatedCalculators: [
@@ -148,7 +168,8 @@ export const post: BlogPost = {
   sources: [
     { label: "§ 38b EStG — Lohnsteuerklassen", url: "https://www.gesetze-im-internet.de/estg/__38b.html" },
     { label: "§ 55 SGB XI — Beitragssatz Pflegeversicherung", url: "https://www.gesetze-im-internet.de/sgb_11/__55.html" },
-    { label: "§ 242 SGB V — Kassenindividueller Zusatzbeitrag", url: "https://www.gesetze-im-internet.de/sgb_5/__242.html" },
+    { label: "§ 58 SGB XI — Tragung der Beiträge (Sachsen)", url: "https://www.gesetze-im-internet.de/sgb_11/__58.html" },
+    { label: "§ 175 SGB V — Ausübung des Wahlrechts (Kassenwechsel)", url: "https://www.gesetze-im-internet.de/sgb_5/__175.html" },
     { label: "§ 39a EStG — Freibetrag beim Lohnsteuerabzug", url: "https://www.gesetze-im-internet.de/estg/__39a.html" },
   ],
 };

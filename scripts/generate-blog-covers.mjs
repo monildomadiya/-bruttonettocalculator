@@ -232,7 +232,7 @@ function template(post) {
                       type: "div",
                       props: {
                         style: { display: "flex", fontSize: 21, color: MUTED, marginTop: 6 },
-                        children: "Gehalt, Steuern & Sozialabgaben 2026",
+                        children: "Gehalt, Steuern & Sozialabgaben 2026/2027",
                       },
                     },
                   ],

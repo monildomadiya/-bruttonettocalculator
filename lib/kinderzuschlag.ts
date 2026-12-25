@@ -166,6 +166,8 @@ function nettoMonat(brutto: number, steuerklasse: 2 | 3 | 4): number {
   if (brutto <= 0) return 0;
   return calculateNetto({
     bruttoMonat: brutto,
+    // § 6a Abs. 8 BKGG: Es zählt das Durchschnittseinkommen der sechs Monate vor dem
+    // Bewilligungszeitraum. Anfang 2027 ist das der Lohn aus 2026.
     jahr: 2026,
     steuerklasse,
     verheiratet: steuerklasse !== 2,

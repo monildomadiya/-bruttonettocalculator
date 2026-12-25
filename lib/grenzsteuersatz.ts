@@ -1,15 +1,15 @@
 /**
  * Grenzsteuersatz, Durchschnittssteuersatz und Progressionsvorbehalt —
  * auf denselben Tarifformeln wie der Brutto-Netto-Rechner:
- *   2026: § 32a EStG (amtlich, `estFormel2026`)
+ *   2026: § 32a EStG (amtlich, `estFormel2026`), gilt 2027 weiter, bis die Reform beschlossen ist
  *   2027: Regierungsentwurf EStRefG 2027 (`TARIF_2027_ENTWURF`, BT-Drs. 21/8235)
  *
  * Splitting (Zusammenveranlagung): ESt = 2 × ESt(zvE / 2), § 32a Abs. 5 EStG;
  * der Grenzsteuersatz ist dann der Grenzsteuersatz des halben zvE.
  *
  * Grenzbelastung inkl. Soli: In der Milderungszone des Solidaritätszuschlags
- * (§ 4 SolZG) kommen auf jeden zusätzlichen Euro ESt 20 Cent Soli — die
- * Grenzbelastung liegt dort bis zu 8,4 Prozentpunkte (20 % von 42 %) über dem Tarifsatz.
+ * (§ 4 SolZG) kommen auf jeden zusätzlichen Euro ESt 11,9 Cent Soli, die
+ * Grenzbelastung liegt dort rund 5 Prozentpunkte (11,9 % von 42 %) über dem Tarifsatz.
  * Deshalb wird sie numerisch über 100 € Mehr-Einkommen gerechnet.
  *
  * Progressionsvorbehalt (§ 32b EStG): steuerfreie Lohnersatzleistungen

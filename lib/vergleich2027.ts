@@ -7,12 +7,15 @@
  *   2027 → Steuerjahr 2027, Szenario "entwurf2027" (Art. 1 EStRefG 2027, BT-Drs. 21/8235)
  *   2028 → Steuerjahr 2027, Szenario "stufe2028"   (Art. 2 EStRefG 2027)
  *
+ * Die Abrechnung nach geltendem Recht (Januar 2027) liefert `nettoJanuar2027`.
+ *
  * Sozialabgaben 2027/2028 (`sv`):
- *   "beschlossen" → Rechengrößen 2026 fortgeschrieben (Voreinstellung hier)
- *   "entwurf"     → wie der PAP-2027-Entwurf: Beitragsbemessungsgrenzen 2027
- *                   (Kabinettsbeschluss) und Pflegezuschlag 0,9 % — die
- *                   Voreinstellung des Hauptrechners; für 2028 gibt es noch
- *                   keine Werte, die Tabellen nehmen dann die Werte 2027 an.
+ *   "entwurf"     → die Werte 2027 (Voreinstellung): Beitragsbemessungsgrenzen
+ *                   (Bundesrat 20.11.2026) und Pflegezuschlag 0,9 % (Bundesrat
+ *                   18.12.2026); für 2028 gibt es noch keine Werte, die Tabellen
+ *                   nehmen dann die Werte 2027 an.
+ *   "beschlossen" → Rechengrößen 2026 fortgeschrieben, nur um den Effekt des
+ *                   Steuertarifs allein zu zeigen.
  */
 import {
   calculateNetto,
@@ -45,7 +48,7 @@ export function nettoFuerJahr(bruttoMonat: number, jahr: VergleichsJahr, o: Nett
     bruttoMonat,
     jahr: jahr === 2026 ? 2026 : 2027,
     szenario: jahr === 2028 ? "stufe2028" : "entwurf2027",
-    sv2027: o.sv ?? "beschlossen",
+    sv2027: o.sv ?? "entwurf",
     steuerklasse: sk,
     verheiratet: sk === 3 || sk === 4 || sk === 5,
     kinderlosUeber23: o.kinderlosUeber23 ?? true,
@@ -56,20 +59,44 @@ export function nettoFuerJahr(bruttoMonat: number, jahr: VergleichsJahr, o: Nett
 }
 
 /**
+ * Was die Steuerreform selbst im Monat bringt: gleiches Brutto, gleiche
+ * Sozialabgaben, nur der neue Tarif samt Arbeitnehmer-Pauschbetrag.
+ *
+ * Bewusst nicht „Netto mit Reform minus Netto ab Januar“: Der Programmablaufplan
+ * 2027 zieht auch die höheren Sozialabgaben 2027 steuerlich ab. Dieser Teil
+ * (bei 9.000 € brutto über 50 € im Monat) käme auch ohne die Reform und ist
+ * keine Entlastung durch sie.
+ */
+export function reformEntlastung(bruttoMonat: number, jahr: 2027 | 2028 = 2027, o: NettoOptionen = {}): number {
+  const heute = nettoFuerJahr(bruttoMonat, 2026, o).steuer.summeMonat;
+  return heute - nettoFuerJahr(bruttoMonat, jahr, { ...o, sv: "beschlossen" }).steuer.summeMonat;
+}
+
+/**
  * Die Gehaltsabrechnung für Januar 2027, solange die Steuerreform nicht
  * beschlossen ist: Nach dem BMF-Schreiben vom 4.12.2026 (IV C 5 -
  * S 2361/00025/017/034) rechnen Arbeitgeber die Lohnsteuer ab Januar 2027
  * vorerst mit dem Programmablaufplan 2026 weiter; die Sozialabgaben laufen
- * dagegen schon nach den Werten 2027. Deshalb zwei Rechnungen: Steuer aus dem
- * Jahr 2026, Sozialabgaben aus dem Jahr 2027.
+ * dagegen schon nach den Werten 2027. Das ist das Szenario "ohneReform" der
+ * Engine (STANDARD_SZENARIO_2027) und die Voreinstellung aller Rechner für 2027.
  */
 export function nettoJanuar2027(
   bruttoMonat: number,
   o: NettoOptionen = {},
 ): { steuer: number; sv: number; netto: number } {
-  const steuer = nettoFuerJahr(bruttoMonat, 2026, o).steuer.summeMonat;
-  const sv = nettoFuerJahr(bruttoMonat, 2027, { ...o, sv: "entwurf" }).sv.summeMonat;
-  return { steuer, sv, netto: bruttoMonat - steuer - sv };
+  const sk = o.steuerklasse ?? 1;
+  const r = calculateNetto({
+    bruttoMonat,
+    jahr: 2027,
+    szenario: "ohneReform",
+    steuerklasse: sk,
+    verheiratet: sk === 3 || sk === 4 || sk === 5,
+    kinderlosUeber23: o.kinderlosUeber23 ?? true,
+    kirche: o.kirche ?? false,
+    kirchensteuerSatz: o.kirchensteuerSatz,
+    kvZusatzbeitrag: o.kvZusatzbeitrag,
+  });
+  return { steuer: r.steuer.summeMonat, sv: r.sv.summeMonat, netto: r.nettoMonat };
 }
 
 /**
@@ -101,7 +128,8 @@ export function einkommensteuerVergleich(zvE: number, splitting: boolean, kirche
     { jahr: 2028, est: (z) => estFuerTarif(TARIF_2028_ENTWURF, z), grenz: (z) => grenzsteuersatzFuerTarif(TARIF_2028_ENTWURF, z) },
   ];
   const werte = tarife.map((t) => {
-    const est = splitting ? 2 * t.est(x / 2) : t.est(x);
+    // § 32a Abs. 1 letzter Satz EStG: der Steuerbetrag wird auf volle Euro abgerundet.
+    const est = splitting ? 2 * Math.floor(t.est(x / 2) + 1e-7) : Math.floor(t.est(x) + 1e-7);
     const soli = soliBerechnen(est, splitting);
     const kirchensteuer = est * kirchensteuerSatz;
     return {

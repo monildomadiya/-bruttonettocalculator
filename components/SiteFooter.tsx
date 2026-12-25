@@ -84,9 +84,9 @@ export default function SiteFooter() {
               <li><Link href="/bvg-abzug-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">BVG-Abzug-Rechner</Link></li>
               <li><Link href="/ahv-abzug-schweiz" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">AHV-Abzug Schweiz</Link></li>
               <li><Link href="/13-monatslohn-rechner-schweiz" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">13. Monatslohn Rechner Schweiz</Link></li>
-              <li><Link href="/tvoed-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">TVöD-Rechner 2026</Link></li>
+              <li><Link href="/tvoed-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">TVöD-Rechner 2027</Link></li>
               <li><Link href="/jahressonderzahlung-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Jahressonderzahlung-Rechner</Link></li>
-              <li><Link href="/tv-l-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">TV-L-Rechner 2026</Link></li>
+              <li><Link href="/tv-l-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">TV-L-Rechner 2027</Link></li>
               <li><Link href="/steuerklassenwechsel-rechner" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Steuerklassenwechsel</Link></li>
               <li><Link href="/gehaltserhoehung-rechner"   className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Gehaltserhöhung-Rechner</Link></li>
               <li><Link href="/rechner/netto-zu-brutto"   className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Netto zu Brutto</Link></li>
@@ -97,7 +97,7 @@ export default function SiteFooter() {
               <li><Link href="/brutto-netto-gehaltstabelle" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Brutto-Netto-Tabelle</Link></li>
               <li><Link href="/brutto-netto-rechner-2026" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Brutto Netto Rechner 2026</Link></li>
               <li><Link href="/brutto-netto-rechner-2027" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Steuerreform-Rechner 2027</Link></li>
-              <li><Link href="/pfaendungstabelle"         className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Pfändungstabelle 2026</Link></li>
+              <li><Link href="/pfaendungstabelle"         className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Pfändungstabelle</Link></li>
               <li><Link href="/welche-steuerklasse-bin-ich" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Welche Steuerklasse bin ich?</Link></li>
               <li><Link href="/brutto-netto-rechner-krankenkasse" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Rechner mit Krankenkasse</Link></li>
               <li><Link href="/zusatzbeitrag-2027" className="hover:text-[#16181D] hover:translate-x-1 inline-block transition-all duration-200">Zusatzbeitrag 2027</Link></li>
@@ -238,7 +238,7 @@ export default function SiteFooter() {
           </div>
           <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-500/30 text-emerald-600 text-xs font-mono font-semibold shadow-sm">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-            <span>Amtliche Steuerwerte 2026 aktiv</span>
+            <span>Werte ab Januar 2027 eingerechnet</span>
           </div>
         </div>
 

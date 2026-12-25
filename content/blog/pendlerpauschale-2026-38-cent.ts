@@ -20,7 +20,7 @@ export const post: BlogPost = {
   category: "Freibeträge & Abzüge",
   tags: ["Pendlerpauschale", "Werbungskosten", "Steuererklärung", "Entfernungspauschale", "Reform 2026"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
     "Seit dem 1. Januar 2026 beträgt die Entfernungspauschale einheitlich 0,38 € pro Entfernungskilometer — und zwar ab dem ersten Kilometer. Die frühere Staffelung mit 0,30 € für die ersten 20 km und 0,38 € ab dem 21. km ist entfallen. Rechtsgrundlage ist das Steueränderungsgesetz 2025, das der Bundesrat am 19. Dezember 2025 beschlossen hat (§ 9 Abs. 1 Satz 3 EStG).",
   keyFacts: [
@@ -70,7 +70,7 @@ export const post: BlogPost = {
 <p><strong>Achtung, häufiger Denkfehler:</strong> Der Mehrbetrag ist keine Steuerrückzahlung, sondern erhöht Ihre Werbungskosten. Was davon tatsächlich im Portemonnaie ankommt, hängt vom Grenzsteuersatz ab. Bei 30 % Grenzsteuersatz werden aus 352 € zusätzlicher Werbungskosten rund 106 € mehr Erstattung. Die genaue Wirkung rechnet der <a href="/pendlerpauschale-rechner">Pendlerpauschale-Rechner</a> mit den Werten 2026 aus.</p>
 
 <h2>Die 1.230-Euro-Hürde: warum viele gar nichts davon merken</h2>
-<p>Jeder Arbeitnehmer bekommt automatisch den <strong>Arbeitnehmer-Pauschbetrag von 1.230 €</strong> als Werbungskosten angesetzt — ohne Nachweis, ohne Antrag. Ihre tatsächlichen Werbungskosten wirken sich steuerlich erst aus, <em>soweit sie diese 1.230 € übersteigen</em>.</p>
+<p>Jeder Arbeitnehmer bekommt automatisch den <strong>Arbeitnehmer-Pauschbetrag von 1.230 €</strong> als Werbungskosten angesetzt, ohne Nachweis und ohne Antrag. Für 2027 sind 1.430 € geplant, aber noch nicht beschlossen. Der Satz von 0,38 € bleibt 2027 gleich. Ihre tatsächlichen Werbungskosten wirken sich steuerlich erst aus, <em>soweit sie diese 1.230 € übersteigen</em>.</p>
 
 <p>Konkret heißt das für die Pendlerpauschale allein (bei 220 Arbeitstagen):</p>
 <ul>

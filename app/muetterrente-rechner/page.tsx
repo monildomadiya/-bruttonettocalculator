@@ -11,7 +11,7 @@ const PATH = "/muetterrente-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
 const TITLE = "Mütterrente-Rechner 2027: Wie viel mehr pro Kind?";
 const DESCRIPTION =
-  "Mütterrente III ab 2027: +0,5 Rentenpunkte je vor 1992 geborenem Kind = 21,26 € brutto im Monat. Zuschlag brutto & netto, Tabelle für 1–6 Kinder und Nachzahlung 2028 berechnen.";
+  "Mütterrente III ab 2027: 21,26 € brutto mehr im Monat für jedes vor 1992 geborene Kind. Zuschlag netto, Tabelle für 1 bis 6 Kinder und Nachzahlung 2028.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -102,7 +102,7 @@ export default function Page() {
           })}
         />
         <p className="mt-3 text-xs sm:text-sm text-black/55">
-          Kranken- und Pflegeversicherung mit den Sätzen 2026 (7,3 % + halber Zusatzbeitrag 2,9 %, Pflege 3,6 %). Der Zuschlag
+          Kranken- und Pflegeversicherung mit den Sätzen 2027 (7,3 % + halber Zusatzbeitrag 2,9 %, Pflege 3,6 %). Der Zuschlag
           ist keine reguläre Rentenanpassung; der steuerfreie Rententeil wird neu berechnet, der Zuschlag also nur mit dem
           Besteuerungsanteil Ihres Rentenbeginns besteuert. Weitere Einkünfte (Betriebsrente, Mieten) erhöhen die Steuer.
         </p>

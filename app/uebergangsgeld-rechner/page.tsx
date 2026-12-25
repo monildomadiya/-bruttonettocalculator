@@ -16,10 +16,10 @@ import { formatEUR } from "@/lib/taxCalculator";
 
 const PATH = "/uebergangsgeld-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Übergangsgeld-Rechner 2026: Höhe bei Reha (68 % / 75 %)";
+const TITLE = "Übergangsgeld-Rechner 2027: Höhe bei Reha (68 % / 75 %)";
 const DESCRIPTION =
   "Übergangsgeld berechnen: 68 % bzw. 75 % von 80 % des Bruttos, höchstens das Netto, ohne Abzüge. Mit Tabelle nach Gehalt und Vergleich zum Krankengeld.";
-const STAND = "19. Dezember 2026";
+const STAND = "25. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     "übergangsgeld reha",
     "übergangsgeld höhe",
     "übergangsgeld rentenversicherung",
-    "übergangsgeld 2026",
+    "übergangsgeld 2027",
     "übergangsgeld oder krankengeld",
   ],
   alternates: { canonical: URL },
@@ -49,12 +49,13 @@ const BRUTTO = [2000, 2500, 3000, 3500, 4000, 5000, 6000];
 const zeilen = BRUTTO.map((b) => {
   const o = uebergangsgeld({ bruttoMonat: b, mitKind: false });
   const m = uebergangsgeld({ bruttoMonat: b, mitKind: true });
-  const kg = krankengeldTag(b, o.nettoMonat, true);
+  const kg = krankengeldTag(b, o.nettoMonat, true, 2027);
   return { b, netto: o.nettoMonat, ohne: o.tag, ohneMonat: o.monat, mit: m.tag, mitMonat: m.monat, kg: kg.nettoKg };
 });
 const B3500 = zeilen.find((z) => z.b === 3500)!;
+const MAX_TAG = regelentgeltMaxTag(2027);
 const MAX_TAG_2026 = regelentgeltMaxTag(2026);
-const MAX_UEG = MAX_TAG_2026 * UEG.basisQuote * UEG.satzMitKind;
+const MAX_UEG = MAX_TAG * UEG.basisQuote * UEG.satzMitKind;
 
 const faqs = [
   {
@@ -79,7 +80,7 @@ const faqs = [
   },
   {
     q: "Wie hoch ist das Übergangsgeld höchstens?",
-    a: `Das Regelentgelt zählt nur bis zur Beitragsbemessungsgrenze der Rentenversicherung: 2026 sind das 101.400 € im Jahr, also ${formatEUR(MAX_TAG_2026)} am Tag. Daraus ergeben sich höchstens ${formatEUR(MAX_UEG)} Übergangsgeld am Tag (mit Kind), wenn das Netto die 80-%-Grenze nicht begrenzt. 2027 steigt die Grenze auf 106.200 €.`,
+    a: `Das Regelentgelt zählt nur bis zur Beitragsbemessungsgrenze der Rentenversicherung: 2027 sind das 106.200 € im Jahr, also ${formatEUR(MAX_TAG)} am Tag (2026: ${formatEUR(MAX_TAG_2026)}). Daraus ergeben sich höchstens ${formatEUR(MAX_UEG)} Übergangsgeld am Tag (mit Kind), wenn das Netto die 80-%-Grenze nicht begrenzt.`,
   },
   {
     q: "Ab wann wird Übergangsgeld gezahlt?",
@@ -103,12 +104,12 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Übergangsgeld-Rechner 2026"
+        name="Übergangsgeld-Rechner 2027"
         url={URL}
         breadcrumbLabel="Übergangsgeld-Rechner"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-19"
+        dateModified="2026-12-25"
       />
       <UebergangsgeldRechner />
 
@@ -127,9 +128,9 @@ export default function Page() {
             </p>
           </Section>
 
-          <Section id="tabelle" variant="card" title="Übergangsgeld-Tabelle 2026 nach Bruttogehalt" prose>
+          <Section id="tabelle" variant="card" title="Übergangsgeld-Tabelle 2027 nach Bruttogehalt" prose>
             <p>
-              Steuerklasse I, ohne Kirchensteuer und Einmalzahlungen; Netto mit unserer Lohnsteuer-Engine 2026. Monat = 30 Tage.
+              Steuerklasse I, ohne Kirchensteuer und Einmalzahlungen, Netto wie ab Januar 2027 abgerechnet. Monat = 30 Tage.
               Krankengeld netto zum Vergleich (kinderlos).
             </p>
             <div className="overflow-x-auto">
@@ -164,7 +165,7 @@ export default function Page() {
             <ol className="list-decimal pl-5 space-y-2">
               <li>
                 <strong>Regelentgelt:</strong> Bruttogehalt des letzten abgerechneten Monats geteilt durch 30, plus ein 360stel der
-                Einmalzahlungen der letzten zwölf Monate. Höchstens {formatEUR(MAX_TAG_2026)} am Tag (BBG Rentenversicherung 2026).
+                Einmalzahlungen der letzten zwölf Monate. Höchstens {formatEUR(MAX_TAG)} am Tag (Beitragsbemessungsgrenze der Rentenversicherung 2027).
               </li>
               <li>
                 <strong>Berechnungsgrundlage:</strong> 80 % des Regelentgelts, aber nicht mehr als das Nettoentgelt pro Tag.
@@ -193,8 +194,8 @@ export default function Page() {
           <Section id="so-rechnen-wir" variant="muted" title="So rechnen wir" prose>
             <p>
               Berechnung nach §§ 66, 67 SGB IX in Verbindung mit §§ 20, 21 SGB VI; Beitragsbemessungsgrenze der
-              Rentenversicherung 2026 (101.400 €). Netto mit unserer Lohnsteuer-Engine 2026. Unser Rechenkern ist gegen
-              handgerechnete Fälle getestet.
+              Rentenversicherung 2027 (106.200 €). Das Netto rechnen wir mit dem amtlichen Rechenweg der Lohnsteuer und den
+              Sozialabgaben 2027. Unser Rechenkern ist gegen handgerechnete Fälle getestet.
             </p>
             <p>
               <strong>Stand: {STAND}.</strong> Orientierung, verbindlich rechnet die Deutsche Rentenversicherung. Quellen:{" "}

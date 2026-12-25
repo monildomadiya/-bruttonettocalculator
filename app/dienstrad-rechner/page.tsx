@@ -3,13 +3,13 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import DienstradRechner from "./DienstradRechner";
 import CalculatorSchema from "@/components/CalculatorSchema";
-import { BBG_2026, formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
+import { formatEUR, SV_RECHENGROESSEN_2027_ENTWURF, type Steuerklasse } from "@/lib/taxCalculator";
 import { DIENSTRAD_QUELLE, dienstradRechnen, geldwerterVorteil } from "@/lib/dienstrad";
 import { pageImageUrl } from "@/lib/pageImage";
 
 const PATH = "/dienstrad-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Dienstrad-Rechner 2026: Jobrad-Leasing netto berechnen";
+const TITLE = "Dienstrad-Rechner 2027: Jobrad-Leasing netto berechnen";
 const DESCRIPTION =
   "Dienstrad per Gehaltsumwandlung: Was kostet das Jobrad netto? Mit 0,25-%-Regel, S-Pedelec, Arbeitgeberzuschuss, Kaufvergleich und Effekt auf die Rente.";
 
@@ -81,7 +81,7 @@ export default function Page() {
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">Was ein Dienstrad netto kostet</h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
           Echte Kosten einer Leasingrate von 100 € je Monat, Rad mit {formatEUR(BEISPIEL_UVP)} UVP (geldwerter Vorteil{" "}
-          {formatEUR(geldwerterVorteil(BEISPIEL_UVP))}), ohne Kirchensteuer, berechnet mit dem Brutto-Netto-Rechner 2026.
+          {formatEUR(geldwerterVorteil(BEISPIEL_UVP))}), ohne Kirchensteuer, Netto ab Januar 2027.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[600px]">
@@ -109,8 +109,8 @@ export default function Page() {
         </div>
         <p className="mt-3 text-xs sm:text-sm text-black/55">
           Klasse I kinderlos, Klasse III mit Kind. Über der Beitragsbemessungsgrenze der Kranken- und Pflegeversicherung
-          ({formatEUR(BBG_2026.kvPvJahr / 12)} im Monat) spart die Umwandlung dort keine Beiträge mehr — daher der Knick bei 6.000 €;
-          mit dem steigenden Steuersatz wächst die Ersparnis danach wieder.
+          ({formatEUR(SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat)} im Monat) spart die Umwandlung dort keine Beiträge mehr. Deshalb ist
+          die Ersparnis bei 8.000 € kleiner als bei 6.000 €.
         </p>
       </section>
 

@@ -1,9 +1,12 @@
 /**
- * SV 2027 (calculateNetto, `sv2027`) — Voreinstellung seit 23.10.2026 ist
- * "entwurf" = wie der Lohnsteuer-PAP-2027-Entwurf des BMF (08.10.2026):
+ * SV 2027 (calculateNetto, `sv2027`) — Voreinstellung ist "entwurf". Der Name
+ * stammt aus der Zeit vor den Beschlüssen; inzwischen gelten die Werte:
  * Beitragsbemessungsgrenzen 2027 (KV/PV 6.375 €, RV/ALV 8.850 € im Monat,
- * Kabinettsbeschluss 07.10.2026) und Pflegezuschlag für Kinderlose 0,9 statt
- * 0,6 Punkte; übrige Sätze wie 2026. "beschlossen" = Stand 2026.
+ * Bundesrat 20.11.2026) und Pflegezuschlag für Kinderlose 0,9 statt 0,6 Punkte
+ * (Bundesrat 18.12.2026); übrige Sätze wie 2026. "beschlossen" = Stand 2026.
+ *
+ * Lohnsteuer 2027: Voreinstellung "ohneReform" = Programmablaufplan 2026 weiter
+ * (BMF-Schreiben 4.12.2026). Der Reformtarif kommt nur mit `szenario`.
  * Run: npm run test:sv2027
  *
  * Erwartung (Steuerklasse I, ohne Kirche):
@@ -42,7 +45,8 @@ approx("4.000 € mit Kind: Entwurf = beschlossen", sv(4000, 2027, "entwurf", fa
 approx("8.000 € mit Kind: KV/PV-Mehrbeitrag", sv(8000, 2027, "entwurf", false) - sv(8000, 2027, "beschlossen", false), 59.34);
 approx("9.000 € mit Kind: KV/PV + RV/ALV", sv(9000, 2027, "entwurf", false) - sv(9000, 2027, "beschlossen", false), 101.74);
 approx("4.000 € kinderlos: Pflegezuschlag +0,3 %", sv(4000, 2027, "entwurf") - sv(4000, 2027, "beschlossen"), 12.0);
-approx("8.000 € kinderlos: Grenzen + Zuschlag", sv(8000, 2027, "entwurf") - sv(8000, 2027, "beschlossen"), 81.84);
+// Je Zweig auf Cent gerundet: KV 557,81 − 508,59, PV 172,13 − 139,50
+approx("8.000 € kinderlos: Grenzen + Zuschlag", sv(8000, 2027, "entwurf") - sv(8000, 2027, "beschlossen"), 81.85, 0.001);
 approx("Default 2027 = entwurf", sv(9000, 2027) - sv(9000, 2027, "entwurf"), 0);
 approx("2026 ignoriert den Schalter", sv(9000, 2026, "entwurf") - sv(9000, 2026), 0);
 approx(
@@ -52,12 +56,20 @@ approx(
   0.0001
 );
 
-// Mehr SV senkt das zvE — die Lohnsteuer muss im Entwurf etwas niedriger sein.
+// Ab Januar 2027 läuft die Lohnsteuer nach dem PAP 2026 weiter: bei jedem
+// Brutto dieselbe Steuer wie 2026, nur die Sozialabgaben ändern sich.
+for (const b of [1500, 3000, 5000, 7000, 9000, 15000]) {
+  const e = { bruttoMonat: b, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 as const };
+  approx(`Default 2027 = PAP 2026: Lohnsteuer bei ${b} €`, calculateNetto({ ...e, jahr: 2027 }).steuer.summeMonat, calculateNetto({ ...e, jahr: 2026 }).steuer.summeMonat, 0.001);
+}
+
+// Mehr SV senkt über die Vorsorgepauschale 2027 das zvE — mit der Reform muss
+// die Lohnsteuer deshalb bei den neuen SV-Werten etwas niedriger sein.
 const lst = (sv2027: "beschlossen" | "entwurf") =>
-  calculateNetto({ bruttoMonat: 9000, jahr: 2027, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1, sv2027 }).steuer
+  calculateNetto({ bruttoMonat: 9000, jahr: 2027, szenario: "entwurf2027", verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1, sv2027 }).steuer
     .summeMonat;
 const ok = lst("entwurf") < lst("beschlossen");
-console.log(`${ok ? "✓" : "✗"} 9.000 €: Lohnsteuer im Entwurf niedriger (${lst("entwurf").toFixed(2)} < ${lst("beschlossen").toFixed(2)})`);
+console.log(`${ok ? "✓" : "✗"} 9.000 €: Lohnsteuer mit Reform und SV 2027 niedriger (${lst("entwurf").toFixed(2)} < ${lst("beschlossen").toFixed(2)})`);
 if (!ok) failed++;
 
 console.log(failed ? `\n${failed} CHECK(S) FAILED` : "\nALL SV-2027 CHECKS PASSED");

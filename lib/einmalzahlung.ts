@@ -11,9 +11,8 @@
  *
  * Lohnsteuer — § 39b Abs. 3 EStG: Jahreslohnsteuer auf (voraussichtlicher
  * Jahresarbeitslohn + sonstiger Bezug) minus Jahreslohnsteuer auf den
- * Jahresarbeitslohn allein. Gerechnet mit genau der Steuerklassen-Logik von
- * `calculateNetto` (`steuerNachKlasse`), damit Einmalzahlung und laufendes
- * Gehalt nach derselben Engine laufen.
+ * Jahresarbeitslohn allein, exakt nach dem amtlichen Programmablaufplan
+ * (`lohnsteuerSonstigerBezug`, geprüft mit `npm run test:pap`).
  *
  * Optional (alle mit Standardwerten, die das bisherige Verhalten erhalten):
  *  - `beschaeftigtAbMonat`: Beschäftigung erst ab Monat X (Eintritt im Lauf des
@@ -25,10 +24,12 @@
  *    Jahresarbeitslohn — beides "mit" und "ohne" die neue Zahlung. Ihre eigenen
  *    Sozialabgaben werden vereinfacht so gerechnet, als wären sie im
  *    Auszahlungszeitraum der neuen Zahlung angefallen.
- *  - `kinderfreibetraege` (Zähler laut ELStAM, nur Klasse I–IV): mindern nach
- *    § 51a Abs. 2a EStG die Bemessungsgrundlage für Soli und Kirchensteuer, nicht
- *    die Lohnsteuer. Je Zähler 1,0 in Klasse I–III 9.756 €, in Klasse IV 4.878 €
- *    (2 × 3.414 € + 2 × 1.464 €, 2026).
+ *  - `kinderfreibetraege` (Zähler laut ELStAM, nur Klasse I–IV): entscheiden bei
+ *    sonstigen Bezügen nur darüber, ob die Jahressteuer über der Soli-Freigrenze
+ *    liegt (PAP: MSOLZSTS). Lohnsteuer und Kirchensteuer auf die Einmalzahlung
+ *    ändern sie nicht — der Ausgleich kommt mit der Steuererklärung.
+ *  - `jahr: 2027`: Beitragsbemessungsgrenzen und Kinderlosenzuschlag 2027, die
+ *    Lohnsteuer weiter nach dem PAP 2026 (BMF-Schreiben vom 4.12.2026).
  *  - `kirchensteuerSatz` (8 % BY/BW, sonst 9 %) und `sachsen` (PV-AN-Anteil).
  *
  * Bewusst NICHT abgebildet: Midijob-Sonderregeln für Einmalzahlungen
@@ -37,17 +38,21 @@
  * von Januar bis März.
  */
 import {
-  ARBEITNEHMER_PAUSCHBETRAG,
   BBG_2026,
-  BETREUUNGSFREIBETRAG,
-  KINDERFREIBETRAG,
+  SV_RECHENGROESSEN_2027_ENTWURF,
   calculateNetto,
   isMidijob,
-  steuerNachKlasse,
+  lohnsteuerSonstigerBezug,
+  rundeCent,
+  type Steuerjahr,
   type Steuerklasse,
 } from "@/lib/taxCalculator";
 
+export const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
 export interface EinmalzahlungInput {
+  /** Jahr der Auszahlung, Standard 2026. */
+  jahr?: Steuerjahr;
   bruttoMonat: number;
   einmal: number;
   steuerklasse: Steuerklasse;
@@ -92,21 +97,11 @@ export interface EinmalzahlungResult {
   /** Beitragspflichtiger Teil der Einmalzahlung (KV/PV bzw. RV/ALV). */
   svBasisKvPv: number;
   svBasisRvAlv: number;
-  /** Monate, für die 2026 Gehalt gezahlt wird (12 − Eintrittsmonat + 1). */
+  /** Monate, für die im Auszahlungsjahr Gehalt gezahlt wird (12 − Eintrittsmonat + 1). */
   beschaeftigungsMonate: number;
   /** Anteil der Zahlung, der an Steuern und Sozialabgaben geht. */
   abzugsQuotePct: number;
   naeherung: boolean;
-}
-
-/** Sonderausgaben-Pauschbetrag § 10c EStG — wie in `calculateNetto`. */
-const SONDERAUSGABEN_PAUSCHBETRAG = 36;
-
-/** Kinderfreibeträge je Zähler 1,0 für Soli/KiSt (§ 51a Abs. 2a EStG), 2026. */
-function kinderfreibetragFuerSoliKist(zaehler: number, sk: Steuerklasse): number {
-  if (zaehler <= 0 || sk >= 5) return 0;
-  const voll = 2 * KINDERFREIBETRAG.amtlich2026 + 2 * BETREUUNGSFREIBETRAG; // 9.756 €
-  return zaehler * (sk === 4 ? voll / 2 : voll);
 }
 
 export function nettoEinmalzahlung(input: EinmalzahlungInput): EinmalzahlungResult {
@@ -117,15 +112,16 @@ export function nettoEinmalzahlung(input: EinmalzahlungInput): EinmalzahlungResu
   const einmal = Math.max(0, input.einmal);
   const vorher = Math.max(0, input.bisherigeEinmalzahlungen ?? 0);
   const sk = input.steuerklasse;
-  const ksSatz = input.kirchensteuerSatz ?? 0.09;
+  const jahr = input.jahr ?? 2026;
   const basis = {
     bruttoMonat: Math.max(0, input.bruttoMonat),
-    jahr: 2026 as const,
+    jahr,
+    szenario: "ohneReform" as const,
     steuerklasse: sk,
     verheiratet: sk === 3 || sk === 4 || sk === 5,
     kinderlosUeber23: input.kinderlosUeber23,
     kirche: input.kirche,
-    kirchensteuerSatz: ksSatz,
+    kirchensteuerSatz: input.kirchensteuerSatz,
     kvZusatzbeitrag: input.kvZusatzbeitrag,
     sachsen: input.sachsen,
   };
@@ -137,8 +133,10 @@ export function nettoEinmalzahlung(input: EinmalzahlungInput): EinmalzahlungResu
   // BBG × (Beschäftigungsmonate bis zur Auszahlung) ÷ 12 minus das bisher im
   // Jahr beitragspflichtige Entgelt (laufendes Gehalt + frühere Einmalzahlungen).
   const monateBisAuszahlung = monat - abMonat + 1;
-  const bbgKvPv = (BBG_2026.kvPvJahr * monateBisAuszahlung) / 12;
-  const bbgRvAlv = (BBG_2026.rvAlvJahr * monateBisAuszahlung) / 12;
+  const bbgKvPvJahr = jahr === 2027 ? SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgJahr : BBG_2026.kvPvJahr;
+  const bbgRvAlvJahr = jahr === 2027 ? SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgJahr : BBG_2026.rvAlvJahr;
+  const bbgKvPv = (bbgKvPvJahr * monateBisAuszahlung) / 12;
+  const bbgRvAlv = (bbgRvAlvJahr * monateBisAuszahlung) / 12;
   const laufendBisher = basis.bruttoMonat * monateBisAuszahlung;
   const svFuer = (betrag: number, bisher: number) => {
     const kvPv = Math.min(betrag, Math.max(0, bbgKvPv - bisher));
@@ -146,53 +144,33 @@ export function nettoEinmalzahlung(input: EinmalzahlungInput): EinmalzahlungResu
     return {
       kvPv,
       rvAlv,
-      kranken: kvPv * kvSatz,
-      pflege: kvPv * pvSatz,
-      rente: rvAlv * BBG_2026.anSatzRv,
-      arbeitslosen: rvAlv * BBG_2026.anSatzAlv,
+      kranken: rundeCent(kvPv * kvSatz),
+      pflege: rundeCent(kvPv * pvSatz),
+      rente: rundeCent(rvAlv * BBG_2026.anSatzRv),
+      arbeitslosen: rundeCent(rvAlv * BBG_2026.anSatzAlv),
     };
   };
-  const svVorher = svFuer(vorher, laufendBisher);
-  const svVorherSumme = svVorher.kranken + svVorher.pflege + svVorher.rente + svVorher.arbeitslosen;
   const sv = svFuer(einmal, laufendBisher + vorher);
   const svKranken = sv.kranken;
   const svPflege = sv.pflege;
   const svRente = sv.rente;
   const svArbeitslosen = sv.arbeitslosen;
-  const svSumme = svKranken + svPflege + svRente + svArbeitslosen;
+  const svSumme = rundeCent(svKranken + svPflege + svRente + svArbeitslosen);
 
   // Voraussichtlicher Jahresarbeitslohn (§ 39b Abs. 3 EStG) — anteilig, wenn erst
   // im Lauf des Jahres eingetreten. Die Pauschbeträge gibt es auch dann voll.
-  const anteil = beschaeftigungsMonate / 12;
-  const bruttoJahrOhne = laufend.bruttoJahr * anteil + vorher;
-  const svJahrOhne = laufend.sv.summeJahr * anteil + svVorherSumme;
-  const pauschbetraege = ARBEITNEHMER_PAUSCHBETRAG.amtlich2026 + SONDERAUSGABEN_PAUSCHBETRAG;
-  const zvEOhne = Math.max(0, bruttoJahrOhne - svJahrOhne - pauschbetraege);
-  const zvEMit = Math.max(0, bruttoJahrOhne + einmal - svJahrOhne - svSumme - pauschbetraege);
-
-  const gemeinsam = { steuerklasse: sk, jahr: 2026 as const, kirche: input.kirche, kirchensteuerSatz: ksSatz };
-  const ohne = steuerNachKlasse({ ...gemeinsam, zvE: zvEOhne, bruttoJahr: bruttoJahrOhne, svSummeJahr: svJahrOhne });
-  const mit = steuerNachKlasse({
-    ...gemeinsam,
-    zvE: zvEMit,
-    bruttoJahr: bruttoJahrOhne + einmal,
-    svSummeJahr: svJahrOhne + svSumme,
+  const {
+    lohnsteuer,
+    soli,
+    kirchensteuer,
+    summe: steuerSumme,
+  } = lohnsteuerSonstigerBezug({
+    ...basis,
+    arbeitslohnJahr: basis.bruttoMonat * beschaeftigungsMonate + vorher,
+    sonstigerBezug: einmal,
+    kinderfreibetraege: input.kinderfreibetraege,
   });
-
-  // Soli und Kirchensteuer: mit Kinderfreibeträgen auf gemindertem zvE (§ 51a EStG).
-  const kfb = kinderfreibetragFuerSoliKist(input.kinderfreibetraege ?? 0, sk);
-  const soliKist = (zvE: number, bruttoJahr: number, svSummeJahr: number, fallback: typeof ohne) =>
-    kfb > 0
-      ? steuerNachKlasse({ ...gemeinsam, zvE: Math.max(0, zvE - kfb), bruttoJahr, svSummeJahr })
-      : fallback;
-  const ohneSk = soliKist(zvEOhne, bruttoJahrOhne, svJahrOhne, ohne);
-  const mitSk = soliKist(zvEMit, bruttoJahrOhne + einmal, svJahrOhne + svSumme, mit);
-
-  const lohnsteuer = mit.estJahr - ohne.estJahr;
-  const soli = mitSk.soliJahr - ohneSk.soliJahr;
-  const kirchensteuer = mitSk.kirchensteuerJahr - ohneSk.kirchensteuerJahr;
-  const steuerSumme = lohnsteuer + soli + kirchensteuer;
-  const netto = einmal - svSumme - steuerSumme;
+  const netto = rundeCent(einmal - svSumme - steuerSumme);
 
   return {
     einmal,
@@ -211,6 +189,6 @@ export function nettoEinmalzahlung(input: EinmalzahlungInput): EinmalzahlungResu
     svBasisRvAlv: sv.rvAlv,
     beschaeftigungsMonate,
     abzugsQuotePct: einmal > 0 ? ((svSumme + steuerSumme) / einmal) * 100 : 0,
-    naeherung: isMidijob(basis.bruttoMonat, 2026),
+    naeherung: isMidijob(basis.bruttoMonat, jahr),
   };
 }

@@ -4,14 +4,15 @@ import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
 import { pageStand } from "@/lib/pageDates";
+import { standardSteuerjahr } from "@/lib/steuerjahr2027";
 import { BONUS_FAQS } from "./faqs";
 
 export const metadata: Metadata = {
-  title: "Bonus-Steuerrechner 2026 — Bonus & Urlaubsgeld versteuern",
+  title: "Bonus-Steuerrechner 2027: Bonus & Prämie netto berechnen",
   // Bewusst ohne „Weihnachtsgeld“ in Titel, H1, Beschreibung und H2: Die Seite
   // konkurrierte mit /weihnachtsgeld-rechner um „weihnachtsgeld rechner“ (Pos. 85).
   description:
-    "Bonus-Steuerrechner 2026: Wie viel von Bonus, Prämie, Urlaubsgeld oder 13. Gehalt nach Steuern und Sozialabgaben netto übrig bleibt. Kostenlos & sofort.",
+    "Bonus-Steuerrechner 2027: Was von Bonus, Prämie oder 13. Gehalt nach Lohnsteuer und Sozialabgaben netto bleibt, je Steuerklasse und Auszahlungsmonat.",
   keywords: [
     "Bonus Steuerrechner",
     "Bonus versteuern",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://bruttonettocalculator.com/bonus-steuerrechner" },
   openGraph: {
     images: [pageImageUrl("/bonus-steuerrechner")],
-    title: "Bonus-Steuerrechner 2026 — Bonus & Urlaubsgeld versteuern",
+    title: "Bonus-Steuerrechner 2027: Bonus & Prämie netto berechnen",
     description: "Berechnen Sie, wie viel von Ihrem Bonus, Urlaubsgeld oder 13. Gehalt netto übrig bleibt.",
     url: "https://bruttonettocalculator.com/bonus-steuerrechner",
     locale: "de_DE",
@@ -49,7 +50,7 @@ const pageJsonLd = {
   "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-  name: "Bonus-Steuerrechner 2026",
+  name: "Bonus-Steuerrechner 2027",
   url: URL,
   dateModified: STAND.iso,
 };
@@ -59,7 +60,7 @@ export default function BonusSteuerrechnerPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <BonusSteuerrechner stand={STAND} />
+      <BonusSteuerrechner stand={STAND} initialJahr={standardSteuerjahr()} />
       <ToolContent config={TOOL_CONTENT["/bonus-steuerrechner"]} stand={null} />
     </>
   );

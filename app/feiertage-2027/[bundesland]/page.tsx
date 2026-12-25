@@ -38,9 +38,8 @@ function meta(slug: string) {
   const s = statistik(l.code);
   const title = `Feiertage ${FEIERTAGE_JAHR} ${l.bl.name}: ${s.anzahl} Termine mit Wochentag`;
   const description =
-    `Alle ${s.anzahl} gesetzlichen Feiertage ${FEIERTAGE_JAHR} ${l.bl.praep} mit Datum und Wochentag. ` +
-    `${s.amWochenende} fallen auf ein Wochenende, ${s.unterDerWoche} bleiben als freier Tag unter der Woche — ` +
-    `macht ${s.arbeitstage} Arbeitstage im Jahr.`;
+    `Die ${s.anzahl} gesetzlichen Feiertage ${FEIERTAGE_JAHR} ${l.bl.praep} mit Datum. ` +
+    `${s.unterDerWoche} fallen auf Montag bis Freitag, ${s.amWochenende} aufs Wochenende. ${s.arbeitstage} Arbeitstage im Jahr.`;
   return { l, s, title, description };
 }
 

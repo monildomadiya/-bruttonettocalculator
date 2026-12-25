@@ -47,6 +47,11 @@ ok("Netto plausibel (45–70 %)", u.nettoQuotePct > 45 && u.nettoQuotePct < 70, 
 ok("6 Beschäftigungsmonate", u.beschaeftigungsMonate === 6);
 const u12 = urlaubsabgeltungRechnen({ bruttoMonat: 3000, tageWoche: 5, offeneTage: 5, austrittsMonat: 12, steuerklasse: 1, kirche: false, kinderlosUeber23: true });
 ok("Austritt im Juni: weniger Lohnsteuer als im Dezember", u.lohnsteuer < u12.lohnsteuer, `${u.lohnsteuer.toFixed(2)} < ${u12.lohnsteuer.toFixed(2)}`);
+// 2027 (Standard): Lohnsteuer wie 2026 (PAP 2026 gilt weiter), kinderlos 22,05 statt 21,75 % Sozialabgaben.
+const u26 = urlaubsabgeltungRechnen({ jahr: 2026, bruttoMonat: 3000, tageWoche: 5, offeneTage: 5, austrittsMonat: 6, steuerklasse: 1, kirche: false, kinderlosUeber23: true });
+approx("Sozialabgaben 2027 kinderlos 22,05 %", u.svSumme, 692.31 * 0.2205, 0.02);
+approx("Sozialabgaben 2026 kinderlos 21,75 %", u26.svSumme, 692.31 * 0.2175, 0.02);
+approx("Lohnsteuer 2026 = 2027 bis auf den Pflegezuschlag (Vorsorgepauschale unverändert)", u.lohnsteuer, u26.lohnsteuer, 0.01);
 ok("Teilurlaub März, 30 Tage → 7,5 → 8", urlaubImAustrittsjahr(30, 5, 3).anspruch === 8);
 ok("Austritt August → voller Urlaub", urlaubImAustrittsjahr(30, 5, 8).anspruch === 30);
 ok("Austritt August, Vertrag anteilig → 20 (gesetzlich)", urlaubImAustrittsjahr(30, 5, 8, true).anspruch === 20);
@@ -78,7 +83,7 @@ ok("Netto-Quote 65–85 % (gesetzliche 20 %)", atz.nettoQuotePct > 65 && atz.net
 ok("Entgeltpunkte ATZ = 90 % von Vollzeit", Math.abs(atz.epAltersteilzeit / atz.epVollzeit - 0.9) < 1e-9);
 ok("Progressionsvorbehalt > 0", atz.progressionNachzahlungJahr > 0, atz.progressionNachzahlungJahr + " €");
 const hoch = altersteilzeitRechnen({ vollzeitBrutto: 9000, aufstockungPct: 20, steuerklasse: 1, kirche: false, kinderlosUeber23: true });
-approx("RV-Zusatz gedeckelt auf 90 % BBG − RAE", hoch.rvZusatzBasis, 0.9 * (101400 / 12) - 4500);
+approx("RV-Zusatz gedeckelt auf 90 % BBG − RAE", hoch.rvZusatzBasis, 0.9 * (106200 / 12) - 4500);
 
 console.log("── Kinderkrankengeld");
 const { kinderkrankengeldRechnen, kinderkrankentage, KKG_HOECHST_TAG } = await import("../lib/kinderkrankengeld.ts");

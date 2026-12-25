@@ -7,6 +7,8 @@ import { calculateNetto, formatEUR, type Steuerklasse } from "@/lib/taxCalculato
 import { nettoEinmalzahlung } from "@/lib/einmalzahlung";
 import { TVOED_VKA_2026, JAHRESSONDERZAHLUNG_VKA_PROZENT, GUELTIG_AB } from "@/data/tvoed";
 import { TVOED_SUE_2026 } from "@/data/tvoedSue";
+import KinderlosFeld from "@/components/KinderlosFeld";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /*
  * Interaktiver TVöD-Netto-Rechner. Nur Tabellen mit geprüfter Quelle:
@@ -48,25 +50,19 @@ export default function TvoedNettoRechner() {
 
   const r = useMemo(() => {
     const brutto = (tabellenentgelt * Math.min(100, Math.max(1, teilzeit))) / 100;
-    const n = calculateNetto({
-      bruttoMonat: brutto,
-      jahr: 2026,
-      steuerklasse: sk,
-      verheiratet: sk === 3 || sk === 4 || sk === 5,
-      kinderlosUeber23: kinderlos,
-      kirche,
-    });
+    const person = { jahr: SEITENJAHR, steuerklasse: sk, kinderlosUeber23: kinderlos && sk !== 2, kirche } as const;
+    const n = calculateNetto({ ...person, bruttoMonat: brutto, verheiratet: sk === 3 || sk === 4 || sk === 5 });
     const jsz = (brutto * JAHRESSONDERZAHLUNG_VKA_PROZENT) / 100;
-    const jszNetto = nettoEinmalzahlung({ bruttoMonat: brutto, einmal: jsz, steuerklasse: sk, kirche, kinderlosUeber23: kinderlos, auszahlungsMonat: 11 });
+    const jszNetto = nettoEinmalzahlung({ ...person, bruttoMonat: brutto, einmal: jsz, auszahlungsMonat: 11 });
     return { brutto, n, jsz, jszNetto };
   }, [tabellenentgelt, teilzeit, sk, kirche, kinderlos]);
 
   return (
     <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl p-5 sm:p-8 shadow-sm">
       <h2 className="text-xl sm:text-2xl font-extrabold text-[#16181D] mb-1 flex items-center gap-2">
-        <Calculator size={22} className="text-[#E60A1C]" /> TVöD Netto-Rechner
+        <Calculator size={22} className="text-[#E60A1C]" /> TVöD-Rechner 2027: Netto berechnen
       </h2>
-      <p className="text-sm text-black/60 mb-5">Tabellen gültig ab {GUELTIG_AB}. Entgeltgruppe, Stufe und Arbeitszeit wählen.</p>
+      <p className="text-sm text-black/60 mb-5">Tabellen vom {GUELTIG_AB}, die ab Januar 2027 weiter gelten. Entgeltgruppe, Stufe und Arbeitszeit wählen.</p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-4">
@@ -124,10 +120,7 @@ export default function TvoedNettoRechner() {
               <input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)} className="accent-[#E60A1C] w-4 h-4" />
               Kirchensteuer (9 %)
             </label>
-            <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
-              <input type="checkbox" checked={kinderlos} onChange={(e) => setKinderlos(e.target.checked)} className="accent-[#E60A1C] w-4 h-4" />
-              Kinderlos ab 23
-            </label>
+            <KinderlosFeld checked={kinderlos} onChange={setKinderlos} steuerklasse={sk} />
           </div>
         </div>
 
@@ -163,8 +156,8 @@ export default function TvoedNettoRechner() {
           </div>
           <p className="text-xs text-black/50 flex gap-1.5">
             <Info size={13} className="flex-shrink-0 mt-0.5" />
-            Ohne Zulagen, Zuschläge und Zusatzversorgung (VBL/ZVK-Umlage). Steuerjahr 2026, Ø-Zusatzbeitrag 2,9 %. Alle Angaben
-            ohne Gewähr.
+            Ohne Zulagen, Zuschläge und Zusatzversorgung (VBL/ZVK-Umlage). Netto wie ab Januar 2027 abgerechnet,
+            Zusatzbeitrag 2,9 %. Alle Angaben ohne Gewähr.
           </p>
         </div>
       </div>

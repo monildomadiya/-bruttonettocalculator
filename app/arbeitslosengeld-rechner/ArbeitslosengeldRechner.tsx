@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Umbrella, Calculator, ArrowRight, Info, ChevronDown } from "lucide-react";
-import { calculateNetto } from "@/lib/taxCalculator";
+import { calculateNetto, SV_RECHENGROESSEN_2027_ENTWURF } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -52,18 +53,19 @@ export default function ArbeitslosengeldRechner({ content }: { content?: React.R
     // ALG I wird NICHT als 60/67 % des tatsächlichen Kontonettos berechnet,
     // sondern nach der Methode der Bundesagentur für Arbeit:
     //  1. Bemessungsentgelt = beitragspflichtiges Brutto, gedeckelt auf die
-    //     Beitragsbemessungsgrenze der Arbeitslosenversicherung (2026: 8.450 €/Monat).
+    //     Beitragsbemessungsgrenze der Arbeitslosenversicherung (2027: 8.850 €/Monat, 2026: 8.450 €).
     //  2. Pauschaliertes Leistungsentgelt = Bemessungsentgelt − 20 % Sozial-
     //     versicherungspauschale − fiktive Lohnsteuer (nach Steuerklasse, ohne
     //     Kirchensteuer) − Soli. Die fiktive Lohnsteuer stammt aus der zentralen
     //     Engine (kirche = false), damit die Beträge konsistent bleiben.
     //  3. Leistungssatz = 60 % (bzw. 67 % mit Kind) des Leistungsentgelts.
-    const RV_ALV_BBG_MONAT = 101400 / 12; // 8.450 €
-    const bemessungsentgeltMonat = Math.min(brutto, RV_ALV_BBG_MONAT);
+    //  Maßgeblich sind Lohnsteuer und Grenze zu Beginn des Jahres, in dem der
+    //  Anspruch entsteht (§ 153 Abs. 1 SGB III) — hier 2027.
+    const bemessungsentgeltMonat = Math.min(brutto, SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgMonat);
 
     const steuerBasis = calculateNetto({
       bruttoMonat: bemessungsentgeltMonat,
-      jahr: 2026,
+      jahr: SEITENJAHR,
       verheiratet: steuerklasse === 3 || steuerklasse === 5,
       kinderlosUeber23: false,
       kirche: false,
@@ -88,17 +90,17 @@ export default function ArbeitslosengeldRechner({ content }: { content?: React.R
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
             <Umbrella size={14} />
-            ALG I · Orientierungswert 2026
+            ALG I · Orientierungswert 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-            ALG-1-Rechner 2026:{" "}
+            ALG-1-Rechner 2027:{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">
               Höhe des Arbeitslosengeldes
             </span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Berechnen Sie Ihr voraussichtliches <strong className="text-[#16181D]">Arbeitslosengeld I</strong> für
-            2026 auf Basis Ihres letzten Bruttogehalts – mit Bemessungsentgelt, pauschaliertem Leistungsentgelt
+            2027 auf Basis Ihres letzten Bruttogehalts – mit Bemessungsentgelt, pauschaliertem Leistungsentgelt
             und Leistungssatz (60&nbsp;% bzw. 67&nbsp;% mit Kind).
           </p>
         </div>
@@ -263,8 +265,8 @@ export default function ArbeitslosengeldRechner({ content }: { content?: React.R
               Weitere Gehaltsrechner entdecken
             </h2>
             <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">
-              Firmenwagenrechner, Rentenrechner, Mindestlohn 2026 &amp; Pfändungstabelle —
-              alle kostenlos und aktuell für 2026.
+              Firmenwagenrechner, Rentenrechner, Mindestlohn &amp; Pfändungstabelle —
+              alle kostenlos und aktuell für 2027.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link href="/firmenwagenrechner" className="inline-flex items-center gap-2 bg-black/[0.05] hover:bg-black/[0.06] border border-black/[0.10] text-[#16181D] font-bold px-6 py-3 rounded-xl transition-all text-sm">

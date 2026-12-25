@@ -7,7 +7,7 @@ import { vergleichePaar, arbeitslosengeldMonat } from "@/lib/steuerklassenPaar";
  * auch auf Antrag nur eines Ehegatten, Faktor bis zu zwei Jahre gültig, Wechsel
  * mehrmals im Jahr seit 2020. Die geplante Abschaffung von III/V ab 2030 wurde im
  * Dezember 2024 aus dem Steuerfortentwicklungsgesetz gestrichen.
- * Tabelle: lib/steuerklassenPaar.ts (Faktor nach § 39f EStG).
+ * Tabelle: lib/steuerklassenPaar.ts (Faktor nach § 39f EStG), Steuerjahr 2027.
  */
 
 const eur = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + " €";
@@ -45,7 +45,7 @@ export const post: BlogPost = {
   category: "Steuerklassen & Gehalt",
   tags: ["Steuerklasse", "Heirat", "Ehegattensplitting", "Faktorverfahren", "ELSTER"],
   publishedISO: "2026-10-05",
-  updatedISO: "2026-10-05",
+  updatedISO: "2026-12-25",
   answer:
     "Nach der Heirat bekommen beide Partner automatisch Steuerklasse IV. Verdienen beide etwa gleich viel, ist das richtig. Liegen die Gehälter weit auseinander, bringt III/V mehr Netto im Monat, oft aber eine Nachzahlung. IV mit Faktor trifft die Jahressteuer am genauesten. Die Steuerlast des Jahres ist in allen Fällen gleich; einen Wechsel beantragen Sie beim Finanzamt, auch online über ELSTER.",
   keyFacts: [
@@ -63,7 +63,7 @@ export const post: BlogPost = {
 <p>Seit 2018 werden beide Partner nach der Eheschließung automatisch in <strong>Steuerklasse IV</strong> eingereiht, auch wenn nur einer arbeitet. Das Standesamt meldet die Heirat, das Finanzamt ändert die Lohnsteuermerkmale; Sie müssen dafür nichts tun. Die Kombination III/V und das Faktorverfahren gibt es nur auf Antrag.</p>
 
 <h2>3/5, 4/4 oder Faktor: Was bringt mehr Netto?</h2>
-<p>Netto pro Monat beider Partner zusammen und der Ausgleich mit der Steuererklärung (+ Erstattung, − Nachzahlung), Steuerjahr 2026, kinderlos, ohne Kirchensteuer:</p>
+<p>Netto pro Monat beider Partner zusammen und der Ausgleich mit der Steuererklärung (+ Erstattung, − Nachzahlung), Steuerjahr 2027 nach geltendem Recht, kinderlos, ohne Kirchensteuer:</p>
 <table>
   <thead>
     <tr><th>Brutto A / B</th><th>IV / IV</th><th>III / V</th><th>IV / IV mit Faktor</th></tr>
@@ -77,7 +77,7 @@ export const post: BlogPost = {
       .join("\n    ")}
   </tbody>
 </table>
-<p>Gerechnet mit unserer Lohnsteuer-Engine; den Faktor ermittelt sie wie das Finanzamt nach § 39f EStG. Faustregel daraus:</p>
+<p>Lohnsteuer nach dem amtlichen Programmablaufplan, Faktor wie beim Finanzamt nach § 39f EStG. Faustregel daraus:</p>
 <ul>
   <li><strong>Gleiches Gehalt:</strong> IV/IV. III/V würde hier insgesamt zu viel Lohnsteuer einbehalten.</li>
   <li><strong>Deutlicher Unterschied</strong> (etwa 60 : 40 und mehr): III/V bringt das meiste Netto im Monat, verlangt aber meist eine Nachzahlung. Legen Sie dafür etwas zurück.</li>
@@ -97,12 +97,12 @@ export const post: BlogPost = {
 <p>Der Wechsel gilt ab dem Monat nach dem Antrag und wird dem Arbeitgeber elektronisch übermittelt. Seit 2020 dürfen Sie mehrmals im Jahr wechseln. Für das laufende Jahr muss der Antrag spätestens am 30. November beim Finanzamt sein; mehr dazu im Beitrag <a href="/blog/steuerklasse-wechseln-frist-november">Steuerklasse wechseln: Frist im November</a>. Paare mit III/V oder Faktor sind zur Abgabe einer Steuererklärung verpflichtet.</p>
 
 <h2>Welche Steuerklasse bin ich, wenn ich alleinerziehend bin?</h2>
-<p>Alleinerziehende bekommen auf Antrag die <strong>Steuerklasse II</strong>, wenn mindestens ein Kind, für das sie Kindergeld oder den Kinderfreibetrag erhalten, in ihrem Haushalt lebt und kein weiterer Erwachsener dort wohnt. Sie bringt den Entlastungsbetrag von 4.260 € im Jahr (2026) plus 240 € für jedes weitere Kind. Mit der Heirat endet Klasse II; dann gelten die Kombinationen für Ehepaare. Details stehen im Beitrag <a href="/blog/steuerklasse-2-alleinerziehende">Steuerklasse 2 für Alleinerziehende</a>. Welche Klasse in Ihrer Situation gilt, beantwortet der <a href="/welche-steuerklasse-bin-ich">Steuerklassen-Finder</a>.</p>
+<p>Alleinerziehende bekommen auf Antrag die <strong>Steuerklasse II</strong>, wenn mindestens ein Kind, für das sie Kindergeld oder den Kinderfreibetrag erhalten, in ihrem Haushalt lebt und kein weiterer Erwachsener dort wohnt. Sie bringt den Entlastungsbetrag von 4.260 € im Jahr plus 240 € für jedes weitere Kind. Mit der Heirat endet Klasse II; dann gelten die Kombinationen für Ehepaare. Details stehen im Beitrag <a href="/blog/steuerklasse-2-alleinerziehende">Steuerklasse 2 für Alleinerziehende</a>. Welche Klasse in Ihrer Situation gilt, beantwortet der <a href="/welche-steuerklasse-bin-ich">Steuerklassen-Finder</a>.</p>
 
 <h2>Werden die Steuerklassen 3 und 5 abgeschafft?</h2>
 <p>Nicht beschlossen. Die frühere Bundesregierung wollte III/V ab 2030 durch das Faktorverfahren ersetzen. Dieser Teil wurde im Dezember 2024 aus dem Steuerfortentwicklungsgesetz gestrichen. Stand heute können Ehepaare weiterhin zwischen III/V, IV/IV und IV/IV mit Faktor wählen.</p>
 
-<p><em>Stand: 5. Oktober 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</em></p>
+<p><em>Stand: 25. Dezember 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</em></p>
 `,
   faqs: [
     {
@@ -123,7 +123,7 @@ export const post: BlogPost = {
     },
     {
       question: "Welche Steuerklasse haben Alleinerziehende?",
-      answer: "Steuerklasse II, wenn ein Kind im Haushalt lebt, für das Sie Kindergeld bekommen, und kein anderer Erwachsener dort wohnt. Sie bringt den Entlastungsbetrag von 4.260 € im Jahr (2026).",
+      answer: "Steuerklasse II, wenn ein Kind im Haushalt lebt, für das Sie Kindergeld bekommen, und kein anderer Erwachsener dort wohnt. Sie bringt den Entlastungsbetrag von 4.260 € im Jahr.",
     },
   ],
   relatedCalculators: ["/steuerklassenwechsel-rechner", "/welche-steuerklasse-bin-ich", "/steuerklassen", "/"],

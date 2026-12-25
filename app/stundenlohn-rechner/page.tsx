@@ -5,9 +5,9 @@ import RelatedCalculators from "@/components/RelatedCalculators";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
-  title: "Stundenlohn berechnen: Stundenlohn-Rechner 2026",
+  title: "Stundenlohn berechnen: Stundenlohn-Rechner 2027",
   description:
-    "Stundenlohn berechnen — in beide Richtungen: Stundenlohn in Monatsgehalt umrechnen oder Stundengehalt aus dem Gehalt ermitteln. Inkl. Netto-Stundenlohn 2026.",
+    "Stundenlohn berechnen — in beide Richtungen: Stundenlohn in Monatsgehalt umrechnen oder Stundengehalt aus dem Gehalt ermitteln. Inkl. Netto-Stundenlohn 2027.",
   keywords: [
     "Stundenlohn berechnen",
     "Stundenlohn Rechner",
@@ -21,12 +21,12 @@ export const metadata: Metadata = {
     "Bruttolohn aus Stundenlohn berechnen",
     "Lohnrechner Stundenlohn",
     "Brutto Stundenlohn",
-    "Netto Stundenlohn 2026",
+    "Netto Stundenlohn 2027",
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/stundenlohn-rechner" },
   openGraph: {
     images: [pageImageUrl("/stundenlohn-rechner")],
-    title: "Stundenlohn berechnen — Stundenlohn-Rechner 2026",
+    title: "Stundenlohn berechnen: Stundenlohn-Rechner 2027",
     description: "Stundenlohn in Monatsgehalt umrechnen oder Stundengehalt aus dem Gehalt berechnen — inkl. Netto pro Stunde.",
     url: "https://bruttonettocalculator.com/stundenlohn-rechner",
     locale: "de_DE",
@@ -97,8 +97,8 @@ export default function StundenlohnRechnerPage() {
       <StundenlohnRechner content={<StundenlohnContent />} />
       <RelatedCalculators
         links={[
-          { href: "/", label: "Brutto-Netto-Rechner", desc: "Vollständiges Nettogehalt 2026" },
-          { href: "/mindestlohn", label: "Mindestlohn-Rechner", desc: "13,90 € (2026) / 14,60 € (2027)" },
+          { href: "/", label: "Brutto-Netto-Rechner", desc: "Vollständiges Nettogehalt 2027" },
+          { href: "/mindestlohn", label: "Mindestlohn-Rechner", desc: "14,60 € (2027) / 13,90 € (2026)" },
           { href: "/teilzeitrechner", label: "Teilzeitrechner", desc: "Netto bei reduzierter Stundenzahl" },
           { href: "/minijob-rechner", label: "Minijob-Rechner", desc: "Verdienstgrenze & Stunden" },
         ]}

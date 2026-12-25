@@ -19,8 +19,9 @@ import { BBG_2027_STATUS } from "@/lib/config2027";
  * „Bundesrat steht aus“ sagt, ist genauso falsch wie eine, die einen Entwurf
  * als geltendes Recht ausgibt.
  *
- * Die Beitragssätze für 2027 regelt die Verordnung nicht; alle Euro-Angaben zur
- * Mehrbelastung setzen daher die Sätze 2026 fort und sagen das auch.
+ * Die Arbeitnehmersätze sind 2027 dieselben wie 2026 (KV 7,3 % + halber Ø
+ * Zusatzbeitrag 1,45 %, PV 1,8 %, RV 9,3 %, ALV 1,3 %); nur der Pflegezuschlag
+ * für Kinderlose steigt um 0,3 Punkte.
  */
 
 const BASE = "https://bruttonettocalculator.com";
@@ -83,8 +84,7 @@ export default function Beitragsbemessungsgrenze2027Page() {
 
   /*
    * Mehrbelastung für alle, die über beiden Grenzen liegen: die Differenz der
-   * Bemessungsgrundlage mal dem Arbeitnehmeranteil. Die Sätze 2027 stehen noch
-   * nicht fest, deshalb wird hier ausdrücklich mit den Sätzen 2026 gerechnet.
+   * Bemessungsgrundlage mal dem Arbeitnehmeranteil (mit Kind, Ø Zusatzbeitrag).
    */
   const deltaKvPv = E.kvPvBbgJahr - BBG_2026.kvPvJahr;
   const deltaRvAlv = E.rvAlvBbgJahr - BBG_2026.rvAlvJahr;
@@ -93,17 +93,15 @@ export default function Beitragsbemessungsgrenze2027Page() {
   const mehrGesamt = mehrKvPv + mehrRvAlv;
 
   /*
-   * Mehrbelastung nach Gehalt — direkt aus der Engine: Sozialabgaben 2027 mit den
-   * BBG 2027 gegen 2026; dazu das Netto inklusive Steuerreform (Lohnsteuer 2027
-   * nach dem Regierungsentwurf). SK I, MIT Kind, ohne KiSt — mit Kind, damit
-   * die Tabelle den reinen Effekt der Grenzen zeigt; den höheren Pflegezuschlag
-   * für Kinderlose 2027 zeigt der Sozialabgaben-Rechner.
+   * Mehrbelastung nach Gehalt, direkt aus der Engine: Arbeitnehmeranteil 2027
+   * minus 2026, einmal mit Kind (nur die Grenzen) und einmal kinderlos ab 23
+   * (Grenzen plus 0,3 Punkte höherer Pflegezuschlag). Weil die Lohnsteuer ab
+   * Januar vorerst gleich bleibt, sinkt das Netto um genau diesen Betrag.
    */
-  const mehrNachGehalt = [5000, 6000, 7000, 9000].map((brutto) => {
-    const basis = { bruttoMonat: brutto, steuerklasse: 1 as const, verheiratet: false, kinderlosUeber23: false, kirche: false };
-    const a = calculateNetto({ ...basis, jahr: 2026 });
-    const b = calculateNetto({ ...basis, jahr: 2027, sv2027: "entwurf" });
-    return { brutto, svMehr: b.sv.summeMonat - a.sv.summeMonat, nettoDiff: b.nettoMonat - a.nettoMonat };
+  const mehrNachGehalt = [4000, 5000, 6000, 7000, 8000, 9000].map((brutto) => {
+    const sv = (jahr: 2026 | 2027, kinderlosUeber23: boolean) =>
+      calculateNetto({ bruttoMonat: brutto, steuerklasse: 1, verheiratet: false, kinderlosUeber23, kirche: false, jahr }).sv.summeMonat;
+    return { brutto, mitKind: sv(2027, false) - sv(2026, false), kinderlos: sv(2027, true) - sv(2026, true) };
   });
 
   const weitereWerte = [
@@ -124,15 +122,14 @@ export default function Beitragsbemessungsgrenze2027Page() {
     {
       q: "Wie hoch ist die Beitragsbemessungsgrenze 2027?",
       a:
-        "Nach der Sozialversicherungsrechengrößen-Verordnung 2027, die das Bundeskabinett am 7. Oktober 2026 beschlossen hat, liegt sie bei " +
         eur(E.kvPvBbgJahr) +
         " im Jahr (" +
         formatEUR(E.kvPvBbgMonat) +
-        " im Monat) für die Kranken- und Pflegeversicherung und bei " +
+        " im Monat) für die Kranken- und Pflegeversicherung und " +
         eur(E.rvAlvBbgJahr) +
         " im Jahr (" +
         formatEUR(E.rvAlvBbgMonat) +
-        " im Monat) für die Renten- und Arbeitslosenversicherung. Gültig wird die Verordnung, wenn der Bundesrat zugestimmt hat und sie verkündet ist.",
+        " im Monat) für die Renten- und Arbeitslosenversicherung. Die Werte gelten bundesweit ab dem 1. Januar 2027.",
     },
     {
       q: "Sind die Werte für 2027 schon endgültig?",
@@ -161,25 +158,25 @@ export default function Beitragsbemessungsgrenze2027Page() {
         eur(deltaKvPv) +
         " mehr Bemessungsgrundlage bei KV/PV und auf " +
         eur(deltaRvAlv) +
-        " mehr bei RV/ALV Beiträge. Bei unveränderten Beitragssätzen sind das rund " +
+        " mehr bei RV/ALV Beiträge. Das sind mit Kind " +
         formatEUR(mehrGesamt) +
-        " mehr Arbeitnehmerbeitrag im Jahr — etwa " +
+        " mehr Arbeitnehmerbeitrag im Jahr, also " +
         formatEUR(mehrGesamt / 12) +
-        " im Monat. Der Arbeitgeber zahlt noch einmal ungefähr denselben Betrag. Die Beitragssätze für 2027 regelt diese Verordnung allerdings nicht.",
+        " im Monat (Zusatzbeitrag 2,9 %). Der Arbeitgeber zahlt denselben Betrag noch einmal. Kinderlose ab 23 zahlen durch den höheren Pflegezuschlag etwas mehr.",
     },
     {
       q: "Was ist der Unterschied zwischen Beitragsbemessungsgrenze und Versicherungspflichtgrenze?",
       a:
-        "Die Beitragsbemessungsgrenze begrenzt die Höhe der Beiträge, die Versicherungspflichtgrenze (Jahresarbeitsentgeltgrenze) entscheidet, ob Sie die gesetzliche Krankenversicherung überhaupt verlassen dürfen. 2027 soll die Versicherungspflichtgrenze bei " +
+        "Die Beitragsbemessungsgrenze begrenzt die Höhe der Beiträge, die Versicherungspflichtgrenze (Jahresarbeitsentgeltgrenze) entscheidet, ob Sie die gesetzliche Krankenversicherung überhaupt verlassen dürfen. 2027 liegt die Versicherungspflichtgrenze bei " +
         eur(E.versicherungspflichtgrenzeJahr) +
-        " im Jahr liegen, also " +
+        " im Jahr, also " +
         formatEUR(E.versicherungspflichtgrenzeMonat) +
-        " im Monat. Erst wer regelmäßig darüber verdient, kann in die private Krankenversicherung wechseln.",
+        " im Monat. Erst wer regelmäßig darüber verdient, kann in die private Krankenversicherung wechseln. Wer am 31.12.2026 schon privat versichert war, bleibt es mit mehr als 80.550 € im Jahr.",
     },
     {
       q: "Rechnet der Brutto-Netto-Rechner schon mit den Werten 2027?",
       a:
-        "Ja. Seit dem 23. Oktober 2026 rechnet der Brutto-Netto-Rechner 2027 voreingestellt mit den Grenzen von dieser Seite (6.375 € und 8.850 € im Monat) — so wie der Lohnsteuer-Programmablaufplan 2027, den das Bundesfinanzministerium am 8. Oktober 2026 im Entwurf veröffentlicht hat. Unter „Sozialabgaben 2027“ lässt sich zum Vergleich auf die amtlichen Grenzen 2026 umschalten. Der Steuerteil folgt in beiden Fällen dem Regierungsentwurf zur Einkommensteuerreform 2027.",
+        "Ja. Für 2027 rechnet er mit 6.375 € und 8.850 € im Monat und mit dem höheren Pflegezuschlag für Kinderlose. Die Lohnsteuer berechnet er so, wie es Arbeitgeber ab Januar tun: vorerst weiter nach den Regeln 2026. Die geplante Steuerreform können Sie zum Vergleich dazuschalten.",
     },
   ];
 
@@ -237,17 +234,16 @@ export default function Beitragsbemessungsgrenze2027Page() {
         <header className="mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E60A1C]/10 border border-[#E60A1C]/25 text-[#E60A1C] text-xs font-bold mb-4">
             <Gavel size={14} />
-            {BBG_2027_STATUS.kurz} — beschlossen
+            Beschlossen: {BBG_2027_STATUS.kurz}
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#16181D] leading-tight mb-3">
             Beitragsbemessungsgrenze 2027: {eur(E.kvPvBbgJahr)} und {eur(E.rvAlvBbgJahr)}
           </h1>
           <p className="text-base sm:text-lg text-black/70 leading-relaxed max-w-3xl">
             Der Bundesrat hat der Sozialversicherungsrechengrößen-Verordnung 2027 am 20. November 2026
-            zugestimmt — mit denselben Werten wie im Entwurf des Bundesarbeitsministeriums vom 21. September
-            und im Kabinettsbeschluss vom 7. Oktober. Grundlage ist die Lohnentwicklung 2025 von{" "}
-            {(E.lohnentwicklung2025 * 100).toLocaleString("de-DE", { minimumFractionDigits: 2 })} % —
-            alle Rechengrößen steigen. Die Werte gelten ab dem 1. Januar 2027.
+            zugestimmt, die Werte gelten ab dem 1. Januar 2027. Bis zu diesen Beträgen zahlen Sie Beiträge zur
+            Sozialversicherung, vom Gehalt darüber nicht. Grundlage ist die Lohnentwicklung 2025 von{" "}
+            {(E.lohnentwicklung2025 * 100).toLocaleString("de-DE", { minimumFractionDigits: 2 })} %.
           </p>
           <div className="mt-4">
             <ReviewerByline updatedDisplay={STAND.display} />
@@ -318,8 +314,8 @@ export default function Beitragsbemessungsgrenze2027Page() {
           </h2>
           <div className="bg-black/[0.03] border border-black/[0.10] rounded-2xl p-5">
             <p className="text-sm sm:text-base text-black/75 leading-relaxed mb-4">
-              Betroffen ist nur, wer über den Grenzen verdient — für alle anderen ändert sich durch
-              die Anhebung nichts. Oberhalb beider Grenzen wächst die Bemessungsgrundlage um{" "}
+              Betroffen ist nur, wer mehr als 5.812,50 € brutto im Monat verdient. Für alle anderen ändert sich
+              durch die Anhebung nichts. Oberhalb beider Grenzen wächst die Bemessungsgrundlage um{" "}
               {eur(deltaKvPv)} bei Kranken- und Pflegeversicherung und um {eur(deltaRvAlv)} bei Rente
               und Arbeitslosenversicherung.
             </p>
@@ -342,39 +338,36 @@ export default function Beitragsbemessungsgrenze2027Page() {
             </div>
             <p className="text-xs text-black/45 mt-4 flex items-start gap-1.5">
               <Info size={13} className="flex-shrink-0 mt-0.5" />
-              Arbeitnehmeranteil bei fortgeschriebenen Beitragssätzen 2026 (KV 8,75 %, PV 1,8 %,
-              RV 9,3 %, ALV 1,3 %). Die Beitragssätze 2027 regelt die Verordnung nicht — steigen sie,
-              fällt die Mehrbelastung höher aus. Der Arbeitgeber trägt noch einmal etwa denselben Betrag.
+              Arbeitnehmeranteil mit Kind: Krankenversicherung 8,75 % (Zusatzbeitrag 2,9 %), Pflege 1,8 %,
+              Rente 9,3 %, Arbeitslosenversicherung 1,3 %. Der Arbeitgeber trägt noch einmal denselben Betrag.
             </p>
           </div>
 
           <h3 className="text-lg sm:text-xl font-extrabold text-[#16181D] mt-8 mb-3">Mehrbelastung nach Bruttogehalt</h3>
           <div className="bg-white border border-black/[0.10] rounded-2xl overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm sm:text-base min-w-[480px]">
+            <table className="w-full text-left border-collapse text-sm sm:text-base">
               <thead>
                 <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
                   <th className="py-3 px-4">Brutto / Monat</th>
-                  <th className="py-3 px-4 text-right">Mehr Sozialabgaben</th>
-                  <th className="py-3 px-4 text-right">Netto 2027 vs. 2026</th>
+                  <th className="py-3 px-4 text-right">Mit Kind</th>
+                  <th className="py-3 px-4 text-right">Kinderlos ab 23</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/10">
                 {mehrNachGehalt.map((z) => (
                   <tr key={z.brutto}>
                     <td className="py-3 px-4 font-mono font-bold text-[#16181D]">{formatEUR(z.brutto)}</td>
-                    <td className="py-3 px-4 text-right font-mono">+{formatEUR(z.svMehr)}</td>
-                    <td className={`py-3 px-4 text-right font-mono font-bold ${z.nettoDiff >= 0 ? "text-emerald-700" : "text-[#E60A1C]"}`}>
-                      {z.nettoDiff >= 0 ? "+" : "−"}{formatEUR(Math.abs(z.nettoDiff))}
-                    </td>
+                    <td className="py-3 px-4 text-right font-mono">{z.mitKind < 0.005 ? "0 €" : `+${formatEUR(z.mitKind)}`}</td>
+                    <td className="py-3 px-4 text-right font-mono">+{formatEUR(z.kinderlos)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="text-xs text-black/45 mt-3">
-            Arbeitnehmeranteil pro Monat, Steuerklasse I, mit einem Kind, ohne Kirchensteuer. Kinderlose ab 23 zahlen 2027
-            zusätzlich 0,3 Punkte mehr Pflegezuschlag (Regierungsentwurf). „Netto 2027 vs. 2026“ enthält auch die
-            Entlastung der Steuerreform 2027 (Regierungsentwurf) und zeigt, was unterm Strich bleibt. Beide Werte sind vorläufig.
+            Mehr Sozialabgaben pro Monat gegenüber 2026 (Arbeitnehmeranteil, Zusatzbeitrag 2,9 %). Um genau diesen Betrag sinkt
+            Ihr Netto ab Januar, denn die Lohnsteuer bleibt vorerst gleich. Einen Teil holen Sie sich über die Steuererklärung
+            zurück, weil die Beiträge absetzbar sind. Kinderlose zahlen zusätzlich 0,3 Punkte mehr Pflegezuschlag.
             Mit Ihrem eigenen Gehalt rechnet der{" "}
             <Link href="/sozialabgaben-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">Sozialabgaben-Rechner 2027</Link>.
           </p>
@@ -386,7 +379,7 @@ export default function Beitragsbemessungsgrenze2027Page() {
             {[
               { href: "/sozialabgaben-rechner-2027", label: "Sozialabgaben-Rechner 2027", desc: "Ihre Mehrbelastung mit eigenem Gehalt" },
               { href: "/brutto-netto-rechner-2027", label: "Steuerreform-Rechner 2027", desc: "Wie viel mehr Netto bringt die Reform?" },
-              { href: "/beitragsbemessungsgrenze-2026", label: "Beitragsbemessungsgrenze 2026", desc: "Die amtlichen Werte im Vergleich" },
+              { href: "/beitragsbemessungsgrenze-2026", label: "Beitragsbemessungsgrenze 2026", desc: "Die Werte für das laufende Jahr" },
               { href: "/private-krankenversicherung-vs-gesetzlich", label: "PKV oder GKV", desc: "Ab der Versicherungspflichtgrenze" },
             ].map((l) => (
               <Link

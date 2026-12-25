@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Car, Calculator, ArrowRight, Info, ChevronDown, Gauge } from "lucide-react";
 import { calculateNetto } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import KinderlosFeld from "@/components/KinderlosFeld";
 
 type Fahrzeugtyp = "verbrenner" | "hybrid" | "elektro";
 type Anschaffung = "ab2025-07" | "2024" | "2020";
@@ -76,6 +78,7 @@ export default function FirmenwagenrechnerCalculator({ content }: { content?: Re
   const [zuzahlung, setZuzahlung] = useState(0);
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);
   const [kirche, setKirche] = useState(false);
+  const [kinderlos, setKinderlos] = useState(true);
 
   const result = useMemo(() => {
     const { faktor, basis } = bemessung(listenpreis, fahrzeugtyp, anschaffung);
@@ -87,18 +90,18 @@ export default function FirmenwagenrechnerCalculator({ content }: { content?: Re
 
     const ohneAuto = calculateNetto({
       bruttoMonat: brutto,
-      jahr: 2026,
+      jahr: SEITENJAHR,
       verheiratet: steuerklasse === 3 || steuerklasse === 4 || steuerklasse === 5,
-      kinderlosUeber23: false,
+      kinderlosUeber23: kinderlos && steuerklasse !== 2,
       kirche,
       steuerklasse,
     });
 
     const mitAuto = calculateNetto({
       bruttoMonat: brutto + geldwerterVorteilGesamt,
-      jahr: 2026,
+      jahr: SEITENJAHR,
       verheiratet: steuerklasse === 3 || steuerklasse === 4 || steuerklasse === 5,
-      kinderlosUeber23: false,
+      kinderlosUeber23: kinderlos && steuerklasse !== 2,
       kirche,
       steuerklasse,
     });
@@ -112,7 +115,7 @@ export default function FirmenwagenrechnerCalculator({ content }: { content?: Re
       nettoOhneAuto: ohneAuto.nettoMonat,
       nettoMitAuto: mitAuto.nettoMonat,
     };
-  }, [brutto, listenpreis, entfernung, fahrzeugtyp, anschaffung, zuzahlung, steuerklasse, kirche]);
+  }, [brutto, listenpreis, entfernung, fahrzeugtyp, anschaffung, zuzahlung, steuerklasse, kirche, kinderlos]);
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
@@ -123,7 +126,7 @@ export default function FirmenwagenrechnerCalculator({ content }: { content?: Re
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
             <Car size={14} />
-            1%-Regelung · Aktuell 2026
+            1%-Regelung · Stand 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Brutto Netto Rechner{" "}
@@ -132,7 +135,7 @@ export default function FirmenwagenrechnerCalculator({ content }: { content?: Re
             </span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
-            Unser Firmenwagenrechner 2026 berechnet den geldwerten Vorteil Ihres Dienstwagens nach der 1%-Regelung und
+            Unser Firmenwagenrechner 2027 berechnet den geldwerten Vorteil Ihres Dienstwagens nach der 1%-Regelung und
             zeigt sofort Ihr Nettogehalt mit und ohne Firmenwagen.
           </p>
         </div>
@@ -235,11 +238,12 @@ export default function FirmenwagenrechnerCalculator({ content }: { content?: Re
                     ))}
                   </select>
                 </div>
-                <div className="flex items-end pb-1">
+                <div className="flex flex-col justify-end gap-2 pb-1">
                   <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
                     <input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)} className="accent-[#E60A1C] w-4 h-4" />
                     Kirchensteuer
                   </label>
+                  <KinderlosFeld checked={kinderlos} onChange={setKinderlos} steuerklasse={steuerklasse} />
                 </div>
               </div>
             </div>
@@ -253,7 +257,7 @@ export default function FirmenwagenrechnerCalculator({ content }: { content?: Re
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
               <Info size={13} className="flex-shrink-0" />
-              Vereinfachte Berechnung — keine Steuerberatung
+              Netto wie ab Januar 2027 abgerechnet, Zusatzbeitrag 2,9 %. Keine Steuerberatung.
             </div>
 
             <div className="space-y-3">
@@ -371,8 +375,8 @@ export default function FirmenwagenrechnerCalculator({ content }: { content?: Re
               Weitere Gehaltsrechner entdecken
             </h2>
             <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">
-              Rentenrechner, Arbeitslosengeld-Rechner, Mindestlohn 2026 &amp; Pfändungstabelle —
-              alle kostenlos und aktuell für 2026.
+              Rentenrechner, Arbeitslosengeld-Rechner, Mindestlohn &amp; Pfändungstabelle —
+              alle kostenlos und aktuell für 2027.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link href="/rentenrechner" className="inline-flex items-center gap-2 bg-black/[0.05] hover:bg-black/[0.06] border border-black/[0.10] text-[#16181D] font-bold px-6 py-3 rounded-xl transition-all text-sm">

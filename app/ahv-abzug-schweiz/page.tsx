@@ -10,7 +10,7 @@ const PATH = "/ahv-abzug-schweiz";
 const URL = `https://bruttonettocalculator.com${PATH}`;
 const TITLE = "AHV-Abzug 2026 & 2027: 5,3 % vom Lohn — Tabelle";
 const DESCRIPTION =
-  "AHV-Abzug Schweiz 2026 und 2027: AHV 4,35 %, IV 0,7 %, EO 0,25 % = 5,3 % plus ALV 1,1 %. Tabelle nach Lohn, Arbeitgeberanteil, Rentner-Freibetrag und was die 13. AHV-Rente ändert.";
+  "AHV-Abzug Schweiz 2026 und 2027: AHV, IV und EO zusammen 5,3 %, dazu ALV 1,1 %. Mit Tabelle nach Lohn, Arbeitgeberanteil und Freibetrag für Rentner.";
 
 export const metadata: Metadata = {
   title: TITLE,

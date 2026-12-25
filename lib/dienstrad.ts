@@ -16,13 +16,15 @@
  *
  * Netto: Die Umwandlung senkt das steuer- und beitragspflichtige Brutto, der
  * geldwerte Vorteil erhöht es wieder, wird aber nicht ausgezahlt. Gerechnet mit
- * `calculateNetto` (2026), damit Progression, BBG und Midijob stimmen.
+ * `calculateNetto` (Werte ab Januar 2027), damit Progression, BBG und Midijob stimmen.
  */
-import { BBG_2026, calculateNetto, type Steuerklasse } from "@/lib/taxCalculator";
+import { calculateNetto, SV_RECHENGROESSEN_2027_ENTWURF, type Steuerklasse } from "@/lib/taxCalculator";
 import { AKTUELLER_RENTENWERT_2026 } from "@/lib/renteNetto";
 
 /** Vorläufiges Durchschnittsentgelt 2026 (Anlage 1 SGB VI, Sozialversicherungs-Rechengrößenverordnung 2026). */
 export const DURCHSCHNITTSENTGELT_2026 = 51944;
+/** Vorläufiges Durchschnittsentgelt 2027 (Sozialversicherungsrechengrößen-Verordnung 2027). */
+export const DURCHSCHNITTSENTGELT_2027: number = SV_RECHENGROESSEN_2027_ENTWURF.durchschnittsentgeltVorlaeufig2027;
 
 export const DIENSTRAD_QUELLE = {
   erlass: "Gleich lautende Erlasse der obersten Finanzbehörden der Länder vom 9. Januar 2020",
@@ -71,7 +73,7 @@ export interface DienstradErgebnis {
   kostenLeasing: number;
   kostenKauf: number;
   vorteilGesamt: number;
-  /** Geringere Monatsrente durch die Umwandlung über die ganze Laufzeit (Rentenwert 2026). */
+  /** Geringere Monatsrente durch die Umwandlung über die ganze Laufzeit (Rentenwert seit 1.7.2026). */
   renteWeniger: number;
 }
 
@@ -79,7 +81,7 @@ export function dienstradRechnen(i: DienstradInput): DienstradErgebnis {
   const sk = i.steuerklasse;
   const netto = (brutto: number) =>
     calculateNetto({
-      bruttoMonat: Math.max(0, brutto), jahr: 2026, steuerklasse: sk,
+      bruttoMonat: Math.max(0, brutto), jahr: 2027, steuerklasse: sk,
       verheiratet: sk === 3 || sk === 4 || sk === 5, kinderlosUeber23: i.kinderlosUeber23, kirche: i.kirche,
     }).nettoMonat;
 
@@ -96,7 +98,7 @@ export function dienstradRechnen(i: DienstradInput): DienstradErgebnis {
   const kostenLeasing = belastung * laufzeit + Math.max(0, i.uebernahme);
   const kostenKauf = Math.max(0, i.uvp) * (1 - Math.max(0, i.kaufRabattPct) / 100);
   // Rentenversicherung nur bis zur Beitragsbemessungsgrenze.
-  const bbg = BBG_2026.rvAlvJahr / 12;
+  const bbg = SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgMonat;
   const rvMinderung = Math.max(0, Math.min(i.bruttoMonat, bbg) - Math.min(i.bruttoMonat - umwandlung + vorteil, bbg)) * laufzeit;
   return {
     steuerfrei,
@@ -109,6 +111,6 @@ export function dienstradRechnen(i: DienstradInput): DienstradErgebnis {
     kostenLeasing,
     kostenKauf,
     vorteilGesamt: kostenKauf - kostenLeasing,
-    renteWeniger: (rvMinderung / DURCHSCHNITTSENTGELT_2026) * AKTUELLER_RENTENWERT_2026,
+    renteWeniger: (rvMinderung / DURCHSCHNITTSENTGELT_2027) * AKTUELLER_RENTENWERT_2026,
   };
 }

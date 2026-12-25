@@ -11,13 +11,14 @@ import { pageImageUrl } from "@/lib/pageImage";
 const CANONICAL = "https://bruttonettocalculator.com/brutto-netto-rechner-beamte";
 
 export const metadata: Metadata = {
-  title: "Brutto Netto Rechner Beamte 2026 – Netto ohne Sozialabgaben",
+  title: "Brutto Netto Rechner Beamte 2027: Netto nach PKV",
   description:
-    "Brutto-Netto-Rechner für Beamte 2026: Netto aus den Dienstbezügen berechnen — ohne Renten- und Arbeitslosenversicherung, mit PKV-Eigenanteil im Vergleich.",
+    "Brutto-Netto-Rechner für Beamte 2027: Netto aus den Dienstbezügen ohne Sozialabgaben, mit PKV-Beitrag in der Lohnsteuer und Vergleich zum Angestellten.",
   keywords: [
     "brutto netto rechner beamte",
     "beamte netto rechner",
     "beamtenbesoldung netto",
+    "beamte brutto netto 2027",
     "beamte brutto netto 2026",
     "brutto netto rechner beamte nrw",
     "beamte sozialabgaben",
@@ -27,9 +28,9 @@ export const metadata: Metadata = {
   alternates: { canonical: CANONICAL },
   openGraph: {
     images: [pageImageUrl("/brutto-netto-rechner-beamte")],
-    title: "Brutto Netto Rechner für Beamte 2026",
+    title: "Brutto Netto Rechner für Beamte 2027",
     description:
-      "Netto aus Dienstbezügen berechnen: keine Sozialabgaben, Mindestvorsorgepauschale, PKV-Eigenanteil — inklusive Vergleich Beamter vs. Angestellter.",
+      "Netto aus Dienstbezügen berechnen: keine Sozialabgaben, PKV-Beitrag mindert die Lohnsteuer, mit Vergleich zum Angestellten.",
     url: CANONICAL,
     type: "website",
     locale: "de_DE",
@@ -37,15 +38,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Brutto Netto Rechner Beamte 2026",
-    description: "Netto aus Dienstbezügen — ohne Sozialabgaben, mit PKV und Angestellten-Vergleich.",
+    title: "Brutto Netto Rechner Beamte 2027",
+    description: "Netto aus Dienstbezügen, ohne Sozialabgaben, mit PKV und Angestellten-Vergleich.",
   },
 };
 
 const faqs = [
   {
     q: "Warum haben Beamte mehr netto als Angestellte?",
-    a: "Beamte zahlen keine Beiträge zur Renten-, Arbeitslosen- und gesetzlichen Kranken-/Pflegeversicherung — das spart je nach Gehalt mehrere hundert Euro im Monat. Dafür tragen sie ihre private Krankenversicherung (PKV) selbst, die durch die Beihilfe des Dienstherrn (meist 50 %) aber deutlich günstiger ausfällt als eine volle PKV.",
+    a: "Beamte zahlen keine Beiträge zur Renten-, Arbeitslosen- und gesetzlichen Kranken- und Pflegeversicherung. Das spart je nach Gehalt mehrere hundert Euro im Monat. Dafür tragen sie ihre private Krankenversicherung (PKV) selbst, die durch die Beihilfe des Dienstherrn (meist 50 %) aber deutlich günstiger ausfällt als eine volle PKV.",
   },
   {
     q: "Welche Abzüge haben Beamte vom Brutto?",
@@ -53,27 +54,38 @@ const faqs = [
   },
   {
     q: "Was ist die Beihilfe?",
-    a: "Die Beihilfe ist der Zuschuss des Dienstherrn zu Krankheitskosten: In der Regel übernimmt sie 50 % der Kosten (70 % für Versorgungsempfänger und Beamte mit zwei oder mehr Kindern, Ehepartner je nach Land). Beamte versichern nur den Rest privat — deshalb sind PKV-Beiträge für Beamte vergleichsweise niedrig.",
+    a: "Die Beihilfe ist der Zuschuss des Dienstherrn zu Krankheitskosten: In der Regel übernimmt sie 50 % der Kosten (70 % für Versorgungsempfänger und Beamte mit zwei oder mehr Kindern, Ehepartner je nach Land). Beamte versichern nur den Rest privat, deshalb sind ihre PKV-Beiträge vergleichsweise niedrig.",
   },
   {
     q: "Wie wird die Lohnsteuer bei Beamten berechnet?",
-    a: "Grundsätzlich wie bei allen Arbeitnehmern nach § 32a EStG. Da Beamte keine Sozialversicherungsbeiträge zahlen, gilt beim Lohnsteuerabzug statt der SV-Beiträge nur die Mindestvorsorgepauschale (§ 39b EStG): 12 % des Arbeitslohns, höchstens 1.900 € pro Jahr (3.000 € in Steuerklasse III). Dadurch ist das zu versteuernde Einkommen höher als bei Angestellten mit gleichem Brutto.",
+    a: "Nach demselben Tarif wie bei allen Arbeitnehmern (§ 32a EStG). Abgezogen werden der Arbeitnehmer-Pauschbetrag, der Sonderausgaben-Pauschbetrag und eine Vorsorgepauschale. Diese besteht bei privat versicherten Beamten seit 2026 nur noch aus den Beiträgen zur Basis-Kranken- und Pflegeversicherung, die die Versicherung elektronisch meldet. Die frühere Mindestvorsorgepauschale (12 %, höchstens 1.900 € oder 3.000 €) ist zum 1. Januar 2026 entfallen. Weil Renten- und Arbeitslosenbeiträge fehlen, ist die Lohnsteuer höher als bei Angestellten mit gleichem Brutto.",
+  },
+  {
+    q: "Warum haben Beamte seit Januar 2026 weniger netto?",
+    a: "Weil die Mindestvorsorgepauschale weggefallen ist. Haben Sie der Datenübermittlung widersprochen oder hat Ihre private Krankenversicherung keine Beiträge gemeldet, rechnet die Besoldungsstelle ganz ohne Vorsorgepauschale und die Lohnsteuer steigt. Prüfen Sie auf der Bezügemitteilung, ob PKV-Beiträge berücksichtigt sind. Zu viel gezahlte Lohnsteuer gibt es über die Steuererklärung zurück.",
+  },
+  {
+    q: "Was ändert sich für Beamte beim Netto ab Januar 2027?",
+    a: "Durch die Lohnsteuer zunächst nichts: Die Besoldungsstellen rechnen ab Januar 2027 mit dem Programmablaufplan 2026 weiter, bis die Steuerreform beschlossen ist. Die höheren Beitragsbemessungsgrenzen und der höhere Pflegebeitrag treffen Beamte nicht. Mehr oder weniger Netto entsteht 2027 also nur durch Besoldungserhöhungen, einen neuen PKV-Beitrag oder später durch die Reform.",
   },
   {
     q: "Gilt der Rechner auch für Beamte in NRW, Bayern oder Baden-Württemberg?",
-    a: "Ja — die Lohnsteuer ist bundeseinheitlich, daher passt die Netto-Berechnung für alle Länder. Unterschiede zwischen den Bundesländern liegen in der Besoldungstabelle (A/B/R/W-Besoldung je Land unterschiedlich hoch) und im Beihilferecht, nicht in der Steuerberechnung. Geben Sie einfach Ihre Dienstbezüge laut Bezügemitteilung ein.",
+    a: "Ja, die Lohnsteuer ist bundeseinheitlich, daher passt die Netto-Berechnung für alle Länder. Unterschiede zwischen den Bundesländern liegen in der Besoldungstabelle (A/B/R/W-Besoldung je Land unterschiedlich hoch) und im Beihilferecht, nicht in der Steuerberechnung. Geben Sie einfach Ihre Dienstbezüge laut Bezügemitteilung ein.",
   },
   {
     q: "Zahlen Beamte in die Rentenversicherung ein?",
-    a: "Nein. Beamte erwerben stattdessen einen Pensionsanspruch (Ruhegehalt) gegenüber ihrem Dienstherrn — bis zu 71,75 % der ruhegehaltfähigen Dienstbezüge nach 40 Dienstjahren. Deshalb fehlt der Rentenversicherungsbeitrag von 9,3 % komplett in der Abrechnung.",
+    a: "Nein. Beamte erwerben stattdessen einen Pensionsanspruch (Ruhegehalt) gegenüber ihrem Dienstherrn, bis zu 71,75 % der ruhegehaltfähigen Dienstbezüge nach 40 Dienstjahren. Deshalb fehlt der Rentenversicherungsbeitrag von 9,3 % komplett in der Abrechnung.",
   },
 ];
+
+/** PKV-Eigenanteil der Beispieltabelle — zugleich die Voreinstellung im Rechner. */
+const PKV_BEISPIEL = 320;
 
 export default function BeamteRechnerPage() {
   // Server-side example table — computed with the same engine as the tool
   const beispiele = [3500, 4500, 5500, 6500].map((brutto) => {
-    const beamter = calculateBeamtenNetto({ bruttoMonat: brutto, steuerklasse: 1, kirche: false, pkvMonat: 0 });
-    const angestellter = calculateNetto({ bruttoMonat: brutto, jahr: 2026, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
+    const beamter = calculateBeamtenNetto({ bruttoMonat: brutto, jahr: 2027, steuerklasse: 1, kirche: false, pkvMonat: PKV_BEISPIEL });
+    const angestellter = calculateNetto({ bruttoMonat: brutto, jahr: 2027, szenario: "ohneReform", verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
     return { brutto, beamter, angestellter };
   });
 
@@ -93,9 +105,10 @@ export default function BeamteRechnerPage() {
         "@type": "WebPage",
         "@id": `${CANONICAL}#webpage`,
         url: CANONICAL,
-        name: "Brutto Netto Rechner für Beamte 2026",
+        name: "Brutto Netto Rechner für Beamte 2027",
+        dateModified: "2026-12-25",
         description:
-          "Netto aus Dienstbezügen berechnen: keine Sozialabgaben, Mindestvorsorgepauschale nach § 39b EStG, PKV-Eigenanteil und Vergleich zum Angestellten.",
+          "Netto aus Dienstbezügen berechnen: keine Sozialabgaben, PKV-Beitrag in der Vorsorgepauschale nach § 39b EStG und Vergleich zum Angestellten.",
         isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
         breadcrumb: { "@id": `${CANONICAL}#breadcrumb` },
       },
@@ -133,12 +146,12 @@ export default function BeamteRechnerPage() {
           <Landmark size={14} /> Beamte · § 39b EStG
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-black text-[#16181D] mb-3 sm:mb-4 tracking-tight leading-tight">
-          <span className="text-gradient-accent">Brutto Netto Rechner</span> für Beamte 2026
+          <span className="text-gradient-accent">Brutto Netto Rechner</span> für Beamte 2027
         </h1>
         <p className="text-base sm:text-xl text-black/80 w-full max-w-4xl leading-relaxed mb-2 sm:mb-6">
-          Beamte zahlen <strong className="text-[#16181D]">keine Sozialversicherungsbeiträge</strong> — von den
-          Dienstbezügen gehen nur Lohnsteuer, ggf. Soli und Kirchensteuer ab. Dieser Rechner berechnet Ihr Netto
-          nach der Mindestvorsorgepauschale (§ 39b EStG), zieht auf Wunsch Ihren PKV-Eigenanteil ab und zeigt den
+          Beamte zahlen <strong className="text-[#16181D]">keine Sozialversicherungsbeiträge</strong>. Von den
+          Dienstbezügen gehen nur Lohnsteuer und je nach Fall Soli und Kirchensteuer ab. Dieser Rechner berechnet Ihr Netto
+          nach dem amtlichen Programmablaufplan, berücksichtigt Ihren PKV-Beitrag bei der Lohnsteuer und zeigt den
           direkten <strong className="text-[#16181D]">Vergleich zum Angestellten</strong> mit gleichem Brutto.
         </p>
         <ReviewerByline />
@@ -162,17 +175,17 @@ export default function BeamteRechnerPage() {
             {
               icon: ShieldCheck,
               title: "Keine Sozialabgaben",
-              text: "Keine Renten- (9,3 %), Arbeitslosen- (1,3 %), Kranken- (~8,75 %) und Pflegeversicherung (~1,8 %) — zusammen rund 21 % Ersparnis gegenüber Angestellten (bis zu den Bemessungsgrenzen).",
+              text: "Keine Renten- (9,3 %), Arbeitslosen- (1,3 %), Kranken- (rund 8,75 %) und Pflegeversicherung (1,8 %, ohne Kinder 2,7 %). Zusammen sparen Beamte rund 21 bis 22 % gegenüber Angestellten, bis zu den Bemessungsgrenzen.",
             },
             {
               icon: HeartPulse,
               title: "PKV + Beihilfe",
-              text: "Der Dienstherr übernimmt per Beihilfe meist 50 % der Krankheitskosten (70 % mit 2+ Kindern oder als Pensionär). Beamte versichern nur die Restkosten privat — die PKV-Prämie ist daher vergleichsweise niedrig.",
+              text: "Der Dienstherr übernimmt per Beihilfe meist 50 % der Krankheitskosten (70 % mit 2+ Kindern oder als Pensionär). Beamte versichern nur die Restkosten privat, die PKV-Prämie ist daher vergleichsweise niedrig.",
             },
             {
               icon: Landmark,
               title: "Pension statt Rente",
-              text: "Statt gesetzlicher Rente gibt es das Ruhegehalt vom Dienstherrn — bis zu 71,75 % der letzten ruhegehaltfähigen Dienstbezüge nach 40 Dienstjahren, ohne eigenen Beitrag während der Laufbahn.",
+              text: "Statt gesetzlicher Rente gibt es das Ruhegehalt vom Dienstherrn: bis zu 71,75 % der letzten ruhegehaltfähigen Dienstbezüge nach 40 Dienstjahren, ohne eigenen Beitrag während der Laufbahn.",
             },
           ].map((c) => (
             <div key={c.title} className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl p-5 sm:p-6 shadow-sm">
@@ -189,29 +202,32 @@ export default function BeamteRechnerPage() {
       {/* Example table */}
       <div className="mb-16">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-1">
-          Beamter vs. Angestellter: Netto-Beispiele 2026
+          Beamter vs. Angestellter: Netto-Beispiele ab Januar 2027
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6">
-          Steuerklasse I, ohne Kirchensteuer, vor PKV-Eigenanteil — berechnet mit demselben Rechenkern wie oben.
+          Steuerklasse I, ohne Kirchensteuer, {PKV_BEISPIEL} € PKV-Beitrag im Monat, berechnet mit demselben Rechenkern
+          wie oben. Angestellter: gesetzlich versichert, kinderlos, Zusatzbeitrag 2,9 %.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[560px]">
+          <table className="w-full text-left border-collapse min-w-[640px]">
             <thead>
               <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
                 <th className="py-4 px-5">Brutto / Monat</th>
-                <th className="py-4 px-5 text-right">Netto Beamter</th>
-                <th className="py-4 px-5 text-right">Netto Angestellter</th>
-                <th className="py-4 px-5 text-right">Vorteil Beamter</th>
+                <th className="py-4 px-5 text-right">Beamter vor PKV</th>
+                <th className="py-4 px-5 text-right">Beamter nach PKV</th>
+                <th className="py-4 px-5 text-right">Angestellter</th>
+                <th className="py-4 px-5 text-right">Vorteil nach PKV</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/10 text-sm sm:text-base">
               {beispiele.map(({ brutto, beamter, angestellter }) => (
                 <tr key={brutto} className="hover:bg-black/[0.04] transition-colors">
                   <td className="py-4 px-5 font-mono font-bold text-[#16181D]">{formatEUR(brutto)}</td>
-                  <td className="py-4 px-5 text-right font-mono font-bold text-[#16181D] bg-black/[0.04]">{formatEUR(beamter.nettoVorPkvMonat)}</td>
+                  <td className="py-4 px-5 text-right font-mono text-black/80">{formatEUR(beamter.nettoVorPkvMonat)}</td>
+                  <td className="py-4 px-5 text-right font-mono font-bold text-[#16181D] bg-black/[0.04]">{formatEUR(beamter.nettoMonat)}</td>
                   <td className="py-4 px-5 text-right font-mono text-black/80">{formatEUR(angestellter.nettoMonat)}</td>
                   <td className="py-4 px-5 text-right font-mono font-bold text-emerald-600">
-                    +{formatEUR(beamter.nettoVorPkvMonat - angestellter.nettoMonat)}
+                    +{formatEUR(beamter.nettoMonat - angestellter.nettoMonat)}
                   </td>
                 </tr>
               ))}
@@ -219,8 +235,8 @@ export default function BeamteRechnerPage() {
           </table>
         </div>
         <p className="text-xs text-black/55 mt-3 leading-relaxed">
-          Vom Beamten-Netto geht in der Praxis noch der PKV-Eigenanteil ab (je nach Alter, Beihilfesatz und Tarif,
-          häufig grob 200–400 € im Monat) — im Rechner oben können Sie ihn direkt mit einrechnen.
+          Der PKV-Beitrag hängt von Alter, Beihilfesatz und Tarif ab, häufig sind es grob 200–400 € im Monat. Er senkt
+          zugleich die Lohnsteuer. Im Rechner oben setzen Sie Ihren eigenen Betrag ein.
         </p>
       </div>
 

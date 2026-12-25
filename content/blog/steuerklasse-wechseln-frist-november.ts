@@ -19,7 +19,7 @@ export const post: BlogPost = {
   category: "Steuerklassen & Gehalt",
   tags: ["Steuerklassen", "Steuerklassenwechsel", "Frist", "Ehepaare", "ELStAM"],
   publishedISO: "2026-08-23",
-  updatedISO: "2026-08-23",
+  updatedISO: "2026-12-25",
   answer:
     "Ehepaare und eingetragene Lebenspartner können die Steuerklasse mehrfach pro Jahr wechseln. Damit der Wechsel noch für das laufende Jahr gilt, muss der Antrag spätestens am 30. November beim Finanzamt vorliegen (§ 39 Abs. 6 EStG). Danach wirkt er erst ab dem 1. Januar des Folgejahres.",
   keyFacts: [
@@ -56,7 +56,7 @@ export const post: BlogPost = {
 <p>Wichtig sind die Vorlaufzeiten:</p>
 
 <ul>
-  <li><strong>Elterngeld:</strong> Maßgeblich sind die zwölf Monate vor der Geburt. Die günstigere Klasse muss in der überwiegenden Zahl dieser Monate gegolten haben — der Wechsel gehört also spätestens etwa sieben Monate vor der Geburt beantragt.</li>
+  <li><strong>Elterngeld:</strong> Maßgeblich sind bei der Mutter die zwölf Monate vor dem Monat, in dem der Mutterschutz beginnt, beim anderen Elternteil die zwölf Monate vor dem Geburtsmonat. Es zählt die Klasse im letzten dieser Monate, außer eine andere galt in den meisten (§ 2c Abs. 3 BEEG). Die günstigere Klasse sollte deshalb mindestens sieben dieser Monate gegolten haben. Für werdende Mütter heißt das: gleich nach dem positiven Test beantragen.</li>
   <li><strong>Arbeitslosengeld:</strong> Entscheidend ist die Steuerklasse zu Beginn des Jahres, in dem der Anspruch entsteht. Ein Wechsel kurz vor der Kündigung bringt in der Regel nichts mehr.</li>
 </ul>
 

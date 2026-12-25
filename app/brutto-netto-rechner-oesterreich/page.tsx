@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, MapPin, ArrowRight } from "lucide-react";
 import RechnerOesterreich from "./RechnerOesterreich";
-import { siteConfig } from "@/lib/authors";
+import { pageStand } from "@/lib/pageDates";
 import { AT_2026, berechneBruttoNettoAT, formatEURat as eur } from "@/lib/oesterreich";
 import { regionalGroups } from "@/lib/navigation";
 import { pageImageUrl } from "@/lib/pageImage";
@@ -137,7 +137,7 @@ export default function BruttoNettoRechnerOesterreichPage() {
     name: TITLE,
     description: DESCRIPTION,
     inLanguage: "de-AT",
-    dateModified: siteConfig.lastUpdatedISO,
+    dateModified: pageStand("/brutto-netto-rechner-oesterreich").iso,
     isPartOf: { "@id": `${BASE}/#website` },
     publisher: { "@id": `${BASE}/#organization` },
     about: { "@type": "Country", name: "Österreich" },

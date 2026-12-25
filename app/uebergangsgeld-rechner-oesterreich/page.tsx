@@ -17,7 +17,7 @@ import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, type At
 const PATH = "/uebergangsgeld-rechner-oesterreich";
 const TITLE = "Übergangsgeld Österreich 2026: Höhe bei Reha (§ 306 ASVG)";
 const DESCRIPTION =
-  "Übergangsgeld der Pensionsversicherung berechnen: Pension aus geminderter Arbeitsfähigkeit +10 % für Partner, +5 % je Kind, mindestens Richtsatz 1.308,39 €. Mit Abgrenzung zu Reha- und Umschulungsgeld.";
+  "Übergangsgeld der Pensionsversicherung berechnen: 10 % mehr mit Partner, 5 % je Kind, mindestens 1.308,39 €. Mit Abgrenzung zu Reha- und Umschulungsgeld.";
 
 export const metadata = atMetadata({
   path: PATH,

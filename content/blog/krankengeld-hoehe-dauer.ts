@@ -1,13 +1,23 @@
 import type { BlogPost } from "@/lib/blog";
+import { eur2, proz, werteNetto } from "@/lib/ratgeberWerte";
+import { KRANKENGELD_MAX_TAG, krankengeldTag } from "@/lib/krankengeld";
+
+/* Beispiele 2027: Steuerklasse I, kinderlos, ohne Kirchensteuer, ohne Einmalzahlungen, 30 Tage im Monat. */
+const zeilen = [2500, 3000, 3500, 4000, 5000].map((b) => {
+  const netto = werteNetto(b, 2027).nettoMonat;
+  const kg = krankengeldTag(b, netto, true, 2027).nettoKg * 30;
+  return { b, netto, kg, quote: kg / netto };
+});
+const z3500 = zeilen.find((z) => z.b === 3500)!;
 
 export const post: BlogPost = {
   slug: "krankengeld-hoehe-dauer",
-  headline: "Krankengeld 2026: Höhe, Dauer und was nach den sechs Wochen kommt",
-  metaTitle: "Krankengeld 2026: Höhe, Dauer & Abzüge",
+  headline: "Krankengeld 2027: Höhe, Dauer und was nach den sechs Wochen kommt",
+  metaTitle: "Krankengeld 2027: Höhe, Dauer & Abzüge",
   metaDescription:
-    "Krankengeld: 70 % vom Brutto, höchstens 90 % vom Netto, maximal 78 Wochen. Was nach der Entgeltfortzahlung bleibt, welche Abzüge anfallen und die Lücken-Falle.",
+    "Krankengeld 2027: 70 % vom Brutto, höchstens 90 % vom Netto, maximal 78 Wochen. Was nach der Lohnfortzahlung bleibt, welche Abzüge anfallen, mit Tabelle.",
   excerpt:
-    "Nach sechs Wochen endet die Lohnfortzahlung — dann zahlt die Krankenkasse 70 Prozent. Netto bleiben davon meist 75 bis 80 Prozent des bisherigen Gehalts, und eine verpasste Folgebescheinigung kann den Anspruch komplett kosten.",
+    `Nach sechs Wochen endet die Lohnfortzahlung, dann zahlt die Krankenkasse. Bei 3.500 € brutto bleiben 2027 rund ${eur2(z3500.kg)} im Monat, das sind knapp 80 % des bisherigen Nettos.`,
   focusKeyword: "wie hoch krankengeld",
   secondaryKeywords: [
     "krankengeld berechnen",
@@ -20,19 +30,28 @@ export const post: BlogPost = {
   category: "Sozialversicherung",
   tags: ["Krankengeld", "Entgeltfortzahlung", "Lohnersatzleistung", "Krankenkasse", "Arbeitsunfähigkeit"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
-    "Krankengeld beträgt 70 % des Bruttoarbeitsentgelts, höchstens jedoch 90 % des Nettoarbeitsentgelts. Es beginnt nach dem Ende der sechswöchigen Entgeltfortzahlung durch den Arbeitgeber und wird bei derselben Erkrankung für maximal 78 Wochen innerhalb von drei Jahren gezahlt — abzüglich der sechs Wochen Lohnfortzahlung also längstens 72 Wochen. Vom Krankengeld gehen noch Beiträge zur Renten-, Arbeitslosen- und Pflegeversicherung ab.",
+    "Krankengeld beträgt 70 % des Bruttoarbeitsentgelts, höchstens jedoch 90 % des Nettoarbeitsentgelts. Es beginnt nach dem Ende der sechswöchigen Entgeltfortzahlung durch den Arbeitgeber und wird bei derselben Erkrankung höchstens 78 Wochen innerhalb von drei Jahren gezahlt. Die sechs Wochen Lohnfortzahlung zählen mit, es bleiben also 72 Wochen. Vom Krankengeld gehen noch Beiträge zur Renten-, Arbeitslosen- und Pflegeversicherung ab.",
   keyFacts: [
     { label: "Höhe", value: "70 % vom Brutto, max. 90 % vom Netto" },
-    { label: "Höchstbetrag", value: "ca. 135,63 € pro Kalendertag" },
+    { label: "Höchstbetrag 2027", value: `${eur2(KRANKENGELD_MAX_TAG[2027])} pro Tag (2026: ${eur2(KRANKENGELD_MAX_TAG[2026])})` },
     { label: "Beginn", value: "nach 6 Wochen Entgeltfortzahlung" },
     { label: "Maximale Dauer", value: "78 Wochen in 3 Jahren" },
     { label: "Effektive Zahldauer", value: "72 Wochen" },
-    { label: "Abzüge", value: "RV, ALV und PV — ca. 12 %" },
+    { label: "Abzüge", value: "Rente, Arbeitslosen, Pflege: rund 12 bis 13 %" },
   ],
   content: `
-<p>Die ersten sechs Wochen einer Krankheit merkt man finanziell kaum — der Arbeitgeber zahlt das Gehalt weiter. Ab Woche sieben ändert sich das grundlegend, und zwar deutlicher, als die genannten 70 Prozent vermuten lassen.</p>
+<p>In den ersten sechs Wochen einer Krankheit zahlt der Arbeitgeber das Gehalt weiter. Ab Woche sieben springt die Krankenkasse ein. So viel bleibt 2027 netto übrig (Steuerklasse I, kinderlos, voller Monat):</p>
+
+<table>
+  <thead>
+    <tr><th>Brutto</th><th>Netto vorher</th><th>Krankengeld netto</th><th>Anteil</th></tr>
+  </thead>
+  <tbody>
+${zeilen.map((z) => `    <tr><td>${eur2(z.b)}</td><td>${eur2(z.netto)}</td><td><strong>${eur2(z.kg)}</strong></td><td>${proz(z.quote)}</td></tr>`).join("\n")}
+  </tbody>
+</table>
 
 <h2>Die drei Phasen einer längeren Erkrankung</h2>
 
@@ -47,43 +66,44 @@ export const post: BlogPost = {
   </tbody>
 </table>
 
-<p>Der Anspruch auf Entgeltfortzahlung setzt vier Wochen ununterbrochene Beschäftigung voraus. Er entsteht bei einer <em>neuen</em> Erkrankung erneut — bei derselben Erkrankung erst nach sechs Monaten Beschwerdefreiheit oder nach zwölf Monaten seit Beginn der ersten Arbeitsunfähigkeit.</p>
+<p>Der Anspruch auf Entgeltfortzahlung setzt vier Wochen ununterbrochene Beschäftigung voraus. Bei einer <em>neuen</em> Erkrankung beginnt er von vorn, bei derselben erst nach sechs Monaten ohne diese Krankheit oder zwölf Monate nach Beginn der ersten Arbeitsunfähigkeit. Wie viele Tage der Arbeitgeber noch zahlt, rechnet der <a href="/lohnfortzahlung-rechner">Lohnfortzahlung-Rechner</a> aus.</p>
 
 <h2>Wie das Krankengeld berechnet wird</h2>
 <p>Es gilt eine doppelte Begrenzung (§ 47 SGB V):</p>
 
 <ol>
-  <li><strong>70 % des Regelentgelts</strong> — das ist das beitragspflichtige Bruttoentgelt des letzten abgerechneten Monats vor der Arbeitsunfähigkeit, umgerechnet auf einen Kalendertag.</li>
-  <li><strong>Höchstens 90 % des Nettoarbeitsentgelts</strong> — diese Deckelung greift bei niedrigen und mittleren Einkommen fast immer, weil 70 % vom Brutto dort über 90 % vom Netto liegen.</li>
+  <li><strong>70 % des Regelentgelts.</strong> Das ist der beitragspflichtige Bruttolohn des letzten abgerechneten Monats vor der Krankheit, umgerechnet auf einen Tag.</li>
+  <li><strong>Höchstens 90 % des Nettolohns.</strong> Diese Grenze greift bei vielen Gehältern, weil 70 % vom Brutto dort mehr wären als 90 % vom Netto.</li>
 </ol>
 
-<p>Der niedrigere der beiden Werte wird gezahlt. Nach oben begrenzt zusätzlich die Beitragsbemessungsgrenze der Krankenversicherung von 69.750 € im Jahr: Daraus ergibt sich ein <strong>Höchst-Krankengeld von rund 135,63 € pro Kalendertag</strong>. Wer mehr verdient, erhält trotzdem nicht mehr.</p>
+<p>Gezahlt wird der niedrigere Wert. Außerdem zählt nur der Lohn bis zur Beitragsbemessungsgrenze, 2027 sind das 76.500 € im Jahr. Das <strong>höchste Krankengeld beträgt deshalb ${eur2(KRANKENGELD_MAX_TAG[2027])} am Tag</strong> (2026: ${eur2(KRANKENGELD_MAX_TAG[2026])}).</p>
 
-<p><strong>Gerechnet wird in Kalendertagen</strong>, nicht in Arbeitstagen — auch Wochenenden und Feiertage zählen. Ein Monat mit 31 Tagen bringt entsprechend mehr als der Februar. Eine Orientierung für Ihr Gehalt liefert der <a href="/krankengeld-rechner">Krankengeld-Rechner</a>.</p>
+<p><strong>Gerechnet wird in Kalendertagen</strong>, auch Wochenenden und Feiertage zählen. Ein voller Monat wird immer mit 30 Tagen angesetzt, auch der Februar. Für Ihr Gehalt rechnet der <a href="/krankengeld-rechner">Krankengeld-Rechner</a>.</p>
 
 <h3>Einmalzahlungen erhöhen das Krankengeld</h3>
-<p>Ein Detail, das viele nicht kennen: Beitragspflichtige Einmalzahlungen der letzten zwölf Monate — Weihnachtsgeld, Urlaubsgeld, Boni — fließen anteilig in das Regelentgelt ein. Wer im Vorjahr ein 13. Gehalt bezogen hat, bekommt dadurch spürbar mehr Krankengeld. Prüfen Sie den Bescheid der Krankenkasse darauf; fehlt die Einmalzahlung, lohnt der Widerspruch. Wie Sonderzahlungen sonst behandelt werden, steht im Beitrag zu <a href="/blog/weihnachtsgeld-urlaubsgeld-unterschied">Weihnachts- und Urlaubsgeld</a>.</p>
+<p>Weihnachtsgeld, Urlaubsgeld und Boni der letzten zwölf Monate zählen anteilig mit. Wer ein 13. Gehalt bekommen hat, erhält dadurch mehr Krankengeld. Fehlt die Einmalzahlung im Bescheid der Kasse, lohnt sich ein Widerspruch. Wie Sonderzahlungen sonst behandelt werden, steht im Beitrag zu <a href="/blog/weihnachtsgeld-urlaubsgeld-unterschied">Weihnachts- und Urlaubsgeld</a>.</p>
 
 <h2>Was netto ankommt</h2>
-<p>Krankengeld ist beitragspflichtig — allerdings nur teilweise. Abgezogen werden Ihre Anteile zur:</p>
+<p>Vom Krankengeld gehen Ihre Anteile an drei Versicherungen ab:</p>
 <ul>
-  <li><strong>Rentenversicherung</strong> — rund 9,3 %,</li>
-  <li><strong>Arbeitslosenversicherung</strong> — rund 1,3 %,</li>
-  <li><strong>Pflegeversicherung</strong> — rund 1,8 % bzw. 2,4 % für Kinderlose.</li>
+  <li><strong>Rentenversicherung:</strong> 9,3 %</li>
+  <li><strong>Arbeitslosenversicherung:</strong> 1,3 %</li>
+  <li><strong>Pflegeversicherung:</strong> 1,8 %, für Kinderlose 2027 2,7 % (2026: 2,4 %)</li>
 </ul>
-<p><strong>Krankenversicherungsbeiträge fallen nicht an</strong> — die Kasse zahlt schließlich selbst. In Summe gehen rund 12 % ab.</p>
+<p><strong>Krankenversicherungsbeiträge fallen nicht an.</strong> Zusammen gehen 2027 mit Kind 12,4 % ab, ohne Kind 13,3 %.</p>
 
-<p>Unter dem Strich landet das Netto-Krankengeld meist bei <strong>75 bis 80 % des bisherigen Nettogehalts</strong>. Der Einschnitt ist spürbar, aber kleiner als die "70 Prozent" nahelegen — weil sich die 70 % auf das Brutto beziehen und keine Lohnsteuer anfällt.</p>
+<p>Am Ende bleiben meist <strong>knapp 80 % des bisherigen Nettos</strong>. Das ist mehr, als die „70 Prozent“ vermuten lassen, denn sie beziehen sich auf das Brutto, und Lohnsteuer fällt nicht an.</p>
+
+<h2>Neu ab 2027: weniger Krankengeld nach dem Ende des Jobs</h2>
+<p>Endet das Arbeitsverhältnis während der Krankschreibung, zahlt die Kasse ab dem Tag danach nur noch 60 % des Nettolohns, mit Kind 67 % (§ 47 Abs. 2a SGB V). Das gilt ab dem 1. Januar 2027. Bisher ändert sich die Höhe durch das Ende des Jobs nicht. Ein Beispiel dazu steht auf der Seite zum <a href="/krankengeld-rechner">Krankengeld-Rechner</a>.</p>
 
 <h2>Steuern: steuerfrei, aber mit Nachzahlungsrisiko</h2>
-<p>Krankengeld ist steuerfrei, unterliegt aber dem <strong>Progressionsvorbehalt</strong> (§ 32b EStG): Es erhöht den Steuersatz auf Ihr übriges Einkommen im selben Jahr. Wer einige Monate gearbeitet und einige Monate Krankengeld bezogen hat, zahlt auf das Gehalt einen höheren Satz — eine Nachzahlung ist der Regelfall.</p>
+<p>Krankengeld ist steuerfrei, unterliegt aber dem <strong>Progressionsvorbehalt</strong> (§ 32b EStG): Es erhöht den Steuersatz auf Ihr übriges Einkommen im selben Jahr. Wer einige Monate gearbeitet und einige Monate Krankengeld bezogen hat, muss deshalb oft Steuern nachzahlen.</p>
 
 <p>Ab 410 € Lohnersatzleistungen im Jahr besteht Pflicht zur Abgabe einer Steuererklärung, siehe <a href="/blog/steuererklaerung-pflicht-fristen">Steuererklärungspflicht und Fristen</a>. Legen Sie einen Teil des Krankengeldes zurück.</p>
 
-<h2>Die Lücken-Falle: der teuerste Fehler</h2>
-<p>Das ist der Punkt, an dem Betroffene tatsächlich Geld verlieren — und er hat nichts mit der Berechnung zu tun.</p>
-
-<p><strong>Die Folgebescheinigung muss lückenlos anschließen.</strong> Läuft die aktuelle Arbeitsunfähigkeitsbescheinigung an einem Freitag aus, muss der neue Termin spätestens am nächsten Werktag stattfinden — bei einer Lücke von auch nur einem Tag kann der Krankengeldanspruch enden. Die Rechtsprechung ist hier in Einzelfällen milder geworden, verlassen sollte man sich darauf aber nicht.</p>
+<h2>Die Lücken-Falle: rechtzeitig zum Arzt</h2>
+<p><strong>Die Folgebescheinigung muss spätestens am nächsten Werktag ausgestellt werden</strong> (§ 46 SGB V). Endet die Krankschreibung an einem Freitag, reicht der Montag, denn der Samstag zählt hier nicht als Werktag. Kommt die Bescheinigung später, gibt es für die Tage dazwischen kein Krankengeld. Ist der Job inzwischen beendet, geht der Anspruch ganz verloren, wenn mehr als ein Monat vergeht.</p>
 
 <p>Praktische Regeln:</p>
 <ul>
@@ -94,11 +114,11 @@ export const post: BlogPost = {
 
 <h2>Was daneben gilt</h2>
 <ul>
-  <li><strong>Urlaubsanspruch</strong> läuft während der Arbeitsunfähigkeit weiter und verfällt erst 15 Monate nach Ende des Urlaubsjahres.</li>
+  <li><strong>Urlaubsanspruch</strong> läuft während der Arbeitsunfähigkeit weiter und verfällt in der Regel erst 15 Monate nach Ende des Urlaubsjahres.</li>
   <li><strong>Kündigungsschutz:</strong> Krankheit ist kein Kündigungsgrund, eine krankheitsbedingte Kündigung ist aber unter engen Voraussetzungen möglich.</li>
   <li><strong>Nebentätigkeit</strong> ist während der Arbeitsunfähigkeit grundsätzlich unzulässig, wenn sie die Genesung gefährdet.</li>
   <li><strong>Stufenweise Wiedereingliederung</strong> (Hamburger Modell): Sie bleiben arbeitsunfähig und beziehen weiter Krankengeld, arbeiten aber mit steigender Stundenzahl.</li>
-  <li><strong>Kinderkrankengeld</strong> ist eine eigene Leistung: 90 % des ausgefallenen Nettoarbeitsentgelts, begrenzt auf eine bestimmte Zahl von Tagen je Kind und Elternteil.</li>
+  <li><strong>Kinderkrankengeld</strong> ist eine eigene Leistung: 90 % des ausgefallenen Nettoarbeitsentgelts, 2027 für 10 Tage je Kind und Elternteil, bei Alleinerziehenden 20 Tage. Mehr dazu beim <a href="/kinderkrankengeld-rechner">Kinderkrankengeld-Rechner</a>.</li>
 </ul>
 
 <h2>Nach 78 Wochen: die Aussteuerung</h2>
@@ -106,17 +126,17 @@ export const post: BlogPost = {
 
 <ol>
   <li><strong>Arbeitslosengeld bei Arbeitsunfähigkeit</strong> (Nahtlosigkeitsregelung, § 145 SGB III): Die Agentur zahlt ALG I, obwohl Sie dem Arbeitsmarkt nicht zur Verfügung stehen. Melden Sie sich <strong>spätestens am Tag nach dem Ende des Krankengeldes</strong> arbeitslos. Die Berechnung erklärt der Beitrag zum <a href="/blog/arbeitslosengeld-hoehe-dauer">Arbeitslosengeld I</a>.</li>
-  <li><strong>Erwerbsminderungsrente</strong> bei dauerhaft eingeschränkter Leistungsfähigkeit — der Antrag dauert Monate, stellen Sie ihn frühzeitig.</li>
-  <li><strong>Bürgergeld</strong>, wenn weder das eine noch das andere greift; die Höhe schätzt der <a href="/buergergeld-rechner">Bürgergeld-Rechner</a> ab.</li>
+  <li><strong>Erwerbsminderungsrente</strong>, wenn Sie dauerhaft nur noch wenig arbeiten können. Stellen Sie den Antrag früh, die Bearbeitung dauert Monate.</li>
+  <li><strong>Grundsicherungsgeld</strong> (früher Bürgergeld), wenn beides nicht greift. Die Höhe schätzt der <a href="/buergergeld-rechner">Bürgergeld-Rechner</a>.</li>
 </ol>
 
-<p>Die Krankenkasse informiert in der Regel einige Wochen vorher über das absehbare Ende. Nutzen Sie diese Zeit — die Übergänge sind fristgebunden und schließen nicht automatisch aneinander an.</p>
+<p>Die Krankenkasse informiert in der Regel einige Wochen vorher über das absehbare Ende. Nutzen Sie diese Zeit, denn keine dieser Leistungen beginnt automatisch.</p>
 `,
   faqs: [
     {
       question: "Wie hoch ist das Krankengeld?",
       answer:
-        "70 % des Bruttoarbeitsentgelts, höchstens jedoch 90 % des Nettoarbeitsentgelts — der niedrigere Wert wird gezahlt. Nach oben begrenzt die Beitragsbemessungsgrenze das Krankengeld auf rund 135,63 € pro Kalendertag.",
+        `70 % des Bruttolohns, höchstens aber 90 % des Nettolohns. Gezahlt wird der niedrigere Wert, 2027 höchstens ${eur2(KRANKENGELD_MAX_TAG[2027])} am Tag. Bei 3.500 € brutto (Steuerklasse I, kinderlos) bleiben nach Abzug der Beiträge rund ${eur2(z3500.kg)} im Monat.`,
     },
     {
       question: "Wie lange bekomme ich Krankengeld?",
@@ -126,22 +146,22 @@ export const post: BlogPost = {
     {
       question: "Welche Abzüge gibt es beim Krankengeld?",
       answer:
-        "Abgezogen werden Ihre Anteile zur Renten-, Arbeitslosen- und Pflegeversicherung, zusammen rund 12 %. Krankenversicherungsbeiträge fallen nicht an. Netto bleiben dadurch meist 75 bis 80 % des bisherigen Nettogehalts.",
+        "Ihre Anteile zur Renten-, Arbeitslosen- und Pflegeversicherung: 2027 zusammen 12,4 % mit Kind und 13,3 % ohne Kind. Krankenversicherung und Lohnsteuer werden nicht abgezogen. Es bleiben meist knapp 80 % des bisherigen Nettos.",
     },
     {
       question: "Muss ich Krankengeld versteuern?",
       answer:
-        "Krankengeld selbst ist steuerfrei, unterliegt aber dem Progressionsvorbehalt und erhöht damit den Steuersatz auf Ihr übriges Einkommen. Ab 410 € Lohnersatzleistungen im Jahr besteht Pflicht zur Steuererklärung; eine Nachzahlung ist der Regelfall.",
+        "Krankengeld selbst ist steuerfrei, unterliegt aber dem Progressionsvorbehalt und erhöht damit den Steuersatz auf Ihr übriges Einkommen. Bei mehr als 410 € im Jahr müssen Sie eine Steuererklärung abgeben, oft wird eine Nachzahlung fällig.",
     },
     {
       question: "Was passiert, wenn die Folgebescheinigung zu spät kommt?",
       answer:
-        "Der Krankengeldanspruch kann enden. Die Arbeitsunfähigkeitsbescheinigungen müssen lückenlos aneinander anschließen — läuft eine an einem Freitag aus, muss der neue Termin spätestens am nächsten Werktag stattfinden. Vereinbaren Sie den Folgetermin immer vor Ablauf der aktuellen Bescheinigung.",
+        "Für die Tage der Lücke gibt es kein Krankengeld. Die neue Bescheinigung muss spätestens am nächsten Werktag nach dem Ende der alten ausgestellt werden, Samstage zählen nicht. Ist der Job schon beendet, verfällt der Anspruch, wenn mehr als ein Monat vergeht.",
     },
     {
       question: "Was kommt nach den 78 Wochen Krankengeld?",
       answer:
-        "Die Aussteuerung. Danach kommen Arbeitslosengeld nach der Nahtlosigkeitsregelung, eine Erwerbsminderungsrente oder Bürgergeld in Betracht. Wichtig: Melden Sie sich spätestens am Tag nach dem Ende des Krankengeldes bei der Agentur für Arbeit.",
+        "Die Aussteuerung. Danach kommen Arbeitslosengeld nach der Nahtlosigkeitsregelung, eine Erwerbsminderungsrente oder Grundsicherungsgeld (früher Bürgergeld) in Betracht. Wichtig: Melden Sie sich spätestens am Tag nach dem Ende des Krankengeldes bei der Agentur für Arbeit.",
     },
   ],
   relatedCalculators: [
@@ -152,6 +172,7 @@ export const post: BlogPost = {
   ],
   sources: [
     { label: "§ 47 SGB V — Höhe des Krankengeldes", url: "https://www.gesetze-im-internet.de/sgb_5/__47.html" },
+    { label: "§ 46 SGB V — Entstehen des Anspruchs", url: "https://www.gesetze-im-internet.de/sgb_5/__46.html" },
     { label: "§ 48 SGB V — Dauer des Krankengeldes", url: "https://www.gesetze-im-internet.de/sgb_5/__48.html" },
     { label: "§ 145 SGB III — Nahtlosigkeitsregelung", url: "https://www.gesetze-im-internet.de/sgb_3/__145.html" },
   ],

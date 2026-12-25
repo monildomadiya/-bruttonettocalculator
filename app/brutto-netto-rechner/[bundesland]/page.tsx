@@ -6,11 +6,13 @@ import {
   Calculator as CalcIcon, ChevronRight, MapPin, BarChart3,
   Sparkles, ShieldCheck, ArrowRight, Info,
 } from "lucide-react";
-import { calculateNetto, formatEUR, Steuerklasse } from "@/lib/taxCalculator";
+import { calculateNetto, formatEUR, type Steuerklasse, type Szenario } from "@/lib/taxCalculator";
 import { BUNDESLAENDER, getBundeslandBySlug, Bundesland } from "@/data/bundeslaender";
 import Calculator from "@/components/Calculator";
 import AccordionFaq from "@/components/AccordionFaq";
 import { pageImageUrl, pageImageFromCanonical } from "@/lib/pageImage";
+import { NETTO_2027 } from "@/lib/config2027";
+import { SEITENJAHR as J, VORJAHR as V } from "@/lib/seitenjahr";
 
 /*
  * Statisch — kein `revalidate = 0`.
@@ -39,12 +41,20 @@ export async function generateStaticParams() {
   return BUNDESLAENDER.map((b) => ({ bundesland: b.slug }));
 }
 
-function nettoFor(bl: Bundesland, brutto: number, sk: Steuerklasse, kirche: boolean, jahr: 2026 | 2027 = 2026) {
+function nettoFor(
+  bl: Bundesland,
+  brutto: number,
+  sk: Steuerklasse,
+  kirche: boolean,
+  jahr: 2026 | 2027 = J,
+  szenario?: Szenario,
+) {
   return calculateNetto({
     bruttoMonat: brutto,
     jahr,
+    szenario,
     verheiratet: sk === 3 || sk === 4 || sk === 5,
-    kinderlosUeber23: true,
+    kinderlosUeber23: sk !== 2,
     kirche,
     kirchensteuerSatz: bl.kirchensteuerSatz,
     steuerklasse: sk,
@@ -62,12 +72,15 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const canonical = `https://bruttonettocalculator.com/brutto-netto-rechner/${bl.slug}`;
   const aliasPart = bl.alias ? ` (${bl.alias})` : "";
 
-  // "2026 & 2027" (SEO-Roadmap 2027, Phase 7). Mit Alias über 60 Zeichen → ohne Alias.
-  const titleLang = `Brutto-Netto-Rechner ${bl.name}${aliasPart} 2026 & 2027`;
-  const title = titleLang.length <= 60 ? titleLang : `Brutto-Netto-Rechner ${bl.name} 2026 & 2027`;
+  // Der Kirchensteuersatz ist der einzige regionale Unterschied — er steht im
+  // Titel, solange dieser unter 60 Zeichen bleibt; danach entfällt der Alias.
+  const kurz = `Brutto-Netto-Rechner ${bl.name} ${J}`;
+  const mitAlias = `Brutto-Netto-Rechner ${bl.name}${aliasPart} ${J}`;
+  const satz = `: Kirchensteuer ${(bl.kirchensteuerSatz * 100).toFixed(0)} %`;
+  const title = [mitAlias + satz, bl.alias ? mitAlias : kurz + satz, kurz].find((t) => t.length <= 60) ?? kurz;
   // Kurz genug, dass Google sie nicht abschneidet (~155 Zeichen): der längste
   // Ländername (Mecklenburg-Vorpommern, 22 Zeichen) ergibt 143 Zeichen.
-  const description = `Brutto-Netto-Rechner ${bl.name}: Nettogehalt mit ${(bl.kirchensteuerSatz * 100).toFixed(0)} % Kirchensteuer${bl.sachsen ? " und sächsischer Pflegeversicherung" : ""} berechnen, Werte 2026 und 2027. 4.000 € brutto ≈ ${nettoFmt} netto (SK I).`;
+  const description = `Brutto-Netto-Rechner ${bl.name}: Nettogehalt mit ${(bl.kirchensteuerSatz * 100).toFixed(0)} % Kirchensteuer${bl.sachsen ? " und eigener Pflegeregel" : ""} berechnen. 4.000 € brutto sind ab Januar ${J} ${nettoFmt} netto (SK I).`;
 
   const kwBase = [
     `brutto netto rechner ${bl.name.toLowerCase()}`,
@@ -117,7 +130,7 @@ export default async function BundeslandPage(props: PageProps) {
     nettoSK1: nettoFor(bl, brutto, 1, false),
     nettoSK1Kirche: nettoFor(bl, brutto, 1, true),
     nettoSK3: nettoFor(bl, brutto, 3, false),
-    netto2027SK1: nettoFor(bl, brutto, 1, false, 2027),
+    vorjahrSK1: nettoFor(bl, brutto, 1, false, V),
   }));
 
   const others = BUNDESLAENDER.filter((b) => b.slug !== bl.slug);
@@ -138,20 +151,22 @@ export default async function BundeslandPage(props: PageProps) {
       }`,
     },
     {
-      q: `Welches Nettogehalt bleibt bei 4.000 € brutto ${bl.praep}?`,
-      a: `Bei 4.000 € Bruttogehalt im Monat bleiben ${bl.praep} in Steuerklasse I (ledig, ohne Kirchensteuer) 2026 rund ${formatEUR(
+      q: `Wie viel Netto bleibt ${J} von 4.000 € brutto ${bl.praep}?`,
+      a: `Ab Januar ${J} bleiben bei 4.000 € brutto im Monat ${bl.praep} ${formatEUR(
         nettoFor(bl, 4000, 1, false)
-      )} netto. Mit Kirchensteuer (${kirchePct} %) sind es etwa ${formatEUR(nettoFor(bl, 4000, 1, true))}.`,
+      )} netto (Steuerklasse I, kinderlos, ohne Kirchensteuer). Mit Kirchensteuer (${kirchePct} %) sind es ${formatEUR(nettoFor(bl, 4000, 1, true))}, in Steuerklasse III ${formatEUR(nettoFor(bl, 4000, 3, false))}.`,
     },
     {
-      q: `Wie viel Netto bleibt 2027 ${bl.praep}?`,
-      a: `Nach dem Gesetzentwurf zur Steuerreform 2027 bleiben bei 4.000 € brutto in Steuerklasse I ${bl.praep} voraussichtlich ${formatEUR(
-        nettoFor(bl, 4000, 1, false, 2027)
-      )} netto (2026: ${formatEUR(nettoFor(bl, 4000, 1, false))}). Der Wert ist vorläufig, weil das Gesetz noch nicht beschlossen ist; die Sozialabgaben sind wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf) gerechnet. Im Rechner oben können Sie das Steuerjahr 2027 auswählen.`,
+      q: "Was ändert sich 2027 beim Netto gegenüber 2026?",
+      a: `Zuerst nur die Sozialabgaben: Kinderlose zahlen in der Pflegeversicherung 0,3 Punkte mehr, und die Beitragsbemessungsgrenzen steigen. Bei 4.000 € brutto sinkt das Netto für Kinderlose ${bl.praep} dadurch von ${formatEUR(
+        nettoFor(bl, 4000, 1, false, V)
+      )} (2026) auf ${formatEUR(nettoFor(bl, 4000, 1, false))}. Die Lohnsteuer läuft vorerst nach den Regeln 2026 weiter. Kommt die Steuerreform 2027 wie im Gesetzentwurf, wären es ${formatEUR(
+        nettoFor(bl, 4000, 1, false, 2027, "entwurf2027")
+      )}.`,
     },
     {
       q: "Ist der Brutto-Netto-Rechner kostenlos?",
-      a: "Ja, der Rechner ist zu 100 % kostenlos, erfordert keine Anmeldung und speichert keine Daten. Die Berechnung erfolgt nach den amtlichen Werten für 2026 (§ 32a EStG).",
+      a: "Ja, der Rechner ist zu 100 % kostenlos, erfordert keine Anmeldung und speichert keine Daten. Die Lohnsteuer wird nach dem amtlichen Programmablaufplan des Bundesfinanzministeriums berechnet, die Sozialabgaben mit den Werten 2027.",
     },
   ];
 
@@ -174,9 +189,9 @@ export default async function BundeslandPage(props: PageProps) {
     "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-    name: `Brutto-Netto-Rechner ${bl.name} 2026 & 2027`,
+    name: `Brutto-Netto-Rechner ${bl.name} ${J}`,
     url: canonical,
-    description: `Kostenloser Brutto-Netto-Rechner für ${bl.name} — Nettogehalt 2026 mit dem regionalen Kirchensteuersatz von ${kirchePct} % berechnen.`,
+    description: `Kostenloser Brutto-Netto-Rechner für ${bl.name} — Nettogehalt ${J} mit dem regionalen Kirchensteuersatz von ${kirchePct} % berechnen.`,
   };
 
   return (
@@ -197,15 +212,16 @@ export default async function BundeslandPage(props: PageProps) {
       {/* Hero */}
       <div className="mb-6 sm:mb-10 text-center flex flex-col items-center">
         <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-5">
-          <MapPin size={14} /> {bl.name} · Steuerjahr 2026 & 2027
+          <MapPin size={14} /> {bl.name} · Abrechnung ab Januar {J}
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-3 sm:mb-5 max-w-4xl">
-          <span className="text-gradient-accent">Brutto-Netto-Rechner</span> {bl.name}
+          <span className="text-gradient-accent">Brutto-Netto-Rechner</span> {bl.name} {J}
         </h1>
         <p className="text-base sm:text-xl text-black/80 max-w-3xl leading-relaxed mb-2 sm:mb-6">
-          Berechnen Sie Ihr <strong className="text-[#16181D]">Nettogehalt {bl.praep}</strong> für 2026 und 2027 —
+          Berechnen Sie Ihr <strong className="text-[#16181D]">Nettogehalt {bl.praep}</strong> für {J} und {V} —
           mit dem regional gültigen <strong className="text-[#16181D]">Kirchensteuersatz von {kirchePct} %</strong>.
-          Lohnsteuer, Soli und Sozialabgaben werden nach den amtlichen Werten (§ 32a EStG) berechnet.
+          4.000 € brutto sind ab Januar {J} <strong className="text-[#16181D]">{formatEUR(nettoFor(bl, 4000, 1, false))} netto</strong>{" "}
+          (Steuerklasse I, ohne Kirchensteuer).
         </p>
         {/* Keine eigene Byline mehr: <Calculator> direkt darunter zeigt sie bereits
             (mobil unter, ab sm über der Karte) — hier stand sie doppelt. */}
@@ -225,7 +241,7 @@ export default async function BundeslandPage(props: PageProps) {
             Geben Sie Ihr Bruttogehalt ein und passen Sie Steuerklasse, Kirchensteuer und Kinderfreibeträge an:
           </p>
         </div>
-        <Calculator initialBrutto={4000} initialJahr={2026} initialSk={1} kirchensteuerSatz={bl.kirchensteuerSatz} sachsen={bl.sachsen} />
+        <Calculator initialBrutto={4000} initialJahr={J} initialSk={1} initialLand={bl.slug} />
       </section>
 
       {/* State context */}
@@ -241,10 +257,10 @@ export default async function BundeslandPage(props: PageProps) {
       <section data-section="" className="mb-16">
         <div className="mb-6">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#E60A1C] font-semibold bg-[#E60A1C]/10 border border-[#E60A1C]/20 px-3 py-1 rounded-full mb-2">
-            <BarChart3 size={13} /> Netto-Tabelle {bl.name} 2026 & 2027
+            <BarChart3 size={13} /> Netto-Tabelle {bl.name} {J}
           </div>
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">
-            Brutto-Netto-Tabelle für {bl.name}
+            Brutto-Netto-Tabelle {J} für {bl.name}
           </h2>
           <p className="text-sm sm:text-base text-black/70 mt-1">
             Monatliches Nettogehalt bei gängigen Bruttogehältern (Steuerklasse I, Kirchensteuer {kirchePct} % {bl.praep}).
@@ -255,10 +271,10 @@ export default async function BundeslandPage(props: PageProps) {
             <thead>
               <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
                 <th className="py-4 px-5">Brutto / Monat</th>
-                <th className="py-4 px-5 text-right">Netto SK I (ohne Kirche)</th>
+                <th className="py-4 px-5 text-right">Netto SK I {J} (ohne Kirche)</th>
                 <th className="py-4 px-5 text-right">Netto SK I (mit Kirche {kirchePct} %)</th>
                 <th className="py-4 px-5 text-right">Netto SK III</th>
-                <th className="py-4 px-5 text-right">Netto SK I 2027*</th>
+                <th className="py-4 px-5 text-right">Netto SK I {V}</th>
                 <th className="py-4 px-5 text-right">Detail</th>
               </tr>
             </thead>
@@ -269,7 +285,7 @@ export default async function BundeslandPage(props: PageProps) {
                   <td className="py-4 px-5 text-right font-mono text-[#16181D] font-semibold">{formatEUR(r.nettoSK1)}</td>
                   <td className="py-4 px-5 text-right font-mono text-black/70">{formatEUR(r.nettoSK1Kirche)}</td>
                   <td className="py-4 px-5 text-right font-mono text-emerald-600 font-semibold">{formatEUR(r.nettoSK3)}</td>
-                  <td className="py-4 px-5 text-right font-mono text-black/80">{formatEUR(r.netto2027SK1)}</td>
+                  <td className="py-4 px-5 text-right font-mono text-black/80">{formatEUR(r.vorjahrSK1)}</td>
                   <td className="py-4 px-5 text-right">
                     {grossAmountHref(r.brutto) && (
                       <Link href={grossAmountHref(r.brutto)!} className="text-xs font-bold text-[#E60A1C] hover:underline inline-flex items-center gap-1">
@@ -284,7 +300,7 @@ export default async function BundeslandPage(props: PageProps) {
         </div>
         <p className="text-xs text-black/50 mt-3 flex items-start gap-1.5">
           <Info size={13} className="flex-shrink-0 mt-0.5" />
-          Vereinfachte Berechnung für einen ersten Überblick (kinderlos ab 23, GKV-Zusatzbeitrag Ø 2,9 %{bl.sachsen ? ", Pflegeversicherung nach der sächsischen Sonderregel" : ""}). * 2027 vorläufig: Lohnsteuer nach dem Regierungsentwurf zur Steuerreform 2027, Sozialabgaben mit den Werten 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.
+          Kinderlos ab 23, GKV-Zusatzbeitrag Ø 2,9 %{bl.sachsen ? ", Pflegeversicherung nach der sächsischen Sonderregel" : ""}. {NETTO_2027.fussnote} Alle Angaben ohne Gewähr, keine Steuerberatung.
         </p>
       </section>
 

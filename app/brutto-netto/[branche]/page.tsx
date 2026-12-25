@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Briefcase, ChevronRight, Info, ScrollText, Sparkles, ArrowRight } from "lucide-react";
 import { calculateNetto, formatEUR, Steuerklasse } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 import {
   BRANCHEN,
   getBrancheBySlug,
@@ -37,6 +38,9 @@ interface PageProps {
   params: Promise<{ branche: string }>;
 }
 
+/** Monatsnetto wie ab Januar 2027 abgerechnet. */
+const JAHR = SEITENJAHR;
+
 export async function generateStaticParams() {
   return BRANCHEN.map((b) => ({ branche: b.slug }));
 }
@@ -48,9 +52,9 @@ const eur0 = (n: number) =>
 function nettoFor(brutto: number, sk: Steuerklasse) {
   return calculateNetto({
     bruttoMonat: brutto,
-    jahr: 2026,
+    jahr: JAHR,
     verheiratet: sk === 3,
-    kinderlosUeber23: true,
+    kinderlosUeber23: sk !== 2,
     kirche: false,
     steuerklasse: sk,
   }).nettoMonat;
@@ -78,7 +82,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const canonical = `${BASE}/brutto-netto/${br.slug}`;
   const nameLower = br.name.toLowerCase();
 
-  const title = `Brutto Netto ${br.name} 2026 – Gehalt & Nettolohn`;
+  const title = `Brutto Netto ${br.name} ${JAHR}: Gehalt & Nettolohn`;
   /*
    * Description bewusst kurz gehalten.
    *
@@ -89,7 +93,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
    * hat aber den Teil verdrängt, der es sein soll: die konkrete Netto-Zahl und
    * ein Grund zu klicken. Ergebnis unten: ~150 Zeichen im längsten Fall.
    */
-  const description = `Was bleibt ${br.praep} netto? Ø ${eur0(br.durchschnittJahr)} brutto im Jahr sind rund ${eur0(netto)} netto im Monat (Steuerklasse I). Jetzt eigenes Gehalt berechnen.`;
+  const description = `Was bleibt ${br.praep} netto? Ø ${eur0(br.durchschnittJahr)} brutto im Jahr sind ${JAHR} rund ${eur0(netto)} netto im Monat (Steuerklasse I). Jetzt eigenes Gehalt berechnen.`;
 
   return {
     title,
@@ -144,7 +148,7 @@ export default async function BranchePage(props: PageProps) {
     },
     {
       q: `Wie viel netto bleiben von ${eur0(durchschnittMonat)} brutto?`,
-      a: `In Steuerklasse I ohne Kirchensteuer bleiben von ${eur0(durchschnittMonat)} brutto rund ${eur0(nettoDurchschnitt)} netto im Monat (Stand 2026, gesetzlich versichert, kinderlos). In Steuerklasse III sind es etwa ${eur0(nettoFor(durchschnittMonat, 3))}. Der genaue Betrag hängt von Steuerklasse, Kirchensteuer, Kinderfreibeträgen und dem Zusatzbeitrag Ihrer Krankenkasse ab.`,
+      a: `In Steuerklasse I ohne Kirchensteuer bleiben von ${eur0(durchschnittMonat)} brutto rund ${eur0(nettoDurchschnitt)} netto im Monat (ab Januar ${JAHR}, gesetzlich versichert, kinderlos). In Steuerklasse III sind es etwa ${eur0(nettoFor(durchschnittMonat, 3))}. Der genaue Betrag hängt von Steuerklasse, Kirchensteuer, Kinderfreibeträgen und dem Zusatzbeitrag Ihrer Krankenkasse ab.`,
     },
     {
       q: br.besonderheit.titel,
@@ -184,7 +188,7 @@ export default async function BranchePage(props: PageProps) {
     "@context": "https://schema.org",
     "@type": "WebPage",
     isPartOf: { "@id": `${BASE}/#website` },
-    name: `Brutto Netto ${br.name} 2026`,
+    name: `Brutto Netto ${br.name} ${JAHR}`,
     url: canonical,
     inLanguage: "de-DE",
     dateModified: siteConfig.lastUpdatedISO,
@@ -295,14 +299,13 @@ export default async function BranchePage(props: PageProps) {
           Brutto-Netto-Tabelle für typische Gehälter {br.praep}
         </h2>
         <p className="text-sm sm:text-base text-black/70 leading-relaxed mb-6">
-          Die Stufen orientieren sich am Branchendurchschnitt. Berechnet mit derselben Engine wie der
-          Hauptrechner — Stand {siteConfig.lastUpdatedDisplay}, gesetzlich versichert, kinderlos, ohne
-          Kirchensteuer.
+          Die Stufen orientieren sich am Branchendurchschnitt. Gerechnet wie im Hauptrechner für die
+          Abrechnung ab Januar {JAHR}: gesetzlich versichert, kinderlos, ohne Kirchensteuer.
         </p>
         <div className="bg-white border border-black/[0.10] rounded-3xl p-5 sm:p-7 overflow-x-auto">
           <table className="w-full text-sm border-collapse min-w-[420px]">
             <caption className="sr-only">
-              Monatliches Nettogehalt nach Bruttogehalt und Steuerklasse, {br.name}, 2026
+              Monatliches Nettogehalt nach Bruttogehalt und Steuerklasse, {br.name}, {JAHR}
             </caption>
             <thead>
               <tr className="text-left text-black/55">

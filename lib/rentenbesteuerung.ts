@@ -22,6 +22,8 @@ import {
   WK_PAUSCHBETRAG_RENTE,
   besteuerungsanteilProzent,
   calculateRentenNetto,
+  pvSatzRentner,
+  pvZuschlagRentner,
 } from "@/lib/renteNetto";
 
 export interface RentenSteuerInput {
@@ -53,11 +55,11 @@ export function rentenbesteuerungRechnen(input: RentenSteuerInput) {
 
   const zb = input.zusatzbeitrag ?? RENTNER_SV_2026.zusatzbeitragDurchschnitt;
   const kvPvRenteJahr =
-    jahresrente * (RENTNER_SV_2026.kvAllgemein / 2 + zb / 2 + RENTNER_SV_2026.pv + (input.kinderlos ? RENTNER_SV_2026.pvZuschlagKinderlos : 0));
+    jahresrente * (RENTNER_SV_2026.kvAllgemein / 2 + zb / 2 + pvSatzRentner(input.jahr, !!input.kinderlos));
 
   const lohn = Math.max(0, input.arbeitslohnJahr ?? 0);
   const einkuenfteLohn = Math.max(0, lohn - (lohn > 0 ? AN_PAUSCHBETRAG[input.jahr] : 0));
-  const vorsorgeLohn = lohn * (0.093 + (RENTNER_SV_2026.kvAllgemein / 2 + zb / 2) * 0.96 + 0.018 + (input.kinderlos ? 0.006 : 0));
+  const vorsorgeLohn = lohn * (0.093 + (RENTNER_SV_2026.kvAllgemein / 2 + zb / 2) * 0.96 + 0.018 + (input.kinderlos ? pvZuschlagRentner(input.jahr) : 0));
 
   const weitere = Math.max(0, input.weitereEinkuenfteJahr ?? 0);
   const verheiratet = !!input.verheiratet;
@@ -66,7 +68,7 @@ export function rentenbesteuerungRechnen(input: RentenSteuerInput) {
   const zvEEigen = Math.max(0, summeEinkuenfte - kvPvRenteJahr - vorsorgeLohn - sonderausgaben / (verheiratet ? 2 : 1));
   const zvE = verheiratet ? zvEEigen + Math.max(0, input.partnerZvEJahr ?? 0) : zvEEigen;
 
-  const ctx = resolveSteuerkontext(input.jahr);
+  const ctx = resolveSteuerkontext(input.jahr, "entwurf2027"); // Jahressteuer, siehe renteNetto.ts
   const est = Math.floor(estTarif(input.jahr, zvE, verheiratet));
   const soli = soliBerechnen(est, verheiratet, ctx.soliFaktor);
   const kist = est * (input.kirchensteuer ?? 0);
@@ -110,11 +112,11 @@ function rentenbesteuerungRechnenOhneRente(input: RentenSteuerInput, zb: number)
   const lohn = Math.max(0, input.arbeitslohnJahr ?? 0);
   if (lohn === 0 && !(input.weitereEinkuenfteJahr && input.weitereEinkuenfteJahr > 0) && !(input.verheiratet && input.partnerZvEJahr)) return 0;
   const einkuenfteLohn = Math.max(0, lohn - (lohn > 0 ? AN_PAUSCHBETRAG[input.jahr] : 0));
-  const vorsorgeLohn = lohn * (0.093 + (RENTNER_SV_2026.kvAllgemein / 2 + zb / 2) * 0.96 + 0.018 + (input.kinderlos ? 0.006 : 0));
+  const vorsorgeLohn = lohn * (0.093 + (RENTNER_SV_2026.kvAllgemein / 2 + zb / 2) * 0.96 + 0.018 + (input.kinderlos ? pvZuschlagRentner(input.jahr) : 0));
   const verheiratet = !!input.verheiratet;
   const eigen = Math.max(0, einkuenfteLohn + Math.max(0, input.weitereEinkuenfteJahr ?? 0) - vorsorgeLohn - SONDERAUSGABEN_PAUSCHBETRAG);
   const zvE = verheiratet ? eigen + Math.max(0, input.partnerZvEJahr ?? 0) : eigen;
-  const ctx = resolveSteuerkontext(input.jahr);
+  const ctx = resolveSteuerkontext(input.jahr, "entwurf2027"); // Jahressteuer, siehe renteNetto.ts
   const est = Math.floor(estTarif(input.jahr, zvE, verheiratet));
   return est + soliBerechnen(est, verheiratet, ctx.soliFaktor) + est * (input.kirchensteuer ?? 0);
 }
@@ -127,7 +129,7 @@ function rentenbesteuerungRechnenOhneRente(input: RentenSteuerInput, zb: number)
  * steuerfreieRenteBis(). Auf volle Euro abgerundet, erstes volles Rentenjahr.
  */
 export function erklaerungspflichtAbRente(rentenbeginn: number, jahr: Steuerjahr): number {
-  const { grundfreibetrag } = resolveSteuerkontext(jahr);
+  const { grundfreibetrag } = resolveSteuerkontext(jahr, "entwurf2027");
   return Math.floor((grundfreibetrag + WK_PAUSCHBETRAG_RENTE) / (besteuerungsanteilProzent(rentenbeginn) / 100) / 12);
 }
 

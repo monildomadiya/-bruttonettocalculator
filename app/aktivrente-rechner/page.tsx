@@ -4,9 +4,9 @@ import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
 
-const TITLE = "Aktivrente-Rechner 2027 & 2026 — 2.000 € steuerfrei";
+const TITLE = "Aktivrente-Rechner 2027 & 2026: 2.000 € steuerfrei";
 const DESC =
-  "Aktivrente-Rechner: Wer nach der Regelaltersgrenze weiterarbeitet, verdient bis 2.000 € im Monat steuerfrei (§ 3 Nr. 21 EStG). Steuerersparnis und Netto aus Lohn und Rente berechnen — für 2026 und 2027.";
+  "Wer nach der Regelaltersgrenze weiterarbeitet, verdient bis 2.000 € im Monat steuerfrei. Steuerersparnis und Netto für 2027 und 2026 berechnen.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -67,7 +67,7 @@ const faqSchema = {
       name: "Wie viel Steuer spart die Aktivrente im Jahr?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Bei 1.500 € Bruttorente und 2.000 € Monatslohn sind es 2026 rund 5.040 € im Jahr. Die Ersparnis ist höher als der Freibetrag vermuten lässt, weil bis zu 24.000 € Jahreslohn an der Spitze des progressiv besteuerten Einkommens entfallen.",
+        text: "Bei 1.500 € Bruttorente und 2.000 € Monatslohn sind es 2026 rund 5.040 € im Jahr, 2027 mit dem geplanten Steuertarif rund 4.970 €. Die Ersparnis ist höher als der Freibetrag vermuten lässt, weil bis zu 24.000 € Jahreslohn an der Spitze des progressiv besteuerten Einkommens entfallen.",
       },
     },
   ],

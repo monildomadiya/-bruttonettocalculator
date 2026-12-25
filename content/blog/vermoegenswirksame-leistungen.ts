@@ -1,18 +1,22 @@
 import type { BlogPost } from "@/lib/blog";
+import { eur0, wertePlus } from "@/lib/ratgeberWerte";
+
+/** Steuern und Sozialabgaben auf 40 € Zuschuss bei 3.500 € brutto (Steuerklasse I, ab Januar 2027). */
+const ABZUG = 40 - wertePlus(3500, 40);
 
 export const post: BlogPost = {
   slug: "vermoegenswirksame-leistungen",
-  headline: "Vermögenswirksame Leistungen 2026: Bis zu 40 € vom Chef — lohnt sich das?",
-  metaTitle: "Vermögenswirksame Leistungen 2026: Höhe & Sparzulage",
+  headline: "Vermögenswirksame Leistungen 2027: Bis zu 40 € vom Chef – lohnt sich das?",
+  metaTitle: "Vermögenswirksame Leistungen 2027: Höhe & Sparzulage",
   metaDescription:
-    "VL 2026: bis zu 40 € Arbeitgeberzuschuss monatlich plus bis zu 123 € Arbeitnehmersparzulage. Einkommensgrenzen, Anlageformen und wann sich VL wirklich rechnen.",
+    "VL 2027: bis zu 40 € im Monat vom Arbeitgeber plus bis zu 123 € Sparzulage im Jahr. Einkommensgrenzen, Anlageformen und wann sich VL wirklich lohnen.",
   excerpt:
     "Viele Arbeitnehmer haben Anspruch auf bis zu 40 € vermögenswirksame Leistungen im Monat — und rufen sie nie ab. Was VL sind, welche Förderung der Staat draufsattelt und welche Anlageform am meisten bringt.",
-  focusKeyword: "vermögenswirksame leistungen 2026",
+  focusKeyword: "vermögenswirksame leistungen 2027",
   secondaryKeywords: [
     "wie hoch vermögenswirksame leistungen",
     "lohnt sich vermögenswirksame leistungen",
-    "arbeitnehmersparzulage 2026",
+    "arbeitnehmersparzulage 2027",
     "vl einkommensgrenze",
     "was sind vermögenswirksame leistungen",
     "vl sparen anlage",
@@ -20,9 +24,9 @@ export const post: BlogPost = {
   category: "Rente & Vorsorge",
   tags: ["Vermögenswirksame Leistungen", "Arbeitnehmersparzulage", "Sparen", "Arbeitgeberleistung", "Altersvorsorge"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
-    "Vermögenswirksame Leistungen sind ein Zuschuss des Arbeitgebers von in der Regel 6 bis 40 € im Monat, der direkt in einen Sparvertrag fließt. Zusätzlich zahlt der Staat die Arbeitnehmersparzulage: 20 % auf bis zu 400 € jährlich beim Fondssparen und 9 % auf bis zu 470 € beim Bausparen — maximal 123 € im Jahr für Alleinstehende. Die Einkommensgrenze liegt 2026 bei 40.000 € zu versteuerndem Einkommen (80.000 € bei Zusammenveranlagung).",
+    "Vermögenswirksame Leistungen sind ein Zuschuss des Arbeitgebers von in der Regel 6 bis 40 € im Monat, der direkt in einen Sparvertrag fließt. Zusätzlich zahlt der Staat die Arbeitnehmersparzulage: 20 % auf bis zu 400 € jährlich beim Fondssparen und 9 % auf bis zu 470 € beim Bausparen — maximal 123 € im Jahr für Alleinstehende. Die Einkommensgrenze liegt 2027 wie 2026 bei 40.000 € zu versteuerndem Einkommen (80.000 € bei Zusammenveranlagung).",
   keyFacts: [
     { label: "Arbeitgeberzuschuss", value: "meist 6 – 40 € / Monat" },
     { label: "Sparzulage Fondssparen", value: "20 % auf max. 400 € = 80 €" },
@@ -69,7 +73,7 @@ export const post: BlogPost = {
 
 <p>Beide Töpfe lassen sich kombinieren: Wer 400 € in einen Fondssparplan und 470 € in einen Bausparvertrag einzahlt, bekommt beide Zulagen. Bei Ehepaaren, die beide berufstätig sind, verdoppelt sich das auf bis zu <strong>246 € im Jahr</strong>.</p>
 
-<h3>Einkommensgrenzen 2026</h3>
+<h3>Einkommensgrenzen 2026 und 2027</h3>
 <p>Die Sparzulage gibt es nur unterhalb dieser Grenzen — maßgeblich ist das <strong>zu versteuernde Einkommen</strong>, nicht das Bruttogehalt:</p>
 
 <table>
@@ -84,7 +88,7 @@ export const post: BlogPost = {
 
 <p>Die Grenze wurde 2024 deutlich angehoben — vorher lag sie bei 20.000 € bzw. 40.000 € und schloss die meisten Vollzeitbeschäftigten aus. Seither profitieren deutlich mehr Arbeitnehmer.</p>
 
-<p><strong>Wichtig:</strong> Das zu versteuernde Einkommen liegt erheblich unter dem Bruttogehalt. Nach Abzug von Sozialversicherungsbeiträgen, Werbungskosten und Sonderausgaben landet ein Bruttojahresgehalt von rund 55.000 € typischerweise bei einem zvE um die 40.000 €. Ihren genauen Wert finden Sie im Steuerbescheid oder ermitteln ihn mit dem <a href="/einkommensteuer-rechner">Einkommensteuer-Rechner</a>.</p>
+<p><strong>Wichtig:</strong> Das zu versteuernde Einkommen liegt erheblich unter dem Bruttogehalt. Nach Abzug von Sozialversicherungsbeiträgen, Werbungskosten und Sonderausgaben entspricht ein zvE von 40.000 € bei Alleinstehenden ungefähr 51.500 € brutto im Jahr. Wer hohe Werbungskosten hat, darf noch mehr verdienen. Ihren genauen Wert finden Sie im Steuerbescheid oder ermitteln ihn mit dem <a href="/einkommensteuer-rechner">Einkommensteuer-Rechner</a>.</p>
 
 <h2>Welche Anlageform lohnt sich?</h2>
 
@@ -109,7 +113,7 @@ export const post: BlogPost = {
 <h2>Wie VL steuerlich behandelt werden</h2>
 <p>Der Arbeitgeberzuschuss ist <strong>steuer- und sozialversicherungspflichtiger Arbeitslohn</strong>. Er erhöht also Ihr Bruttogehalt und wird ganz normal verbeitragt — netto kommt entsprechend weniger als der Bruttobetrag im Sparvertrag an, weil die Abgaben auf den VL-Betrag von Ihrem übrigen Netto abgehen.</p>
 
-<p>Bei 40 € VL und einem typischen Abgabensatz von rund 35 % kostet Sie das etwa 14 € netto pro Monat. Sie erhalten dafür 40 € Sparleistung plus anteilige Sparzulage — ein klares Plus, aber eben kein reines Geschenk. Wie sich zusätzlicher Bruttolohn bei Ihnen auswirkt, zeigt der <a href="/gehaltserhoehung-rechner">Gehaltserhöhungs-Rechner</a>.</p>
+<p>Auf 40 € Zuschuss fallen bei 3.500 € brutto in Steuerklasse I rund ${eur0(ABZUG)} Steuern und Sozialabgaben an. So viel weniger landet jeden Monat auf dem Konto, während 40 € in den Sparvertrag fließen. Wie sich zusätzlicher Bruttolohn bei Ihnen auswirkt, zeigt der <a href="/gehaltserhoehung-rechner">Gehaltserhöhungs-Rechner</a>.</p>
 
 <h2>Laufzeit und Verfügbarkeit</h2>
 <p>Ein VL-Vertrag läuft nach einem festen Muster:</p>
@@ -150,24 +154,24 @@ export const post: BlogPost = {
 `,
   faqs: [
     {
-      question: "Wie hoch sind vermögenswirksame Leistungen 2026?",
+      question: "Wie hoch sind vermögenswirksame Leistungen 2027?",
       answer:
         "Der Arbeitgeberzuschuss liegt je nach Tarif- oder Arbeitsvertrag meist zwischen 6 und 40 € im Monat. Staatlich gefördert werden Einzahlungen bis 40 € monatlich, also 480 € im Jahr. Zahlt der Arbeitgeber weniger, können Sie aus eigenem Netto aufstocken.",
     },
     {
-      question: "Wie hoch ist die Arbeitnehmersparzulage 2026?",
+      question: "Wie hoch ist die Arbeitnehmersparzulage 2027?",
       answer:
         "20 % auf bis zu 400 € jährlich beim Beteiligungssparen (maximal 80 €) und 9 % auf bis zu 470 € beim Bausparen (maximal 42,30 €). Kombiniert ergibt das bis zu 123 € im Jahr für Alleinstehende und 246 € für zusammen veranlagte Paare, wenn beide berufstätig sind.",
     },
     {
       question: "Wie hoch ist die Einkommensgrenze für vermögenswirksame Leistungen?",
       answer:
-        "Die Arbeitnehmersparzulage gibt es 2026 bis zu einem zu versteuernden Einkommen von 40.000 € bei Einzelveranlagung und 80.000 € bei Zusammenveranlagung. Maßgeblich ist das zu versteuernde Einkommen laut Steuerbescheid, nicht das Bruttogehalt.",
+        "Die Arbeitnehmersparzulage gibt es 2027 bis zu einem zu versteuernden Einkommen von 40.000 € bei Einzelveranlagung und 80.000 € bei Zusammenveranlagung. Maßgeblich ist das zu versteuernde Einkommen laut Steuerbescheid, nicht das Bruttogehalt.",
     },
     {
       question: "Lohnen sich vermögenswirksame Leistungen?",
       answer:
-        "In der Regel ja. Der Arbeitgeberzuschuss ist zwar steuer- und sozialversicherungspflichtig und kostet Sie bei 40 € rund 14 € netto — Sie erhalten dafür aber 40 € Sparleistung plus Sparzulage. Über sechs Jahre kommen so mehrere tausend Euro zusammen, ohne dass Sie eigenes Kapital einsetzen.",
+        `In der Regel ja. Auf 40 € Zuschuss zahlen Sie rund ${eur0(ABZUG)} Steuern und Sozialabgaben, gespart werden aber 40 €, dazu kommt die Sparzulage. In sechs Jahren sind das 2.880 € Einzahlung, ohne dass Sie selbst etwas dazulegen.`,
     },
     {
       question: "Welche Anlageform ist bei VL die beste?",

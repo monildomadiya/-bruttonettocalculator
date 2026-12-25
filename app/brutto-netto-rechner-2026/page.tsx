@@ -76,12 +76,12 @@ const faqs: { q: string; a: string; links?: { href: string; label: string }[] }[
   },
   {
     q: "Wie viel Netto bleibt 2026 von 3.000 € Brutto?",
-    a: "Bei 3.000 € Brutto im Monat in Steuerklasse I (ledig, ohne Kirchensteuer) bleiben 2026 rund 2.065 € netto übrig — abhängig von Zusatzbeitrag der Krankenkasse und Kinderfreibeträgen. Nutzen Sie den Rechner oben und tragen Sie Ihren exakten Betrag ein, um Ihr persönliches Netto 2026 zu sehen; eine detaillierte Aufschlüsselung finden Sie auf unseren Gehaltsseiten.",
+    a: "Bei 3.000 € Brutto im Monat in Steuerklasse I (ledig, ohne Kirchensteuer) bleiben Kinderlosen 2026 rund 2.054 € netto, mit Kind rund 2.068 €. Ab Januar 2027 sind es für Kinderlose rund 2.045 €. Der Zusatzbeitrag Ihrer Krankenkasse und die Kirchensteuer verschieben den Betrag noch.",
     links: [{ href: "/rechner/3000-euro-brutto-netto", label: "3.000 € brutto in netto — die Aufschlüsselung" }],
   },
   {
     q: "Wie hoch ist der Mindestlohn 2026?",
-    a: "Der gesetzliche Mindestlohn steigt 2026 auf 13,90 € pro Stunde (2027 sind 14,60 € vorgesehen). Bei einer 40-Stunden-Woche entspricht das einem Bruttolohn von rund 2.409 € im Monat.",
+    a: "Der gesetzliche Mindestlohn beträgt 2026 13,90 € pro Stunde. Zum 1. Januar 2027 steigt er auf 14,60 €. Bei einer 40-Stunden-Woche entspricht das einem Bruttolohn von rund 2.409 € im Monat.",
     links: [{ href: "/mindestlohn", label: "Mindestlohn 2026/2027 im Detail" }],
   },
   {

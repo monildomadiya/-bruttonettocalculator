@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /**
  * Server-rendered SEO content for the Firmenwagenrechner. The worked example
@@ -18,8 +19,8 @@ function worked() {
   const gwvPendler = BEISPIEL.listenpreis * 0.0003 * BEISPIEL.entfernungKm; // 0,03 % je km
   const gwv = gwvPrivat + gwvPendler;
 
-  const ohne = calculateNetto({ bruttoMonat: BEISPIEL.bruttoMonat, jahr: 2026, verheiratet: false, kinderlosUeber23: false, kirche: false, steuerklasse: 1 });
-  const mit = calculateNetto({ bruttoMonat: BEISPIEL.bruttoMonat + gwv, jahr: 2026, verheiratet: false, kinderlosUeber23: false, kirche: false, steuerklasse: 1 });
+  const ohne = calculateNetto({ bruttoMonat: BEISPIEL.bruttoMonat, jahr: SEITENJAHR, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
+  const mit = calculateNetto({ bruttoMonat: BEISPIEL.bruttoMonat + gwv, jahr: SEITENJAHR, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
 
   const zusatzAbgaben =
     mit.steuer.summeMonat + mit.sv.summeMonat - (ohne.steuer.summeMonat + ohne.sv.summeMonat);
@@ -42,7 +43,7 @@ export default function FirmenwagenContent() {
             Bruttolistenpreises plus 0,03&nbsp;% je Entfernungskilometer für den Arbeitsweg zum Brutto
             hinzugerechnet – bei E-Autos gelten reduzierte Sätze von 0,25&nbsp;% oder 0,5&nbsp;%. Dadurch steigen
             Lohnsteuer und Sozialabgaben, und das Nettogehalt sinkt. Der Rechner oben zeigt den geldwerten Vorteil
-            und die Auswirkung aufs Netto – unverbindlich, auf Basis der gesetzlichen Werte 2026.
+            und die Auswirkung aufs Netto mit den Werten 2027.
           </p>
         </div>
       </section>
@@ -56,7 +57,7 @@ export default function FirmenwagenContent() {
           Listenpreis <strong className="text-[#16181D]">{formatEUR(BEISPIEL.listenpreis)}</strong>,
           1&nbsp;%-Regelung, {BEISPIEL.entfernungKm} km Arbeitsweg, Bruttogehalt{" "}
           <strong className="text-[#16181D]">{formatEUR(BEISPIEL.bruttoMonat)} / Monat</strong>, Steuerklasse&nbsp;I,
-          2026. Berechnet mit derselben Engine wie der Rechner oben.
+          kinderlos, 2027. Gerechnet wie im Rechner oben.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-sm">
           <dl className="divide-y divide-black/10 text-sm sm:text-base">

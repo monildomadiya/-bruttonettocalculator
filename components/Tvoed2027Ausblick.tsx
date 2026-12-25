@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CalendarClock, CheckCircle2, Clock } from "lucide-react";
 import Section from "@/components/ui/Section";
-import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
+import { formatEUR } from "@/lib/taxCalculator";
+import { werteNetto } from "@/lib/ratgeberWerte";
 import {
   GUELTIG_AB,
   GUELTIG_BIS,
@@ -24,10 +25,9 @@ import {
  * data/tvoed.ts.
  */
 
-const NETTO_BASIS = { verheiratet: false, kinderlosUeber23: false, kirche: false, steuerklasse: 1 as const, jahr: 2026 as const };
 // Ohne "€" in den Zellen (steht im Kopf): passt so bei 375 px ohne Querscrollen.
 const zahl = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const netto = (brutto: number) => calculateNetto({ ...NETTO_BASIS, bruttoMonat: brutto }).nettoMonat;
+const netto = (brutto: number) => werteNetto(brutto).nettoMonat;
 
 /** Stufe 3 (oder die erste belegte Stufe), damit Beispiele vergleichbar bleiben. */
 function beispielStufe(g: TvoedGruppe): [number, number] {
@@ -122,7 +122,7 @@ export default function Tvoed2027Ausblick({ gruppe }: { gruppe?: TvoedGruppe }) 
             <thead>
               <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
                 <th className="py-3 px-2 sm:px-4">Gruppe</th>
-                <th className="py-3 px-2 sm:px-4 text-right">Netto heute (€)</th>
+                <th className="py-3 px-2 sm:px-4 text-right">Netto Januar (€)</th>
                 <th className="py-3 px-2 sm:px-4 text-right">bei +3 %</th>
                 <th className="py-3 px-2 sm:px-4 text-right">bei +5 %</th>
               </tr>
@@ -147,8 +147,8 @@ export default function Tvoed2027Ausblick({ gruppe }: { gruppe?: TvoedGruppe }) 
           </table>
         </div>
         <p className="text-xs text-black/50 mt-2">
-          Beträge in Euro, Netto-Plus pro Monat, Steuerklasse I, mit Kindern, ohne Kirchensteuer, Steuer- und Abgabenrecht 2026.
-          Rechenbeispiele, keine Prognose — wie hoch eine Erhöhung ausfällt, entscheidet die Tarifrunde.
+          Netto-Plus pro Monat in Steuerklasse I, kinderlos, ohne Kirchensteuer, gerechnet wie ab Januar 2027.
+          Rechenbeispiele, keine Prognose: Wie hoch eine Erhöhung ausfällt, entscheidet die Tarifrunde.
         </p>
       </div>
 

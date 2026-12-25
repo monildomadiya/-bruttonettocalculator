@@ -1,8 +1,8 @@
 /**
- * Elternunterhalt (§§ 1601 ff. BGB) nach der Düsseldorfer Tabelle 2026,
- * Anm. D.I (Stand 18.12.2026; eine Tabelle 2027 ist noch nicht veröffentlicht):
- * - angemessener Selbstbehalt des Kindes mindestens 2.650 € (inkl. 1.000 € Warmmiete)
- * - zusammenlebender Ehegatte mindestens 2.120 € (inkl. 800 € Warmmiete)
+ * Elternunterhalt (§§ 1601 ff. BGB) nach der Düsseldorfer Tabelle 2027,
+ * Anm. D.I (Pressemitteilung des OLG Düsseldorf vom 21.12.2026):
+ * - angemessener Selbstbehalt des Kindes mindestens 2.750 € (inkl. 1.100 € Warmmiete; 2026: 2.650 / 1.000 €)
+ * - zusammenlebender Ehegatte mindestens 2.200 € (inkl. 880 € Warmmiete; 2026: 2.120 / 800 €)
  * - zusätzlich bleiben 70 % des darüber liegenden Einkommens frei
  *   (BGH 23.10.2024, XII ZB 6/24; bis 2025: 50 %)
  * - Rückgriff des Sozialamts nur bei Gesamteinkommen (§ 16 SGB IV) über
@@ -10,11 +10,14 @@
  */
 import { calculateNetto } from "@/lib/taxCalculator";
 
+/** Mindestbeträge 2026, nur zum Vergleich. */
+export const EU_2026 = { selbstbehalt: 2650, mieteInSelbstbehalt: 1000, selbstbehaltEhegatte: 2120, mieteInEhegatte: 800 } as const;
+
 export const EU = {
-  selbstbehalt: 2650,
-  mieteInSelbstbehalt: 1000,
-  selbstbehaltEhegatte: 2120,
-  mieteInEhegatte: 800,
+  selbstbehalt: 2750,
+  mieteInSelbstbehalt: 1100,
+  selbstbehaltEhegatte: 2200,
+  mieteInEhegatte: 880,
   freiQuote: 0.7,
   einkommensgrenze: 100_000,
   arbeitnehmerPauschbetrag: 1230,
@@ -22,7 +25,7 @@ export const EU = {
   berufPauschale: { satz: 0.05, min: 50, max: 150 },
   /** Zusätzliche Altersvorsorge beim Elternunterhalt bis 5 % des Bruttos (BGH). */
   altersvorsorgeQuote: 0.05,
-  stand: "Düsseldorfer Tabelle 2026",
+  stand: "Düsseldorfer Tabelle 2027",
 } as const;
 
 export interface ElternunterhaltEingabe {
@@ -81,7 +84,7 @@ function nettoAusBrutto(bruttoJahr: number, verheiratet: boolean, ehegatteVerdie
   const steuerklasse = !verheiratet ? 1 : ehegatteVerdient ? 4 : 3;
   return calculateNetto({
     bruttoMonat: bruttoJahr / 12,
-    jahr: 2026,
+    jahr: 2027,
     steuerklasse,
     verheiratet,
     kinderlosUeber23: false,

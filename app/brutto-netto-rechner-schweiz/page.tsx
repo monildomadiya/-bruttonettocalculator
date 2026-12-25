@@ -10,7 +10,7 @@ const PATH = "/brutto-netto-rechner-schweiz";
 const URL = `https://bruttonettocalculator.com${PATH}`;
 const TITLE = "Brutto Netto Rechner Schweiz 2026 & 2027 — Lohnrechner";
 const DESCRIPTION =
-  "Lohnrechner Schweiz: Nettolohn aus Bruttolohn mit AHV/IV/EO 5,3 %, ALV 1,1 %, BVG nach Alter, NBU und Krankentaggeld — mit 13. Monatslohn, Stundenlohn und den BVG-Werten 2027.";
+  "Lohnrechner Schweiz: Nettolohn aus dem Bruttolohn mit AHV/IV/EO, ALV, BVG nach Alter, NBU und Krankentaggeld. Mit 13. Monatslohn und BVG-Werten 2027.";
 
 export const metadata: Metadata = {
   title: TITLE,

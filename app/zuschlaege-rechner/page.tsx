@@ -6,7 +6,8 @@ import AccordionFaq from "@/components/AccordionFaq";
 import Section from "@/components/ui/Section";
 import { pageImageUrl } from "@/lib/pageImage";
 import { formatEUR } from "@/lib/taxCalculator";
-import { ZUSCHLAG_ARTEN, berechneZuschlaege, grundlohnJeStunde, nettoMitZuschlaegen, type ZuschlagZeile } from "@/lib/zuschlaege";
+import { ZUSCHLAG_ARTEN, berechneZuschlaege, grundlohnJeStunde, nettoMitZuschlaegen, type ZuschlagRecht, type ZuschlagZeile } from "@/lib/zuschlaege";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /*
  * Sonntags-, Feiertags- und Nachtzuschläge (§ 3b EStG, § 1 SvEV).
@@ -18,10 +19,10 @@ import { ZUSCHLAG_ARTEN, berechneZuschlaege, grundlohnJeStunde, nettoMitZuschlae
 
 const PATH = "/zuschlaege-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Zuschläge-Rechner 2026: Nacht-, Sonntags- & Feiertagszuschlag";
+const TITLE = "Zuschläge-Rechner 2027: Nacht-, Sonntags- & Feiertagszuschlag";
 const DESCRIPTION =
-  "Nacht-, Sonntags- und Feiertagszuschläge berechnen: was steuerfrei (25/50/125/150 %) und sozialversicherungsfrei ist und was netto bleibt. Mit 50-€- und 25-€-Grenze und Szenario 2027.";
-const STAND = "19. Dezember 2026";
+  "Nacht-, Sonntags- und Feiertagszuschläge berechnen: was steuerfrei und sozialversicherungsfrei ist und wie viel 2027 netto bleibt. Mit allen Prozentsätzen.";
+const STAND = "25. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -59,16 +60,16 @@ const GEHAELTER = [2500, 3000, 3500, 4500, 6000, 9000];
 const beispiel = GEHAELTER.map((g) => {
   const gl = grundlohnJeStunde(g, 40);
   const e = berechneZuschlaege({ grundlohn: gl, zeilen: MIX });
-  const n = nettoMitZuschlaegen({ monatsbrutto: g, ergebnis: e, steuerklasse: 1, kirche: false, kinderlosUeber23: true, jahr: 2026 });
+  const n = nettoMitZuschlaegen({ monatsbrutto: g, ergebnis: e, steuerklasse: 1, kirche: false, kinderlosUeber23: true, jahr: SEITENJAHR });
   return { g, gl, e, n };
 });
 const B3000 = beispiel.find((b) => b.g === 3000)!;
 
-// 2026 vs. 2027-Entwurf bei hohem Grundlohn: 10 Sonntagsstunden × 50 % bei 60 €/Std.
+// Geltendes Recht vs. Reformentwurf bei hohem Grundlohn: 10 Sonntagsstunden × 50 % bei 60 €/Std.
 const GL_HOCH = 60;
-const so = (recht: "2026" | "2027entwurf", tv: boolean) =>
+const so = (recht: ZuschlagRecht, tv: boolean) =>
   berechneZuschlaege({ grundlohn: GL_HOCH, zeilen: [{ art: "sonntag", stunden: 10, satz: 0.5 }], recht, tarifvertrag: tv });
-const S26 = so("2026", false);
+const HEUTE = so("geltend", false);
 const S27 = so("2027entwurf", false);
 const S27TV = so("2027entwurf", true);
 
@@ -98,7 +99,7 @@ const faqs = [
   },
   {
     q: "Was ändert sich 2027?",
-    a: `Der Regierungsentwurf zum Einkommensteuerreformgesetz 2027 (BT-Drs. 21/8235) hebt die Grundlohngrenze für Sonntags- und Feiertagsarbeit von 50 € auf 75 € pro Stunde an; für Nachtarbeit bleibt es bei 50 €. Sonntags- und Feiertagszuschläge aus einem geltenden Tarifvertrag sollen bis zu dieser Grenze auch beitragsfrei sein, alle anderen und Nachtzuschläge weiter nur bis 25 €. Beispiel: 10 Sonntagsstunden bei ${eurStd(GL_HOCH)} — steuerfrei 2026 ${formatEUR(S26.steuerfrei)}, nach dem Entwurf ${formatEUR(S27.steuerfrei)}. Das Gesetz ist noch nicht beschlossen; der Rechner zeigt 2027 nur als Szenario.`,
+    a: `Im Januar nichts: Die Grenzen von 50 € und 25 € Grundlohn gelten weiter. Der Regierungsentwurf zum Einkommensteuerreformgesetz 2027 (BT-Drs. 21/8235) hebt die Grundlohngrenze für Sonntags- und Feiertagsarbeit von 50 € auf 75 € pro Stunde an; für Nachtarbeit bleibt es bei 50 €. Sonntags- und Feiertagszuschläge aus einem geltenden Tarifvertrag sollen bis zu dieser Grenze auch beitragsfrei sein, alle anderen und Nachtzuschläge weiter nur bis 25 €. Beispiel: 10 Sonntagsstunden bei ${eurStd(GL_HOCH)} — steuerfrei heute ${formatEUR(HEUTE.steuerfrei)}, nach dem Entwurf ${formatEUR(S27.steuerfrei)}. Das Gesetz ist noch nicht beschlossen; im Rechner lässt es sich als Variante einschalten.`,
   },
   {
     q: "Sind Zuschläge im Urlaub oder bei Krankheit steuerfrei?",
@@ -118,12 +119,12 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Zuschläge-Rechner 2026"
+        name="Zuschläge-Rechner 2027"
         url={URL}
         breadcrumbLabel="Zuschläge-Rechner"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-19"
+        dateModified="2026-12-25"
       />
       <ZuschlaegeRechner />
 
@@ -182,7 +183,7 @@ export default function Page() {
           <Section id="tabelle" variant="card" title="Tabelle: Was von den Zuschlägen netto bleibt" prose>
             <p>
               Gleicher Schichtplan bei verschiedenen Gehältern: 30 Nacht- (25 %), 16 Sonntags- (50 %) und 8 Feiertagsstunden (125 %),
-              40 Wochenstunden, Steuerklasse I, kinderlos, ohne Kirchensteuer, 2026.
+              40 Wochenstunden, Steuerklasse I, kinderlos, ohne Kirchensteuer, Netto ab Januar 2027.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm min-w-[640px]">
@@ -258,9 +259,9 @@ export default function Page() {
                 </thead>
                 <tbody className="divide-y divide-black/[0.06]">
                   {[
-                    { l: "2026 (geltendes Recht)", r: S26 },
-                    { l: "2027-Entwurf, ohne Tarifvertrag", r: S27 },
-                    { l: "2027-Entwurf, mit Tarifvertrag", r: S27TV },
+                    { l: "Geltendes Recht", r: HEUTE },
+                    { l: "Entwurf, ohne Tarifvertrag", r: S27 },
+                    { l: "Entwurf, mit Tarifvertrag", r: S27TV },
                   ].map((x) => (
                     <tr key={x.l}>
                       <td className="py-2 pr-3 font-semibold">{x.l}</td>
@@ -271,7 +272,7 @@ export default function Page() {
                 </tbody>
               </table>
             </div>
-            <p className="text-sm">Gezahlt werden jeweils {formatEUR(S26.gezahlt)}. Im Rechner oben lässt sich das Szenario 2027 einschalten.</p>
+            <p className="text-sm">Gezahlt werden jeweils {formatEUR(HEUTE.gezahlt)}. Im Rechner oben lässt sich der Entwurf einschalten.</p>
           </Section>
 
           <Section id="mehr" variant="muted" title="Passende Rechner" prose>
@@ -292,7 +293,7 @@ export default function Page() {
           <Section id="so-rechnen-wir" variant="muted" title="So rechnen wir" prose>
             <p>
               Steuerfreier Teil je Zuschlagsart = Stunden × Grundlohn (höchstens 50 €) × gezahlter Satz (höchstens Höchstsatz),
-              beitragsfreier Teil ebenso mit höchstens 25 €. Das Netto rechnet unsere Lohnsteuer-Engine 2026: Der beitragspflichtige Teil
+              beitragsfreier Teil ebenso mit höchstens 25 €. Das Netto entspricht der Abrechnung ab Januar 2027: Der beitragspflichtige Teil
               erhöht die Sozialabgaben, nur der steuerpflichtige Teil die Lohnsteuer. Getestet gegen handgerechnete Fälle.
             </p>
             <p>

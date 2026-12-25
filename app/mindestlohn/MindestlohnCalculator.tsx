@@ -6,22 +6,30 @@ import { TrendingUp, Clock, Calculator, ChevronDown, ArrowRight, Info } from "lu
 import { type Steuerjahr, type Steuerklasse } from "@/lib/taxCalculator";
 import { MINDESTLOHN_BRUTTO_ODER_NETTO } from "./bruttoOderNetto";
 import { MINDESTLOHN } from "@/lib/config2027";
-import { monatsBrutto, mindestlohnNetto } from "./mindestlohnWerte";
+import { monatsBrutto, mindestlohnNetto, nettoFaq } from "./mindestlohnWerte";
 import { MINIJOB_GRENZE } from "@/lib/config2027";
 
 const MINDESTLOHN_2026 = MINDESTLOHN[2026];
 const MINDESTLOHN_2027 = MINDESTLOHN[2027];
 
-const history = [
-  { year: "2020", betrag: "9,35 €", change: "" },
-  { year: "2021", betrag: "9,50 €", change: "+1,6 %" },
-  { year: "2022 (Jul)", betrag: "10,45 €", change: "+10,0 %" },
-  { year: "2023 (Jan)", betrag: "12,00 €", change: "+14,8 %" },
-  { year: "2024 (Jan)", betrag: "12,41 €", change: "+3,4 %" },
-  { year: "2025 (Jan)", betrag: "12,82 €", change: "+3,3 %" },
-  { year: "2026 (Jan)", betrag: "13,90 €", change: "+8,4 %" },
-  { year: "2027 (Jan)", betrag: "14,60 €", change: "+5,0 %" },
+/** Alle Stufen seit 2020 (Mindestlohnanpassungsverordnungen, MiLoG); die Veränderung wird berechnet. */
+const STUFEN: { ab: string; betrag: number }[] = [
+  { ab: "1. Januar 2020", betrag: 9.35 },
+  { ab: "1. Januar 2021", betrag: 9.5 },
+  { ab: "1. Juli 2021", betrag: 9.6 },
+  { ab: "1. Januar 2022", betrag: 9.82 },
+  { ab: "1. Juli 2022", betrag: 10.45 },
+  { ab: "1. Oktober 2022", betrag: 12 },
+  { ab: "1. Januar 2024", betrag: 12.41 },
+  { ab: "1. Januar 2025", betrag: 12.82 },
+  { ab: "1. Januar 2026", betrag: MINDESTLOHN_2026 },
+  { ab: "1. Januar 2027", betrag: MINDESTLOHN_2027 },
 ];
+const history = STUFEN.map((s, i) => ({
+  year: s.ab,
+  betrag: formatEuro(s.betrag),
+  change: i === 0 ? "" : `+${((s.betrag / STUFEN[i - 1].betrag - 1) * 100).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`,
+}));
 
 // Netto per Steuerklasse from the tax engine. These used to be flat
 // multipliers (I ×0,74, III ×0,83, V ×0,62), which ignored the progression,
@@ -36,25 +44,17 @@ const STEUERKLASSEN: { sk: Steuerklasse; label: string }[] = [
 // Bis zur Minijob-Grenze: nur RV-Eigenanteil 3,6 %; darüber die Engine (mindestlohnWerte.ts).
 const nettoFor = (bruttoMonat: number, jahr: Steuerjahr, sk: Steuerklasse) => mindestlohnNetto(bruttoMonat, jahr, sk).netto;
 
-const fmt0 = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 0 });
-const VZ_BRUTTO_2026 = monatsBrutto(MINDESTLOHN_2026, 40);
 // Antwortbox unter der H1: Vollzeit 2027, Steuerklasse I — aus der Engine.
 const VZ_BRUTTO_2027 = monatsBrutto(MINDESTLOHN_2027, 40);
 const VZ_NETTO_2027 = nettoFor(VZ_BRUTTO_2027, 2027, 1);
 
 const faqs = [
   {
-    q: "Wie hoch ist der Mindestlohn 2026?",
-    a: `Der gesetzliche Mindestlohn in Deutschland ist zum 1. Januar 2026 auf ${formatEuro(MINDESTLOHN_2026)} brutto pro Stunde gestiegen (zuvor 12,82 € in 2025).`,
+    q: "Wie hoch ist der Mindestlohn 2027?",
+    a: `Ab dem 1. Januar 2027 beträgt der gesetzliche Mindestlohn ${formatEuro(MINDESTLOHN_2027)} brutto pro Stunde, 70 Cent mehr als 2026 (${formatEuro(MINDESTLOHN_2026)}). Bei 40 Stunden pro Woche sind das ${formatEuro(VZ_BRUTTO_2027)} brutto im Monat. Die Erhöhung ist per Verordnung beschlossen.`,
   },
-  {
-    q: "Wann kommt der neue Mindestlohn 2027?",
-    a: `Die Bundesregierung hat die zweistufige Erhöhung der Mindestlohnkommission per Verordnung bereits beschlossen: Zum 1. Januar 2027 steigt der Mindestlohn auf ${formatEuro(MINDESTLOHN_2027)} brutto pro Stunde.`,
-  },
-  {
-    q: "Wie viel Netto bleibt vom Mindestlohn 2026 übrig?",
-    a: `Bei Vollzeit (40 Std./Woche, ${formatEuro(MINDESTLOHN_2026)}/h) ergibt sich ein Bruttogehalt von ca. ${fmt0(VZ_BRUTTO_2026)} €/Monat. In Steuerklasse I bleiben nach Abzügen etwa ${fmt0(nettoFor(VZ_BRUTTO_2026, 2026, 1))} € netto, in Steuerklasse III ca. ${fmt0(nettoFor(VZ_BRUTTO_2026, 2026, 3))} €.`,
-  },
+  nettoFaq(2027),
+  nettoFaq(2026),
   {
     q: "Gilt der Mindestlohn für alle Beschäftigten?",
     a: "Der gesetzliche Mindestlohn gilt grundsätzlich für alle Arbeitnehmer ab 18 Jahren. Ausnahmen gelten für Praktikanten (unter 3 Monate), Pflichtpraktika, Langzeitarbeitslose in den ersten 6 Monaten sowie Auszubildende.",
@@ -105,7 +105,7 @@ export default function MindestlohnCalculator({
           </h1>
           {/* Antwort direkt unter der H1 — berechnet, nicht getippt. */}
           <p className="mx-auto max-w-3xl rounded-2xl border border-[#E60A1C]/30 bg-[#FFFFFF] px-4 py-3 text-base sm:text-lg text-[#16181D] font-semibold shadow-sm mb-4">
-            Vollzeit (40 Std./Woche): {formatEuro(VZ_BRUTTO_2027)} brutto ≈ {formatEuro(VZ_NETTO_2027)} netto im Monat (Steuerklasse 1, 2027).
+            Mindestlohn 2027 netto: {formatEuro(VZ_NETTO_2027)} im Monat bei 40 Stunden (Steuerklasse I), aus {formatEuro(VZ_BRUTTO_2027)} brutto.
           </p>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Berechnen Sie Ihr monatliches Brutto- &amp; Nettogehalt beim gesetzlichen Mindestlohn von{" "}
@@ -115,7 +115,7 @@ export default function MindestlohnCalculator({
           </p>
           {stand && (
             <p className="mt-3 text-xs sm:text-sm text-black/60 font-medium">
-              Aktualisiert am <time dateTime={stand.iso}>{stand.display}</time> · Netto 2027 vorläufig (Steuerreform-Entwurf)
+              Aktualisiert am <time dateTime={stand.iso}>{stand.display}</time> · Netto 2027 wie ab Januar abgerechnet
             </p>
           )}
         </div>
@@ -160,7 +160,7 @@ export default function MindestlohnCalculator({
 
             {/* Jahr + Mindestlohn display */}
             <div className="grid grid-cols-2 gap-2 mb-4" role="group" aria-label="Jahr wählen">
-              {([2026, 2027] as Steuerjahr[]).map((j) => (
+              {([2027, 2026] as Steuerjahr[]).map((j) => (
                 <button
                   key={j}
                   type="button"
@@ -205,8 +205,8 @@ export default function MindestlohnCalculator({
               {bruttoMonat <= MINIJOB_GRENZE[jahr]
                 ? `Minijob (bis ${MINIJOB_GRENZE[jahr]} €): keine Lohnsteuer, nur 3,6 % Rentenbeitrag (ohne Befreiung)`
                 : jahr === 2027
-                ? "2027: Steuertarif laut Gesetzentwurf, Sozialabgaben wie im PAP-2027-Entwurf — ohne Kirchensteuer, kinderlos"
-                : "Ohne Kirchensteuer, kinderlos ab 23, Ø-Zusatzbeitrag der Krankenkasse"}
+                ? "Abrechnung ab Januar 2027: Lohnsteuer vorerst wie 2026, Sozialabgaben 2027. Ohne Kirchensteuer, kinderlos ab 23 (Klasse II mit Kind)"
+                : "Ohne Kirchensteuer, kinderlos ab 23 (Klasse II mit Kind), Ø-Zusatzbeitrag der Krankenkasse"}
             </div>
 
             <div className="space-y-3" aria-live="polite">
@@ -249,14 +249,13 @@ export default function MindestlohnCalculator({
                 BESCHLOSSEN
               </div>
               <h2 className="text-xl sm:text-2xl font-extrabold text-[#16181D] mb-2">
-                Mindestlohn 2027 — Was kommt?
+                Mindestlohn steigt am 1. Januar 2027
               </h2>
               <p className="text-black/60 text-sm sm:text-base leading-relaxed">
-                Die Bundesregierung hat die zweistufige Erhöhung der Mindestlohnkommission per Verordnung bereits beschlossen: Zum 1. Januar 2027 steigt der Mindestlohn auf{" "}
-                <strong className="text-[#16181D]">
-                  {MINDESTLOHN_2027.toFixed(2).replace(".", ",")} €&nbsp;/&nbsp;h
-                </strong>
-                .
+                Es ist die zweite Stufe der Erhöhung, die die Mindestlohnkommission 2025 vorgeschlagen und die
+                Bundesregierung per Verordnung beschlossen hat: von {formatEuro(MINDESTLOHN_2026)} auf{" "}
+                <strong className="text-[#16181D]">{formatEuro(MINDESTLOHN_2027)} je Stunde</strong>. Bei 40 Stunden pro
+                Woche sind das {formatEuro(VZ_BRUTTO_2027 - monatsBrutto(MINDESTLOHN_2026, 40))} mehr brutto im Monat.
               </p>
             </div>
             <div className="bg-black/[0.04] border border-black/[0.08] rounded-2xl p-5 text-center min-w-[140px]">
@@ -342,7 +341,7 @@ export default function MindestlohnCalculator({
             </h2>
             <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">
               Unser Brutto-Netto-Rechner berücksichtigt alle Faktoren: Steuerklasse, Kirchensteuer,
-              Kinderfreibeträge, BKK-Zusatzbeitrag und mehr — für präzise Ergebnisse 2026.
+              Kinderfreibeträge, Zusatzbeitrag Ihrer Krankenkasse und mehr — für 2027 und 2026.
             </p>
             <Link
               href="/"

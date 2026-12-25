@@ -269,11 +269,11 @@ export const BRANCHEN: Branche[] = [
     besonderheit: {
       titel: "Oberhalb der Beitragsbemessungsgrenzen sinkt die Abgabenquote",
       text:
-        "Sozialversicherungsbeiträge werden nur bis zur jeweiligen Beitragsbemessungsgrenze erhoben. 2026 liegt sie in der Kranken- und Pflegeversicherung bei 5.812,50 € im Monat, in der Renten- und Arbeitslosenversicherung bei 8.450 € im Monat. Jeder Euro darüber ist beitragsfrei — die Sozialabgaben bleiben absolut konstant, während das Brutto weiter steigt. Die Folge wirkt zunächst widersprüchlich: Die Sozialabgabenquote sinkt mit steigendem Gehalt, während die Steuerquote durch den progressiven Tarif weiter steigt. Ab einem Jahreseinkommen von 73.800 € (2026) besteht außerdem Versicherungsfreiheit in der gesetzlichen Krankenversicherung — der Wechsel in die private Krankenversicherung wird damit möglich und verändert die Abzüge noch einmal grundlegend.",
+        "Sozialversicherungsbeiträge werden nur bis zur jeweiligen Beitragsbemessungsgrenze erhoben. 2027 liegt sie in der Kranken- und Pflegeversicherung bei 6.375 € im Monat, in der Renten- und Arbeitslosenversicherung bei 8.850 € im Monat. Jeder Euro darüber ist beitragsfrei — die Sozialabgaben bleiben absolut konstant, während das Brutto weiter steigt. Die Folge wirkt zunächst widersprüchlich: Die Sozialabgabenquote sinkt mit steigendem Gehalt, während die Steuerquote durch den progressiven Tarif weiter steigt. Wer mehr als 84.150 € im Jahr verdient (Versicherungspflichtgrenze 2027), darf außerdem in die private Krankenversicherung wechseln — das verändert die Abzüge noch einmal grundlegend.",
     },
     verwandteRechner: [
       { href: "/", label: "Brutto-Netto-Rechner" },
-      { href: "/beitragsbemessungsgrenze-2026", label: "Beitragsbemessungsgrenze 2026" },
+      { href: "/beitragsbemessungsgrenze-2027", label: "Beitragsbemessungsgrenze 2027" },
       { href: "/firmenwagenrechner", label: "Firmenwagenrechner" },
       { href: "/bav-rechner", label: "Betriebliche Altersvorsorge" },
     ],

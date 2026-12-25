@@ -97,8 +97,8 @@ export default function EinkommensteuerRechner2027() {
           </div>
         </div>
         <p className="text-xs text-black/55 leading-relaxed">
-          2027 und 2028 nach dem Regierungsentwurf des Einkommensteuerreformgesetzes 2027 (vorläufig). Soli mit
-          Freigrenze nach geltendem Solidaritätszuschlaggesetz.
+          Die Reform ist noch nicht beschlossen. Bis dahin gilt der Tarif 2026 auch für 2027. Die Spalten
+          „Entwurf“ rechnen mit dem Gesetzentwurf. Soli mit Freigrenze.
         </p>
       </div>
 
@@ -110,7 +110,7 @@ export default function EinkommensteuerRechner2027() {
           <thead>
             <tr className="border-b border-black/[0.10] text-xs text-black/60">
               <th scope="col" className="py-2 pr-2 font-semibold"><span className="sr-only">Wert</span></th>
-              <th scope="col" className="py-2 px-2 text-right font-semibold">2026</th>
+              <th scope="col" className="py-2 px-2 text-right font-semibold">2026 <span className="font-normal">(gilt)</span></th>
               <th scope="col" className="py-2 px-2 text-right font-semibold">2027 <span className="font-normal">(Entwurf)</span></th>
               <th scope="col" className="py-2 pl-2 text-right font-semibold">2028 <span className="font-normal">(Entwurf)</span></th>
             </tr>

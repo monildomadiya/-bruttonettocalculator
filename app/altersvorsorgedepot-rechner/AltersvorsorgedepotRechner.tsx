@@ -11,7 +11,7 @@ const feld =
 /** Vereinfachtes zvE aus dem Bruttojahresgehalt — dieselbe Engine wie der Brutto-Netto-Rechner. */
 const zvEAus = (bruttoJahr: number) =>
   bruttoJahr > 0
-    ? calculateNetto({ bruttoMonat: bruttoJahr / 12, jahr: 2027, steuerklasse: 1, verheiratet: false, kinderlosUeber23: false, kirche: false }).steuer.zvE
+    ? calculateNetto({ bruttoMonat: bruttoJahr / 12, jahr: 2027, szenario: "entwurf2027", steuerklasse: 1, verheiratet: false, kinderlosUeber23: false, kirche: false }).steuer.zvE
     : 0;
 
 export default function AltersvorsorgedepotRechner() {

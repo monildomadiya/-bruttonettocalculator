@@ -3,10 +3,20 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Gift, Calculator, ArrowRight, Info, ChevronDown } from "lucide-react";
-import { BBG_2026, calculateNetto, estFormel2026, soliBerechnen } from "@/lib/taxCalculator";
+import {
+  BBG_2026,
+  SV_RECHENGROESSEN_2027_ENTWURF as BBG_2027,
+  formatEUR,
+  type Steuerjahr,
+  type Steuerklasse,
+} from "@/lib/taxCalculator";
+import { MONATE, nettoEinmalzahlung } from "@/lib/einmalzahlung";
 import { BONUS_FAQS as faqs } from "./faqs";
 
-type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
+/*
+ * Rechenkern: lib/einmalzahlung.ts — dieselbe Funktion wie im Weihnachtsgeld-,
+ * Urlaubsgeld- und Jahressonderzahlung-Rechner.
+ */
 
 const STEUERKLASSE_INFO: Record<Steuerklasse, string> = {
   1: "Klasse I — Ledig",
@@ -17,69 +27,32 @@ const STEUERKLASSE_INFO: Record<Steuerklasse, string> = {
   6: "Klasse VI — Zweiter Job",
 };
 
-function formatEuro(value: number): string {
-  return value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-}
-
-function estJahrFuerSK(zvE: number, sk: Steuerklasse): number {
-  if (sk === 3) return 2 * estFormel2026(Math.max(0, zvE) / 2);
-  if (sk === 5) {
-    const baseEst = estFormel2026(Math.max(0, zvE));
-    return Math.min(baseEst * 1.45, Math.max(0, zvE) * 0.40);
-  }
-  return estFormel2026(Math.max(0, zvE));
-}
-
-export default function BonusSteuerrechner({ stand }: { stand?: { iso: string; display: string } } = {}) {
+export default function BonusSteuerrechner({
+  stand,
+  initialJahr = 2026,
+}: { stand?: { iso: string; display: string }; initialJahr?: Steuerjahr } = {}) {
+  const [jahr, setJahr] = useState<Steuerjahr>(initialJahr);
   const [brutto, setBrutto] = useState(4000);
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);
   const [kirche, setKirche] = useState(false);
+  const [kinderlos, setKinderlos] = useState(true);
+  const [monat, setMonat] = useState(12);
   const [bonus, setBonus] = useState(2000);
 
-  const result = useMemo(() => {
-    const regulaer = calculateNetto({
-      bruttoMonat: brutto,
-      jahr: 2026,
-      verheiratet: steuerklasse === 3 || steuerklasse === 5,
-      kinderlosUeber23: false,
-      kirche,
-      steuerklasse,
-    });
-
-    // Sozialversicherung auf den Bonus (gleicher Satz wie regulärer AN-Anteil, bis zur BBG)
-    const kvPvBbgJahr = 69750;
-    const rvAlvBbgJahr = 101400;
-    const bruttoJahrRegulaer = brutto * 12;
-    const svSatzGesamt = 0.20; // Näherung: kombinierter AN-Satz aller Zweige
-
-    const restKvPv = Math.max(0, kvPvBbgJahr - bruttoJahrRegulaer);
-    const restRvAlv = Math.max(0, rvAlvBbgJahr - bruttoJahrRegulaer);
-    const svPflichtigerBonusAnteil = Math.min(bonus, Math.max(restKvPv, restRvAlv));
-    const svAufBonus = svPflichtigerBonusAnteil * svSatzGesamt * 0.5; // grobe Näherung AN-Anteil
-
-    const zvEOhne = regulaer.steuer.zvE;
-    const zvEMitBonus = zvEOhne + Math.max(0, bonus - svAufBonus);
-
-    const estOhne = estJahrFuerSK(zvEOhne, steuerklasse);
-    const estMitBonus = estJahrFuerSK(zvEMitBonus, steuerklasse);
-
-    const verheiratet = steuerklasse === 3;
-    const soliOhne = soliBerechnen(estOhne, verheiratet);
-    const soliMitBonus = soliBerechnen(estMitBonus, verheiratet);
-
-    const ksSatz = 0.09;
-    const ksOhne = kirche ? estOhne * ksSatz : 0;
-    const ksMitBonus = kirche ? estMitBonus * ksSatz : 0;
-
-    const steuerlastOhne = estOhne + soliOhne + ksOhne;
-    const steuerlastMitBonus = estMitBonus + soliMitBonus + ksMitBonus;
-    const steuerAufBonus = steuerlastMitBonus - steuerlastOhne;
-
-    const nettoBonus = bonus - steuerAufBonus - svAufBonus;
-    const effektiverSatz = bonus > 0 ? ((bonus - nettoBonus) / bonus) * 100 : 0;
-
-    return { nettoBonus, steuerAufBonus, svAufBonus, effektiverSatz };
-  }, [brutto, steuerklasse, kirche, bonus]);
+  const r = useMemo(
+    () =>
+      nettoEinmalzahlung({
+        jahr,
+        bruttoMonat: brutto,
+        einmal: bonus,
+        steuerklasse,
+        kirche,
+        kinderlosUeber23: kinderlos,
+        auszahlungsMonat: monat,
+      }),
+    [jahr, brutto, steuerklasse, kirche, kinderlos, monat, bonus],
+  );
+  const maerzklausel = monat <= 3 && r.svBasisKvPv < r.einmal;
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
@@ -90,7 +63,7 @@ export default function BonusSteuerrechner({ stand }: { stand?: { iso: string; d
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
             <Gift size={14} />
-            Bonus · Prämie · Urlaubsgeld
+            Bonus · Prämie · 13. Gehalt · 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Bonus-{" "}
@@ -128,8 +101,9 @@ export default function BonusSteuerrechner({ stand }: { stand?: { iso: string; d
 
             <div className="space-y-5">
               <div>
-                <label className="block text-sm font-semibold text-black/70 mb-2">Reguläres Bruttogehalt / Monat</label>
+                <label htmlFor="bs-brutto" className="block text-sm font-semibold text-black/70 mb-2">Reguläres Bruttogehalt / Monat</label>
                 <input
+                  id="bs-brutto"
                   type="number"
                   value={brutto}
                   onChange={(e) => setBrutto(Number(e.target.value))}
@@ -138,8 +112,9 @@ export default function BonusSteuerrechner({ stand }: { stand?: { iso: string; d
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-black/70 mb-2">Bonus / Urlaubsgeld / Sonderzahlung (brutto)</label>
+                <label htmlFor="bs-bonus" className="block text-sm font-semibold text-black/70 mb-2">Bonus / Urlaubsgeld / Sonderzahlung (brutto)</label>
                 <input
+                  id="bs-bonus"
                   type="number"
                   value={bonus}
                   onChange={(e) => setBonus(Number(e.target.value))}
@@ -149,8 +124,37 @@ export default function BonusSteuerrechner({ stand }: { stand?: { iso: string; d
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-semibold text-black/70 mb-2">Steuerklasse</label>
+                  <label htmlFor="bs-monat" className="block text-sm font-semibold text-black/70 mb-2">Auszahlung im</label>
                   <select
+                    id="bs-monat"
+                    value={monat}
+                    onChange={(e) => setMonat(Number(e.target.value))}
+                    className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-semibold focus:border-[#E60A1C] outline-none"
+                  >
+                    {MONATE.map((m, i) => (
+                      <option key={m} value={i + 1}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="bs-jahr" className="block text-sm font-semibold text-black/70 mb-2">Jahr</label>
+                  <select
+                    id="bs-jahr"
+                    value={jahr}
+                    onChange={(e) => setJahr(Number(e.target.value) as Steuerjahr)}
+                    className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-semibold focus:border-[#E60A1C] outline-none"
+                  >
+                    <option value={2027}>2027</option>
+                    <option value={2026}>2026</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="bs-steuerklasse" className="block text-sm font-semibold text-black/70 mb-2">Steuerklasse</label>
+                  <select
+                    id="bs-steuerklasse"
                     value={steuerklasse}
                     onChange={(e) => setSteuerklasse(Number(e.target.value) as Steuerklasse)}
                     className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-semibold focus:border-[#E60A1C] outline-none"
@@ -160,10 +164,14 @@ export default function BonusSteuerrechner({ stand }: { stand?: { iso: string; d
                     ))}
                   </select>
                 </div>
-                <div className="flex items-end pb-1">
+                <div className="flex flex-col justify-end gap-2 pb-1">
+                  <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
+                    <input type="checkbox" checked={kinderlos} onChange={(e) => setKinderlos(e.target.checked)} className="accent-[#E60A1C] w-4 h-4" />
+                    Kinderlos ab 23
+                  </label>
                   <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
                     <input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)} className="accent-[#E60A1C] w-4 h-4" />
-                    Kirchensteuer
+                    Kirchensteuer (9 %)
                   </label>
                 </div>
               </div>
@@ -178,27 +186,34 @@ export default function BonusSteuerrechner({ stand }: { stand?: { iso: string; d
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
               <Info size={13} className="flex-shrink-0" />
-              Vereinfachte Berechnung — keine Steuerberatung
+              Lohnsteuer nach dem amtlichen Programmablaufplan, keine Steuerberatung
             </div>
 
             <div className="space-y-3">
               <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
                 <span className="text-black/70 text-sm font-medium">Steuer auf Bonus</span>
-                <span className="text-lg font-extrabold text-[#16181D]">{formatEuro(result.steuerAufBonus)}</span>
+                <span className="text-lg font-extrabold text-[#16181D]">{formatEUR(r.steuerSumme)}</span>
               </div>
               <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
                 <span className="text-black/70 text-sm font-medium">Sozialabgaben auf Bonus</span>
-                <span className="text-lg font-extrabold text-[#16181D]">{formatEuro(result.svAufBonus)}</span>
+                <span className="text-lg font-extrabold text-[#16181D]">{formatEUR(r.svSumme)}</span>
               </div>
               <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
                 <span className="text-black/70 text-sm font-medium">Effektive Abgabenlast</span>
-                <span className="text-lg font-extrabold text-[#16181D]">{result.effektiverSatz.toFixed(1)} %</span>
+                <span className="text-lg font-extrabold text-[#16181D]">{r.abzugsQuotePct.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %</span>
               </div>
               <div className="flex items-center justify-between bg-[#E60A1C]/10 border border-[#E60A1C]/25 rounded-xl px-5 py-4">
                 <span className="text-black/80 text-sm font-semibold">Netto-Bonus (was übrig bleibt)</span>
-                <span className="text-2xl font-extrabold text-emerald-600">{formatEuro(result.nettoBonus)}</span>
+                <span className="text-2xl font-extrabold text-emerald-600">{formatEUR(r.netto)}</span>
               </div>
             </div>
+            {(maerzklausel || r.naeherung) && (
+              <p className="mt-3 text-xs text-black/60 leading-relaxed">
+                {maerzklausel
+                  ? "Zahlungen von Januar bis März, die über der anteiligen Beitragsbemessungsgrenze liegen, werden bei den Sozialabgaben dem Vorjahr zugerechnet, wenn Sie dort schon beschäftigt waren (Märzklausel, § 23a Abs. 4 SGB IV). Das ist hier nicht eingerechnet."
+                  : "Im Übergangsbereich (Midijob) gelten für Einmalzahlungen Sonderregeln; die Sozialabgaben sind hier vereinfacht."}
+              </p>
+            )}
 
             <Link
               href="/"
@@ -229,23 +244,26 @@ export default function BonusSteuerrechner({ stand }: { stand?: { iso: string; d
           <p>
             Ja — Bonus und Urlaubsgeld sind grundsätzlich sozialversicherungspflichtig, solange die
             jeweilige <strong className="text-[#16181D]">Beitragsbemessungsgrenze</strong> noch nicht erreicht ist.
-            Liegt Ihr Jahreseinkommen inklusive Sonderzahlung bereits über der Grenze (2026:{" "}
-            {BBG_2026.rvAlvJahr.toLocaleString("de-DE")} € in der Renten-/Arbeitslosenversicherung), fallen auf den
-            darüber liegenden Teil keine Renten- und Arbeitslosenbeiträge mehr an — netto bleibt dann relativ mehr übrig.
+            2027 liegt sie bei {BBG_2027.kvPvBbgJahr.toLocaleString("de-DE")} € im Jahr für Kranken- und
+            Pflegeversicherung (2026: {BBG_2026.kvPvJahr.toLocaleString("de-DE")} €) und bei{" "}
+            {BBG_2027.rvAlvBbgJahr.toLocaleString("de-DE")} € für Renten- und Arbeitslosenversicherung (2026:{" "}
+            {BBG_2026.rvAlvJahr.toLocaleString("de-DE")} €). Maßgeblich ist der Anteil bis zum Auszahlungsmonat (§ 23a
+            SGB IV). Auf den Teil darüber fallen keine Beiträge mehr an — netto bleibt dann relativ mehr übrig.
           </p>
           <div className="bg-[#FFFFFF] border border-black/[0.08] rounded-2xl p-5">
             <p className="font-mono text-[#16181D] text-sm mb-2">So rechnet der Bonus-Steuerrechner:</p>
             <p className="text-black/60 text-sm">
               Er vergleicht Ihre Jahreslohnsteuer <strong className="text-[#16181D]">mit</strong> und{" "}
-              <strong className="text-[#16181D]">ohne</strong> Sonderzahlung. Die Differenz ist die auf den
-              Bonus entfallende Steuer — so sehen Sie exakt, wie viel von 500 €, 1.000 € oder einem vollen
-              Monatsgehalt als Bonus netto ankommt.
+              <strong className="text-[#16181D]">ohne</strong> Sonderzahlung, so wie es der Programmablaufplan des
+              Bundesfinanzministeriums für sonstige Bezüge vorgibt. Die Differenz ist die Steuer auf den Bonus.
+              2027 rechnen Arbeitgeber die Lohnsteuer vorerst weiter nach dem Plan 2026; nur die
+              Beitragsbemessungsgrenzen und der Pflegezuschlag für Kinderlose sind neu.
             </p>
           </div>
           <p>
-            Tipp: Wird der Bonus in einem Monat mit ohnehin hohem Gehalt ausgezahlt, kann die Steuerlast
-            höher ausfallen. Eine vorausschauende Planung mit dem Rechner hilft, keine böse Überraschung
-            auf der Gehaltsabrechnung zu erleben.
+            Für die Steuer ist es egal, in welchem Monat der Bonus kommt: Es zählt der Jahresarbeitslohn. Bei den
+            Sozialabgaben kann der Monat eine Rolle spielen, wenn Ihr Gehalt nahe an der Beitragsbemessungsgrenze
+            liegt. Wählen Sie deshalb oben den Auszahlungsmonat.
           </p>
         </div>
       </section>
@@ -280,7 +298,7 @@ export default function BonusSteuerrechner({ stand }: { stand?: { iso: string; d
             </h2>
             <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">
               Abfindungsrechner, Firmenwagenrechner, Rentenrechner &amp; mehr —
-              alle kostenlos und aktuell für 2026.
+              alle kostenlos und aktuell für 2027.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link href="/abfindungsrechner" className="inline-flex items-center gap-2 bg-black/[0.05] hover:bg-black/[0.06] border border-black/[0.10] text-[#16181D] font-bold px-6 py-3 rounded-xl transition-all text-sm">

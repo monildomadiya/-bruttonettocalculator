@@ -4,14 +4,14 @@ import { primaryReviewer, siteConfig } from "@/lib/authors";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
-  title: "Über uns & Redaktionsstandards — Brutto Netto Rechner 2026",
-  description: "Erfahren Sie mehr über unsere Mission, Transparenz, amtliche Steuergrundlagen nach § 32a EStG und unser fachliches Prüfer-Team.",
+  title: "Über uns & Redaktionsstandards | BruttoNettoCalculator.com",
+  description: "Wer hinter den Rechnern steht, nach welchen amtlichen Vorgaben wir rechnen und wie die Redaktion Zahlen prüft und aktualisiert.",
   alternates: {
     canonical: "https://bruttonettocalculator.com/ueber-uns",
   },
   openGraph: {
     title: "Über uns & Redaktionsstandards | BruttoNettoCalculator.com",
-    description: "Unsere Mission, Transparenz und fachliche Prüf-Standards für den Gehaltsrechner 2026.",
+    description: "Unsere Mission, Transparenz und fachliche Prüf-Standards für unsere Gehaltsrechner.",
     url: "https://bruttonettocalculator.com/ueber-uns",
     locale: "de_DE",
     type: "website",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Über uns | BruttoNettoCalculator.com",
-    description: "Unsere Mission und Redaktionsstandards für den kostenlosen Brutto Netto Rechner 2026.",
+    description: "Unsere Mission und Redaktionsstandards für den kostenlosen Brutto Netto Rechner.",
     images: [pageImageUrl("/ueber-uns")],
   },
 };
@@ -33,7 +33,7 @@ export default function UeberUnsPage() {
         "@type": "AboutPage",
         "@id": "https://bruttonettocalculator.com/ueber-uns#webpage",
         "url": "https://bruttonettocalculator.com/ueber-uns",
-        "name": "Über uns & Redaktionsstandards | Brutto Netto Rechner 2026",
+        "name": "Über uns & Redaktionsstandards",
         "description": "Erfahren Sie mehr über unsere Mission, Transparenz und die amtlichen Steuergrundlagen unseres Gehaltsrechners.",
         "mainEntity": {
           "@id": "https://bruttonettocalculator.com/ueber-uns#team",
@@ -129,11 +129,11 @@ export default function UeberUnsPage() {
               </div>
               <h3 className="font-display font-bold text-xl text-[#16181D] mb-2">Bundesministerium der Finanzen</h3>
               <p className="text-sm text-black/70 leading-relaxed">
-                Unsere Einkommensteuerberechnungen basieren exakt auf dem amtlichen Programmverlaufsteuerplan des BMF gem. § 32a EStG. Tarifzonen, Grundfreibeträge und Kinderfreibeträge werden kontinuierlich an neue Verordnungen angepasst.
+                Die Lohnsteuer rechnen wir nach dem amtlichen Programmablaufplan des BMF. Unser Rechenkern liefert in 15.000 Testfällen auf den Cent dasselbe Ergebnis wie der amtliche Algorithmus.
               </p>
             </div>
             <div className="mt-4 pt-4 border-t border-black/[0.08] text-xs text-black/50">
-              Quelle: Amtliches Lohnsteuer-Handbuch 2026/2027
+              Quelle: Programmablaufplan Lohnsteuer 2026, gilt laut BMF-Schreiben vom 4. Dezember 2026 vorerst auch ab Januar 2027
             </div>
           </div>
 
@@ -148,7 +148,7 @@ export default function UeberUnsPage() {
               </p>
             </div>
             <div className="mt-4 pt-4 border-t border-black/[0.08] text-xs text-black/50">
-              Quelle: SV-Rechengrößenverordnung 2026
+              Quelle: Sozialversicherungs-Rechengrößenverordnung 2027
             </div>
           </div>
 

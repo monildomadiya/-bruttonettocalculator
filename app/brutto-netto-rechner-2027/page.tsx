@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles, AlertCircle, SlidersHorizontal, Calculator as CalculatorIcon, LineChart, BookOpen, HelpCircle } from "lucide-react";
+import { Sparkles, SlidersHorizontal, Calculator as CalculatorIcon, LineChart, BookOpen, HelpCircle } from "lucide-react";
 import Calculator from "@/components/Calculator";
 import Reform2027Status from "@/components/Reform2027Status";
 import TableOfContents from "@/components/TableOfContents";
@@ -13,67 +13,62 @@ import {
   KINDERGELD,
   KINDERFREIBETRAG,
   ENTWURF,
-  calculateNetto,
 } from "@/lib/taxCalculator";
 import { pageImageUrl } from "@/lib/pageImage";
 import { LEGISLATION_STATUS, LOHNSTEUER_AB_JANUAR_2027 } from "@/lib/config2027";
 import { pageStand } from "@/lib/pageDates";
-import { nettoFuerJahr, nettoJanuar2027, bruttoReihe, eurDe, eurDeSigned } from "@/lib/vergleich2027";
+import { nettoFuerJahr, nettoJanuar2027, reformEntlastung, bruttoReihe, eurDe, eurDeSigned } from "@/lib/vergleich2027";
 
 const STAND = pageStand("/brutto-netto-rechner-2027");
 
 const eur = (n: number) => n.toLocaleString("de-DE");
 
 /*
- * „Wie viel mehr Netto?“-Tabelle: Monatsbrutto 2.000–8.000 € in 500-€-Schritten,
- * je eine Tabelle für Steuerklasse I und III. Alle Werte aus der Engine
- * (lib/vergleich2027.ts → calculateNetto). Sozialabgaben 2027 und 2028 mit den
- * Beitragsbemessungsgrenzen der Rechengrößen-Verordnung 2027 (Kabinettsbeschluss; für 2028 gibt
- * es noch keine Werte) — dieselbe Zahl, die der Rechner mit „Sozialabgaben 2027:
- * Entwurf 2027“ zeigt.
+ * „Wie viel mehr Netto?“-Tabelle: was die Reform im Monat bringt, Steuerklasse I
+ * und III, 2027 und 2028. Nur die Steuer (`reformEntlastung`); was auf der
+ * Abrechnung steht, zeigt die Januar-Tabelle darunter. Alle Werte aus der Engine.
  */
-const MEHR_NETTO_ZEILEN = bruttoReihe(2000, 8000, 500).map((brutto) => {
-  const zeile = (sk: 1 | 3) => {
-    const n26 = nettoFuerJahr(brutto, 2026, { steuerklasse: sk }).nettoMonat;
-    const n27 = nettoFuerJahr(brutto, 2027, { steuerklasse: sk, sv: "entwurf" }).nettoMonat;
-    const n28 = nettoFuerJahr(brutto, 2028, { steuerklasse: sk, sv: "entwurf" }).nettoMonat;
-    return { n26, n27, plus27: n27 - n26, n28, plus28: n28 - n26 };
-  };
-  return { brutto, sk1: zeile(1), sk3: zeile(3) };
-});
+const plus = (brutto: number, jahr: 2027 | 2028 = 2027, steuerklasse: 1 | 3 = 1) => reformEntlastung(brutto, jahr, { steuerklasse });
+const ENTLASTUNG_ZEILEN = [1500, ...bruttoReihe(2000, 8000, 500), 10000, 15000, 25000].map((brutto) => ({
+  brutto,
+  werte: [plus(brutto), plus(brutto, 2028), plus(brutto, 2027, 3), plus(brutto, 2028, 3)],
+}));
 
-function MehrNettoTabelle({ sk }: { sk: 1 | 3 }) {
-  const roemisch = sk === 1 ? "I" : "III";
+function MehrNettoTabelle() {
+  const kopf = "py-2 px-2 sm:px-3 text-right font-semibold";
   return (
     <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl overflow-x-auto">
-      <table className="w-full text-left border-collapse text-xs sm:text-sm min-w-[600px]">
+      <table className="w-full text-left border-collapse text-xs sm:text-base tabular-nums">
         <caption className="text-left px-3 pt-3 pb-2 text-sm font-bold text-[#16181D]">
-          Steuerklasse {roemisch}: Netto pro Monat 2026, 2027 und 2028
+          Mehr Netto pro Monat durch die Steuerreform (Gesetzentwurf)
         </caption>
-        <thead>
-          <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-[11px] font-mono uppercase tracking-wider text-black/70">
-            <th scope="col" className="py-2.5 px-3">Monatsbrutto</th>
-            <th scope="col" className="py-2.5 px-3 text-right">Netto 2026</th>
-            <th scope="col" className="py-2.5 px-3 text-right">Netto 2027</th>
-            <th scope="col" className="py-2.5 px-3 text-right">+ € / Monat</th>
-            <th scope="col" className="py-2.5 px-3 text-right border-l border-black/10">Netto 2028</th>
-            <th scope="col" className="py-2.5 px-3 text-right">+ € / Monat (vs. 2026)</th>
+        <thead className="text-xs text-black/70">
+          <tr className="bg-[#F1F3F5]">
+            <th scope="col" rowSpan={2} className="py-2 px-2 sm:px-3 font-semibold align-bottom">Brutto</th>
+            <th scope="colgroup" colSpan={2} className="pt-2 px-2 sm:px-3 text-right font-bold text-[#16181D]">Steuerklasse I</th>
+            <th scope="colgroup" colSpan={2} className="pt-2 px-2 sm:px-3 text-right font-bold text-[#16181D] border-l border-black/10">Steuerklasse III</th>
+          </tr>
+          <tr className="bg-[#F1F3F5] border-b border-black/[0.10]">
+            <th scope="col" className={kopf}>2027</th>
+            <th scope="col" className={kopf}>ab 2028</th>
+            <th scope="col" className={`${kopf} border-l border-black/10`}>2027</th>
+            <th scope="col" className={kopf}>ab 2028</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-black/10 tabular-nums">
-          {MEHR_NETTO_ZEILEN.map((z) => {
-            const w = sk === 1 ? z.sk1 : z.sk3;
-            return (
-              <tr key={z.brutto}>
-                <th scope="row" className="py-2.5 px-3 font-mono font-bold text-[#16181D] whitespace-nowrap">{eurDe(z.brutto)}</th>
-                <td className="py-2.5 px-3 text-right font-mono whitespace-nowrap">{eurDe(w.n26)}</td>
-                <td className="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap">{eurDe(w.n27)}</td>
-                <td className={`py-2.5 px-3 text-right font-mono whitespace-nowrap ${w.plus27 >= 0 ? "text-emerald-700" : "text-[#E60A1C]"}`}>{eurDeSigned(w.plus27)}</td>
-                <td className="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap border-l border-black/10">{eurDe(w.n28)}</td>
-                <td className={`py-2.5 px-3 text-right font-mono whitespace-nowrap ${w.plus28 >= 0 ? "text-emerald-700" : "text-[#E60A1C]"}`}>{eurDeSigned(w.plus28)}</td>
-              </tr>
-            );
-          })}
+        <tbody className="divide-y divide-black/10">
+          {ENTLASTUNG_ZEILEN.map((z) => (
+            <tr key={z.brutto}>
+              <th scope="row" className="py-2.5 px-2 sm:px-3 font-mono font-bold text-[#16181D] whitespace-nowrap">{eur(z.brutto)} €</th>
+              {z.werte.map((w, i) => (
+                <td
+                  key={i}
+                  className={`py-2.5 px-2 sm:px-3 text-right font-mono whitespace-nowrap ${i === 2 ? "border-l border-black/10" : ""} ${w >= 0.005 ? "text-emerald-700" : w <= -0.005 ? "text-[#C40818]" : "text-black/60"}`}
+                >
+                  {eurDeSigned(w)}
+                </td>
+              ))}
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
@@ -88,13 +83,12 @@ function MehrNettoTabelle({ sk }: { sk: 1 | 3 }) {
 // Startseite auf #13). Deshalb hier keinen Exact-Match-Titel und keine
 // Exact-Match-Ankertexte auf diese URL — siehe auch app/page.tsx.
 //
-// Die Beschreibung nennt den aktuellen Verfahrensschritt: Das Thema ist
-// query-deserves-freshness, ein veralteter Stand im Snippet kostet Rankings
-// (Absturz im September 2026). Der Verfahrensschritt kommt deshalb aus
-// LEGISLATION_STATUS (lib/config2027.ts), nicht als fester Text.
+// Die Beschreibung beantwortet die Suchfrage mit Beträgen aus der Engine und sagt,
+// dass das Gesetz aussteht: Ein veralteter Stand im Snippet kostet bei diesem
+// Thema Rankings (Absturz im September 2026). Nach dem Beschluss hier anpassen.
 const PAGE_TITLE = "Steuerreform 2027 Rechner: Wie viel mehr Netto bleibt?";
-// Unter ~160 Zeichen halten, sonst schneidet Google genau den Verfahrensschritt ab.
-const PAGE_DESCRIPTION = `Steuerreform 2027: Wie viel mehr Netto? Tabelle nach Gehalt. ${LEGISLATION_STATUS.meta}`;
+// Unter ~160 Zeichen halten.
+const PAGE_DESCRIPTION = `Wie viel mehr Netto bringt die Steuerreform 2027? Bei 3.000 € brutto rund ${Math.round(plus(3000))} € im Monat, bei 5.000 € ${Math.round(plus(5000))} €. Rechner und Tabelle, Gesetz noch nicht beschlossen.`;
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -141,62 +135,50 @@ export const metadata: Metadata = {
   },
 };
 
-const JANUAR_ZEILEN = [2000, 3000, 4000, 5000, 6000, 7000].map((brutto) => {
+const JANUAR_ZEILEN = [2000, 3000, 4000, 5000, 6000, 7000, 8000].map((brutto) => {
   const n26 = nettoFuerJahr(brutto, 2026).nettoMonat;
   const januar = nettoJanuar2027(brutto).netto;
-  const reform = nettoFuerJahr(brutto, 2027, { sv: "entwurf" }).nettoMonat;
+  const reform = nettoFuerJahr(brutto, 2027).nettoMonat;
   return { brutto, n26, januar, reform };
 });
 const januar4000 = JANUAR_ZEILEN.find((z) => z.brutto === 4000)!;
 
 const faqs = [
   {
+    q: "Wie viel mehr Netto bringt die Steuerreform 2027?",
+    a: `Nach dem Gesetzentwurf in Steuerklasse I ${eurDe(plus(3000))} im Monat bei 3.000 € brutto und ${eurDe(plus(5000))} bei 5.000 €. Mehr als rund ${Math.ceil(plus(9000))} € im Monat werden es in dieser Klasse 2027 nicht. Ab 2028 wären es ${eurDe(plus(3000, 2028))} und ${eurDe(plus(5000, 2028))}. Dazu soll das Kindergeld von ${KINDERGELD.amtlich2026} auf ${KINDERGELD.entwurf2027} € je Kind steigen, 2028 auf ${KINDERGELD.stufe2028} €. Gerechnet ist ohne Kirchensteuer und nur die Steuer; die höheren Sozialabgaben 2027 zehren einen Teil wieder auf.`,
+  },
+  {
     q: "Wann kommt die Steuerreform 2027?",
-    a: `Geplant war sie zum 1. Januar 2027, beschlossen ist sie noch nicht. In den letzten Bundestagssitzungen des Jahres (16. bis 18. Dezember 2026) stand das Gesetz nicht auf der Tagesordnung, ein Termin für die 2./3. Lesung im Jahr 2027 ist noch nicht bekannt. Ein späterer Beschluss kann rückwirkend zum 1. Januar 2027 gelten. ${LOHNSTEUER_AB_JANUAR_2027.satz}.`,
+    a: `Geplant war sie zum 1. Januar 2027, beschlossen ist sie noch nicht. In den letzten Bundestagssitzungen des Jahres (16. bis 18. Dezember 2026) stand das Gesetz nicht auf der Tagesordnung, ein Termin für die 2./3. Lesung ist nicht bekannt. Ein späterer Beschluss kann rückwirkend zum 1. Januar 2027 gelten. ${LOHNSTEUER_AB_JANUAR_2027.satz}.`,
   },
   {
     q: "Habe ich im Januar 2027 schon mehr Netto?",
-    a: `Durch die Steuerreform noch nicht. Die Lohnsteuer bleibt vorerst wie 2026, die Sozialabgaben laufen schon nach den Werten 2027. Bei 4.000 € brutto in Steuerklasse I (kinderlos, ohne Kirchensteuer) sind das ${eurDe(januar4000.januar)} statt ${eurDe(januar4000.n26)} netto, also ${eurDeSigned(januar4000.januar - januar4000.n26)}. Nach dem Gesetzentwurf wären es ${eurDe(januar4000.reform)}.`,
-  },
-  {
-    q: "Was bringt die Steuerreform 2027 netto?",
-    a: `Nach dem Regierungsentwurf, den das Kabinett am 2. September 2026 beschlossen hat, sind es weniger, als die Debatte vermuten lässt: In Steuerklasse I bleiben bei 3.000 € brutto rund 8 € mehr Netto pro Monat, bei 5.000 € gut 10 € — das Maximum von etwa 19 € pro Monat wird bei knapp 8.100 € brutto erreicht. Kernstück sind der höhere Grundfreibetrag und der Arbeitnehmer-Pauschbetrag von ${eur(ARBEITNEHMER_PAUSCHBETRAG.amtlich2026)} € auf ${eur(ARBEITNEHMER_PAUSCHBETRAG.reform)} €. Ab rund 23.000 € brutto im Monat kehrt sich der Effekt um, weil der Entwurf oben einen neuen Steuersatz von 47 % einführt.`,
+    a: `Durch die Steuerreform noch nicht. Die Lohnsteuer bleibt vorerst wie 2026, die Sozialabgaben laufen schon nach den Werten 2027. Bei 4.000 € brutto in Steuerklasse I (kinderlos, ohne Kirchensteuer) bleiben ${eurDe(januar4000.januar)} statt ${eurDe(januar4000.n26)} netto, also ${eurDe(Math.abs(januar4000.januar - januar4000.n26))} weniger. Nach dem Gesetzentwurf wären es ${eurDe(januar4000.reform)}.`,
   },
   {
     q: "Wie hoch ist der Grundfreibetrag 2027?",
-    a: `Der Regierungsentwurf eines Einkommensteuerreformgesetzes 2027 sieht ${eur(GRUNDFREIBETRAG.entwurf2027)} € vor (§ 32a Absatz 1 Nummer 1 EStG), gegenüber ${eur(GRUNDFREIBETRAG.amtlich2026)} € im Jahr 2026. Ab dem Veranlagungszeitraum 2028 sollen es ${eur(GRUNDFREIBETRAG.stufe2028)} € sein. Beide Werte hat das Bundeskabinett am 2. September 2026 unverändert aus dem Referentenentwurf übernommen — sie sind aber noch nicht verkündet und können sich im parlamentarischen Verfahren ändern.`,
-  },
-  {
-    q: "Warum rechnet dieser Rechner in Szenarien statt mit festen Werten?",
-    a: "Weil auch ein Kabinettsbeschluss noch kein Gesetz ist. Die Zahlen für 2027 und 2028 stehen seit dem 2.09.2026 wörtlich im Regierungsentwurf — dieser Rechner verwendet sie deshalb direkt und schätzt nichts mehr. Bis zur Verkündung im Bundesgesetzblatt können sie sich im Bundestag oder im Bundesrat aber noch ändern. Deshalb steht „Ohne Reform“ als Untergrenze daneben: Sie sehen damit, wie viel im laufenden Verfahren überhaupt auf dem Spiel steht.",
-  },
-  {
-    q: "Wie viel mehr Netto habe ich durch die Steuerreform 2027?",
-    a: "Das hängt stark von Ihrem Bruttogehalt, Ihrer Steuerklasse und Ihrer Familiensituation ab. Familien mit Kindern profitieren zusätzlich vom höheren Kindergeld (267 € pro Kind ab 2027, 272 € ab 2028) und Kinderfreibetrag. Wichtig: Die steuerliche Entlastung kann teilweise durch steigende Sozialversicherungsbeiträge gemindert werden: Die Beitragsbemessungsgrenzen steigen zum 1. Januar 2027, und Kinderlose zahlen mehr für die Pflegeversicherung. Geben Sie Ihr Bruttogehalt oben ein und vergleichen Sie die Szenarien.",
-  },
-  {
-    q: "Sind die Sozialabgaben 2027 schon berücksichtigt?",
-    a: "Ja — und seit dem 20. November 2026 sind sie endgültig: Der Bundesrat hat der Sozialversicherungsrechengrößen-Verordnung 2027 an diesem Tag zugestimmt (Beitragsbemessungsgrenze Renten- und Arbeitslosenversicherung 8.850 € im Monat, Kranken- und Pflegeversicherung 6.375 € im Monat, Versicherungspflichtgrenze 7.012,50 €). Voreingestellt rechnet der Rechner die Sozialabgaben 2027 wie der Lohnsteuer-Programmablaufplan 2027, den das Bundesfinanzministerium am 8. Oktober 2026 im Entwurf veröffentlicht hat: mit diesen Grenzen und mit 0,9 statt 0,6 Punkten Pflegezuschlag für Kinderlose (Pflegeneuordnungsgesetz, vom Bundestag am 11. Dezember 2026 beschlossen, vom Bundesrat am 18. Dezember 2026 gebilligt). Die übrigen Sätze bleiben: Der durchschnittliche Zusatzbeitrag steht amtlich bei unveränderten 2,9 %, und der Rentenbeitrag bleibt nach dem Rentenversicherungsbericht 2027 voraussichtlich bei 18,6 %. Unter „Sozialabgaben 2027“ können Sie zum Vergleich auf den Stand 2026 umschalten. Die höheren Grenzen wirken erst ab 5.812,50 € brutto im Monat.",
-  },
-  {
-    q: "Welche 2027-Werte stehen bereits fest?",
-    a: "Fest stehen der Mindestlohn von 14,60 € pro Stunde, die Minijob-Grenze von 633 €, die Beitragsbemessungsgrenzen (6.375 € im Monat für Kranken- und Pflegeversicherung, 8.850 € für Renten- und Arbeitslosenversicherung) und der durchschnittliche Zusatzbeitrag von 2,9 %. Noch nicht beschlossen ist die Steuerreform: Grundfreibetrag, Tarif, Arbeitnehmer-Pauschbetrag und Kindergeld stehen bisher nur im Regierungsentwurf.",
+    a: `Ab Januar 2027 gilt vorerst weiter der Wert von 2026: ${eur(GRUNDFREIBETRAG.amtlich2026)} €. Mit der Steuerreform soll er auf ${eur(GRUNDFREIBETRAG.entwurf2027)} € steigen und 2028 auf ${eur(GRUNDFREIBETRAG.stufe2028)} €, für Ehepaare jeweils auf das Doppelte.`,
   },
   {
     q: "Wie funktioniert der Steuerreform-Rechner 2027?",
-    a: "Bruttogehalt eingeben, Steuerklasse wählen — der Rechner steht bereits auf dem Steuerjahr 2027. Mit „Entwurf 2027“, „Stufe 2028“ und „Ohne Reform“ vergleichen Sie, was die Reform bei Ihrem Gehalt ändert. Den umgekehrten Weg rechnet der Netto-zu-Brutto-Rechner, ebenfalls für 2027.",
+    a: "Bruttogehalt eingeben und Steuerklasse wählen. Der Rechner steht auf „Mit Reform“ und zeigt unter dem Ergebnis Ihr Netto 2026, ab Januar 2027 und mit der Reform. Mit den Knöpfen „Ab Januar“ und „Stufe 2028“ wechseln Sie die Steuerregeln. Die Zahlen der Reform stammen aus dem Gesetzentwurf und können sich bis zum Beschluss noch ändern.",
   },
   {
-    q: "Wer verliert durch die Steuerreform 2027?",
-    a: "Sehr hohe Einkommen. Der Entwurf senkt die Grenze für die Reichensteuer von 45 % von 277.826 € auf 250.000 € zu versteuerndes Einkommen und führt darüber ab 280.000 € einen neuen Satz von 47 % ein. In Steuerklasse I kippt der Effekt bei rund 23.000 € Bruttogehalt im Monat ins Minus. Unabhängig vom Gehalt trifft die Gegenfinanzierung außerdem zwei Gruppen: Der Steuerabzug für Handwerkerleistungen sinkt von 20 % auf 15 % und der Höchstbetrag von 1.200 € auf 900 €, und die Minijob-Pauschsteuer steigt von 2 % auf 5 %.",
+    q: "Sind die höheren Sozialabgaben 2027 eingerechnet?",
+    a: "Im Rechner und in der Tabelle für Januar ja: Beitragsbemessungsgrenzen von 6.375 € (Kranken- und Pflegeversicherung) und 8.850 € (Renten- und Arbeitslosenversicherung) im Monat, 0,9 % Pflegezuschlag für Kinderlose und 18,6 % Rentenbeitrag. Diese Werte sind beschlossen. Beim Zusatzbeitrag ist der Durchschnitt von 2,9 % voreingestellt, Sie können Ihre Krankenkasse auswählen. Für 2028 gibt es noch keine Werte, dort rechnet er mit denen von 2027.",
+  },
+  {
+    q: "Welche Werte für 2027 stehen bereits fest?",
+    a: "Der Mindestlohn von 14,60 € pro Stunde, die Minijob-Grenze von 633 €, die Beitragsbemessungsgrenzen (6.375 € und 8.850 € im Monat), der durchschnittliche Zusatzbeitrag von 2,9 % und der höhere Pflegezuschlag für Kinderlose. Nicht beschlossen ist die Steuerreform: Grundfreibetrag, Steuertarif, Arbeitnehmer-Pauschbetrag und Kindergeld stehen bisher nur im Gesetzentwurf.",
+  },
+  {
+    q: "Wer zahlt durch die Steuerreform 2027 mehr?",
+    a: "Menschen mit sehr hohem Einkommen. Die 45 % sollen schon ab 250.000 € zu versteuerndem Einkommen gelten (bisher 277.826 €), ab 280.000 € kommt ein neuer Satz von 47 % dazu. In Steuerklasse I bleibt dadurch ab rund 23.000 € brutto im Monat weniger netto. Außerdem soll der Steuerabzug für Handwerkerleistungen von 20 auf 15 % und höchstens 900 € sinken und die Pauschsteuer für Minijobs von 2 auf 5 % steigen.",
   },
   {
     q: "Was ist das EStRefG 2027?",
-    a: "Das Einkommensteuerreformgesetz 2027 ist das Gesetzesvorhaben, mit dem die Bundesregierung den Einkommensteuertarif reformieren will. Das Bundesfinanzministerium hat den Referentenentwurf am 18. August 2026 vorgelegt; das Bundeskabinett hat den Regierungsentwurf am 2. September 2026 beschlossen. Seit dem 28. September 2026 liegt er dem Bundestag als Drucksache 21/8235 vor. Am 8. Oktober 2026 hat ihn der Bundestag in erster Lesung beraten und an den Finanzausschuss überwiesen, der ihn federführend berät; am 16. Oktober 2026 hat der Bundesrat Stellung genommen, ohne Tarif oder Grundfreibetrag in Frage zu stellen. Die öffentliche Anhörung im Finanzausschuss fand am 4. November 2026 statt; die 2./3. Lesung im Bundestag steht aus und ist für 2026 nicht mehr angesetzt. Artikel 1 fasst § 32a Absatz 1 EStG für den Veranlagungszeitraum 2027 neu, Artikel 2 für 2028. Enthalten sind außerdem ein höherer Arbeitnehmer-Pauschbetrag, höheres Kindergeld, höhere Kinderfreibeträge sowie Gegenfinanzierungsmaßnahmen.",
-  },
-  {
-    q: "Gilt dieser Rechner auch für Österreich?",
-    a: "Nein. Dieser Brutto Netto Rechner bildet ausschließlich das deutsche Lohnsteuer- und Sozialversicherungsrecht ab (§ 32a EStG, SGB IV/V). Für Österreich gelten ein anderer Einkommensteuertarif, andere Beitragssätze sowie zusätzlich AK-Umlage und Sonderzahlungsbesteuerung — die Ergebnisse wären dort nicht übertragbar.",
+    a: "Das Einkommensteuerreformgesetz 2027, mit dem die Bundesregierung den Steuertarif ändern will. Das Kabinett hat den Entwurf am 2. September 2026 beschlossen, seit dem 28. September liegt er dem Bundestag als Drucksache 21/8235 vor. Die erste Lesung war am 8. Oktober, der Bundesrat hat am 16. Oktober Stellung genommen, die Anhörung im Finanzausschuss war am 4. November. Artikel 1 regelt den Tarif für 2027, Artikel 2 den für 2028.",
   },
 ];
 
@@ -260,14 +242,14 @@ export default function Rechner2027Page() {
           </span>
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#16181D] mb-3 sm:mb-4 tracking-tight">
-          Steuerreform <span className="text-gradient-accent">2027</span> Rechner — so viel mehr
+          Steuerreform <span className="text-gradient-accent">2027</span> Rechner: So viel mehr
           Netto bringt der Entwurf
         </h1>
         <p className="text-base sm:text-xl text-black/80 w-full max-w-4xl leading-relaxed">
           Rechnet mit dem Gesetzentwurf im Bundestag (Drucksache 21/8235): Grundfreibetrag{" "}
           {eur(GRUNDFREIBETRAG.entwurf2027)} €, Arbeitnehmer-Pauschbetrag{" "}
-          {eur(ARBEITNEHMER_PAUSCHBETRAG.reform)} €. Brutto eingeben und „Entwurf 2027“, „Stufe 2028“ und
-          „Ohne Reform“ direkt vergleichen.
+          {eur(ARBEITNEHMER_PAUSCHBETRAG.reform)} €. Geben Sie Ihr Brutto ein und vergleichen Sie Ihr Netto mit
+          2026 und mit der Abrechnung ab Januar 2027.
         </p>
         <p className="mt-3 text-xs sm:text-sm text-black/60 font-medium">
           Aktualisiert am <time dateTime={STAND.iso}>{STAND.display}</time> · {LEGISLATION_STATUS.kopf}
@@ -296,7 +278,7 @@ export default function Rechner2027Page() {
 
       <div className="w-full max-w-6xl mx-auto mb-10 sm:mb-14">
         {/* standDisplay={null}: das einzige Datum der Seite steht unter der H1. */}
-        <Calculator initialJahr={2027} standDisplay={null} />
+        <Calculator initialJahr={2027} initialSzenario="entwurf2027" jahresvergleich standDisplay={null} />
       </div>
 
       {/* Direkt unter dem Rechner: die Tabelle zur Suche
@@ -306,18 +288,13 @@ export default function Rechner2027Page() {
         eyebrow="Tabelle"
         eyebrowIcon={LineChart}
         title="Steuerreform 2027: Wie viel mehr Netto? Tabelle nach Gehalt"
-        intro="Netto pro Monat, kinderlos, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag 2,9 %. 2027 und 2028 nach dem Regierungsentwurf (vorläufig)."
+        intro={`Ein Lediger mit 3.000 € brutto hätte 2027 rund ${Math.round(plus(3000))} € mehr im Monat, bei 5.000 € wären es ${Math.round(plus(5000))} €. Die Tabelle zeigt nur die Wirkung der Steuer, ohne Kirchensteuer.`}
       >
-        <div className="space-y-6">
-          <MehrNettoTabelle sk={1} />
-          <MehrNettoTabelle sk={3} />
-        </div>
-        <p className="text-xs text-black/55 mt-3 leading-relaxed">
-          „+ € / Monat“ = Netto 2027 bzw. 2028 minus Netto 2026. Lohnsteuer 2027 nach Artikel 1, 2028 nach Artikel 2 des
-          Regierungsentwurfs ({LEGISLATION_STATUS.drucksache}, Entwurf). Sozialabgaben 2027 mit den
-          Beitragsbemessungsgrenzen der Rechengrößen-Verordnung 2027 (vom Bundesrat am 20.11.2026 beschlossen) und 0,9 % Pflegezuschlag für Kinderlose, sonst Beitragssätze wie 2026 — wie im PAP-2027-Entwurf des BMF; für 2028
-          sind noch keine Werte festgelegt, angenommen sind die Werte 2027. Deshalb wird das Plus oberhalb der
-          Beitragsbemessungsgrenze 2026 (5.812,50 € brutto) kleiner oder negativ. Die Steuerreform ist noch nicht beschlossen.
+        <MehrNettoTabelle />
+        <p className="text-xs text-black/60 mt-3 leading-relaxed">
+          Steuerklasse IV wie I. Grundlage: Artikel 1 (2027) und 2 (2028) des Gesetzentwurfs ({LEGISLATION_STATUS.drucksache}),
+          verglichen mit dem Tarif 2026 bei gleichen Sozialabgaben und einem Zusatzbeitrag von 2,9 %. In Klasse III fällt bis
+          etwa 2.700 € brutto keine Lohnsteuer an, deshalb ändert sich dort nichts.
         </p>
       </Section>
 
@@ -333,12 +310,12 @@ export default function Rechner2027Page() {
           <a href={LOHNSTEUER_AB_JANUAR_2027.quelle} target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] font-semibold hover:underline">
             {LOHNSTEUER_AB_JANUAR_2027.quelleName}
           </a>
-          ). Die Sozialabgaben rechnet Ihr Arbeitgeber dagegen schon mit den Werten 2027. So sieht das in Steuerklasse I aus:
+          ). Die Sozialabgaben rechnet Ihr Arbeitgeber schon mit den Werten 2027. So sieht das in Steuerklasse I aus:
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-sm min-w-[520px]">
             <caption className="text-left px-3 pt-3 pb-2 text-sm font-bold text-[#16181D]">
-              Netto pro Monat: Dezember 2026, Januar 2027 und nach der Reform
+              Netto pro Monat: Dezember 2026, Januar 2027 und mit der Reform
             </caption>
             <thead>
               <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-[11px] font-mono uppercase tracking-wider text-black/70">
@@ -362,59 +339,52 @@ export default function Rechner2027Page() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-black/55">
-          Kinderlos, ohne Kirchensteuer, Zusatzbeitrag 2,9 % in beiden Jahren. Im Januar kommen der höhere Pflegezuschlag für
-          Kinderlose (0,9 statt 0,6 Punkte; seit 18. Dezember 2026 beschlossen) und die neuen Beitragsbemessungsgrenzen dazu. Ändert Ihre Kasse ihren{" "}
+        <p>
+          Das Minus im Januar kommt vom höheren Pflegezuschlag für Kinderlose (0,9 statt 0,6 Punkte) und ab 5.812,50 € brutto
+          von den neuen{" "}
+          <Link href="/beitragsbemessungsgrenze-2027" className="text-[#E60A1C] font-semibold hover:underline">Beitragsbemessungsgrenzen 2027</Link>.
+          Mit der Reform steigt das Netto stärker, als die Tabelle oben zeigt, weil der neue Programmablaufplan auch die höheren
+          Sozialabgaben steuerlich berücksichtigt. Diesen Teil bekämen Sie sonst über die Steuererklärung zurück.
+        </p>
+        <p className="text-xs text-black/60">
+          Kinderlos, ohne Kirchensteuer, Zusatzbeitrag 2,9 % in beiden Jahren. Ändert Ihre Kasse ihren{" "}
           <Link href="/zusatzbeitrag-2027" className="text-[#E60A1C] font-semibold hover:underline">Zusatzbeitrag 2027</Link>,
           verschiebt sich das Netto zusätzlich.
         </p>
       </Section>
 
-      <Section eyebrow="So wird gerechnet" eyebrowIcon={CalculatorIcon} title="Worauf dieser Rechner 2027 basiert" prose>
+      <Section eyebrow="So wird gerechnet" eyebrowIcon={SlidersHorizontal} title="Was die drei Steuerregeln im Rechner bedeuten" prose>
+        <ul className="space-y-3">
+          <li>
+            <strong className="text-[#16181D]">„Ab Januar“:</strong> So rechnen Arbeitgeber ab Januar 2027 ab, solange die Reform
+            nicht beschlossen ist. Der Grundfreibetrag bleibt bei {eur(GRUNDFREIBETRAG.amtlich2026)} €.
+          </li>
+          <li>
+            <strong className="text-[#16181D]">„Mit Reform“:</strong> die erste Stufe des Gesetzentwurfs mit{" "}
+            {eur(GRUNDFREIBETRAG.entwurf2027)} € Grundfreibetrag und {eur(ARBEITNEHMER_PAUSCHBETRAG.reform)} €
+            Arbeitnehmer-Pauschbetrag. Sie soll für das ganze Jahr 2027 gelten.
+          </li>
+          <li>
+            <strong className="text-[#16181D]">„Stufe 2028“:</strong> die zweite Stufe mit {eur(GRUNDFREIBETRAG.stufe2028)} €
+            Grundfreibetrag. Für die Sozialabgaben 2028 gibt es noch keine Werte, angesetzt sind die von 2027.
+          </li>
+        </ul>
         <p>
-          Am 2. September 2026 hat das Bundeskabinett den{" "}
-          <strong className="text-[#16181D] font-semibold">Regierungsentwurf eines Einkommensteuerreformgesetzes 2027</strong>{" "}
-          beschlossen. Er fasst § 32a EStG für 2027 und 2028 komplett neu — dieser{" "}
-          <strong className="text-[#16181D] font-semibold">Steuerreform-Rechner</strong> rechnet
-          mit genau diesen Zahlen statt mit Schätzungen: Grundfreibetrag{" "}
-          {eur(GRUNDFREIBETRAG.entwurf2027)} €, Arbeitnehmer-Pauschbetrag{" "}
-          {eur(ARBEITNEHMER_PAUSCHBETRAG.reform)} € und oben ein neuer Spitzensatz von 47 %.
-          Seit dem 28. September 2026 liegt der Entwurf dem Bundestag als Drucksache 21/8235 vor; nach
-          der ersten Lesung am 8. Oktober 2026 berät ihn jetzt der Finanzausschuss (Anhörung am 4. November 2026 war öffentlich). Verkündet ist das Gesetz noch nicht —
-          Bundestag und Bundesrat müssen noch zustimmen, deshalb steht „Ohne Reform“ weiter als
-          Untergrenze daneben. Ihr reguläres Netto für 2026 und 2027 ohne Szenarien rechnet der{" "}
-          <Link href="/" className="text-[#E60A1C] font-semibold hover:underline">
-            Brutto Netto Rechner 2026/2027
-          </Link>{" "}
-          auf der Startseite.
+          Ihr Netto ohne Reform finden Sie auch direkt im{" "}
+          <Link href="/" className="text-[#E60A1C] font-semibold hover:underline">Brutto Netto Rechner 2027</Link> auf der Startseite.
         </p>
-        <div className="flex items-start gap-3 sm:gap-4 bg-[#FFFFFF] border border-black/[0.10] rounded-2xl p-4 sm:p-6">
-        <SlidersHorizontal size={22} className="text-[#E60A1C] flex-shrink-0 mt-0.5" />
-        <p>
-          <strong className="text-[#16181D] font-bold">So lesen Sie die Szenarien:</strong>{" "}
-          „Entwurf 2027“ rechnet mit Artikel 1 des Regierungsentwurfs — Grundfreibetrag{" "}
-          {eur(GRUNDFREIBETRAG.entwurf2027)} €, wirksam ab dem 1.1.2027. „Stufe 2028“ ist die
-          zweite Stufe desselben Entwurfs (Artikel 2, Grundfreibetrag{" "}
-          {eur(GRUNDFREIBETRAG.stufe2028)} €). „Ohne Reform“ bleibt Ihre Untergrenze für den Fall,
-          dass das Verfahren scheitert — auch ein Kabinettsbeschluss ist noch kein Gesetz. Der Abstand
-          zwischen „Ohne Reform“ und „Entwurf 2027“ ist genau das, was im laufenden Verfahren auf
-          dem Spiel steht; der Status dazu steht direkt darunter.
-        </p>
-        </div>
       </Section>
 
       {/*
-        Zwei Diagramme statt einer weiteren Zahlenkolonne: Die erste Kurve
-        beantwortet die eigentliche Suchfrage („wie viel mehr Netto bei meinem
-        Gehalt?“) über den gesamten Gehaltsbereich auf einmal, die zweite zeigt
-        die Tarifänderung, aus der sie folgt. Beide werden serverseitig aus der
-        Rechen-Engine erzeugt.
+        Zwei Diagramme: Die erste Kurve beantwortet die eigentliche Suchfrage
+        („wie viel mehr Netto bei meinem Gehalt?“) über den gesamten
+        Gehaltsbereich, die zweite zeigt die Tarifänderung, aus der sie folgt.
+        Beide werden serverseitig aus der Rechen-Engine erzeugt.
       */}
       <Section
         eyebrow="Grafik"
         eyebrowIcon={LineChart}
         title="Was der Entwurf für Ihr Netto bedeutet"
-        intro="Beide Kurven rechnet die Engine dieses Rechners aus dem Gesetzentwurf — über den gesamten Gehaltsbereich statt nur für einen Beispielwert."
       >
         <div id="entlastung">
           <EntlastungsKurve />
@@ -428,14 +398,12 @@ export default function Rechner2027Page() {
 
       <Section prose>
       <p>
-        Der zweite Baustein des Jahres 2027, die Sozialabgaben, steht schon fest:{" "}
+        Die Sozialabgaben stehen anders als die Steuer schon fest:{" "}
         <Link href="/beitragsbemessungsgrenze-2027" className="text-[#E60A1C] font-semibold hover:underline">
-          die Beitragsbemessungsgrenzen 2027
+          Die Beitragsbemessungsgrenzen 2027
         </Link>{" "}
-        steigen auf 6.375 € (Kranken- und Pflegeversicherung) und 8.850 € im Monat (Rente und
-        Arbeitslosenversicherung); der Bundesrat hat der Verordnung am 20. November 2026 zugestimmt. Der Rechner oben rechnet 2027 voreingestellt damit und mit 0,9 statt 0,6 Punkten
-        Pflegezuschlag für Kinderlose — so wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des BMF. Unter
-        „Sozialabgaben 2027“ können Sie zum Vergleich auf den Stand 2026 umschalten. Was zusätzlich höhere Beitragssätze kosten würden, zeigt der{" "}
+        steigen auf 6.375 € (Kranken- und Pflegeversicherung) und 8.850 € im Monat (Renten- und Arbeitslosenversicherung),
+        Kinderlose zahlen 0,9 statt 0,6 Punkte Pflegezuschlag. Was das bei Ihrem Gehalt kostet, zeigt der{" "}
         <Link href="/sozialabgaben-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">
           Sozialabgaben-Rechner 2027
         </Link>
@@ -446,61 +414,56 @@ export default function Rechner2027Page() {
       {/* Steuerreform 2027 content section — targets "steuerreform 2027 rechner" cluster */}
       <Section id="aenderungen" variant="muted" eyebrow="Überblick" eyebrowIcon={BookOpen} title="Steuerreform 2027: Das ändert sich beim Netto" prose>
           <p>
-            Die <strong className="text-[#16181D] font-semibold">Steuerreform 2027</strong> soll die
-            sogenannte kalte Progression ausgleichen — also die schleichende Mehrbelastung, wenn
-            Gehaltssteigerungen nur die Inflation ausgleichen, aber dennoch in einen höheren
-            Steuersatz führen. Mit dem <strong className="text-[#16181D] font-semibold">Steuerreform 2027 Rechner</strong>{" "}
-            auf dieser Seite berechnen Sie den Effekt für Ihr persönliches Gehalt.
+            Die Steuerreform soll vor allem die kalte Progression ausgleichen: Ohne Anpassung führt ein Gehaltsplus, das nur die
+            Inflation ausgleicht, in einen höheren Steuersatz. Das steht im Gesetzentwurf:
           </p>
           <ul className="space-y-3">
             <li className="flex gap-3">
               <span className="text-[#E60A1C] font-bold">›</span>
-              <span><strong className="text-[#16181D]">Grundfreibetrag {eur(GRUNDFREIBETRAG.entwurf2027)} €</strong> ab 2027 und {eur(GRUNDFREIBETRAG.stufe2028)} € ab 2028 (2026: {eur(GRUNDFREIBETRAG.amtlich2026)} €): Ein größerer Teil des Einkommens bleibt steuerfrei — das Netto-Plus, das alle Steuerklassen erreicht.</span>
+              <span><strong className="text-[#16181D]">Grundfreibetrag {eur(GRUNDFREIBETRAG.entwurf2027)} €</strong> ab 2027 und {eur(GRUNDFREIBETRAG.stufe2028)} € ab 2028 (2026: {eur(GRUNDFREIBETRAG.amtlich2026)} €): Ein größerer Teil des Einkommens bleibt steuerfrei.</span>
             </li>
             <li className="flex gap-3">
               <span className="text-[#E60A1C] font-bold">›</span>
-              <span><strong className="text-[#16181D]">Arbeitnehmer-Pauschbetrag steigt auf {eur(ARBEITNEHMER_PAUSCHBETRAG.reform)} €</strong> (von {eur(ARBEITNEHMER_PAUSCHBETRAG.amtlich2026)} €): Wirkt wie eine Erhöhung des Freibetrags und senkt das zu versteuernde Einkommen direkt.</span>
+              <span><strong className="text-[#16181D]">Arbeitnehmer-Pauschbetrag steigt auf {eur(ARBEITNEHMER_PAUSCHBETRAG.reform)} €</strong> (von {eur(ARBEITNEHMER_PAUSCHBETRAG.amtlich2026)} €): Er wird vom Gehalt abgezogen, bevor die Steuer berechnet wird.</span>
             </li>
             <li className="flex gap-3">
               <span className="text-[#E60A1C] font-bold">›</span>
-              <span><strong className="text-[#16181D]">Kindergeld {eur(KINDERGELD.entwurf2027)} € ab 2027</strong> und {eur(KINDERGELD.stufe2028)} € ab 2028, Kinderfreibetrag je Elternteil {eur(KINDERFREIBETRAG.entwurf2027)} € beziehungsweise {eur(KINDERFREIBETRAG.stufe2028)} €: Zusätzliche Entlastung für Familien — ob Kindergeld oder Freibetrag für Sie mehr bringt, zeigt der <Link href="/kindergeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Kindergeld-Rechner 2027</Link>.</span>
+              <span><strong className="text-[#16181D]">Kindergeld {eur(KINDERGELD.entwurf2027)} € ab 2027</strong> und {eur(KINDERGELD.stufe2028)} € ab 2028, Kinderfreibetrag je Elternteil {eur(KINDERFREIBETRAG.entwurf2027)} € beziehungsweise {eur(KINDERFREIBETRAG.stufe2028)} €: Ob Kindergeld oder Freibetrag für Sie mehr bringt, zeigt der <Link href="/kindergeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Kindergeld-Rechner 2027</Link>.</span>
             </li>
             <li className="flex gap-3">
               <span className="text-[#E60A1C] font-bold">›</span>
-              <span><strong className="text-[#16181D]">Abgeflachte zweite Progressionszone:</strong> Der Spitzensteuersatz von 42 % greift erst ab 70.601 € statt ab 69.879 € zu versteuerndem Einkommen — davon profitieren vor allem mittlere Einkommen.</span>
+              <span><strong className="text-[#16181D]">Spitzensteuersatz später:</strong> Die 42 % gelten erst ab 70.601 € statt ab 69.879 € zu versteuerndem Einkommen.</span>
             </li>
             <li className="flex gap-3">
               <span className="text-[#E60A1C] font-bold">›</span>
-              <span><strong className="text-[#16181D]">Gegenfinanzierung im selben Entwurf:</strong> Die Reichensteuer von 45 % greift künftig ab 250.000 € statt ab 277.826 €, darüber kommt ein neuer Satz von 47 % ab 280.000 €. Der Abzug für Handwerkerleistungen sinkt von 20 auf 15 % und höchstens 900 €, die Minijob-Pauschsteuer steigt von 2 auf 5 %. Für sehr hohe Einkommen ist die Reform deshalb unter dem Strich eine Mehrbelastung.</span>
+              <span><strong className="text-[#16181D]">Zur Finanzierung:</strong> 45 % gelten schon ab 250.000 € statt ab 277.826 €, ab 280.000 € kommen 47 % dazu. Der Abzug für Handwerkerleistungen sinkt von 20 auf 15 % und höchstens 900 €, die Pauschsteuer für Minijobs steigt von 2 auf 5 %.</span>
             </li>
           </ul>
           <p>
-            Wie viel mehr Netto vom Brutto Sie 2027 konkret haben, hängt von Ihrem Gehalt und Ihrer
-            Steuerklasse ab. Schalten Sie im Rechner auf das Steuerjahr 2027 und vergleichen Sie die Szenarien mit dem
-            geltenden Recht 2026; den umgekehrten Weg rechnet der{" "}
-            <Link href="/rechner/netto-zu-brutto?jahr=2027" className="text-[#E60A1C] font-semibold hover:underline">
-              Netto-zu-Brutto-Rechner
-            </Link>{" "}
-            ebenfalls für 2027. Den aktuellen Vergleichswert
-            für dieses Jahr finden Sie im{" "}
-            <Link href="/brutto-netto-rechner-2026" className="text-[#E60A1C] font-semibold hover:underline">
-              Brutto Netto Rechner 2026
-            </Link>
-            ; die Jahressteuer auf Ihr zu versteuerndes Einkommen 2026, 2027 und 2028 im{" "}
+            Die Jahressteuer auf Ihr zu versteuerndes Einkommen für 2026, 2027 und 2028 zeigt der{" "}
             <Link href="/einkommensteuer-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">
               Einkommensteuer-Rechner 2027
             </Link>
-            ; den bereits beschlossenen Stundenlohn ab 2027 im{" "}
+            , das nötige Brutto für ein Wunschnetto der{" "}
+            <Link href="/rechner/netto-zu-brutto" className="text-[#E60A1C] font-semibold hover:underline">
+              Netto-zu-Brutto-Rechner
+            </Link>
+            . Mit den Regeln für dieses Jahr rechnet der{" "}
+            <Link href="/brutto-netto-rechner-2026" className="text-[#E60A1C] font-semibold hover:underline">
+              Brutto Netto Rechner 2026
+            </Link>
+            , den höheren Stundenlohn ab 2027 der{" "}
             <Link href="/mindestlohn" className="text-[#E60A1C] font-semibold hover:underline">
               Mindestlohn-Rechner
             </Link>
             .
           </p>
           <p className="text-xs text-black/50">
-            Hinweis: Die genannten Werte stammen aus dem Gesetzentwurf der Bundesregierung
-            (BT-Drucksache 21/8235 vom 28.09.2026). Verbindlich werden sie erst mit der Verkündung —
-            im parlamentarischen Verfahren können sie sich noch ändern. Die volle Entlastung wirkt
-            ab 2028.
+            Alle Werte stammen aus dem{" "}
+            <a href={LEGISLATION_STATUS.quelle} target="_blank" rel="noopener noreferrer" className="underline">
+              Gesetzentwurf der Bundesregierung
+            </a>{" "}
+            (BT-Drucksache 21/8235 vom 28.09.2026) und können sich bis zum Beschluss noch ändern.
           </p>
       </Section>
 

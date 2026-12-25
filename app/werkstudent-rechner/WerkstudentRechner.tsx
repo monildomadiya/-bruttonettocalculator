@@ -3,11 +3,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { GraduationCap, Calculator, Info, ChevronDown, ArrowRight } from "lucide-react";
-import { estFormel2026, formatEUR } from "@/lib/taxCalculator";
+import { calculateWerkstudentNetto, formatEUR } from "@/lib/taxCalculator";
 
 const faqs = [
   { q: "Welche Abgaben zahlt ein Werkstudent?", a: "Dank des Werkstudentenprivilegs zahlen Werkstudierende nur den Beitrag zur Rentenversicherung (9,3 % Arbeitnehmeranteil). Kranken-, Pflege- und Arbeitslosenversicherung entfallen, solange während der Vorlesungszeit nicht mehr als 20 Stunden pro Woche gearbeitet wird." },
-  { q: "Muss ein Werkstudent Lohnsteuer zahlen?", a: "Nur wenn das zu versteuernde Jahreseinkommen über dem Grundfreibetrag (2026: 12.348 €) liegt. Viele Werkstudierende bleiben darunter und zahlen daher keine Lohnsteuer — bereits einbehaltene Lohnsteuer wird über die Steuererklärung erstattet." },
+  { q: "Muss ein Werkstudent Lohnsteuer zahlen?", a: "Lohnsteuer wird in Steuerklasse I erst ab rund 1.250 € Monatsbrutto einbehalten. Bis dahin bleibt das zu versteuernde Jahreseinkommen unter dem Grundfreibetrag (12.348 €). Wer nur einen Teil des Jahres arbeitet und trotzdem Lohnsteuer zahlt, bekommt sie meist über die Steuererklärung zurück." },
   { q: "Was ist die 20-Stunden-Regel?", a: "Werkstudierende dürfen während der Vorlesungszeit höchstens 20 Stunden pro Woche arbeiten, um das Werkstudentenprivileg zu behalten. In den Semesterferien ist mehr möglich. Wird die Grenze dauerhaft überschritten, entfällt die Beitragsbefreiung." },
   { q: "Bleibt ein Werkstudent familienversichert?", a: "In der Regel ja, sofern das regelmäßige Einkommen die Grenze für die Familienversicherung nicht übersteigt. Als Werkstudent ist man häufig aber ohnehin eigenständig studentisch versichert — das hängt vom Einzelfall ab." },
 ];
@@ -16,13 +16,8 @@ export default function WerkstudentRechner() {
   const [brutto, setBrutto] = useState(900);
 
   const r = useMemo(() => {
-    const rvMonat = brutto * 0.093;
-    const bruttoJahr = brutto * 12;
-    const zvE = Math.max(0, bruttoJahr - rvMonat * 12 - 1230 - 36);
-    const estJahr = estFormel2026(zvE);
-    const lohnsteuerMonat = estJahr / 12;
-    const netto = brutto - rvMonat - lohnsteuerMonat;
-    return { rvMonat, lohnsteuerMonat, netto, quote: brutto > 0 ? (netto / brutto) * 100 : 0, ueberGrundfreibetrag: zvE > 0 };
+    const e = calculateWerkstudentNetto(brutto, 2027);
+    return { ...e, quote: brutto > 0 ? (e.netto / brutto) * 100 : 0 };
   }, [brutto]);
 
   return (
@@ -32,7 +27,7 @@ export default function WerkstudentRechner() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-48 bg-[#E60A1C]/10 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <GraduationCap size={14} /> Werkstudent · Brutto Netto · 2026
+            <GraduationCap size={14} /> Werkstudent · Brutto Netto · 2027 &amp; 2026
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Werkstudent{" "}
@@ -66,8 +61,8 @@ export default function WerkstudentRechner() {
               </div>
               <div className="text-xs text-black/60 bg-[#FFFFFF] border border-black/[0.08] rounded-2xl p-4 leading-relaxed">
                 Annahme: Steuerklasse I, Werkstudentenprivileg (max. 20 h/Woche in der Vorlesungszeit). Es fällt nur der
-                Rentenversicherungsbeitrag von <strong className="text-[#16181D]">9,3 %</strong> an; Lohnsteuer erst über dem
-                Grundfreibetrag (12.348 € / Jahr).
+                Rentenversicherungsbeitrag von <strong className="text-[#16181D]">9,3 %</strong> an; Lohnsteuer erst ab rund
+                1.250 € im Monat. Die Werte gelten für 2026 und ab Januar 2027.
               </div>
             </div>
           </div>
@@ -77,7 +72,7 @@ export default function WerkstudentRechner() {
               <GraduationCap size={22} className="text-[#E60A1C]" /> Netto als Werkstudent
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
-              <Info size={13} className="flex-shrink-0" /> Vereinfachte Berechnung — keine Steuerberatung
+              <Info size={13} className="flex-shrink-0" /> Lohnsteuer nach dem amtlichen Programmablaufplan, keine Steuerberatung
             </div>
             <div className="space-y-3">
               <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-4">
@@ -93,9 +88,9 @@ export default function WerkstudentRechner() {
                 <span className="text-2xl font-mono font-extrabold text-emerald-600">{formatEUR(r.netto)}</span>
               </div>
               <p className="text-xs text-black/55 px-1">
-                {r.ueberGrundfreibetrag
+                {r.lohnsteuerMonat > 0
                   ? "Ihr Verdienst liegt über dem Grundfreibetrag — es fällt Lohnsteuer an, die Sie ggf. über die Steuererklärung teils zurückholen."
-                  : "Ihr Verdienst liegt unter dem Grundfreibetrag — bereits einbehaltene Lohnsteuer bekommen Sie über die Steuererklärung erstattet."}
+                  : "Ihr Verdienst bleibt im Lohnsteuerabzug unter dem Grundfreibetrag — es fällt keine Lohnsteuer an."}
                 {" "}Netto-Quote: <strong className="text-[#16181D]">{r.quote.toFixed(0)} %</strong>.
               </p>
             </div>
@@ -118,9 +113,11 @@ export default function WerkstudentRechner() {
           </p>
           <p>
             <strong className="text-[#16181D]">Lohnsteuer</strong> fällt erst an, wenn das zu versteuernde
-            Jahreseinkommen über dem Grundfreibetrag von 12.348 € (2026) liegt. Liegen Sie darunter, holen Sie
-            einbehaltene Lohnsteuer über die Steuererklärung zurück. Verdienen Sie unter 603 € im Monat, kann
-            auch ein <Link href="/minijob-rechner" className="text-[#E60A1C] font-semibold hover:underline">Minijob</Link> die
+            Jahreseinkommen über dem Grundfreibetrag von 12.348 € liegt, bei ganzjähriger Arbeit in Steuerklasse I
+            also ab rund 1.250 € brutto im Monat. Arbeiten Sie nur einige Monate und liegen übers Jahr darunter, holen
+            Sie einbehaltene Lohnsteuer über die Steuererklärung zurück. Verdienen Sie höchstens 633 € im Monat
+            (Minijob-Grenze 2027, 2026: 603 €), kann auch ein{" "}
+            <Link href="/minijob-rechner" className="text-[#E60A1C] font-semibold hover:underline">Minijob</Link> die
             günstigere Variante sein.
           </p>
         </div>

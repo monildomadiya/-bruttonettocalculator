@@ -68,7 +68,7 @@ export default function RentenabschlagRechner() {
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Rentenabschlag-Rechner{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2026/2027</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">2027</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Was kostet die Rente mit 63 in Euro? Abschlag pro Monat, ab welchem Alter sich das Warten gelohnt hätte, und was der
@@ -149,8 +149,8 @@ export default function RentenabschlagRechner() {
                 <label className="block text-xs font-semibold text-black/60 mt-3">
                   Jahr der Ausgleichszahlung
                   <select value={jahr} onChange={(e) => setJahr(Number(e.target.value) as ZahlungsJahr)} className={smallCls}>
-                    <option value={2026}>2026</option>
                     <option value={2027}>2027</option>
+                    <option value={2026}>2026</option>
                   </select>
                 </label>
               </details>
@@ -228,7 +228,7 @@ export default function RentenabschlagRechner() {
             <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
               <Info size={12} className="flex-shrink-0 mt-0.5" />
               Nach § 77 und § 187a SGB VI, Rentenwert 42,52 € (seit 1.7.2026), Beitragssatz 18,6 %, vorläufiges Durchschnittsentgelt
-              2026 51.944 € / 2027 53.452 €. Ohne Rentenerhöhungen und Steuern. Die Rente für besonders langjährig Versicherte (45 Jahre)
+              2027 53.452 € (2026: 51.944 €). Ohne Rentenerhöhungen und Steuern. Die Rente für besonders langjährig Versicherte (45 Jahre)
               hat keinen Abschlag. Verbindlich rechnet die Deutsche Rentenversicherung (Rentenauskunft, Auskunft zur Ausgleichszahlung ab 50).
             </p>
           </div>

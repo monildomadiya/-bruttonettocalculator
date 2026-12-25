@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Gift, Calculator, ArrowRight, Info, ChevronDown, Snowflake, TrendingUp } from "lucide-react";
 import { calculateNetto, formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
-import { nettoEinmalzahlung } from "@/lib/einmalzahlung";
+import { MONATE, nettoEinmalzahlung } from "@/lib/einmalzahlung";
 import { BUNDESLAENDER } from "@/data/bundeslaender";
 
 /*
@@ -25,7 +25,6 @@ const STEUERKLASSE_INFO: Record<Steuerklasse, string> = {
   6: "Klasse VI — Zweiter Job",
 };
 
-const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const KFB_ZAEHLER = [0, 0.5, 1, 1.5, 2, 2.5, 3];
 
 const pct = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " %";

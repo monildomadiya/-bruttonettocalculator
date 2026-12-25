@@ -3,11 +3,12 @@ import ArbeitgeberRechner from "./ArbeitgeberRechner";
 import ArbeitgeberContent from "./ArbeitgeberContent";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import { pageImageUrl } from "@/lib/pageImage";
+import { SEITENJAHR as J } from "@/lib/seitenjahr";
 
 export const metadata: Metadata = {
-  title: "Arbeitgeberrechner 2026: Lohnkosten berechnen",
+  title: `Arbeitgeberrechner ${J}: Arbeitgeberanteil & Lohnkosten`,
   description:
-    "Berechnen Sie die tatsächlichen Arbeitgeberkosten 2026 inklusive Bruttogehalt, Sozialabgaben, Umlagen und Arbeitgeberanteilen.",
+    `Was kostet ein Mitarbeiter ${J}? Arbeitgeberanteil, Umlagen und Gesamtkosten aus dem Bruttogehalt berechnen, mit den neuen Beitragsbemessungsgrenzen.`,
   keywords: [
     "arbeitgeber brutto netto rechner",
     "brutto netto arbeitgeber rechner",
@@ -21,15 +22,16 @@ export const metadata: Metadata = {
     "gehaltsrechner arbeitgeber",
     "brutto netto gehaltsrechner arbeitgeber",
     "arbeitgeberkosten rechner",
-    "arbeitgeber brutto netto rechner 2026",
+    "arbeitgeber brutto netto rechner 2027",
+    "arbeitgeberanteil 2027",
     "personalkosten rechner",
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/arbeitgeber-brutto-netto-rechner" },
   openGraph: {
     images: [pageImageUrl("/arbeitgeber-brutto-netto-rechner")],
-    title: "Arbeitgeber Brutto-Netto-Rechner 2026 — Arbeitgeberkosten berechnen",
+    title: `Arbeitgeberrechner ${J}: Arbeitgeberanteil & Lohnkosten`,
     description:
-      "Arbeitgeberanteil, Arbeitgeberbrutto und Personalkosten berechnen — plus Nettogehalt des Arbeitnehmers. Kostenloser Rechner für 2026.",
+      `Arbeitgeberanteil, Umlagen und Gesamtkosten ${J} berechnen — plus Nettogehalt des Arbeitnehmers.`,
     url: "https://bruttonettocalculator.com/arbeitgeber-brutto-netto-rechner",
     locale: "de_DE",
     type: "website",
@@ -52,7 +54,7 @@ const faqs = [
   },
   {
     q: "Fällt der Arbeitgeberanteil bei jedem Gehalt gleich hoch aus?",
-    a: "Nein. Bis zur Beitragsbemessungsgrenze steigt der Arbeitgeberanteil mit dem Gehalt. Oberhalb der Grenzen (2026: 69.750 € in KV/PV, 101.400 € in RV/ALV) bleibt der Beitrag konstant.",
+    a: "Nein. Bis zur Beitragsbemessungsgrenze steigt der Arbeitgeberanteil mit dem Gehalt. Oberhalb der Grenzen (2027: 76.500 € im Jahr in KV/PV, 106.200 € in RV/ALV) bleibt der Beitrag konstant.",
   },
   {
     q: "Sind die Umlagen U1, U2 und U3 im Ergebnis enthalten?",
@@ -84,10 +86,10 @@ const appSchema = {
   "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-  name: "Arbeitgeber Brutto-Netto-Rechner 2026",
+  name: `Arbeitgeberrechner ${J}`,
   url: "https://bruttonettocalculator.com/arbeitgeber-brutto-netto-rechner",
   description:
-    "Kostenloser Arbeitgeber-Brutto-Netto-Rechner für Deutschland — Arbeitgeberanteil, Arbeitgeberbrutto und Personalkosten sowie das Nettogehalt des Arbeitnehmers berechnen (2026).",
+    `Kostenloser Arbeitgeberrechner für Deutschland — Arbeitgeberanteil, Arbeitgeberbrutto und Personalkosten sowie das Nettogehalt des Arbeitnehmers berechnen (${J}).`,
 };
 
 export default function ArbeitgeberRechnerPage() {
@@ -99,7 +101,7 @@ export default function ArbeitgeberRechnerPage() {
       <ArbeitgeberRechner content={<ArbeitgeberContent />} />
       <RelatedCalculators
         links={[
-          { href: "/", label: "Brutto-Netto-Rechner", desc: "Nettogehalt des Arbeitnehmers 2026" },
+          { href: "/", label: "Brutto-Netto-Rechner", desc: `Nettogehalt des Arbeitnehmers ${J}` },
           { href: "/rechner/brutto-zu-netto", label: "Brutto zu Netto", desc: "Direkt vom Brutto zum Netto" },
           { href: "/rechner/netto-zu-brutto", label: "Netto zu Brutto", desc: "Für Gehaltsverhandlungen" },
           { href: "/stundenlohn-rechner", label: "Stundenlohnrechner", desc: "Stundenlohn aus dem Monatsgehalt" },

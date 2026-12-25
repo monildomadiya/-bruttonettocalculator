@@ -8,6 +8,7 @@ import {
   calculateArbeitgeberkosten,
   formatEUR,
 } from "@/lib/taxCalculator";
+import { SEITENJAHR as J } from "@/lib/seitenjahr";
 
 type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -35,7 +36,7 @@ const faqs = [
   },
   {
     q: "Fällt der Arbeitgeberanteil bei jedem Gehalt gleich hoch aus?",
-    a: "Nein. Bis zur Beitragsbemessungsgrenze steigt der Arbeitgeberanteil mit dem Gehalt. Oberhalb der Grenzen (2026: 69.750 € in KV/PV, 101.400 € in RV/ALV) bleibt der Beitrag konstant — der prozentuale Anteil am Brutto sinkt bei hohen Gehältern.",
+    a: "Nein. Bis zur Beitragsbemessungsgrenze steigt der Arbeitgeberanteil mit dem Gehalt. Oberhalb der Grenzen (2027: 76.500 € im Jahr in KV/PV, 106.200 € in RV/ALV) bleibt der Beitrag konstant — der prozentuale Anteil am Brutto sinkt bei hohen Gehältern.",
   },
   {
     q: "Sind die Umlagen U1, U2 und U3 im Ergebnis enthalten?",
@@ -62,13 +63,13 @@ export default function ArbeitgeberRechner({ content }: { content?: React.ReactN
   const { netto, ag } = useMemo(() => {
     const netto = calculateNetto({
       bruttoMonat: brutto,
-      jahr: 2026,
+      jahr: J,
       verheiratet: steuerklasse === 3 || steuerklasse === 5,
       kinderlosUeber23: kinderlos,
       kirche,
       steuerklasse,
     });
-    const ag = calculateArbeitgeberkosten(brutto, mitUmlagen);
+    const ag = calculateArbeitgeberkosten(brutto, mitUmlagen, undefined, J);
     return { netto, ag };
   }, [brutto, steuerklasse, kirche, kinderlos, mitUmlagen]);
 
@@ -83,10 +84,10 @@ export default function ArbeitgeberRechner({ content }: { content?: React.ReactN
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
             <Building2 size={14} />
-            Arbeitgeberkosten · Arbeitgeberanteil · 2026
+            Arbeitgeberkosten · Arbeitgeberanteil · {J}
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-            Arbeitgeberrechner 2026:{" "}
+            Arbeitgeberrechner {J}:{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">
               Gesamte Lohnkosten berechnen
             </span>
@@ -177,7 +178,7 @@ export default function ArbeitgeberRechner({ content }: { content?: React.ReactN
               </h2>
               <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
                 <Info size={13} className="flex-shrink-0" />
-                Vereinfachte Berechnung — keine Steuerberatung
+                Beitragssätze und Grenzen {J}; Umlagen geschätzt
               </div>
 
               <div className="space-y-3">
@@ -239,7 +240,7 @@ export default function ArbeitgeberRechner({ content }: { content?: React.ReactN
             beide Perspektiven auf einen Blick: was den Betrieb der Mitarbeiter kostet und was netto beim
             Arbeitnehmer ankommt.
           </p>
-          <h3 className="text-lg sm:text-xl font-bold text-[#16181D]">Aus welchen Beiträgen besteht der Arbeitgeberanteil 2026?</h3>
+          <h3 className="text-lg sm:text-xl font-bold text-[#16181D]">Aus welchen Beiträgen besteht der Arbeitgeberanteil {J}?</h3>
           <p>
             Der Arbeitgeber trägt paritätisch (also zur Hälfte) die Beiträge zur{" "}
             <strong className="text-[#16181D]">Rentenversicherung</strong> (9,3 %),{" "}
@@ -247,16 +248,16 @@ export default function ArbeitgeberRechner({ content }: { content?: React.ReactN
             <strong className="text-[#16181D]">Krankenversicherung</strong> (ca. 8,75 % inkl. hälftigem
             Zusatzbeitrag). Bei der <strong className="text-[#16181D]">Pflegeversicherung</strong> zahlt der
             Arbeitgeber 1,8 % (halber Grundbeitrag; Ausnahme Sachsen). Hinzu kommen die Umlagen U1 (Entgeltfortzahlung im
-            Krankheitsfall), U2 (Mutterschaft) und U3 (Insolvenzgeldumlage). In Summe liegt der Aufschlag bei
+            Krankheitsfall), U2 (Mutterschaft) und U3 (Insolvenzgeldumlage, 0,12 % im Jahr 2027). In Summe liegt der Aufschlag bei
             rund <strong className="text-[#16181D]">21–23 %</strong> des Bruttogehalts.
           </p>
           <div className="bg-[#FFFFFF] border border-black/[0.08] rounded-2xl p-5">
             <p className="font-mono text-[#16181D] text-sm mb-2">Beispiel: 4.000 € Bruttogehalt</p>
             <p className="text-black/60 text-sm">
-              Bei 4.000 € Brutto zahlt der Arbeitgeber rund <strong className="text-[#16181D]">840 €</strong>{" "}
+              Bei 4.000 € Brutto zahlt der Arbeitgeber rund <strong className="text-[#16181D]">846 €</strong>{" "}
               Arbeitgeberanteil plus ca. 80 € Umlagen — die <strong className="text-[#16181D]">Gesamtkosten</strong>{" "}
               liegen bei etwa <strong className="text-[#16181D]">4.920 € im Monat</strong>. Der Arbeitnehmer erhält
-              davon je nach Steuerklasse rund 2.600–2.900 € netto ausgezahlt.
+              davon in Steuerklasse I ohne Kinder rund 2.594 € netto, in Klasse III rund 2.916 €.
             </p>
           </div>
           <h3 className="text-lg sm:text-xl font-bold text-[#16181D]">Warum ist der Arbeitgeberanteil wichtig?</h3>
@@ -300,7 +301,7 @@ export default function ArbeitgeberRechner({ content }: { content?: React.ReactN
             </h2>
             <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">
               Gehaltsrechner, Weihnachtsgeld-Rechner, Firmenwagenrechner &amp; mehr —
-              alle kostenlos und aktuell für 2026.
+              alle kostenlos und aktuell für {J}.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link href="/gehaltsrechner" className="inline-flex items-center gap-2 bg-black/[0.05] hover:bg-black/[0.06] border border-black/[0.10] text-[#16181D] font-bold px-6 py-3 rounded-xl transition-all text-sm">

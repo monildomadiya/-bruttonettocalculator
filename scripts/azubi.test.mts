@@ -18,7 +18,8 @@ near("Grenze ist 325 €", AZUBI_GERINGVERDIENERGRENZE, 325, 0);
 near("300 € Azubi: keine AN-SV", azubi(300).sv.summeMonat, 0);
 near("325 € Azubi: keine AN-SV (inkl.)", azubi(325).sv.summeMonat, 0);
 near("325 € kinderlos 23+: Zuschlag trägt auch der AG", azubi(325, true).sv.summeMonat, 0);
-near("326 € Azubi: volle AN-SV 21,15 %", azubi(326).sv.summeMonat, 326 * 0.2115);
+// Jeder Zweig wird je Monat für sich auf Cent gerundet: 30,32 + 4,24 + 28,53 + 5,87
+near("326 € Azubi: volle AN-SV 21,15 %", azubi(326).sv.summeMonat, 68.96, 0.001);
 near("724 € Azubi: volle AN-SV, kein Midijob", azubi(724).sv.summeMonat, 724 * 0.2115);
 near("1.014 € Azubi: volle AN-SV", azubi(1014).sv.summeMonat, 1014 * 0.2115);
 near("1.014 € Azubi: keine Lohnsteuer", azubi(1014).steuer.summeMonat, 0);

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Baby, Calculator, Info } from "lucide-react";
 import { calculateNetto, formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import KinderlosFeld from "@/components/KinderlosFeld";
 import {
   schutzfristen, mutterschaftsgeld, schutzfristFehlgeburt, plusTage, MUTTERSCHAFTSGELD_MAX_TAG, MUTTERSCHAFTSGELD_BAS_MAX,
 } from "@/lib/mutterschutz";
@@ -29,12 +31,14 @@ export default function MutterschutzRechner() {
   const [netto, setNetto] = useState(2200);
   const [brutto, setBrutto] = useState(3500);
   const [sk, setSk] = useState<Steuerklasse>(4);
+  // Beim ersten Kind läuft der Kinderlosenzuschlag bis zum Monat vor der Geburt.
+  const [erstesKind, setErstesKind] = useState(true);
   const [gkv, setGkv] = useState(true);
   const [ssw, setSsw] = useState(14);
 
   const nettoAusBrutto = useMemo(
-    () => calculateNetto({ bruttoMonat: Math.max(0, brutto), jahr: 2026, steuerklasse: sk, verheiratet: sk === 3 || sk === 4 || sk === 5, kinderlosUeber23: false, kirche: false }).nettoMonat,
-    [brutto, sk],
+    () => calculateNetto({ bruttoMonat: Math.max(0, brutto), jahr: SEITENJAHR, steuerklasse: sk, verheiratet: sk === 3 || sk === 4 || sk === 5, kinderlosUeber23: erstesKind && sk !== 2, kirche: false }).nettoMonat,
+    [brutto, sk, erstesKind],
   );
   const nettoMonat = modus === "netto" ? netto : nettoAusBrutto;
   const etDatum = parse(et);
@@ -102,7 +106,10 @@ export default function MutterschutzRechner() {
                       {[1, 2, 3, 4, 5, 6].map((k) => <option key={k} value={k}>Klasse {k}</option>)}
                     </select>
                   </div>
-                  <p className="col-span-2 text-xs text-black/60">Netto laut Brutto-Netto-Rechner 2026: <strong className="text-[#16181D]">{formatEUR(nettoAusBrutto)}</strong></p>
+                  <div className="col-span-2">
+                    <KinderlosFeld checked={erstesKind} onChange={setErstesKind} steuerklasse={sk} label="Erstes Kind (ab 23 Jahren gilt bis zur Geburt der Kinderlosenzuschlag)" />
+                  </div>
+                  <p className="col-span-2 text-xs text-black/60">Netto laut Brutto-Netto-Rechner 2027: <strong className="text-[#16181D]">{formatEUR(nettoAusBrutto)}</strong></p>
                 </div>
               ) : (
                 <div>

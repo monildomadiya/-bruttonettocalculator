@@ -20,7 +20,7 @@ export const post: BlogPost = {
   category: "Freibeträge & Abzüge",
   tags: ["Homeoffice", "Werbungskosten", "Steuererklärung", "Arbeitszimmer", "Pendlerpauschale"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
     "Die Homeoffice-Pauschale beträgt 2026 unverändert 6 € pro Tag, an dem Sie überwiegend zu Hause arbeiten — maximal 210 Tage im Jahr, also höchstens 1.260 €. Ein abgetrenntes Arbeitszimmer ist nicht erforderlich; Küchentisch und Arbeitsecke genügen. Steuerlich wirkt die Pauschale allerdings erst, soweit alle Werbungskosten zusammen den Arbeitnehmer-Pauschbetrag von 1.230 € übersteigen.",
   keyFacts: [
@@ -35,7 +35,7 @@ export const post: BlogPost = {
 <p>Die Homeoffice-Pauschale ist eine der beliebtesten Positionen in der Steuererklärung — und eine der am häufigsten falsch eingeschätzten. 1.260 € klingen nach einer ordentlichen Erstattung. Tatsächlich bekommen viele Arbeitnehmer davon <strong>keinen einzigen Euro</strong> zusätzlich. Warum das so ist und wann sich die Pauschale wirklich rechnet.</p>
 
 <h2>Wie hoch ist die Homeoffice-Pauschale 2026?</h2>
-<p>Die Eckdaten sind gegenüber den Vorjahren unverändert:</p>
+<p>Die Werte sind so hoch wie in den Vorjahren und gelten 2027 weiter:</p>
 
 <table>
   <thead>

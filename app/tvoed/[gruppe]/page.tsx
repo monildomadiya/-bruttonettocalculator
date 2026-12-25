@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Landmark, Info, ArrowRight, TrendingUp } from "lucide-react";
-import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
+import { formatEUR } from "@/lib/taxCalculator";
+import { pageStand } from "@/lib/pageDates";
+import { werteNetto } from "@/lib/ratgeberWerte";
 import {
   TVOED_VKA_2026,
   findTvoedGruppe,
   belegteStufen,
   ENTGELTTABELLE_STAND,
-  ENTGELTTABELLE_STAND_ISO,
   GUELTIG_AB,
   GUELTIG_BIS,
   TARIFERHOEHUNG_PROZENT,
@@ -33,25 +34,13 @@ import { pageImageUrl, pageImageFromCanonical } from "@/lib/pageImage";
 const BASE = "https://bruttonettocalculator.com";
 
 /** Steuerklassen, die in der Netto-Tabelle gegenübergestellt werden. */
-const SK_SPALTEN = [
-  { sk: 1 as const, label: "Steuerklasse I", verheiratet: false },
-  { sk: 3 as const, label: "Steuerklasse III", verheiratet: true },
-];
+const SK_SPALTEN = ["Steuerklasse I", "Steuerklasse III"];
 
 export async function generateStaticParams() {
   return TVOED_VKA_2026.map((g) => ({ gruppe: g.slug }));
 }
 
-function netto(bruttoMonat: number, sk: 1 | 3, verheiratet: boolean) {
-  return calculateNetto({
-    bruttoMonat,
-    jahr: 2026,
-    verheiratet,
-    kinderlosUeber23: false,
-    kirche: false,
-    steuerklasse: sk,
-  }).nettoMonat;
-}
+const netto = (bruttoMonat: number, steuerklasse: 1 | 3) => werteNetto(bruttoMonat, 2027, { steuerklasse }).nettoMonat;
 
 export async function generateMetadata(props: { params: Promise<{ gruppe: string }> }): Promise<Metadata> {
   const params = await props.params;
@@ -63,11 +52,11 @@ export async function generateMetadata(props: { params: Promise<{ gruppe: string
   const min = stufen[0][1];
   const max = stufen[stufen.length - 1][1];
 
-  const title = `TVöD ${g.label} 2026: Gehalt ${formatEUR(min)}–${formatEUR(max)} + Netto`;
+  const title = `TVöD ${g.label} 2027: Gehalt ${formatEUR(min)}–${formatEUR(max)} + Netto`;
   // Unter 165 Zeichen halten — längere Descriptions schneidet Google ab.
   const description =
-    `TVöD ${g.label} 2026: ${formatEUR(min)} bis ${formatEUR(max)} brutto im Monat — ` +
-    `mit Netto je Stufe für Steuerklasse I und III. Gültig ab ${GUELTIG_AB}.`;
+    `TVöD ${g.label} 2027: ${formatEUR(min)} bis ${formatEUR(max)} brutto im Monat, ` +
+    `mit Netto je Stufe in Steuerklasse I und III. Tabelle vom ${GUELTIG_AB}.`;
 
   return {
     title,
@@ -76,8 +65,8 @@ export async function generateMetadata(props: { params: Promise<{ gruppe: string
       `tvöd ${g.label.toLowerCase().replace(/\s/g, "")}`,
       `tvöd ${g.label.toLowerCase().replace(/\s/g, "")} gehalt`,
       `tvöd ${g.label.toLowerCase().replace(/\s/g, "")} netto`,
-      "tvöd entgelttabelle 2026",
-      "tvöd tabelle 2026",
+      "tvöd entgelttabelle 2027",
+      "tvöd tabelle 2027",
     ],
     alternates: { canonical },
     openGraph: {
@@ -91,8 +80,8 @@ export async function generateMetadata(props: { params: Promise<{ gruppe: string
     },
     twitter: {
       card: "summary",
-      title: `TVöD ${g.label} 2026 — Brutto und Netto`,
-      description: `${formatEUR(min)} bis ${formatEUR(max)} brutto — mit Netto je Stufe.`,
+      title: `TVöD ${g.label} 2027: Brutto und Netto`,
+      description: `${formatEUR(min)} bis ${formatEUR(max)} brutto, mit Netto je Stufe.`,
     },
   };
 }
@@ -110,8 +99,8 @@ export default async function TvoedGruppenSeite(props: { params: Promise<{ grupp
   const zeilen = stufen.map(([stufe, brutto]) => ({
     stufe,
     brutto,
-    netto1: netto(brutto, 1, false),
-    netto3: netto(brutto, 3, true),
+    netto1: netto(brutto, 1),
+    netto3: netto(brutto, 3),
   }));
 
   const index = TVOED_VKA_2026.findIndex((x) => x.slug === g.slug);
@@ -121,7 +110,7 @@ export default async function TvoedGruppenSeite(props: { params: Promise<{ grupp
     {
       q: `Wie viel verdient man in TVöD ${g.label}?`,
       a:
-        `Das Tabellenentgelt in ${g.label} (TVöD-VKA, gültig ab ${GUELTIG_AB}) reicht von ${formatEUR(min)} in ` +
+        `Das Tabellenentgelt in ${g.label} (TVöD-VKA, Tabelle vom ${GUELTIG_AB}, gilt 2027 weiter) reicht von ${formatEUR(min)} in ` +
         `Stufe ${stufen[0][0]} bis ${formatEUR(max)} in Stufe ${stufen[stufen.length - 1][0]} brutto im Monat. ` +
         `Das sind die Werte für Vollzeit ohne Zulagen, Zuschläge und Jahressonderzahlung.`,
     },
@@ -131,7 +120,7 @@ export default async function TvoedGruppenSeite(props: { params: Promise<{ grupp
         `In Stufe ${stufen[0][0]} bleiben von ${formatEUR(min)} brutto rund ${formatEUR(zeilen[0].netto1)} netto in ` +
         `Steuerklasse I bzw. ${formatEUR(zeilen[0].netto3)} in Steuerklasse III. In der höchsten Stufe sind es ` +
         `${formatEUR(zeilen[zeilen.length - 1].netto1)} bzw. ${formatEUR(zeilen[zeilen.length - 1].netto3)}. ` +
-        `Gerechnet ohne Kirchensteuer, mit Kindern und mit dem durchschnittlichen Zusatzbeitrag zur Krankenkasse.`,
+        `Gerechnet wie ab Januar 2027 für Kinderlose ohne Kirchensteuer, mit dem durchschnittlichen Zusatzbeitrag zur Krankenkasse.`,
     },
     {
       q: "Wie komme ich in die nächste Stufe?",
@@ -169,9 +158,9 @@ export default async function TvoedGruppenSeite(props: { params: Promise<{ grupp
     "@type": "WebPage",
     "@id": canonical,
     url: canonical,
-    name: `TVöD ${g.label} 2026`,
+    name: `TVöD ${g.label} 2027`,
     inLanguage: "de-DE",
-    dateModified: ENTGELTTABELLE_STAND_ISO,
+    dateModified: pageStand("/tvoed-rechner").iso,
     isPartOf: { "@id": `${BASE}/#website` },
     publisher: { "@id": `${BASE}/#organization` },
   };
@@ -197,17 +186,17 @@ export default async function TvoedGruppenSeite(props: { params: Promise<{ grupp
             TVöD-VKA · gültig ab {GUELTIG_AB}
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#16181D] leading-tight mb-3">
-            TVöD {g.label} 2026: Gehalt, Stufen und Netto
+            TVöD {g.label} 2027: Gehalt, Stufen und Netto
           </h1>
           <p className="text-base sm:text-lg text-black/70 leading-relaxed max-w-3xl">
             In der Entgeltgruppe {g.label} liegt das Tabellenentgelt zwischen{" "}
             <strong className="text-[#16181D]">{formatEUR(min)}</strong> und{" "}
-            <strong className="text-[#16181D]">{formatEUR(max)}</strong> brutto im Monat. Was davon tatsächlich auf
-            dem Konto landet, steht in der Tabelle unten — Stufe für Stufe.
+            <strong className="text-[#16181D]">{formatEUR(max)}</strong> brutto im Monat. Die Tabelle vom {GUELTIG_AB} gilt 2027
+            zunächst weiter. Was davon ab Januar auf dem Konto landet, steht unten für jede Stufe.
           </p>
           <p className="text-sm text-black/55 mt-2">{g.typisch}</p>
           <div className="mt-4">
-            <ReviewerByline />
+            <ReviewerByline updatedDisplay={pageStand("/tvoed-rechner").display} />
           </div>
         </header>
 
@@ -217,8 +206,8 @@ export default async function TvoedGruppenSeite(props: { params: Promise<{ grupp
             TVöD {g.label} — Brutto und Netto je Stufe
           </h2>
           <p className="text-sm text-black/60 mb-5 max-w-3xl">
-            Monatliche Beträge für Vollzeit, ohne Zulagen und Jahressonderzahlung. Netto gerechnet ohne Kirchensteuer,
-            mit Kindern und mit dem durchschnittlichen Krankenkassen-Zusatzbeitrag.
+            Monatliche Beträge für Vollzeit, ohne Zulagen und Jahressonderzahlung. Netto wie ab Januar 2027 abgerechnet, für
+            Kinderlose ohne Kirchensteuer und mit dem durchschnittlichen Krankenkassen-Zusatzbeitrag.
           </p>
 
           <div className="overflow-x-auto rounded-2xl border border-black/[0.08] bg-white shadow-sm">
@@ -228,8 +217,8 @@ export default async function TvoedGruppenSeite(props: { params: Promise<{ grupp
                   <th className="px-4 py-3 font-bold text-[#16181D]">Stufe</th>
                   <th className="px-4 py-3 font-bold text-[#16181D] text-right">Brutto / Monat</th>
                   {SK_SPALTEN.map((s) => (
-                    <th key={s.sk} className="px-4 py-3 font-bold text-[#16181D] text-right whitespace-nowrap">
-                      Netto {s.label}
+                    <th key={s} className="px-4 py-3 font-bold text-[#16181D] text-right whitespace-nowrap">
+                      Netto {s}
                     </th>
                   ))}
                 </tr>
@@ -314,7 +303,7 @@ export default async function TvoedGruppenSeite(props: { params: Promise<{ grupp
             className="inline-flex items-center gap-2 mt-5 text-sm font-bold text-[#E60A1C] hover:underline"
           >
             <Landmark size={16} />
-            Komplette TVöD-Entgelttabelle 2026
+            Komplette TVöD-Entgelttabelle 2027
           </Link>
         </section>
 

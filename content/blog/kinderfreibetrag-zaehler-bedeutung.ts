@@ -20,7 +20,7 @@ export const post: BlogPost = {
   category: "Familie & Kinder",
   tags: ["Kinderfreibetrag", "Lohnabrechnung", "Steuerklassen", "Familie", "ELStAM"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
+  updatedISO: "2026-12-25",
   answer:
     "Der Zähler ist kein Geldbetrag, sondern ein Anteil am Kinderfreibetrag. 0,5 bedeutet: Ihnen steht der halbe Freibetrag eines Kindes zu (4.878 € von 9.756 €) — der Normalfall bei getrennt lebenden oder unverheirateten Eltern. 1,0 heißt voller Freibetrag für ein Kind, üblich bei verheirateten Paaren. 2,0 steht für zwei Kinder mit vollem Anspruch.",
   keyFacts: [
@@ -35,7 +35,7 @@ export const post: BlogPost = {
 <p>Auf fast jeder Gehaltsabrechnung von Eltern steht ein Feld wie "Kinderfreibetrag: 1,0" oder "Kifb: 0,5". Weil dort kein Euro-Betrag steht, lesen viele den Wert als Anzahl der Kinder — das stimmt aber nur zufällig. Der Zähler beschreibt <strong>Ihren Anteil am Freibetrag</strong>, nicht die Zahl Ihrer Kinder.</p>
 
 <h2>Was der Zähler tatsächlich bedeutet</h2>
-<p>Pro Kind existiert 2026 ein Kinderfreibetrag von 9.756 € (6.828 € sächliches Existenzminimum + 2.928 € BEA-Freibetrag). Dieser Betrag gehört <em>beiden</em> Elternteilen gemeinsam — je zur Hälfte. Der Zähler gibt an, wie viele dieser halben Anteile auf Sie entfallen:</p>
+<p>Pro Kind gibt es 2026 einen Kinderfreibetrag von 9.756 € (6.828 € sächliches Existenzminimum + 2.928 € BEA-Freibetrag). Bis die Steuerreform beschlossen ist, gilt er auch 2027. Er gehört <em>beiden</em> Elternteilen gemeinsam, je zur Hälfte. Der Zähler gibt an, wie viele dieser halben Anteile auf Sie entfallen:</p>
 
 <table>
   <thead>
@@ -75,7 +75,7 @@ export const post: BlogPost = {
 <p>Wer keiner Kirche angehört und unterhalb der Soli-Freigrenze verdient, sieht durch den Zähler <em>null Euro</em> Unterschied im Monatsnetto. Das ist kein Fehler der Lohnbuchhaltung, sondern gesetzlich so gewollt. Prüfen können Sie das für Ihr Gehalt direkt im <a href="/lohnsteuerrechner">Lohnsteuerrechner</a>.</p>
 
 <h3>Beispiel: Kirchensteuer-Ersparnis durch den Zähler</h3>
-<p>Ein kirchensteuerpflichtiger Angestellter in Nordrhein-Westfalen (9 %) mit 4.000 € Brutto und Steuerklasse I zahlt ohne Kinder rund 45 € Kirchensteuer im Monat. Mit Zähler 1,0 sinkt die Bemessungsgrundlage spürbar — die Ersparnis liegt im niedrigen zweistelligen Bereich pro Monat. Der Effekt ist real, aber deutlich kleiner, als die meisten erwarten.</p>
+<p>Ein kirchensteuerpflichtiger Angestellter in Nordrhein-Westfalen (9 %) mit 4.000 € Brutto und Steuerklasse I zahlt ohne Kinder rund 47 € Kirchensteuer im Monat. Mit Zähler 1,0 sinkt die Bemessungsgrundlage spürbar — die Ersparnis liegt im niedrigen zweistelligen Bereich pro Monat. Der Effekt ist real, aber deutlich kleiner, als die meisten erwarten.</p>
 
 <h2>Wo der Freibetrag wirklich zählt: die Steuererklärung</h2>
 <p>Die eigentliche Entlastung entsteht im Jahresausgleich. Dort führt das Finanzamt die <strong>Günstigerprüfung</strong> durch: Es rechnet aus, ob das ausgezahlte Kindergeld (259 € monatlich, 3.108 € jährlich) oder die Steuerersparnis durch den Freibetrag höher ist — und gewährt automatisch das Bessere.</p>

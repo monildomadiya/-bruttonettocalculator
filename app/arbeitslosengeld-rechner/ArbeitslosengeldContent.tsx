@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
+import { calculateNetto, formatEUR, SV_RECHENGROESSEN_2027_ENTWURF } from "@/lib/taxCalculator";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /**
  * Server-rendered SEO content for the ALG-1 page. Examples use the same
@@ -9,13 +10,13 @@ import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
  * flat 20 % SV lump sum and the fictive Lohnsteuer from the engine, no church
  * tax) → Leistungssatz 60 % / 67 %. Nothing hardcoded.
  */
-const RV_ALV_BBG_MONAT = 101400 / 12; // 8.450 €
+const RV_ALV_BBG_MONAT = SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgMonat; // 8.850 €
 
 function algExample(brutto: number) {
   const bemessung = Math.min(brutto, RV_ALV_BBG_MONAT);
   const steuer = calculateNetto({
     bruttoMonat: bemessung,
-    jahr: 2026,
+    jahr: SEITENJAHR,
     verheiratet: false,
     kinderlosUeber23: false,
     kirche: false,
@@ -31,7 +32,7 @@ function algExample(brutto: number) {
   };
 }
 
-const EXAMPLE_SALARIES = [2500, 3500, 4500];
+const EXAMPLE_SALARIES = [2000, 2500, 3000, 3500, 4000, 5000, 6000];
 
 const BA_SOURCE = "https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/arbeitslosengeld";
 
@@ -62,7 +63,7 @@ export default function ArbeitslosengeldContent() {
           Wie wird Arbeitslosengeld berechnet?
         </h2>
         <ol className="list-decimal pl-5 space-y-2">
-          <li><strong className="text-[#16181D]">Bemessungsentgelt:</strong> Ihr beitragspflichtiges Bruttoentgelt der letzten 12 Monate, geteilt durch die Kalendertage – gedeckelt auf die Beitragsbemessungsgrenze (2026: 8.450&nbsp;€/Monat).</li>
+          <li><strong className="text-[#16181D]">Bemessungsentgelt:</strong> Ihr beitragspflichtiges Bruttoentgelt der letzten 12 Monate, geteilt durch die Kalendertage – gedeckelt auf die Beitragsbemessungsgrenze (2027: 8.850&nbsp;€/Monat, 2026: 8.450&nbsp;€).</li>
           <li><strong className="text-[#16181D]">Leistungsentgelt:</strong> Bemessungsentgelt minus 20&nbsp;% Sozialversicherungspauschale, fiktive Lohnsteuer (nach Steuerklasse) und Solidaritätszuschlag.</li>
           <li><strong className="text-[#16181D]">Leistungssatz:</strong> 60&nbsp;% des Leistungsentgelts, mit mindestens einem Kind 67&nbsp;%.</li>
         </ol>
@@ -81,8 +82,8 @@ export default function ArbeitslosengeldContent() {
           Beispielrechnungen: ALG I nach Bruttogehalt
         </h2>
         <p className="text-black/65 text-sm sm:text-base mb-5 max-w-3xl">
-          Werte für Steuerklasse&nbsp;I, Steuerjahr 2026. Berechnet mit derselben Engine wie der Rechner oben –
-          voraussichtliches Ergebnis, die tatsächliche Abrechnung der Bundesagentur kann abweichen.
+          Werte für Steuerklasse&nbsp;I bei einem Anspruch, der 2027 entsteht, gerechnet wie im Rechner oben. Die
+          tatsächliche Abrechnung der Bundesagentur kann leicht abweichen.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-sm overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[620px]">

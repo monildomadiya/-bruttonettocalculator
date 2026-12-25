@@ -1,19 +1,20 @@
-import { calculateNetto } from "@/lib/taxCalculator";
+import { reformEntlastung } from "@/lib/vergleich2027";
 import { skala, linie, flaeche, kurzEuro, euro, type Punkt } from "./chartUtils";
 
 /**
- * Netto-Differenz pro Monat zwischen dem geltenden Tarif 2026 und dem
- * Regierungsentwurf EStRefG 2027, aufgetragen über dem Bruttomonatsgehalt.
+ * Entlastung durch die Steuerreform pro Monat (Gesetzentwurf EStRefG 2027)
+ * über dem Bruttomonatsgehalt.
  *
  * Warum genau diese Größe: Ein Vergleich der beiden Durchschnittssteuersätze
- * ergäbe zwei fast deckungsgleiche Kurven (bei 3.000 € brutto 12,49 % gegen
- * 12,22 %) — optisch eine Nullaussage. Die *Differenz* ist die Zahl, nach der
- * Nutzer suchen, und sie hat einen Vorzeichenwechsel: Durch die neue
- * 47-%-Zone ab 280.000 € zu versteuerndem Einkommen entlastet der Entwurf
- * mittlere Einkommen und belastet sehr hohe. Diese Kurve zeigt beides.
+ * ergäbe zwei fast deckungsgleiche Kurven, optisch eine Nullaussage. Die
+ * Differenz ist die Zahl, nach der Nutzer suchen, und sie hat einen
+ * Vorzeichenwechsel: Durch die neue 47-%-Zone ab 280.000 € zu versteuerndem
+ * Einkommen entlastet der Entwurf mittlere Einkommen und belastet sehr hohe.
  *
- * Alle Werte stammen aus `calculateNetto` — es gibt hier keine fest
- * verdrahteten Zahlen, die von der Engine abweichen könnten.
+ * Gezeigt ist nur die Steuer (`reformEntlastung`). Mit den höheren
+ * Sozialabgaben 2027 läge die Kurve ab 5.850 € unter null, obwohl die Reform
+ * dort entlastet. Die Werte als Tabelle stehen auf der Seite direkt nach dem
+ * Rechner (MehrNettoTabelle) — nichts ist hier fest verdrahtet.
  */
 
 const BREITE = 760;
@@ -28,33 +29,20 @@ const VON = 1500;
 const BIS = 26000;
 const SCHRITTE = 130;
 
-type Szenario = "entwurf2027" | "stufe2028";
+type Stufe = 2027 | 2028;
 
-function differenzProMonat(bruttoMonat: number, szenario: Szenario): number {
-  const basis = {
-    bruttoMonat,
-    verheiratet: false,
-    kinderlosUeber23: true,
-    kirche: false,
-    steuerklasse: 1 as const,
-  };
-  const alt = calculateNetto({ ...basis, jahr: 2026 });
-  const neu = calculateNetto({ ...basis, jahr: 2027, szenario });
-  return neu.nettoMonat - alt.nettoMonat;
-}
-
-function reihe(szenario: Szenario): Punkt[] {
+function reihe(jahr: Stufe): Punkt[] {
   const punkte: Punkt[] = [];
   for (let i = 0; i <= SCHRITTE; i++) {
     const x = VON + ((BIS - VON) * i) / SCHRITTE;
-    punkte.push({ x, y: differenzProMonat(x, szenario) });
+    punkte.push({ x, y: reformEntlastung(x, jahr) });
   }
   return punkte;
 }
 
 export default function EntlastungsKurve() {
-  const daten2027 = reihe("entwurf2027");
-  const daten2028 = reihe("stufe2028");
+  const daten2027 = reihe(2027);
+  const daten2028 = reihe(2028);
 
   const alleY = [...daten2027, ...daten2028].map((p) => p.y);
   const yMax = Math.ceil(Math.max(...alleY) / 10) * 10 + 5;
@@ -83,11 +71,12 @@ export default function EntlastungsKurve() {
     <figure className="w-full my-8">
       <figcaption className="mb-4">
         <h3 className="text-xl sm:text-2xl font-extrabold text-[#16181D] mb-2">
-          Wie viel mehr Netto bringt der Entwurf — nach Gehalt?
+          Entlastung durch die Steuerreform nach Gehalt
         </h3>
         <p className="text-sm sm:text-base text-black/70 leading-relaxed">
-          Differenz zum geltenden Tarif 2026, in Euro pro Monat, Steuerklasse&nbsp;I ohne Kinder und
-          ohne Kirchensteuer. Oberhalb der Nulllinie entlastet der Entwurf, unterhalb belastet er.
+          In Euro pro Monat, Steuerklasse&nbsp;I ohne Kinder und ohne Kirchensteuer. Über der Nulllinie
+          bleibt durch die Reform mehr netto, darunter weniger. Die höheren Sozialabgaben 2027 sind
+          nicht eingerechnet.
         </p>
       </figcaption>
 
@@ -99,11 +88,11 @@ export default function EntlastungsKurve() {
           aria-labelledby={`${titelId} ${beschreibungId}`}
         >
           <title id={titelId}>
-            Netto-Differenz pro Monat zwischen Tarif 2026 und dem Regierungsentwurf 2027
+            Entlastung pro Monat durch den Regierungsentwurf 2027 gegenüber dem Tarif 2026
           </title>
           <desc id={beschreibungId}>
-            Die Entlastung steigt von rund {euro(daten2027[0].y)} Euro bei {kurzEuro(VON)} Euro
-            brutto auf höchstens {euro(maximum.y)} Euro bei rund{" "}
+            Die Entlastung beträgt rund {euro(daten2027[0].y)} Euro bei{" "}
+            {VON.toLocaleString("de-DE")} Euro brutto, höchstens {euro(maximum.y)} Euro bei rund{" "}
             {maximum.x.toLocaleString("de-DE", { maximumFractionDigits: 0 })} Euro brutto im Monat
             und fällt danach wieder ab.
             {wechsel
@@ -254,66 +243,18 @@ export default function EntlastungsKurve() {
         <ul className="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-sm text-black/70">
           <li className="flex items-center gap-2">
             <span className="w-6 h-[3px] rounded bg-[#E60A1C]" aria-hidden="true" />
-            Entwurf 2027 (Artikel&nbsp;1)
+            Ab 2027 (erste Stufe)
           </li>
           <li className="flex items-center gap-2">
             <span
               className="w-6 h-0 border-t-2 border-dashed border-black/45"
               aria-hidden="true"
             />
-            Zweite Stufe 2028 (Artikel&nbsp;2)
+            Ab 2028 (zweite Stufe)
           </li>
         </ul>
       </div>
 
-      {/*
-        Die Werte zusätzlich als echte Tabelle: für Screenreader, für Nutzer
-        ohne Grafikdarstellung — und weil Suchmaschinen und Antwortmaschinen
-        eine Tabelle zitieren können, eine SVG-Kurve aber nicht.
-      */}
-      {/* Visible, not collapsed: "steuerreform 2027 wie viel mehr netto tabelle"
-          is a query of its own, and a table folded into <details> is the
-          weakest possible answer to it. */}
-      <div className="mt-6 bg-[#F4F5F7] border border-black/[0.08] rounded-2xl overflow-hidden">
-        <h4 className="px-5 pt-4 pb-1 text-base sm:text-lg font-extrabold text-[#16181D]">
-          Tabelle: Wie viel mehr Netto bringt die Steuerreform 2027?
-        </h4>
-        <div className="px-5 pb-5 overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
-            <caption className="sr-only">
-              Netto-Differenz pro Monat gegenüber dem Tarif 2026, Steuerklasse I
-            </caption>
-            <thead>
-              <tr className="text-left text-black/55">
-                <th scope="col" className="py-2 pr-4 font-semibold">Brutto / Monat</th>
-                <th scope="col" className="py-2 pr-4 font-semibold">Entwurf 2027</th>
-                <th scope="col" className="py-2 font-semibold">Stufe 2028</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000, 10000, 15000, 25000].map((b) => {
-                const d27 = differenzProMonat(b, "entwurf2027");
-                const d28 = differenzProMonat(b, "stufe2028");
-                const zelle = (v: number) =>
-                  `${v >= 0 ? "+" : "−"}${euro(Math.abs(v))} €`;
-                return (
-                  <tr key={b} className="border-t border-black/[0.07]">
-                    <th scope="row" className="py-2 pr-4 font-semibold text-[#16181D] text-left">
-                      {b.toLocaleString("de-DE")} €
-                    </th>
-                    <td className={`py-2 pr-4 font-bold ${d27 >= 0 ? "text-emerald-700" : "text-[#E60A1C]"}`}>
-                      {zelle(d27)}
-                    </td>
-                    <td className={`py-2 font-bold ${d28 >= 0 ? "text-emerald-700" : "text-[#E60A1C]"}`}>
-                      {zelle(d28)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
     </figure>
   );
 }

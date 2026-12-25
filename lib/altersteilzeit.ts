@@ -19,14 +19,15 @@
  * Leistungen über 410 €). Die zusätzlichen Rentenbeiträge sind ebenfalls
  * steuerfrei, unterliegen aber nicht dem Progressionsvorbehalt.
  *
- * Gerechnet mit `calculateNetto` (2026) für das Altersteilzeit-Brutto, damit
- * Steuerklasse, Sozialabgaben und BBG exakt stimmen; der Progressionsvorbehalt
- * über `progressionsvorbehalt` aus lib/grenzsteuersatz.
+ * Gerechnet mit `calculateNetto` (Werte ab Januar 2027) für das
+ * Altersteilzeit-Brutto, damit Steuerklasse, Sozialabgaben und BBG exakt
+ * stimmen; der Progressionsvorbehalt über `progressionsvorbehalt` aus
+ * lib/grenzsteuersatz mit dem geltenden Tarif 2026, der bis zur Reform bleibt.
  */
-import { BBG_2026, calculateNetto, type Steuerklasse } from "@/lib/taxCalculator";
+import { BBG_2026, calculateNetto, SV_RECHENGROESSEN_2027_ENTWURF, type Steuerklasse } from "@/lib/taxCalculator";
 import { progressionsvorbehalt } from "@/lib/grenzsteuersatz";
 import { AKTUELLER_RENTENWERT_2026 } from "@/lib/renteNetto";
-import { DURCHSCHNITTSENTGELT_2026 } from "@/lib/dienstrad";
+import { DURCHSCHNITTSENTGELT_2027 } from "@/lib/dienstrad";
 
 export interface AltersteilzeitInput {
   /** Bisheriges Vollzeit-Brutto pro Monat. */
@@ -56,7 +57,7 @@ export interface AltersteilzeitResult {
   /** Entgeltpunkte pro Jahr. */
   epVollzeit: number;
   epAltersteilzeit: number;
-  /** Monatsrente aus einem Jahr Altersteilzeit gegenüber einem Jahr Vollzeit (Rentenwert 2026). */
+  /** Monatsrente aus einem Jahr Altersteilzeit gegenüber einem Jahr Vollzeit (Rentenwert seit 1.7.2026). */
   renteJeJahrVollzeit: number;
   renteJeJahrAltersteilzeit: number;
   /** Geschätzte Steuernachzahlung pro Jahr durch den Progressionsvorbehalt (nur ESt). */
@@ -72,7 +73,7 @@ export function altersteilzeitRechnen(input: AltersteilzeitInput): Altersteilzei
   const rvPct = Math.max(0, input.rvAufstockungPct ?? 80) / 100;
   const sk = input.steuerklasse;
   const basis = {
-    jahr: 2026 as const,
+    jahr: 2027 as const,
     steuerklasse: sk,
     verheiratet: sk === 3 || sk === 4 || sk === 5,
     kinderlosUeber23: input.kinderlosUeber23,
@@ -83,12 +84,12 @@ export function altersteilzeitRechnen(input: AltersteilzeitInput): Altersteilzei
   const aufstockung = rae * aufPct;
   const nettoAtz = tz.nettoMonat + aufstockung;
 
-  const bbgRvMonat = BBG_2026.rvAlvJahr / 12;
+  const bbgRvMonat = SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgMonat;
   const rvZusatzBasis = Math.max(0, Math.min(rae * rvPct, 0.9 * bbgRvMonat - rae));
   const rvSatzGesamt = BBG_2026.anSatzRv * 2;
   const rvZusatzBeitragAg = rvZusatzBasis * rvSatzGesamt;
 
-  const epJahr = (entgeltMonat: number) => (Math.min(entgeltMonat, bbgRvMonat) * 12) / DURCHSCHNITTSENTGELT_2026;
+  const epJahr = (entgeltMonat: number) => (Math.min(entgeltMonat, bbgRvMonat) * 12) / DURCHSCHNITTSENTGELT_2027;
   const epVollzeit = epJahr(voll);
   const epAltersteilzeit = epJahr(rae + rvZusatzBasis);
 

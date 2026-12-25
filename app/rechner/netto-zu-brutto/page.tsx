@@ -6,12 +6,18 @@ import { formatEUR } from "@/lib/taxCalculator";
 import { getNettoInBruttoAmounts } from "@/data/wage-stats";
 import { solveNetto } from "../[betrag]/NettoInBruttoPage";
 import { pageImageUrl } from "@/lib/pageImage";
+import { SEITENJAHR as J } from "@/lib/seitenjahr";
+import { NETTO_2027 } from "@/lib/config2027";
+import { eur0 } from "@/lib/ratgeberWerte";
+
+// GSC 25.11.–22.12.2026: „netto brutto rechner 2027“ 2.160 Impressionen, Position 8,5.
+const TITLE = `Netto-Brutto-Rechner ${J}: Wunsch-Netto in Brutto umrechnen`;
 
 export const metadata: Metadata = {
-  title: "Netto Brutto Rechner 2026 – Wunschbrutto berechnen",
-  description:
-    "Netto Brutto Rechner 2026: gewünschtes Nettogehalt eingeben und das nötige Bruttogehalt berechnen — ideal für Gehaltsverhandlungen. Kostenlos.",
+  title: TITLE,
+  description: `Netto-Brutto-Rechner ${J}: Für 2.500 € netto brauchen Sie ${eur0(solveNetto(2500).bruttoMonat)} brutto, für 3.000 € netto ${eur0(solveNetto(3000).bruttoMonat)} (Steuerklasse I). Wunsch-Netto eingeben, Brutto ablesen.`,
   keywords: [
+    "netto brutto rechner 2027",
     "netto zu brutto rechner",
     "netto in brutto umrechnen",
     "gewünschtes netto berechnen",
@@ -20,8 +26,8 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/rechner/netto-zu-brutto" },
   openGraph: {
-    title: "Netto zu Brutto Rechner 2026 | Gehaltsberechnung",
-    description: "Zielnettogehalt in Bruttogehalt umrechnen — ideal für Gehaltsverhandlungen 2026.",
+    title: TITLE,
+    description: "Wunsch-Netto in das nötige Bruttogehalt umrechnen, für 2027 und 2026.",
     url: "https://bruttonettocalculator.com/rechner/netto-zu-brutto",
     locale: "de_DE",
     type: "website",
@@ -29,8 +35,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Netto zu Brutto Rechner 2026",
-    description: "Nettowunschgehalt in Bruttobedarf umrechnen — kostenlos & präzise.",
+    title: TITLE,
+    description: "Wunsch-Netto in das nötige Bruttogehalt umrechnen.",
     images: [pageImageUrl("/rechner/netto-zu-brutto")],
   },
 };
@@ -74,12 +80,12 @@ export default function NettoZuBruttoPage() {
           <ArrowRightLeft size={14} /> Umkehrberechnung
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#16181D] mb-3 sm:mb-4 tracking-tight">
-          Netto Brutto <span className="text-gradient-accent">Rechner</span> 2026
+          Netto-Brutto-<span className="text-gradient-accent">Rechner</span> {J}
         </h1>
         <p className="text-base sm:text-xl text-black/80 w-full max-w-6xl leading-relaxed">
-          Sie kennen Ihr gewünschtes Nettogehalt und möchten wissen, welches Bruttogehalt Sie dafür
-          verhandeln müssen? Geben Sie einfach Ihr Wunsch-Netto ein — der Rechner ermittelt automatisch das
-          dafür benötigte Bruttogehalt. Die perfekte Vorbereitung für Ihre nächste Gehaltsverhandlung.
+          Welches Brutto brauchen Sie für Ihr Wunsch-Netto? Für 2.500 € netto sind es ab Januar {J} in
+          Steuerklasse I {eur0(solveNetto(2500).bruttoMonat)} brutto im Monat. Geben Sie Ihren Betrag ein, der
+          Rechner findet das passende Bruttogehalt.
         </p>
       </div>
 
@@ -101,10 +107,11 @@ export default function NettoZuBruttoPage() {
           Doubles as the crawl path into the /rechner/<n>-euro-netto-in-brutto pages. */}
       <div className="w-full max-w-6xl mx-auto mb-16">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
-          Netto-in-Brutto-Tabelle 2026
+          Netto-in-Brutto-Tabelle {J}
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6">
-          Benötigtes Monatsbrutto für ein gewünschtes Netto — Steuerklasse I und III, ohne Kirchensteuer, kinderlos ab 23.
+          Benötigtes Monatsbrutto für ein gewünschtes Netto — Steuerklasse I und III, ohne Kirchensteuer, kinderlos ab 23.{" "}
+          {NETTO_2027.satz}
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[480px]">
@@ -149,8 +156,7 @@ export default function NettoZuBruttoPage() {
             Deshalb arbeitet dieser Rechner mit einem iterativen Verfahren: Er testet im Hintergrund
             automatisch verschiedene Bruttowerte durch, berechnet für jeden das resultierende Netto und
             nähert sich so schrittweise an Ihren Zielbetrag an, bis er das niedrigste passende
-            Bruttogehalt gefunden hat. Das ist dieselbe Methode, die auch professionelle
-            Gehaltsabrechnungsprogramme verwenden, wenn ein Arbeitgeber ein Netto-Fixgehalt zusagt.
+            Bruttogehalt gefunden hat.
           </p>
           <p>
             Für Sie als Verhandlungspartner bedeutet das: Je höher Ihr Wunsch-Netto, desto

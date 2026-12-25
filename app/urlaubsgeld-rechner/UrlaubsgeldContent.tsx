@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { calculateNetto, estFormel2026, soliBerechnen, formatEUR, BBG_2026 } from "@/lib/taxCalculator";
+import { BBG_2026, SV_RECHENGROESSEN_2027_ENTWURF as BBG_2027, formatEUR } from "@/lib/taxCalculator";
+import { nettoEinmalzahlung } from "@/lib/einmalzahlung";
 
 /**
  * Server-gerenderter SEO-Block für den Urlaubsgeld-Rechner. Die Referenztabelle
@@ -14,43 +15,19 @@ const BEISPIELE = [
   { brutto: 5500, urlaubsgeld: 2500 },
 ];
 
-/** Netto einer Einmalzahlung in Steuerklasse I, ohne Kirchensteuer, 2026. */
-function urlaubsgeldNetto(bruttoMonat: number, urlaubsgeld: number) {
-  const regulaer = calculateNetto({
-    bruttoMonat,
-    jahr: 2026,
-    verheiratet: false,
-    kinderlosUeber23: false,
-    kirche: false,
-    steuerklasse: 1,
-  });
-
-  const bruttoJahr = bruttoMonat * 12;
-  const kvPvBasis = Math.max(0, Math.min(urlaubsgeld, BBG_2026.kvPvJahr - bruttoJahr));
-  const rvAlvBasis = Math.max(0, Math.min(urlaubsgeld, BBG_2026.rvAlvJahr - bruttoJahr));
-  const sv =
-    kvPvBasis * (BBG_2026.anSatzKv + BBG_2026.anSatzPv) +
-    rvAlvBasis * (BBG_2026.anSatzRv + BBG_2026.anSatzAlv);
-
-  const zvEOhne = regulaer.steuer.zvE;
-  const zvEMit = zvEOhne + Math.max(0, urlaubsgeld - sv);
-  const estOhne = estFormel2026(Math.max(0, zvEOhne));
-  const estMit = estFormel2026(Math.max(0, zvEMit));
-  const steuer = estMit + soliBerechnen(estMit, false) - (estOhne + soliBerechnen(estOhne, false));
-
-  const netto = urlaubsgeld - steuer - sv;
-  return {
-    bruttoMonat,
-    urlaubsgeld,
-    steuer,
-    sv,
-    netto,
-    quote: urlaubsgeld > 0 ? (netto / urlaubsgeld) * 100 : 0,
-  };
-}
-
 export default function UrlaubsgeldContent() {
-  const rows = BEISPIELE.map((b) => urlaubsgeldNetto(b.brutto, b.urlaubsgeld));
+  const rows = BEISPIELE.map((b) => ({
+    bruttoMonat: b.brutto,
+    ...nettoEinmalzahlung({
+      jahr: 2027,
+      bruttoMonat: b.brutto,
+      einmal: b.urlaubsgeld,
+      steuerklasse: 1,
+      kirche: false,
+      kinderlosUeber23: true,
+      auszahlungsMonat: 6,
+    }),
+  }));
 
   return (
     <div className="max-w-6xl mx-auto px-5">
@@ -62,7 +39,7 @@ export default function UrlaubsgeldContent() {
           </h2>
           <p className="text-black/75 text-sm sm:text-base leading-relaxed">
             Vom <strong className="text-[#16181D]">Urlaubsgeld</strong> bleiben je nach Steuerklasse und
-            Gehalt typischerweise <strong className="text-[#16181D]">50–65 % netto</strong> übrig. Grund:
+            Gehalt typischerweise <strong className="text-[#16181D]">50–60 % netto</strong> übrig (Klasse III: bis 78 %). Grund:
             Urlaubsgeld ist ein „sonstiger Bezug“ und wird dem Jahreseinkommen hinzugerechnet — es trifft
             damit Ihren Grenzsteuersatz statt des niedrigeren Durchschnittssteuersatzes. Zusätzlich fallen
             Sozialabgaben an, allerdings nur bis zur Beitragsbemessungsgrenze. Ein gesetzlicher Anspruch
@@ -100,18 +77,19 @@ export default function UrlaubsgeldContent() {
         </h3>
         <p>
           Auf das Urlaubsgeld fallen Beiträge zur Kranken-, Pflege-, Renten- und Arbeitslosenversicherung
-          an — aber nur, soweit Ihr Jahresentgelt die jeweilige Grenze noch nicht erreicht hat. 2026 liegt
-          die Beitragsbemessungsgrenze bei{" "}
-          <strong className="text-[#16181D]">{formatEUR(BBG_2026.kvPvJahr)}</strong> für Kranken- und
+          an — aber nur, soweit Ihr Entgelt die anteilige Grenze bis zum Auszahlungsmonat noch nicht erreicht
+          hat (§ 23a SGB IV). 2027 liegt die Beitragsbemessungsgrenze bei{" "}
+          <strong className="text-[#16181D]">{formatEUR(BBG_2027.kvPvBbgJahr)}</strong> im Jahr für Kranken- und
           Pflegeversicherung und bei{" "}
-          <strong className="text-[#16181D]">{formatEUR(BBG_2026.rvAlvJahr)}</strong> für Renten- und
-          Arbeitslosenversicherung. Wer bereits darüber liegt, bekommt vom Urlaubsgeld spürbar mehr netto
+          <strong className="text-[#16181D]">{formatEUR(BBG_2027.rvAlvBbgJahr)}</strong> für Renten- und
+          Arbeitslosenversicherung (2026: {formatEUR(BBG_2026.kvPvJahr)} und {formatEUR(BBG_2026.rvAlvJahr)}). Wer
+          bereits darüber liegt, bekommt vom Urlaubsgeld spürbar mehr netto
           ausgezahlt als ein Durchschnittsverdiener. Details dazu im{" "}
           <Link
-            href="/beitragsbemessungsgrenze-2026"
+            href="/beitragsbemessungsgrenze-2027"
             className="text-[#E60A1C] font-semibold hover:underline"
           >
-            Überblick zur Beitragsbemessungsgrenze 2026
+            Überblick zur Beitragsbemessungsgrenze 2027
           </Link>
           .
         </p>
@@ -120,11 +98,11 @@ export default function UrlaubsgeldContent() {
       {/* Referenztabelle */}
       <section className="py-6" aria-labelledby="ug-tabelle">
         <h2 id="ug-tabelle" className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
-          Urlaubsgeld netto: Beispiele 2026
+          Urlaubsgeld netto: Beispiele 2027
         </h2>
         <p className="text-black/65 text-sm sm:text-base mb-5 max-w-3xl">
-          Steuerklasse&nbsp;I, ohne Kirchensteuer, keine Kinder. Berechnet mit derselben Engine wie der
-          Rechner oben.
+          Steuerklasse&nbsp;I, ohne Kirchensteuer, kinderlos, Zusatzbeitrag 2,9 %, Auszahlung im Juni 2027.
+          Lohnsteuer nach dem Programmablaufplan 2026, der ab Januar 2027 vorerst weiter gilt.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-sm overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[620px]">
@@ -141,13 +119,13 @@ export default function UrlaubsgeldContent() {
               {rows.map((r) => (
                 <tr key={r.bruttoMonat} className="hover:bg-black/[0.03] transition-colors">
                   <td className="py-4 px-5 font-bold text-[#16181D] font-mono">{formatEUR(r.bruttoMonat)}</td>
-                  <td className="py-4 px-5 text-right font-mono text-black/70">{formatEUR(r.urlaubsgeld)}</td>
-                  <td className="py-4 px-5 text-right font-mono text-black/60">− {formatEUR(r.steuer)}</td>
-                  <td className="py-4 px-5 text-right font-mono text-black/60">− {formatEUR(r.sv)}</td>
+                  <td className="py-4 px-5 text-right font-mono text-black/70">{formatEUR(r.einmal)}</td>
+                  <td className="py-4 px-5 text-right font-mono text-black/60">− {formatEUR(r.steuerSumme)}</td>
+                  <td className="py-4 px-5 text-right font-mono text-black/60">− {formatEUR(r.svSumme)}</td>
                   <td className="py-4 px-5 text-right font-bold font-mono text-emerald-600 bg-emerald-50/60">
                     {formatEUR(r.netto)}
                     <span className="block text-[11px] font-normal text-black/45">
-                      {r.quote.toFixed(0)} %
+                      {r.nettoQuotePct.toFixed(0)} %
                     </span>
                   </td>
                 </tr>

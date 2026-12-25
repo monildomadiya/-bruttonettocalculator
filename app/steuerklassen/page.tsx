@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BarChart3, ChevronDown, Calculator, ArrowRight, Users, RefreshCw } from "lucide-react";
 import { calculateNetto, formatEUR, Steuerklasse } from "@/lib/taxCalculator";
+import { NETTO_2027 } from "@/lib/config2027";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
-  title: "Steuerklassen 2026: Welche Steuerklasse für Verheiratete?",
+  title: "Steuerklassen 2027: Welche Steuerklasse für Verheiratete?",
   description:
-    "Steuerklassen 2026 im Vergleich: alle 6 Klassen erklärt, für Verheiratete III/V, IV/IV und IV/IV mit Faktor — mit Nettogehalt-Beispielen und Wechsel-FAQ.",
+    "Steuerklassen 2027 im Vergleich: alle 6 Klassen erklärt, für Verheiratete III/V, IV/IV und IV/IV mit Faktor — mit Nettogehalt-Beispielen und Wechsel-FAQ.",
   keywords: [
-    "Steuerklassen 2026",
+    "Steuerklassen 2027",
     "Steuerklasse verheiratet",
     "welche Steuerklasse verheiratet",
     "Steuerklasse 3 und 5",
@@ -18,14 +20,14 @@ export const metadata: Metadata = {
     "Steuerklasse 1 2 3 4 5 6",
     "Steuerklassenwechsel",
     "Steuerklasse III vs IV vs V",
-    "Steuerklasse wechseln 2026",
+    "Steuerklasse wechseln 2027",
     "welche Steuerklasse bin ich",
     "Lohnsteuer Steuerklassen",
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/steuerklassen" },
   openGraph: {
     images: [pageImageUrl("/steuerklassen")],
-    title: "Steuerklassen 2026 — Alle 6 Steuerklassen im Vergleich",
+    title: "Steuerklassen 2027: alle 6 Steuerklassen im Vergleich",
     description:
       "Klarer Vergleich aller 6 deutschen Steuerklassen mit Nettogehalt-Beispielen, Steuerklassenwechsel-Info und FAQ.",
     url: "https://bruttonettocalculator.com/steuerklassen",
@@ -58,7 +60,7 @@ const steuerklassen = [
     badge: "Entlastungsbetrag",
     badgeColor: "bg-purple-500/20 text-purple-700 border-purple-500/30",
     description:
-      "Für Alleinerziehende, die mit mindestens einem Kind (Kindergeld/Kinderfreibetrag) im Haushalt leben. Zusätzlicher Entlastungsbetrag von 4.260 € / Jahr (2026).",
+      "Für Alleinerziehende, die mit mindestens einem Kind (Kindergeld/Kinderfreibetrag) im Haushalt leben. Zusätzlicher Entlastungsbetrag von 4.260 € im Jahr, 240 € mehr für jedes weitere Kind.",
     vorteile: ["Entlastungsbetrag 4.260 €", "Weniger Steuern als Klasse I", "Kinderfreibetrag"],
     nachteile: ["Nur für Alleinerziehende", "Kind muss im Haushalt leben"],
   },
@@ -117,14 +119,14 @@ const steuerklassen = [
 ];
 
 // Net amounts per gross income and Steuerklasse — computed by the SAME tested
-// engine the calculator uses (no hand-authored estimates), § 32a EStG 2026,
-// kinderlos ab 23, ohne Kirchensteuer.
+// engine the calculator uses (no hand-authored estimates), wie ab Januar 2027
+// abgerechnet, kinderlos ab 23, ohne Kirchensteuer.
 function netMonat(brutto: number, sk: Steuerklasse): number {
   return calculateNetto({
     bruttoMonat: brutto,
-    jahr: 2026,
+    jahr: SEITENJAHR,
     verheiratet: sk === 3 || sk === 4 || sk === 5,
-    kinderlosUeber23: true,
+    kinderlosUeber23: sk !== 2,
     kirche: false,
     steuerklasse: sk,
   }).nettoMonat;
@@ -166,7 +168,7 @@ const faqs = [
   },
   {
     q: "Wie oft kann ich die Steuerklasse wechseln?",
-    a: "Seit 2023 ist der Steuerklassenwechsel für Verheiratete unbegrenzt möglich (Antrag beim Finanzamt bis 30. November). Früher war nur ein Wechsel pro Jahr erlaubt.",
+    a: "So oft Sie möchten. Seit 2020 dürfen Ehepaare mehrmals im Jahr wechseln, vorher war es nur einmal erlaubt. Die neue Klasse gilt ab dem Monat nach dem Antrag. Für das laufende Jahr muss der Antrag spätestens am 30. November beim Finanzamt sein (§ 39 Abs. 6 EStG).",
   },
   {
     q: "Was ist der Unterschied zwischen Steuerklasse IV und IV mit Faktor?",
@@ -186,11 +188,11 @@ const faqs = [
   },
   {
     q: "Was wird in Steuerklasse 6 abgezogen?",
-    a: `In Klasse 6 fehlen Grundfreibetrag, Arbeitnehmer-Pauschbetrag und Sonderausgaben-Pauschbetrag; die Lohnsteuer beginnt beim ersten Euro. Sozialabgaben fallen wie in jeder Klasse an. Bei ${formatEUR(SK6_BRUTTO)} brutto bleiben 2026 in Klasse 6 rund ${formatEUR(netMonat(SK6_BRUTTO, 6))} netto, in Klasse 1 wären es ${formatEUR(netMonat(SK6_BRUTTO, 1))}. Zu viel einbehaltene Steuer holen Sie über die Steuererklärung zurück, die bei einem zweiten Job ohnehin Pflicht ist.`,
+    a: `In Klasse 6 fehlen Grundfreibetrag, Arbeitnehmer-Pauschbetrag und Sonderausgaben-Pauschbetrag; die Lohnsteuer beginnt beim ersten Euro. Sozialabgaben fallen wie in jeder Klasse an. Bei ${formatEUR(SK6_BRUTTO)} brutto bleiben 2027 in Klasse 6 rund ${formatEUR(netMonat(SK6_BRUTTO, 6))} netto, in Klasse 1 wären es ${formatEUR(netMonat(SK6_BRUTTO, 1))}. Zu viel einbehaltene Steuer holen Sie über die Steuererklärung zurück, die bei einem zweiten Job ohnehin Pflicht ist.`,
   },
   {
     q: "Wie viel Prozent Abzüge hat Steuerklasse 1?",
-    a: `Steuern und Sozialabgaben zusammen nehmen 2026 in Klasse 1 (kinderlos, ohne Kirchensteuer) ${SK1_ABZUG.map((z) => `bei ${formatEUR(z.brutto)} brutto rund ${z.pct} %`).join(", ")} des Bruttos weg. Knapp 22 Prozentpunkte davon sind Sozialabgaben, der Rest ist Lohnsteuer, die mit dem Gehalt progressiv steigt.`,
+    a: `Steuern und Sozialabgaben zusammen nehmen 2027 in Klasse 1 (kinderlos, ohne Kirchensteuer) ${SK1_ABZUG.map((z) => `bei ${formatEUR(z.brutto)} brutto rund ${z.pct} %`).join(", ")} des Bruttos weg. Rund 22 Prozentpunkte davon sind Sozialabgaben, der Rest ist Lohnsteuer, die mit dem Gehalt progressiv steigt.`,
   },
 ];
 
@@ -219,17 +221,17 @@ export default function SteuerklassenPage() {
           <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
               <BarChart3 size={14} />
-              Alle 6 Steuerklassen · 2026
+              Alle 6 Steuerklassen · 2027
             </div>
             <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-              Steuerklassen 2026{" "}
+              Steuerklassen 2027{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">
                 im Vergleich
               </span>
             </h1>
             <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
               Alle 6 deutschen Steuerklassen erklärt — und für Verheiratete die Kombinationen III/V,
-              IV/IV und IV/IV mit Faktor. Mit Nettogehalt-Beispielen 2026, Steuerklassenwechsel und FAQ.
+              IV/IV und IV/IV mit Faktor. Mit Nettogehalt-Beispielen 2027, Steuerklassenwechsel und FAQ.
             </p>
           </div>
         </section>
@@ -278,11 +280,11 @@ export default function SteuerklassenPage() {
         {/* Comparison table */}
         <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-3">
-            Steuerklassen III vs. IV vs. V — Nettogehalt 2026
+            Steuerklassen III vs. IV vs. V: Nettogehalt 2027
           </h2>
           <p className="text-black/55 mb-6 text-sm sm:text-base">
             Monatliche Nettobeträge (Steuerklasse I, III, IV, V) bei verschiedenen Bruttogehältern —
-            berechnet mit unserem Brutto-Netto-Rechner für 2026. Steuerklasse I dient als Referenz für Alleinstehende.
+            berechnet mit unserem Brutto-Netto-Rechner für 2027. Steuerklasse I dient als Referenz für Alleinstehende.
           </p>
           <div className="overflow-x-auto rounded-2xl border border-black/[0.08]">
             <table className="w-full text-sm sm:text-base">
@@ -323,9 +325,8 @@ export default function SteuerklassenPage() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-black/35 mt-3">
-            Berechnet nach § 32a EStG 2026 (kinderlos ab 23, ohne Kirchensteuer/Kinderfreibetrag).
-            Die monatlichen Beträge sind vorläufige Lohnsteuer-Einbehaltungen — die endgültige Jahressteuer
+          <p className="text-xs text-black/55 mt-3">
+            Kinderlos ab 23, ohne Kirchensteuer. {NETTO_2027.fussnote} Die monatlichen Beträge sind vorläufige Lohnsteuer-Einbehaltungen — die endgültige Jahressteuer
             von Ehepaaren ist bei III/V und IV/IV gleich. Unverbindlich.
           </p>
         </section>
@@ -389,7 +390,7 @@ export default function SteuerklassenPage() {
               </div>
               <div>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[#16181D]">
-                  Steuerklassenwechsel 2026
+                  Steuerklassenwechsel 2027
                 </h2>
                 <p className="text-black/50 text-sm mt-1">
                   So wechseln Verheiratete die Steuerklasse
@@ -399,8 +400,8 @@ export default function SteuerklassenPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-black/70 leading-relaxed">
               <div className="space-y-3">
                 <p>
-                  Seit 2023 können Ehepaare und eingetragene Lebenspartner die Steuerklasse
-                  <strong className="text-[#16181D]"> unbegrenzt oft</strong> wechseln. Früher war nur
+                  Seit 2020 können Ehepaare und eingetragene Lebenspartner die Steuerklasse{" "}
+                  <strong className="text-[#16181D]">mehrmals im Jahr</strong> wechseln. Vorher war nur
                   ein Wechsel pro Kalenderjahr möglich.
                 </p>
                 <p>
@@ -500,7 +501,7 @@ export default function SteuerklassenPage() {
               </h2>
               <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">
                 Nutzen Sie unseren präzisen Brutto-Netto-Rechner für alle 6 Steuerklassen, mit
-                Kinderfreibetrag, Kirchensteuer und BKK-Zusatzbeitrag 2026.
+                Kinderfreibetrag, Kirchensteuer und dem Zusatzbeitrag Ihrer Krankenkasse 2027.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link

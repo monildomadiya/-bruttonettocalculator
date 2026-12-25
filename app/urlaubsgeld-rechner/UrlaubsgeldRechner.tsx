@@ -3,9 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Sun, Calculator, ArrowRight, Info, ChevronDown, Snowflake } from "lucide-react";
-import { calculateNetto, estFormel2026, soliBerechnen, formatEUR, BBG_2026 } from "@/lib/taxCalculator";
+import { formatEUR, type Steuerjahr, type Steuerklasse } from "@/lib/taxCalculator";
+import { MONATE, nettoEinmalzahlung } from "@/lib/einmalzahlung";
 
-type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
+/*
+ * Rechenkern: lib/einmalzahlung.ts — dieselbe Funktion wie im Weihnachtsgeld-
+ * und Bonus-Rechner. Das Weihnachtsgeld wird als zweite Einmalzahlung im
+ * November gerechnet: Es trifft auf den schon durch das Urlaubsgeld
+ * verkleinerten Spielraum bis zur Beitragsbemessungsgrenze.
+ */
 
 const STEUERKLASSE_INFO: Record<Steuerklasse, string> = {
   1: "Klasse I — Ledig",
@@ -16,21 +22,6 @@ const STEUERKLASSE_INFO: Record<Steuerklasse, string> = {
   6: "Klasse VI — Zweiter Job",
 };
 
-/**
- * Jahreseinkommensteuer je Steuerklasse. Klasse III wird nach dem
- * Splittingverfahren gerechnet, Klasse V näherungsweise über einen Zuschlag
- * mit Deckelung — identisch zum Weihnachtsgeld-Rechner, damit beide Seiten
- * dieselben Zahlen ausweisen.
- */
-function estJahrFuerSK(zvE: number, sk: Steuerklasse): number {
-  if (sk === 3) return 2 * estFormel2026(Math.max(0, zvE) / 2);
-  if (sk === 5) {
-    const baseEst = estFormel2026(Math.max(0, zvE));
-    return Math.min(baseEst * 1.45, Math.max(0, zvE) * 0.4);
-  }
-  return estFormel2026(Math.max(0, zvE));
-}
-
 const faqs = [
   {
     q: "Wie wird Urlaubsgeld versteuert?",
@@ -38,11 +29,11 @@ const faqs = [
   },
   {
     q: "Wie viel Urlaubsgeld bleibt netto übrig?",
-    a: "Je nach Steuerklasse und Höhe des laufenden Gehalts bleiben meist zwischen 50 % und 65 % netto übrig. Bei einem mittleren Einkommen in Steuerklasse I liegt die Gesamtbelastung aus Lohnsteuer, Soli, ggf. Kirchensteuer und Sozialabgaben häufig bei 40–48 %. Der Rechner oben ermittelt Ihren individuellen Betrag.",
+    a: "In Steuerklasse I bleiben je nach Gehalt meist zwischen 50 % und 60 % netto übrig, in Klasse III mehr (rund 60 % bis 78 %), in Klasse V und VI weniger (etwa 45 % bis 50 %). Die Gesamtbelastung aus Lohnsteuer, Soli, ggf. Kirchensteuer und Sozialabgaben liegt in Klasse I also bei 40–50 %. Der Rechner oben ermittelt Ihren individuellen Betrag.",
   },
   {
     q: "Fallen auf Urlaubsgeld Sozialabgaben an?",
-    a: "Ja. Urlaubsgeld ist als Einmalzahlung beitragspflichtig, allerdings nur soweit die Beitragsbemessungsgrenze im Jahr noch nicht ausgeschöpft ist. 2026 liegt sie bei 69.750 € für Kranken- und Pflegeversicherung und bei 101.400 € für Renten- und Arbeitslosenversicherung. Wer darüber verdient, zahlt auf den übersteigenden Teil des Urlaubsgeldes keine Beiträge mehr — netto bleibt dann deutlich mehr übrig.",
+    a: "Ja. Urlaubsgeld ist als Einmalzahlung beitragspflichtig, allerdings nur soweit die Beitragsbemessungsgrenze im Jahr noch nicht ausgeschöpft ist. 2027 liegt sie bei 76.500 € für Kranken- und Pflegeversicherung und bei 106.200 € für Renten- und Arbeitslosenversicherung (2026: 69.750 € und 101.400 €). Es zählt jeweils der Anteil bis zum Auszahlungsmonat. Wer darüber verdient, zahlt auf den übersteigenden Teil des Urlaubsgeldes keine Beiträge mehr — netto bleibt dann deutlich mehr übrig.",
   },
   {
     q: "Besteht ein gesetzlicher Anspruch auf Urlaubsgeld?",
@@ -58,7 +49,7 @@ const faqs = [
   },
   {
     q: "Wann wird Urlaubsgeld ausgezahlt?",
-    a: "Meist mit der Mai-, Juni- oder Juli-Abrechnung, also vor der Haupturlaubszeit. Der genaue Termin ergibt sich aus dem Arbeits- oder Tarifvertrag. Die steuerliche Behandlung ändert sich durch den Auszahlungsmonat nicht — entscheidend ist das Kalenderjahr.",
+    a: "Meist mit der Mai-, Juni- oder Juli-Abrechnung, also vor der Haupturlaubszeit. Der genaue Termin ergibt sich aus dem Arbeits- oder Tarifvertrag. Die Steuer ändert sich durch den Auszahlungsmonat nicht, entscheidend ist das Kalenderjahr. Bei den Sozialabgaben kann der Monat eine Rolle spielen, wenn Ihr Gehalt nahe an der Beitragsbemessungsgrenze liegt.",
   },
   {
     q: "Wie hoch ist Urlaubsgeld üblicherweise?",
@@ -66,85 +57,48 @@ const faqs = [
   },
 ];
 
-export default function UrlaubsgeldRechner({ content }: { content?: React.ReactNode }) {
+export default function UrlaubsgeldRechner({
+  content,
+  initialJahr = 2026,
+}: {
+  content?: React.ReactNode;
+  initialJahr?: Steuerjahr;
+}) {
+  const [jahr, setJahr] = useState<Steuerjahr>(initialJahr);
   const [brutto, setBrutto] = useState(3500);
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);
   const [kirche, setKirche] = useState(false);
+  const [kinderlos, setKinderlos] = useState(true);
+  const [monat, setMonat] = useState(6);
   const [urlaubsgeld, setUrlaubsgeld] = useState(1500);
   const [mitWeihnachtsgeld, setMitWeihnachtsgeld] = useState(false);
   const [weihnachtsgeld, setWeihnachtsgeld] = useState(3500);
 
   const result = useMemo(() => {
-    const zweiteZahlung = mitWeihnachtsgeld ? Math.max(0, weihnachtsgeld) : 0;
-    const einmalzahlungGesamt = Math.max(0, urlaubsgeld) + zweiteZahlung;
-
-    const regulaer = calculateNetto({
-      bruttoMonat: brutto,
-      jahr: 2026,
-      verheiratet: steuerklasse === 3 || steuerklasse === 5,
-      kinderlosUeber23: false,
-      kirche,
-      steuerklasse,
-    });
-
-    // Sozialabgaben auf die Einmalzahlung: nur bis zur jeweiligen BBG, gemessen
-    // am bereits durch das laufende Gehalt verbrauchten Jahresentgelt.
-    const bruttoJahrRegulaer = brutto * 12;
-    const restKvPv = Math.max(0, BBG_2026.kvPvJahr - bruttoJahrRegulaer);
-    const restRvAlv = Math.max(0, BBG_2026.rvAlvJahr - bruttoJahrRegulaer);
-
-    const svFuer = (betrag: number, bereitsVerbraucht: number) => {
-      const kvPvBasis = Math.max(0, Math.min(betrag, restKvPv - bereitsVerbraucht));
-      const rvAlvBasis = Math.max(0, Math.min(betrag, restRvAlv - bereitsVerbraucht));
-      return (
-        kvPvBasis * (BBG_2026.anSatzKv + BBG_2026.anSatzPv) +
-        rvAlvBasis * (BBG_2026.anSatzRv + BBG_2026.anSatzAlv)
-      );
-    };
-
-    // Urlaubsgeld zuerst, Weihnachtsgeld danach — die zweite Zahlung trifft auf
-    // den bereits reduzierten BBG-Spielraum.
-    const svUrlaubsgeld = svFuer(Math.max(0, urlaubsgeld), 0);
-    const svWeihnachtsgeld = zweiteZahlung > 0 ? svFuer(zweiteZahlung, Math.max(0, urlaubsgeld)) : 0;
-    const svGesamt = svUrlaubsgeld + svWeihnachtsgeld;
-
-    // Steuer nach der Jahresmethode: Differenz der Jahressteuer mit/ohne Bezug.
-    const zvEOhne = regulaer.steuer.zvE;
-    const zvEMit = zvEOhne + Math.max(0, einmalzahlungGesamt - svGesamt);
-
-    const estOhne = estJahrFuerSK(zvEOhne, steuerklasse);
-    const estMit = estJahrFuerSK(zvEMit, steuerklasse);
-
-    const verheiratet = steuerklasse === 3;
-    const soliOhne = soliBerechnen(estOhne, verheiratet);
-    const soliMit = soliBerechnen(estMit, verheiratet);
-
-    const ksSatz = 0.09;
-    const ksOhne = kirche ? estOhne * ksSatz : 0;
-    const ksMit = kirche ? estMit * ksSatz : 0;
-
-    const steuerGesamt = estMit + soliMit + ksMit - (estOhne + soliOhne + ksOhne);
-
-    const netto = einmalzahlungGesamt - steuerGesamt - svGesamt;
-    const effektiverSatz =
-      einmalzahlungGesamt > 0 ? ((einmalzahlungGesamt - netto) / einmalzahlungGesamt) * 100 : 0;
-    const nettoQuote = einmalzahlungGesamt > 0 ? (netto / einmalzahlungGesamt) * 100 : 0;
-
-    // Anteiliges Netto je Sonderzahlung, proportional zur Bruttohöhe.
-    const anteilUrlaubsgeld =
-      einmalzahlungGesamt > 0 ? (Math.max(0, urlaubsgeld) / einmalzahlungGesamt) * netto : 0;
-
+    const basis = { jahr, bruttoMonat: brutto, steuerklasse, kirche, kinderlosUeber23: kinderlos };
+    const u = nettoEinmalzahlung({ ...basis, einmal: urlaubsgeld, auszahlungsMonat: monat });
+    const w = mitWeihnachtsgeld
+      ? nettoEinmalzahlung({
+          ...basis,
+          einmal: weihnachtsgeld,
+          auszahlungsMonat: Math.max(11, monat),
+          bisherigeEinmalzahlungen: urlaubsgeld,
+        })
+      : null;
+    const gesamtBrutto = u.einmal + (w?.einmal ?? 0);
+    const netto = u.netto + (w?.netto ?? 0);
+    const nettoQuote = gesamtBrutto > 0 ? (netto / gesamtBrutto) * 100 : 0;
     return {
-      brutto: einmalzahlungGesamt,
+      brutto: gesamtBrutto,
       netto,
-      steuerGesamt,
-      svGesamt,
-      effektiverSatz,
+      steuerGesamt: u.steuerSumme + (w?.steuerSumme ?? 0),
+      svGesamt: u.svSumme + (w?.svSumme ?? 0),
+      effektiverSatz: gesamtBrutto > 0 ? 100 - nettoQuote : 0,
       nettoQuote,
-      anteilUrlaubsgeld,
-      nettoRegulaer: regulaer.nettoMonat,
+      nettoUrlaubsgeld: u.netto,
+      nettoWeihnachtsgeld: w?.netto ?? 0,
     };
-  }, [brutto, steuerklasse, kirche, urlaubsgeld, mitWeihnachtsgeld, weihnachtsgeld]);
+  }, [jahr, brutto, steuerklasse, kirche, kinderlos, monat, urlaubsgeld, mitWeihnachtsgeld, weihnachtsgeld]);
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
@@ -155,7 +109,7 @@ export default function UrlaubsgeldRechner({ content }: { content?: React.ReactN
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
             <Sun size={14} />
-            Urlaubsgeld netto 2026
+            Urlaubsgeld netto 2027 &amp; 2026
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Urlaubsgeld-Rechner:{" "}
@@ -211,6 +165,40 @@ export default function UrlaubsgeldRechner({ content }: { content?: React.ReactN
                 />
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="ug-monat" className="block text-sm font-semibold text-black/70 mb-2">
+                    Auszahlung im
+                  </label>
+                  <select
+                    id="ug-monat"
+                    value={monat}
+                    onChange={(e) => setMonat(Number(e.target.value))}
+                    className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-semibold focus:border-[#E60A1C] outline-none"
+                  >
+                    {MONATE.map((m, i) => (
+                      <option key={m} value={i + 1}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="ug-jahr" className="block text-sm font-semibold text-black/70 mb-2">
+                    Jahr
+                  </label>
+                  <select
+                    id="ug-jahr"
+                    value={jahr}
+                    onChange={(e) => setJahr(Number(e.target.value) as Steuerjahr)}
+                    className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-semibold focus:border-[#E60A1C] outline-none"
+                  >
+                    <option value={2027}>2027</option>
+                    <option value={2026}>2026</option>
+                  </select>
+                </div>
+              </div>
+
               {/* Kombi-Modus: eigener Sucheintent "Urlaubs- und Weihnachtsgeld" */}
               <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl p-4 shadow-sm">
                 <label className="flex items-center gap-2.5 text-sm font-semibold text-[#16181D] cursor-pointer">
@@ -262,7 +250,16 @@ export default function UrlaubsgeldRechner({ content }: { content?: React.ReactN
                     ))}
                   </select>
                 </div>
-                <div className="flex items-end pb-1">
+                <div className="flex flex-col justify-end gap-2 pb-1">
+                  <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={kinderlos}
+                      onChange={(e) => setKinderlos(e.target.checked)}
+                      className="accent-[#E60A1C] w-4 h-4"
+                    />
+                    Kinderlos ab 23
+                  </label>
                   <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
                     <input
                       type="checkbox"
@@ -270,7 +267,7 @@ export default function UrlaubsgeldRechner({ content }: { content?: React.ReactN
                       onChange={(e) => setKirche(e.target.checked)}
                       className="accent-[#E60A1C] w-4 h-4"
                     />
-                    Kirchensteuer
+                    Kirchensteuer (9 %)
                   </label>
                 </div>
               </div>
@@ -285,7 +282,7 @@ export default function UrlaubsgeldRechner({ content }: { content?: React.ReactN
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
               <Info size={13} className="flex-shrink-0" />
-              Vereinfachte Berechnung — keine Steuerberatung
+              Lohnsteuer nach dem amtlichen Programmablaufplan, keine Steuerberatung
             </div>
 
             <div className="space-y-3">
@@ -310,12 +307,16 @@ export default function UrlaubsgeldRechner({ content }: { content?: React.ReactN
                 <span className="text-2xl font-extrabold text-emerald-600">{formatEUR(result.netto)}</span>
               </div>
 
-              {mitWeihnachtsgeld && (
-                <div className="flex items-center justify-between bg-black/[0.03] border border-black/[0.08] rounded-xl px-5 py-3">
-                  <span className="text-black/60 text-xs font-medium">davon Urlaubsgeld (anteilig)</span>
-                  <span className="text-sm font-bold text-black/70">{formatEUR(result.anteilUrlaubsgeld)}</span>
-                </div>
-              )}
+              {mitWeihnachtsgeld &&
+                [
+                  ["davon Urlaubsgeld", result.nettoUrlaubsgeld] as const,
+                  ["davon Weihnachtsgeld", result.nettoWeihnachtsgeld] as const,
+                ].map(([label, wert]) => (
+                  <div key={label} className="flex items-center justify-between bg-black/[0.03] border border-black/[0.08] rounded-xl px-5 py-3">
+                    <span className="text-black/60 text-xs font-medium">{label}</span>
+                    <span className="text-sm font-bold text-black/70">{formatEUR(wert)}</span>
+                  </div>
+                ))}
 
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="bg-black/[0.04] border border-black/[0.08] rounded-xl px-4 py-3 text-center">
@@ -377,7 +378,7 @@ export default function UrlaubsgeldRechner({ content }: { content?: React.ReactN
             </h2>
             <p className="text-black/65 mb-7 max-w-xl mx-auto text-sm sm:text-base">
               Weihnachtsgeld, Bonus und Abfindung werden steuerlich ähnlich behandelt —
-              alle Rechner kostenlos und aktuell für 2026.
+              alle Rechner kostenlos und aktuell für 2027.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link

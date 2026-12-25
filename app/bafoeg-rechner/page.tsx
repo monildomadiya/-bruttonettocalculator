@@ -6,27 +6,27 @@ import { pageImageUrl } from "@/lib/pageImage";
 import { BAFOEG, BAFOEG_FAQS, BAFOEG_HOECHSTSATZ } from "@/lib/bafoeg";
 
 export const metadata: Metadata = {
-  title: "BAföG-Rechner 2026: Anspruch berechnen, Reform 2027",
-  description: `BAföG-Rechner 2026: Anspruch aus Wohnsituation, Elterneinkommen und Nebenjob schätzen. Höchstsatz ${BAFOEG_HOECHSTSATZ} €, Hinzuverdienst bis ${BAFOEG.hinzuverdienst} €, geplante Erhöhung 2027.`,
+  title: "BAföG-Rechner 2027: Anspruch berechnen, Stand der Reform",
+  description: `BAföG-Anspruch 2027 aus Wohnsituation, Elterneinkommen und Nebenjob schätzen. Höchstsatz ${BAFOEG_HOECHSTSATZ} €, Hinzuverdienst bis ${BAFOEG.hinzuverdienst} €, geplante Erhöhung mit Stand.`,
   keywords: [
     "bafög rechner",
-    "bafög rechner 2026",
+    "bafög rechner 2027",
     "bafög berechnen",
     "bafög höhe",
     "bafög anspruch",
-    "bafög höchstsatz 2026",
+    "bafög höchstsatz 2027",
     "wie viel bafög bekomme ich",
     "bafög studierende",
     "bafög 2027",
     "bafög erhöhung 2027",
-    "bafög hinzuverdienst 2026",
+    "bafög hinzuverdienst 2027",
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/bafoeg-rechner" },
   openGraph: {
     images: [pageImageUrl("/bafoeg-rechner")],
-    title: "BAföG-Rechner 2026 — Anspruch & Höhe berechnen",
+    title: "BAföG-Rechner 2027: Anspruch berechnen, Stand der Reform",
     description:
-      "BAföG-Anspruch 2026 schätzen: Bedarfssatz, Wohnsituation, eigenes Einkommen und Elterneinkommen. Kostenlos & mit aktuellen Bedarfssätzen.",
+      "BAföG-Anspruch 2027 schätzen: Bedarfssatz, Wohnsituation, eigenes Einkommen und Elterneinkommen, dazu der Stand der Reform.",
     url: "https://bruttonettocalculator.com/bafoeg-rechner",
     locale: "de_DE",
     type: "website",
@@ -54,9 +54,9 @@ const appSchema = {
   "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-  name: "BAföG-Rechner 2026",
+  name: "BAföG-Rechner 2027",
   url: "https://bruttonettocalculator.com/bafoeg-rechner",
-  description: "Kostenloser BAföG-Rechner 2026 — Anspruch aus Bedarfssatz, eigenem Einkommen und Elterneinkommen schätzen.",
+  description: "Kostenloser BAföG-Rechner 2027: Anspruch aus Bedarfssatz, eigenem Einkommen und Elterneinkommen schätzen.",
 };
 
 export default function BafoegRechnerPage() {

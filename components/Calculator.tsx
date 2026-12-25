@@ -7,19 +7,31 @@ import {
   TrendingUp, Landmark, HeartPulse, Briefcase,
   CircleDollarSign, Sparkles, MapPin, Calendar, ChevronDown, ChevronUp, Info,
 } from "lucide-react";
-import { calculateNetto, formatEUR, Steuerjahr, Szenario, Sv2027, GRUNDFREIBETRAG, BBG_2026, SV_RECHENGROESSEN_2027_ENTWURF, VERSICHERUNGSPFLICHTGRENZE_2026 } from "@/lib/taxCalculator";
-import { siteConfig } from "@/lib/authors";
+import { calculateNetto, formatEUR, Steuerjahr, Szenario, type Sv2027, STANDARD_SZENARIO_2027, GRUNDFREIBETRAG, RECHENGROESSEN_2026, SV_RECHENGROESSEN_2027_ENTWURF, VERSICHERUNGSPFLICHTGRENZE_2026 } from "@/lib/taxCalculator";
+import { SEITENJAHR, VORJAHR } from "@/lib/seitenjahr";
+import { PAP_PRUEFUNG } from "@/lib/papPruefung";
 import ReviewerByline from "@/components/ReviewerByline";
 import AdUnit from "@/components/AdUnit";
 import NextSteps from "@/components/NextSteps";
-import { KRANKENKASSEN_2026, GUENSTIGSTE_KASSE, DURCHSCHNITT_ZUSATZBEITRAG_2026, type Krankenkasse } from "@/data/krankenkassen";
+import { KASSENLISTE, LAENDER, findKasse, guenstigsteKasse, satzImJahr, type KassenArt } from "@/data/kassenliste";
 
-const KASSEN_ALPHABETISCH = [...KRANKENKASSEN_2026].sort((a, b) => a.name.localeCompare(b.name, "de"));
-const fmtZb = (pct: number) => pct.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
+/** Gruppen der Kassenauswahl; die Liste selbst ist alphabetisch sortiert. */
+const KASSEN_GRUPPEN: readonly { art: KassenArt; label: string }[] = [
+  { art: "AOK", label: "AOK" },
+  { art: "Ersatzkasse", label: "Ersatzkassen" },
+  { art: "BKK", label: "Betriebskrankenkassen" },
+  { art: "IKK", label: "Innungskrankenkassen" },
+  { art: "Knappschaft", label: "Knappschaft" },
+];
+
+/** Reformszenarien im Teilen-Link (?sz=…) — geschrieben nur, wenn sie von der Voreinstellung der Seite abweichen. */
+const SZENARIO_PARAM: Record<Szenario, string> = { ohneReform: "januar", entwurf2027: "reform", stufe2028: "2028" };
 
 /* ─── Steuerklasse type ───────────────────────────────────────────── */
 type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
 type Lang = "de" | "en" | "pl" | "ro" | "tr" | "uk";
+
+const fmtZb = (pct: number, lang: Lang) => pct.toLocaleString(lang === "en" ? "en-GB" : "de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
 
 const NUM_LOCALE: Record<Lang, string> = { de: "de-DE", en: "en-GB", pl: "pl-PL", ro: "ro-RO", tr: "tr-TR", uk: "uk-UA" };
 
@@ -75,11 +87,11 @@ const STEUERKLASSE_INFO: Record<Lang, Record<Steuerklasse, string>> = {
 };
 
 /*
- * Monat/Jahr des redaktionellen Stands als Chip am Ergebnis.
+ * Monat/Jahr der letzten Prüfung des Rechners als Chip am Ergebnis.
  *
- * Bewusst aus `siteConfig.lastUpdatedISO` abgeleitet statt fest eingetragen:
- * die drei Sprachvarianten standen zuletzt monatelang auf "Juli 2026", während
- * der Rest der Seite längst weiter war. Die Ableitung zerlegt den ISO-String
+ * Bewusst aus `PAP_PRUEFUNG.iso` abgeleitet statt fest eingetragen: die drei
+ * Sprachvarianten standen zuletzt monatelang auf "Juli 2026", während der Rest
+ * der Seite längst weiter war. Die Ableitung zerlegt den ISO-String
  * selbst, statt `Date`/`Intl` zu bemühen — beides wäre zeitzonenabhängig und
  * damit eine Quelle für Hydration-Mismatches zwischen Server und Client.
  */
@@ -93,28 +105,9 @@ const MONATSNAMEN: Record<Lang, readonly string[]> = {
 };
 
 function standChip(lang: Lang): string {
-  const [jahr, monat] = siteConfig.lastUpdatedISO.split("-");
+  const [jahr, monat] = PAP_PRUEFUNG.iso.split("-");
   return `${MONATSNAMEN[lang][Number(monat) - 1]} ${jahr}`;
 }
-
-/*
- * Beitragsbemessungsgrenzen (Monat) für die Hinweise zum SV-Umschalter 2027 —
- * aus den Engine-Konstanten, damit Text und Rechnung nicht auseinanderlaufen.
- * Bewusst "de-DE"/"en-GB" statt der Seitensprache: beide formatieren in Node
- * und Browser identisch (kein Hydration-Mismatch).
- */
-function bbgText(locale: "de-DE" | "en-GB") {
-  const f = (v: number) =>
-    v.toLocaleString(locale, { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
-  return {
-    kv26: f(BBG_2026.kvPvJahr / 12),
-    rv26: f(BBG_2026.rvAlvJahr / 12),
-    kv27: f(SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgMonat),
-    rv27: f(SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgMonat),
-  };
-}
-const B = bbgText("de-DE");
-const BE = bbgText("en-GB");
 
 /* ─── UI strings (de / en) ─────────────────────────────────────────── */
 const T: Record<Lang, Record<string, string>> = {
@@ -129,28 +122,29 @@ const T: Record<Lang, Record<string, string>> = {
     errMax: "Maximaler Betrag: 200.000 €",
     sliderAria: "Bruttogehalt Schieberegler",
     taxYear: "Steuerjahr",
-    year2027Note: "Für 2027 gibt es noch kein verkündetes Gesetz — aber seit dem 2.9.2026 einen vom Kabinett beschlossenen Regierungsentwurf mit konkreten Tarifwerten. Wählen Sie ein Steuer-Szenario; die Sozialabgaben rechnet der Rechner wie der Lohnsteuer-Programmablaufplan 2027 im Entwurf des BMF, zum Vergleich auch mit dem Stand 2026. Für die Abrechnung im Januar 2027 wählen Sie „Ohne Reform“: Arbeitgeber rechnen die Lohnsteuer vorerst nach den Regeln 2026.",
-    svLabel: "Sozialabgaben 2027",
-    svBeschlossen: "Stand 2026",
-    svEntwurf: "Werte 2027",
-    svBeschlossenHint: `Zum Vergleich mit den amtlichen Werten 2026: Beitragsbemessungsgrenze KV/PV ${B.kv26} €, RV/ALV ${B.rv26} € im Monat, Pflegezuschlag für Kinderlose 0,6 Punkte.`,
-    svEntwurfHint: `Wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf des BMF vom 8.10.2026): Beitragsbemessungsgrenze KV/PV ${B.kv27} €, RV/ALV ${B.rv27} € im Monat (vom Bundesrat am 20.11.2026 beschlossen), Pflegezuschlag für Kinderlose 0,9 statt 0,6 Punkte (Regierungsentwurf Pflegereform), Ø-Zusatzbeitrag 2,9 %. Noch nicht endgültig beschlossen.`,
-    scenarioLabel: "Reformszenario 2027",
-    scenarioOhne: "Ohne Reform",
-    scenarioStufe1: "Entwurf 2027",
+    scenarioLabel: "Steuerregeln 2027",
+    scenarioOhne: "Ab Januar",
+    scenarioStufe1: "Mit Reform",
     scenarioVoll: "Stufe 2028",
-    scenarioOhneHint: "Tarif 2026 unverändert fortgeschrieben — falls die Reform scheitert.",
-    scenarioStufe1Hint: `Regierungsentwurf EStRefG 2027, Artikel 1 (ab 1.1.2027): Grundfreibetrag ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, Arbeitnehmer-Pauschbetrag 1.430 €.`,
-    scenarioVollHint: `Zweite Stufe desselben Entwurfs, Artikel 2 (ab 1.1.2028): Grundfreibetrag ${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")} €.`,
+    scenarioOhneHint: "So rechnen Arbeitgeber ab Januar 2027 ab: Lohnsteuer vorerst weiter nach den Regeln 2026 (BMF-Schreiben vom 4.12.2026), Sozialabgaben mit den neuen Werten 2027.",
+    scenarioStufe1Hint: `Steuerreform 2027 laut Gesetzentwurf, noch nicht beschlossen: Grundfreibetrag ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, Arbeitnehmer-Pauschbetrag 1.430 €. Sie könnte rückwirkend ab 1.1.2027 gelten.`,
+    scenarioVollHint: `Zweite Stufe des Entwurfs ab 1.1.2028: Grundfreibetrag ${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")} €. Sozialabgaben mit den Werten 2027, die Werte 2028 stehen noch nicht fest.`,
+    basisJanuar: "Abrechnung ab Januar 2027",
+    churchHintOffen: "9 % der Lohnsteuer, in Bayern und Baden-Württemberg 8 %",
+    landLabel: "Bundesland",
+    landNone: "Nicht angegeben",
+    landHint: "Ändert nur die Kirchensteuer und in Sachsen die Pflegeversicherung.",
+    disclaimerEntwurf: "Steuer nach dem Gesetzentwurf (BT-Drs. 21/8235), der noch nicht beschlossen ist. Keine Steuerberatung.",
+    yearCompareText: "Bei gleichem Brutto ändert sich Ihr Netto 2027 durch die höheren Beitragsbemessungsgrenzen und den Pflegezuschlag für Kinderlose (0,9 statt 0,6 Punkte). Der Steuertarif ändert sich nur, wenn die Steuerreform beschlossen wird (oben wählbar).",
     taxClass: "Steuerklasse",
     moreOptions: "Weitere Optionen",
     childlessLabel: "Kinderlos & über 23 Jahre",
-    childlessHint: "Pflegeversicherung +0,6 %",
+    childlessHint: "Pflegeversicherung +{pct} Prozentpunkte",
     churchLabel: "Kirchensteuerpflichtig",
-    churchHint: "9 % auf die Einkommensteuer",
+    churchHint: "{satz} % der Lohnsteuer",
     kasseLabel: "Krankenkasse",
     kasseAvg: "Durchschnitt (Zusatzbeitrag {pct})",
-    kasseHint2027: "2027: mit dem Satz 2026 der Kasse gerechnet, bis sie im Dezember neu beschließt.",
+    kasseHint2027: "Der Satz dieser Kasse für 2027 steht noch nicht endgültig fest, gerechnet wird mit {pct}.",
     kasseSaving: "Bei {kasse} ({pct}) blieben Ihnen {eur} mehr netto im Monat.",
     kasseCheapest: "Sie sind bereits bei der günstigsten Kasse dieser Auswahl.",
     kinderLabel: "Kinder unter 25",
@@ -162,7 +156,7 @@ const T: Record<Lang, Record<string, string>> = {
     pkvJaeg: "Angestellte können erst ab {grenze} brutto im Monat in die PKV wechseln (Versicherungspflichtgrenze {jahr}).",
     freibetragLabel: "Steuerfreibetrag pro Jahr (ELStAM)",
     freibetragHint: "Vom Finanzamt eingetragener Freibetrag, z. B. für hohe Fahrtkosten (§ 39a EStG). Senkt die Lohnsteuer, nicht die Sozialabgaben.",
-    disclaimer: "Vereinfachte Berechnung nach § 32a EStG 2026. Keine Steuerberatung.",
+    disclaimer: `Lohnsteuer nach dem amtlichen Programmablaufplan ${PAP_PRUEFUNG.jahr} des Bundesfinanzministeriums, geprüft mit ${PAP_PRUEFUNG.faelle.toLocaleString("de-DE")} Testfällen. Keine Steuerberatung.`,
     result: "Ergebnis",
     dateChip: standChip("de"),
     copyAria: "Ergebnis-Link kopieren",
@@ -174,7 +168,7 @@ const T: Record<Lang, Record<string, string>> = {
     equals: "Entspricht",
     perMonthWord: "/ Monat",
     netShare: "Netto-Anteil",
-    fullAnalysisSub: "Alle 6 Steuerklassen, 2026 vs. 2027 & Netto-Stundenlohn im Detail",
+    fullAnalysisSub: "Alle 6 Steuerklassen, 2027 vs. 2026 & Netto-Stundenlohn im Detail",
     distribution: "Verteilung von Brutto zu Netto",
     legendNet: "Nettogehalt",
     legendTax: "Lohnsteuer & Soli",
@@ -203,7 +197,7 @@ const T: Record<Lang, Record<string, string>> = {
     netLabelShort: "Netto",
     yearCompareTitle: "Vergleich",
     yearCompareVs: "vs.",
-    yearCompareSuffix: "(Steuerreform & Tarifverlauf)",
+    yearCompareSuffix: "(Sozialabgaben & Steuer)",
     diff: "Differenz",
     net: "Netto",
     selectedYear: "Ausgewähltes Jahr",
@@ -212,8 +206,8 @@ const T: Record<Lang, Record<string, string>> = {
     netDiff: "Rechnerische Netto-Differenz",
     diffTax: "davon Lohnsteuer, Soli & Kirchensteuer",
     diffSv: "davon Sozialabgaben",
-    provisional: "vorläufig",
-    provisionalTip: "Vorläufige Werte 2027: Steuertarif, Grundfreibetrag, Arbeitnehmer-Pauschbetrag und Kindergeld aus dem Regierungsentwurf EStRefG 2027 (noch nicht beschlossen); Sozialabgaben wie im Lohnsteuer-PAP-2027-Entwurf des BMF: Beitragsbemessungsgrenzen 2027 (vom Bundesrat am 20.11.2026 beschlossen), Pflegezuschlag für Kinderlose 0,9 % (Regierungsentwurf), Ø-Zusatzbeitrag 2,9 % (vom BMG am 30.10.2026 amtlich festgelegt); Lohnsteuer-Grenzwerte Klasse V/VI aus dem PAP 2026.",
+    provisional: "Entwurf",
+    provisionalTip: "Steuerreform 2027: Der Regierungsentwurf (BT-Drs. 21/8235) ist noch nicht beschlossen. Tarif, Grundfreibetrag und Arbeitnehmer-Pauschbetrag können sich noch ändern. Die Sozialabgaben 2027 stehen fest.",
     monthlyAdj: "monatlich",
     annualAdj: "jährlich",
     perYearWord: "/ Jahr",
@@ -232,28 +226,29 @@ const T: Record<Lang, Record<string, string>> = {
     errMax: "Maximum amount: €200,000",
     sliderAria: "Gross salary slider",
     taxYear: "Tax year",
-    year2027Note: "There is no enacted 2027 law yet — but since 2 Sep 2026 there is a cabinet-approved government draft with concrete tariff values. Pick a tax scenario; social contributions follow the finance ministry's draft 2027 wage-tax flowchart, with 2026 levels available for comparison.",
-    svLabel: "Social contributions 2027",
-    svBeschlossen: "2026 levels",
-    svEntwurf: "2027 values",
-    svBeschlossenHint: `For comparison, official 2026 values: ceilings health/care €${BE.kv26}, pension/unemployment €${BE.rv26} per month, care surcharge for the childless 0.6 points.`,
-    svEntwurfHint: `As in the finance ministry's draft 2027 wage-tax flowchart (8 Oct 2026): ceilings health/care €${BE.kv27}, pension/unemployment €${BE.rv27} per month (cabinet, 7 Oct 2026), care surcharge for the childless 0.9 instead of 0.6 points, average additional health contribution 2.9 %. Not yet final.`,
-    scenarioLabel: "2027 reform scenario",
-    scenarioOhne: "No reform",
-    scenarioStufe1: "Draft 2027",
+    scenarioLabel: "Tax rules 2027",
+    scenarioOhne: "From January",
+    scenarioStufe1: "With reform",
     scenarioVoll: "Stage 2028",
-    scenarioOhneHint: "2026 tariff carried forward unchanged — if the reform fails.",
-    scenarioStufe1Hint: `Draft bill EStRefG 2027, article 1 (from 1 Jan 2027): basic allowance €${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")}, employee lump sum €1,430.`,
-    scenarioVollHint: `Second stage of the same draft, article 2 (from 1 Jan 2028): basic allowance €${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")}.`,
+    scenarioOhneHint: "How employers run payroll from January 2027: wage tax still under the 2026 rules for now (finance ministry letter of 4 Dec 2026), social contributions with the new 2027 values.",
+    scenarioStufe1Hint: `2027 tax reform as in the draft bill, not yet passed: basic allowance €${GRUNDFREIBETRAG.entwurf2027.toLocaleString("en-GB")}, employee lump sum €1,430. It could apply retroactively from 1 Jan 2027.`,
+    scenarioVollHint: `Second stage of the draft from 1 Jan 2028: basic allowance €${GRUNDFREIBETRAG.stufe2028.toLocaleString("en-GB")}. Social contributions with the 2027 values; the 2028 values are not known yet.`,
+    basisJanuar: "Payroll from January 2027",
+    churchHintOffen: "9% of wage tax, 8% in Bavaria and Baden-Württemberg",
+    landLabel: "Federal state",
+    landNone: "Not specified",
+    landHint: "Only affects church tax and, in Saxony, long-term care insurance.",
+    disclaimerEntwurf: "Tax according to the draft bill (Bundestag paper 21/8235), which has not been passed yet. Not tax advice.",
+    yearCompareText: "At the same gross pay, your 2027 net changes because of higher contribution ceilings and the care surcharge for the childless (0.9 instead of 0.6 points). The tax tariff only changes if the tax reform is passed (selectable above).",
     taxClass: "Tax class",
     moreOptions: "More options",
     childlessLabel: "Childless & aged 23+",
-    childlessHint: "Long-term care +0.6%",
+    childlessHint: "Long-term care +{pct} percentage points",
     churchLabel: "Liable for church tax",
-    churchHint: "9% of income tax",
+    churchHint: "{satz}% of wage tax",
     kasseLabel: "Health insurer",
     kasseAvg: "Average (additional rate {pct})",
-    kasseHint2027: "2027: calculated with the insurer's 2026 rate until it decides in December.",
+    kasseHint2027: "This insurer's 2027 rate is not final yet; calculated with {pct}.",
     kasseSaving: "With {kasse} ({pct}) you would keep {eur} more net per month.",
     kasseCheapest: "You are already with the cheapest insurer in this list.",
     kinderLabel: "Children under 25",
@@ -265,7 +260,7 @@ const T: Record<Lang, Record<string, string>> = {
     pkvJaeg: "Employees can only switch to PKV from {grenze} gross per month (compulsory insurance limit {jahr}).",
     freibetragLabel: "Annual tax allowance (ELStAM)",
     freibetragHint: "Allowance registered by the tax office, e.g. for high commuting costs (§ 39a EStG). Lowers wage tax, not social contributions.",
-    disclaimer: "Simplified calculation under § 32a EStG 2026. Not tax advice.",
+    disclaimer: `Wage tax follows the finance ministry's official ${PAP_PRUEFUNG.jahr} payroll algorithm, checked against ${PAP_PRUEFUNG.faelle.toLocaleString("en-GB")} test cases. Not tax advice.`,
     result: "Result",
     dateChip: standChip("en"),
     copyAria: "Copy result link",
@@ -277,7 +272,7 @@ const T: Record<Lang, Record<string, string>> = {
     equals: "Equals",
     perMonthWord: "/ month",
     netShare: "Net share",
-    fullAnalysisSub: "All 6 tax classes, 2026 vs. 2027 & net hourly wage in detail",
+    fullAnalysisSub: "All 6 tax classes, 2027 vs. 2026 & net hourly wage in detail",
     distribution: "Gross-to-net breakdown",
     legendNet: "Net salary",
     legendTax: "Income tax & soli",
@@ -306,7 +301,7 @@ const T: Record<Lang, Record<string, string>> = {
     netLabelShort: "Net",
     yearCompareTitle: "Comparison",
     yearCompareVs: "vs.",
-    yearCompareSuffix: "(tax reform & tariff curve)",
+    yearCompareSuffix: "(social contributions & tax)",
     diff: "Difference",
     net: "Net",
     selectedYear: "Selected year",
@@ -315,8 +310,8 @@ const T: Record<Lang, Record<string, string>> = {
     netDiff: "Calculated net difference",
     diffTax: "of which income tax, soli & church tax",
     diffSv: "of which social contributions",
-    provisional: "provisional",
-    provisionalTip: "Provisional 2027 values: tax tariff, basic allowance, employee lump sum and child benefit from the EStRefG 2027 government draft (not yet passed); social contributions as in the draft 2027 wage-tax flowchart (2027 ceilings, care surcharge for the childless 0.9 %); average additional contribution 2.9 % (estimators' panel of 14 Oct 2026, official value due by 1 Nov 2026).",
+    provisional: "draft",
+    provisionalTip: "2027 tax reform: the government draft (Bundestag paper 21/8235) has not been passed. Tax brackets, basic allowance and employee lump sum may still change. The 2027 social contributions are final.",
     monthlyAdj: "monthly",
     annualAdj: "annually",
     perYearWord: "/ year",
@@ -335,28 +330,29 @@ const T: Record<Lang, Record<string, string>> = {
     errMax: "Maksymalna kwota: 200 000 €",
     sliderAria: "Suwak wynagrodzenia brutto",
     taxYear: "Rok podatkowy",
-    year2027Note: "Na 2027 r. nie ma jeszcze uchwalonej ustawy — ale od 2.9.2026 istnieje przyjęty przez rząd projekt z konkretnymi wartościami taryfy. Wybierz scenariusz podatkowy, a poniżej — czy składki socjalne mają pozostać na urzędowym poziomie 2026 r., czy według projektu na 2027 r.",
-    svLabel: "Składki socjalne 2027",
-    svBeschlossen: "Poziom 2026",
-    svEntwurf: "Wartości 2027",
-    svBeschlossenHint: `Dla porównania urzędowe wartości 2026: limity zdrowotna/pielęgnacyjna ${B.kv26} €, emerytalna/bezrobocie ${B.rv26} € miesięcznie, dopłata pielęgnacyjna dla bezdzietnych 0,6 pkt.`,
-    svEntwurfHint: `Jak w projekcie planu obliczania podatku od wynagrodzeń 2027 (BMF, 8.10.2026): limity zdrowotna/pielęgnacyjna ${B.kv27} €, emerytalna/bezrobocie ${B.rv27} € miesięcznie (rząd, 7.10.2026), dopłata pielęgnacyjna dla bezdzietnych 0,9 zamiast 0,6 pkt. Jeszcze nieostateczne.`,
-    scenarioLabel: "Scenariusz reformy 2027",
-    scenarioOhne: "Bez reformy",
-    scenarioStufe1: "Projekt 2027",
+    scenarioLabel: "Zasady podatkowe 2027",
+    scenarioOhne: "Od stycznia",
+    scenarioStufe1: "Z reformą",
     scenarioVoll: "Etap 2028",
-    scenarioOhneHint: "Taryfa 2026 bez zmian — jeśli reforma nie dojdzie do skutku.",
-    scenarioStufe1Hint: `Projekt ustawy EStRefG 2027, artykuł 1 (od 1.1.2027): kwota wolna ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, ryczałt pracowniczy 1.430 €.`,
-    scenarioVollHint: `Drugi etap tego samego projektu, artykuł 2 (od 1.1.2028): kwota wolna ${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")} €.`,
+    scenarioOhneHint: "Tak pracodawcy rozliczają od stycznia 2027 r.: podatek na razie według zasad z 2026 r. (pismo BMF z 4.12.2026), składki socjalne według nowych wartości 2027.",
+    scenarioStufe1Hint: `Reforma podatkowa 2027 według projektu ustawy, jeszcze nieuchwalona: kwota wolna ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, ryczałt pracowniczy 1.430 €. Może obowiązywać wstecznie od 1.1.2027.`,
+    scenarioVollHint: `Drugi etap projektu od 1.1.2028: kwota wolna ${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")} €. Składki według wartości 2027; wartości na 2028 r. nie są jeszcze znane.`,
+    basisJanuar: "Rozliczenie od stycznia 2027",
+    churchHintOffen: "9% podatku od wynagrodzenia, w Bawarii i Badenii-Wirtembergii 8%",
+    landLabel: "Kraj związkowy (land)",
+    landNone: "Nie podano",
+    landHint: "Wpływa tylko na podatek kościelny, a w Saksonii także na ubezpieczenie pielęgnacyjne.",
+    disclaimerEntwurf: "Podatek według projektu ustawy (druk Bundestagu 21/8235), jeszcze nieuchwalonego. Nie stanowi porady podatkowej.",
+    yearCompareText: "Przy tym samym brutto netto w 2027 r. zmienia się przez wyższe limity składek i dopłatę pielęgnacyjną dla bezdzietnych (0,9 zamiast 0,6 pkt). Taryfa podatkowa zmieni się tylko wtedy, gdy reforma zostanie uchwalona (do wyboru powyżej).",
     taxClass: "Klasa podatkowa",
     moreOptions: "Więcej opcji",
     childlessLabel: "Bezdzietny/a i powyżej 23 lat",
-    childlessHint: "Ubezpieczenie pielęgnacyjne +0,6%",
+    childlessHint: "Ubezpieczenie pielęgnacyjne +{pct} pkt proc.",
     churchLabel: "Podatek kościelny",
-    churchHint: "9% od podatku dochodowego",
+    churchHint: "{satz}% podatku od wynagrodzenia",
     kasseLabel: "Kasa chorych",
     kasseAvg: "Średnia (składka dodatkowa {pct})",
-    kasseHint2027: "2027: liczone stawką kasy z 2026 r., dopóki kasa nie zdecyduje w grudniu.",
+    kasseHint2027: "Stawka tej kasy na 2027 r. nie jest jeszcze ostateczna; liczymy z {pct}.",
     kasseSaving: "W {kasse} ({pct}) zostałoby Ci {eur} więcej netto miesięcznie.",
     kasseCheapest: "Jesteś już w najtańszej kasie z tej listy.",
     kinderLabel: "Dzieci poniżej 25 lat",
@@ -368,7 +364,7 @@ const T: Record<Lang, Record<string, string>> = {
     pkvJaeg: "Pracownicy mogą przejść do PKV dopiero od {grenze} brutto miesięcznie (próg ubezpieczenia obowiązkowego {jahr}).",
     freibetragLabel: "Roczna kwota wolna od podatku (ELStAM)",
     freibetragHint: "Kwota wpisana przez urząd skarbowy, np. za wysokie koszty dojazdu (§ 39a EStG). Obniża podatek od wynagrodzenia, nie składki.",
-    disclaimer: "Uproszczone obliczenie niemieckiego wynagrodzenia wg § 32a EStG 2026. Nie stanowi porady podatkowej.",
+    disclaimer: `Podatek od wynagrodzenia według oficjalnego algorytmu niemieckiego Ministerstwa Finansów (${PAP_PRUEFUNG.jahr}), sprawdzony na ${PAP_PRUEFUNG.faelle.toLocaleString("de-DE")} przypadków. Nie stanowi porady podatkowej.`,
     result: "Wynik",
     dateChip: standChip("pl"),
     copyAria: "Kopiuj link do wyniku",
@@ -380,7 +376,7 @@ const T: Record<Lang, Record<string, string>> = {
     equals: "Odpowiada",
     perMonthWord: "/ miesiąc",
     netShare: "Udział netto",
-    fullAnalysisSub: "Wszystkie 6 klas podatkowych, 2026 vs 2027 i stawka godzinowa netto",
+    fullAnalysisSub: "Wszystkie 6 klas podatkowych, 2027 vs 2026 i stawka godzinowa netto",
     distribution: "Podział brutto na netto",
     legendNet: "Wynagrodzenie netto",
     legendTax: "Podatek + dopłata solid.",
@@ -409,7 +405,7 @@ const T: Record<Lang, Record<string, string>> = {
     netLabelShort: "Netto",
     yearCompareTitle: "Porównanie",
     yearCompareVs: "vs.",
-    yearCompareSuffix: "(reforma podatkowa i taryfa)",
+    yearCompareSuffix: "(składki i podatek)",
     diff: "Różnica",
     net: "Netto",
     selectedYear: "Wybrany rok",
@@ -418,8 +414,8 @@ const T: Record<Lang, Record<string, string>> = {
     netDiff: "Obliczona różnica netto",
     diffTax: "w tym podatek, soli i podatek kościelny",
     diffSv: "w tym składki socjalne",
-    provisional: "wstępnie",
-    provisionalTip: "Wartości wstępne 2027: taryfa, kwota wolna, ryczałt pracowniczy i Kindergeld z rządowego projektu EStRefG 2027 (jeszcze nieuchwalonego); składki jak w projekcie planu obliczania podatku 2027 (limity 2027, dopłata pielęgnacyjna dla bezdzietnych 0,9 %); średnia składka dodatkowa 2,9 %.",
+    provisional: "projekt",
+    provisionalTip: "Reforma podatkowa 2027: projekt rządowy (druk Bundestagu 21/8235) nie został jeszcze uchwalony. Taryfa, kwota wolna i ryczałt pracowniczy mogą się zmienić. Składki socjalne na 2027 r. są ostateczne.",
     monthlyAdj: "miesięcznie",
     annualAdj: "rocznie",
     perYearWord: "/ rok",
@@ -438,28 +434,29 @@ const T: Record<Lang, Record<string, string>> = {
     errMax: "Suma maximă: 200.000 €",
     sliderAria: "Glisor salariu brut",
     taxYear: "An fiscal",
-    year2027Note: "Pentru 2027 nu există încă o lege promulgată — doar proiectul guvernului din 2.9.2026, cu valori concrete. Alege un scenariu fiscal și, dedesubt, dacă contribuțiile sociale rămân la nivelul oficial din 2026 sau se calculează după proiectul pentru 2027.",
-    svLabel: "Contribuții sociale 2027",
-    svBeschlossen: "Nivel 2026",
-    svEntwurf: "Valori 2027",
-    svBeschlossenHint: `Pentru comparație, valorile oficiale 2026: plafon sănătate/îngrijire ${B.kv26} €, pensie/șomaj ${B.rv26} € pe lună, supliment de îngrijire pentru persoanele fără copii 0,6 puncte.`,
-    svEntwurfHint: `Ca în proiectul de calcul al impozitului pe salariu 2027 (BMF, 8.10.2026): plafon sănătate/îngrijire ${B.kv27} €, pensie/șomaj ${B.rv27} € pe lună (guvern, 7.10.2026), supliment de îngrijire pentru persoanele fără copii 0,9 în loc de 0,6 puncte. Încă nedefinitiv.`,
-    scenarioLabel: "Scenariu reformă 2027",
-    scenarioOhne: "Fără reformă",
-    scenarioStufe1: "Proiect 2027",
+    scenarioLabel: "Reguli fiscale 2027",
+    scenarioOhne: "Din ianuarie",
+    scenarioStufe1: "Cu reformă",
     scenarioVoll: "Etapa 2028",
-    scenarioOhneHint: "Tariful 2026 rămâne neschimbat — dacă reforma nu trece.",
-    scenarioStufe1Hint: `Proiectul de lege EStRefG 2027, articolul 1 (de la 1.1.2027): sumă scutită de bază ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, deducere forfetară pentru angajați 1.430 €.`,
-    scenarioVollHint: `A doua etapă a aceluiași proiect, articolul 2 (de la 1.1.2028): sumă scutită de bază ${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")} €.`,
+    scenarioOhneHint: "Așa calculează angajatorii din ianuarie 2027: impozitul deocamdată după regulile din 2026 (scrisoarea BMF din 4.12.2026), contribuțiile sociale cu noile valori 2027.",
+    scenarioStufe1Hint: `Reforma fiscală 2027 conform proiectului de lege, încă neadoptată: sumă scutită de bază ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, deducere forfetară pentru angajați 1.430 €. Ar putea fi aplicată retroactiv de la 1.1.2027.`,
+    scenarioVollHint: `A doua etapă a proiectului, de la 1.1.2028: sumă scutită de bază ${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")} €. Contribuții cu valorile 2027; valorile pentru 2028 nu sunt încă cunoscute.`,
+    basisJanuar: "Calcul din ianuarie 2027",
+    churchHintOffen: "9 % din impozitul pe salariu, 8 % în Bavaria și Baden-Württemberg",
+    landLabel: "Land federal",
+    landNone: "Nespecificat",
+    landHint: "Influențează doar impozitul bisericesc, iar în Saxonia și asigurarea de îngrijire.",
+    disclaimerEntwurf: "Impozit conform proiectului de lege (documentul Bundestag 21/8235), încă neadoptat. Nu constituie consultanță fiscală.",
+    yearCompareText: "La același salariu brut, netul din 2027 se schimbă din cauza plafoanelor mai mari de contribuții și a suplimentului de îngrijire pentru persoanele fără copii (0,9 în loc de 0,6 puncte). Tariful fiscal se schimbă doar dacă reforma este adoptată (selectabil mai sus).",
     taxClass: "Clasa de impozitare",
     moreOptions: "Mai multe opțiuni",
     childlessLabel: "Fără copii și peste 23 de ani",
-    childlessHint: "Asigurare de îngrijire +0,6 %",
+    childlessHint: "Asigurare de îngrijire +{pct} puncte procentuale",
     churchLabel: "Plătesc impozit bisericesc",
-    churchHint: "9 % din impozitul pe venit",
+    churchHint: "{satz} % din impozitul pe salariu",
     kasseLabel: "Casa de asigurări de sănătate",
     kasseAvg: "Medie (contribuție suplimentară {pct})",
-    kasseHint2027: "2027: calculat cu rata din 2026 a casei până la decizia din decembrie.",
+    kasseHint2027: "Rata acestei case pentru 2027 nu este încă definitivă; calculul folosește {pct}.",
     kasseSaving: "Cu {kasse} ({pct}) v-ar rămâne {eur} mai mult net pe lună.",
     kasseCheapest: "Sunteți deja la cea mai ieftină casă din această listă.",
     kinderLabel: "Copii sub 25 de ani",
@@ -471,7 +468,7 @@ const T: Record<Lang, Record<string, string>> = {
     pkvJaeg: "Angajații pot trece la PKV doar de la {grenze} brut pe lună (plafonul asigurării obligatorii {jahr}).",
     freibetragLabel: "Sumă scutită de impozit pe an (ELStAM)",
     freibetragHint: "Înregistrată de fisc, de ex. pentru costuri mari de navetă (§ 39a EStG). Reduce impozitul pe salariu, nu contribuțiile sociale.",
-    disclaimer: "Calcul simplificat al salariului german conform § 32a EStG 2026. Nu constituie consultanță fiscală.",
+    disclaimer: `Impozitul pe salariu urmează algoritmul oficial ${PAP_PRUEFUNG.jahr} al Ministerului german de Finanțe, verificat cu ${PAP_PRUEFUNG.faelle.toLocaleString("de-DE")} de cazuri. Nu constituie consultanță fiscală.`,
     result: "Rezultat",
     dateChip: standChip("ro"),
     copyAria: "Copiază linkul rezultatului",
@@ -483,7 +480,7 @@ const T: Record<Lang, Record<string, string>> = {
     equals: "Echivalent",
     perMonthWord: "/ lună",
     netShare: "Procent net",
-    fullAnalysisSub: "Toate cele 6 clase de impozitare, 2026 vs. 2027 și salariul net pe oră",
+    fullAnalysisSub: "Toate cele 6 clase de impozitare, 2027 vs. 2026 și salariul net pe oră",
     distribution: "Împărțirea brut – net",
     legendNet: "Salariu net",
     legendTax: "Impozit și Soli",
@@ -512,7 +509,7 @@ const T: Record<Lang, Record<string, string>> = {
     netLabelShort: "Net",
     yearCompareTitle: "Comparație",
     yearCompareVs: "vs.",
-    yearCompareSuffix: "(reforma fiscală și tariful)",
+    yearCompareSuffix: "(contribuții și impozit)",
     diff: "Diferență",
     net: "Net",
     selectedYear: "Anul ales",
@@ -521,8 +518,8 @@ const T: Record<Lang, Record<string, string>> = {
     netDiff: "Diferența netă calculată",
     diffTax: "din care impozit, soli și impozit bisericesc",
     diffSv: "din care contribuții sociale",
-    provisional: "provizoriu",
-    provisionalTip: "Valori provizorii 2027: tariful fiscal, suma scutită, deducerea forfetară și alocația pentru copii din proiectul EStRefG 2027 (încă neadoptat); contribuții ca în proiectul de calcul al impozitului 2027 (plafoane 2027, supliment de îngrijire 0,9 % pentru persoanele fără copii); contribuția suplimentară medie 2,9 %.",
+    provisional: "proiect",
+    provisionalTip: "Reforma fiscală 2027: proiectul guvernului (documentul Bundestag 21/8235) nu a fost încă adoptat. Tariful, suma scutită și deducerea forfetară se mai pot schimba. Contribuțiile sociale pentru 2027 sunt definitive.",
     monthlyAdj: "lunar",
     annualAdj: "anual",
     perYearWord: "/ an",
@@ -541,28 +538,29 @@ const T: Record<Lang, Record<string, string>> = {
     errMax: "Azami tutar: 200.000 €",
     sliderAria: "Brüt maaş kaydırıcısı",
     taxYear: "Vergi yılı",
-    year2027Note: "2027 için henüz yürürlüğe girmiş bir yasa yok — ancak hükümetin 2.9.2026'da kabul ettiği, somut değerler içeren bir tasarı var. Bir vergi senaryosu seçin; altında da sosyal sigorta kesintilerinin 2026 resmî değerlerinde mi kalacağını yoksa 2027 taslağıyla mı hesaplanacağını belirleyin.",
-    svLabel: "Sosyal sigorta 2027",
-    svBeschlossen: "2026 değerleri",
-    svEntwurf: "2027 değerleri",
-    svBeschlossenHint: `Karşılaştırma için 2026 resmî değerleri: prim tavanı sağlık/bakım aylık ${B.kv26} €, emeklilik/işsizlik ${B.rv26} €, çocuksuzlar için bakım ek primi 0,6 puan.`,
-    svEntwurfHint: `Maliye Bakanlığı'nın 2027 ücret vergisi hesaplama planı taslağındaki gibi (8.10.2026): prim tavanı sağlık/bakım aylık ${B.kv27} €, emeklilik/işsizlik ${B.rv27} € (kabine, 7.10.2026), çocuksuzlar için bakım ek primi 0,6 yerine 0,9 puan. Henüz kesin değil.`,
-    scenarioLabel: "2027 reform senaryosu",
-    scenarioOhne: "Reformsuz",
-    scenarioStufe1: "Tasarı 2027",
+    scenarioLabel: "Vergi kuralları 2027",
+    scenarioOhne: "Ocak 2027",
+    scenarioStufe1: "Reformla",
     scenarioVoll: "2028 aşaması",
-    scenarioOhneHint: "2026 tarifesi aynen devam eder — reform geçmezse.",
-    scenarioStufe1Hint: `EStRefG 2027 tasarısı, madde 1 (1.1.2027'den itibaren): temel muafiyet ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, çalışan götürü gider indirimi 1.430 €.`,
-    scenarioVollHint: `Aynı tasarının ikinci aşaması, madde 2 (1.1.2028'den itibaren): temel muafiyet ${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")} €.`,
+    scenarioOhneHint: "İşverenler Ocak 2027'den itibaren böyle hesaplar: ücret vergisi şimdilik 2026 kurallarına göre (Maliye Bakanlığı yazısı, 4.12.2026), sosyal sigorta kesintileri yeni 2027 değerleriyle.",
+    scenarioStufe1Hint: `Yasa tasarısına göre 2027 vergi reformu, henüz kabul edilmedi: temel muafiyet ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, çalışan götürü gider indirimi 1.430 €. 1.1.2027'den itibaren geriye dönük uygulanabilir.`,
+    scenarioVollHint: `Tasarının ikinci aşaması, 1.1.2028'den itibaren: temel muafiyet ${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")} €. Sosyal sigorta 2027 değerleriyle; 2028 değerleri henüz belli değil.`,
+    basisJanuar: "Ocak 2027 itibarıyla hesaplama",
+    churchHintOffen: "Ücret vergisi üzerinden %9, Bavyera ve Baden-Württemberg'de %8",
+    landLabel: "Eyalet",
+    landNone: "Belirtilmedi",
+    landHint: "Yalnızca kilise vergisini, Saksonya'da ayrıca bakım sigortasını etkiler.",
+    disclaimerEntwurf: "Vergi, henüz kabul edilmemiş yasa tasarısına (Bundestag belgesi 21/8235) göredir. Vergi danışmanlığı yerine geçmez.",
+    yearCompareText: "Aynı brüt maaşta 2027 net maaşınız, yükselen prim tavanları ve çocuksuzlar için bakım ek primi (0,6 yerine 0,9 puan) nedeniyle değişir. Vergi tarifesi yalnızca reform kabul edilirse değişir (yukarıdan seçilebilir).",
     taxClass: "Vergi sınıfı (Steuerklasse)",
     moreOptions: "Diğer seçenekler",
     childlessLabel: "Çocuksuz ve 23 yaş üstü",
-    childlessHint: "Bakım sigortası +%0,6",
+    childlessHint: "Bakım sigortası +{pct} puan",
     churchLabel: "Kilise vergisi ödüyorum",
-    churchHint: "Gelir vergisinin %9'u",
+    churchHint: "Ücret vergisi üzerinden %{satz}",
     kasseLabel: "Sağlık sigortası (Krankenkasse)",
     kasseAvg: "Ortalama (ek prim {pct})",
-    kasseHint2027: "2027: kasa Aralık'ta karar verene kadar 2026 oranıyla hesaplanır.",
+    kasseHint2027: "Bu kasanın 2027 oranı henüz kesinleşmedi; {pct} ile hesaplanıyor.",
     kasseSaving: "{kasse} ({pct}) ile ayda {eur} daha fazla net kalırdı.",
     kasseCheapest: "Zaten bu listedeki en uygun kasadasınız.",
     kinderLabel: "25 yaş altı çocuklar",
@@ -574,7 +572,7 @@ const T: Record<Lang, Record<string, string>> = {
     pkvJaeg: "Çalışanlar PKV'ye ancak ayda {grenze} brüt üzerinde geçebilir (zorunlu sigorta sınırı {jahr}).",
     freibetragLabel: "Yıllık vergi muafiyeti (ELStAM)",
     freibetragHint: "Vergi dairesinin işlediği muafiyet, ör. yüksek yol masrafları için (§ 39a EStG). Ücret vergisini düşürür, sosyal primleri değil.",
-    disclaimer: "§ 32a EStG 2026'ya göre basitleştirilmiş Alman maaş hesabı. Vergi danışmanlığı yerine geçmez.",
+    disclaimer: `Ücret vergisi, Alman Maliye Bakanlığı'nın resmî ${PAP_PRUEFUNG.jahr} hesaplama planına göre hesaplanır ve ${PAP_PRUEFUNG.faelle.toLocaleString("de-DE")} örnekle kontrol edilmiştir. Vergi danışmanlığı yerine geçmez.`,
     result: "Sonuç",
     dateChip: standChip("tr"),
     copyAria: "Sonuç bağlantısını kopyala",
@@ -586,7 +584,7 @@ const T: Record<Lang, Record<string, string>> = {
     equals: "Karşılığı",
     perMonthWord: "/ ay",
     netShare: "Net oranı",
-    fullAnalysisSub: "6 vergi sınıfı, 2026–2027 karşılaştırması ve saatlik net ücret",
+    fullAnalysisSub: "6 vergi sınıfı, 2027–2026 karşılaştırması ve saatlik net ücret",
     distribution: "Brütten nete dağılım",
     legendNet: "Net maaş",
     legendTax: "Gelir vergisi ve Soli",
@@ -615,7 +613,7 @@ const T: Record<Lang, Record<string, string>> = {
     netLabelShort: "Net",
     yearCompareTitle: "Karşılaştırma",
     yearCompareVs: "–",
-    yearCompareSuffix: "(vergi reformu ve tarife)",
+    yearCompareSuffix: "(sosyal sigorta ve vergi)",
     diff: "Fark",
     net: "Net",
     selectedYear: "Seçilen yıl",
@@ -624,8 +622,8 @@ const T: Record<Lang, Record<string, string>> = {
     netDiff: "Hesaplanan net fark",
     diffTax: "bunun vergi, soli ve kilise vergisi kısmı",
     diffSv: "bunun sosyal sigorta kısmı",
-    provisional: "geçici",
-    provisionalTip: "2027 geçici değerleri: vergi tarifesi, temel muafiyet, götürü gider ve çocuk parası EStRefG 2027 hükümet tasarısından (henüz kabul edilmedi); sosyal sigorta 2027 ücret vergisi plan taslağındaki gibi (2027 tavanları, çocuksuzlar için bakım ek primi %0,9); ortalama ek prim %2,9.",
+    provisional: "taslak",
+    provisionalTip: "2027 vergi reformu: hükümet tasarısı (Bundestag belgesi 21/8235) henüz kabul edilmedi. Tarife, temel muafiyet ve götürü gider indirimi değişebilir. 2027 sosyal sigorta değerleri kesindir.",
     monthlyAdj: "aylık",
     annualAdj: "yıllık",
     perYearWord: "/ yıl",
@@ -644,28 +642,29 @@ const T: Record<Lang, Record<string, string>> = {
     errMax: "Максимальна сума: 200 000 €",
     sliderAria: "Повзунок зарплати брутто",
     taxYear: "Податковий рік",
-    year2027Note: "Закону на 2027 рік ще немає — лише схвалений урядом 2.9.2026 законопроєкт із конкретними значеннями тарифу. Оберіть податковий сценарій, а нижче — чи залишити соціальні внески на офіційному рівні 2026 року, чи рахувати за проєктом 2027.",
-    svLabel: "Соціальні внески 2027",
-    svBeschlossen: "Рівень 2026",
-    svEntwurf: "Значення 2027",
-    svBeschlossenHint: `Для порівняння офіційні значення 2026: граничні суми медичне/догляд ${B.kv26} €, пенсійне/безробіття ${B.rv26} € на місяць, надбавка на догляд для бездітних 0,6 пункту.`,
-    svEntwurfHint: `Як у проєкті алгоритму розрахунку податку на зарплату 2027 (BMF, 8.10.2026): граничні суми медичне/догляд ${B.kv27} €, пенсійне/безробіття ${B.rv27} € на місяць (уряд, 7.10.2026), надбавка на догляд для бездітних 0,9 замість 0,6 пункту. Ще не остаточно.`,
-    scenarioLabel: "Сценарій реформи 2027",
-    scenarioOhne: "Без реформи",
-    scenarioStufe1: "Проєкт 2027",
+    scenarioLabel: "Податкові правила 2027",
+    scenarioOhne: "Із січня",
+    scenarioStufe1: "З реформою",
     scenarioVoll: "Етап 2028",
-    scenarioOhneHint: "Тариф 2026 без змін — якщо реформа не пройде.",
-    scenarioStufe1Hint: `Законопроєкт EStRefG 2027, стаття 1 (з 1.1.2027): базова неоподатковувана сума ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, паушальна сума для працівників 1.430 €.`,
-    scenarioVollHint: `Другий етап того ж проєкту, стаття 2 (з 1.1.2028): базова неоподатковувана сума ${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")} €.`,
+    scenarioOhneHint: "Так роботодавці розраховують зарплату із січня 2027 року: податок поки що за правилами 2026 року (лист BMF від 4.12.2026), соціальні внески — за новими значеннями 2027 року.",
+    scenarioStufe1Hint: `Податкова реформа 2027 за законопроєктом, ще не ухвалена: базова неоподатковувана сума ${GRUNDFREIBETRAG.entwurf2027.toLocaleString("de-DE")} €, паушальна сума для працівників 1.430 €. Може діяти заднім числом із 1.1.2027.`,
+    scenarioVollHint: `Другий етап законопроєкту з 1.1.2028: базова неоподатковувана сума ${GRUNDFREIBETRAG.stufe2028.toLocaleString("de-DE")} €. Внески — за значеннями 2027 року; значення 2028 року ще невідомі.`,
+    basisJanuar: "Розрахунок із січня 2027",
+    churchHintOffen: "9 % податку на зарплату, у Баварії та Баден-Вюртемберзі 8 %",
+    landLabel: "Федеральна земля",
+    landNone: "Не вказано",
+    landHint: "Впливає лише на церковний податок, а в Саксонії — також на страхування догляду.",
+    disclaimerEntwurf: "Податок розраховано за законопроєктом (документ Бундестагу 21/8235), який ще не ухвалено. Не є податковою консультацією.",
+    yearCompareText: "За тієї самої суми брутто нетто у 2027 році змінюється через вищі граничні суми внесків і надбавку на догляд для бездітних (0,9 замість 0,6 пункту). Податковий тариф зміниться лише тоді, коли реформу ухвалять (можна вибрати вище).",
     taxClass: "Податковий клас (Steuerklasse)",
     moreOptions: "Інші параметри",
     childlessLabel: "Без дітей і старше 23 років",
-    childlessHint: "Страхування догляду +0,6 %",
+    childlessHint: "Страхування догляду +{pct} в. п.",
     churchLabel: "Сплачую церковний податок",
-    churchHint: "9 % від податку на доходи",
+    churchHint: "{satz} % податку на зарплату",
     kasseLabel: "Лікарняна каса",
     kasseAvg: "Середнє (додатковий внесок {pct})",
-    kasseHint2027: "2027: розраховано за ставкою каси 2026 року, доки каса не вирішить у грудні.",
+    kasseHint2027: "Ставка цієї каси на 2027 рік ще не остаточна; розрахунок за ставкою {pct}.",
     kasseSaving: "З {kasse} ({pct}) у вас залишалося б на {eur} більше нетто на місяць.",
     kasseCheapest: "Ви вже в найдешевшій касі з цього списку.",
     kinderLabel: "Діти до 25 років",
@@ -677,7 +676,7 @@ const T: Record<Lang, Record<string, string>> = {
     pkvJaeg: "Працівники можуть перейти в PKV лише від {grenze} брутто на місяць (межа обов'язкового страхування {jahr}).",
     freibetragLabel: "Річна податкова пільга (ELStAM)",
     freibetragHint: "Пільга, внесена податковою, напр. за великі витрати на дорогу (§ 39a EStG). Зменшує податок на зарплату, не соціальні внески.",
-    disclaimer: "Спрощений розрахунок німецької зарплати за § 32a EStG 2026. Не є податковою консультацією.",
+    disclaimer: `Податок на зарплату розраховано за офіційним алгоритмом Міністерства фінансів Німеччини ${PAP_PRUEFUNG.jahr} року, перевірено на ${PAP_PRUEFUNG.faelle.toLocaleString("de-DE")} прикладів. Не є податковою консультацією.`,
     result: "Результат",
     dateChip: standChip("uk"),
     copyAria: "Копіювати посилання на результат",
@@ -689,7 +688,7 @@ const T: Record<Lang, Record<string, string>> = {
     equals: "Відповідає",
     perMonthWord: "/ місяць",
     netShare: "Частка нетто",
-    fullAnalysisSub: "Усі 6 податкових класів, 2026 і 2027, погодинна оплата нетто",
+    fullAnalysisSub: "Усі 6 податкових класів, 2027 і 2026, погодинна оплата нетто",
     distribution: "Розподіл брутто – нетто",
     legendNet: "Зарплата нетто",
     legendTax: "Податок і Soli",
@@ -718,7 +717,7 @@ const T: Record<Lang, Record<string, string>> = {
     netLabelShort: "Нетто",
     yearCompareTitle: "Порівняння",
     yearCompareVs: "і",
-    yearCompareSuffix: "(податкова реформа й тариф)",
+    yearCompareSuffix: "(внески й податок)",
     diff: "Різниця",
     net: "Нетто",
     selectedYear: "Обраний рік",
@@ -727,8 +726,8 @@ const T: Record<Lang, Record<string, string>> = {
     netDiff: "Розрахована різниця нетто",
     diffTax: "з них податки, солідарний збір і церковний податок",
     diffSv: "з них соціальні внески",
-    provisional: "попередньо",
-    provisionalTip: "Попередні значення 2027: тариф, неоподатковуваний мінімум, паушальна сума та Kindergeld з урядового законопроєкту EStRefG 2027 (ще не ухвалено); внески як у проєкті алгоритму розрахунку податку 2027 (граничні суми 2027, надбавка на догляд для бездітних 0,9 %); середній додатковий внесок 2,9 %.",
+    provisional: "проєкт",
+    provisionalTip: "Податкова реформа 2027: урядовий законопроєкт (документ Бундестагу 21/8235) ще не ухвалено. Тариф, неоподатковуваний мінімум і паушальна сума можуть змінитися. Соціальні внески на 2027 рік остаточні.",
     monthlyAdj: "щомісяця",
     annualAdj: "щороку",
     perYearWord: "/ рік",
@@ -816,6 +815,11 @@ function BreakdownBar({ steuer, sv, netto, total }: {
   );
 }
 
+/** Betrag mit Vorzeichen, "±0,00 €" bei Gleichstand. */
+function mitVorzeichen(v: number): string {
+  return `${v >= 0.005 ? "+" : v <= -0.005 ? "−" : "±"}${formatEUR(Math.abs(v))}`;
+}
+
 /* ─── Main Calculator ──────────────────────────────────────────────── */
 interface CalculatorProps {
   initialBrutto?: number;
@@ -831,19 +835,20 @@ interface CalculatorProps {
    * their single "Aktualisiert am" line elsewhere.
    */
   standDisplay?: string | null;
-  /** Bundesland-Seiten: Kirchensteuersatz des Landes (8 % BY/BW, sonst 9 %). */
-  kirchensteuerSatz?: number;
-  /** Bundesland-Seite Sachsen: höherer PV-Arbeitnehmeranteil. */
-  sachsen?: boolean;
+  /** Bundesland-Seiten: Slug des Landes (LAENDER in data/kassenliste.ts) als Voreinstellung. */
+  initialLand?: string;
+  /** Steuerregeln 2027 beim Laden. Nur die Seite zur Steuerreform startet mit dem Entwurf. */
+  initialSzenario?: Szenario;
   /**
-   * Startseite: Netto 2026 und Netto 2027 (Entwurf) immer nebeneinander zeigen,
-   * mit der Differenz pro Monat und Jahr — ohne dass der Nutzer das Steuerjahr
-   * umschalten muss. Ersetzt dann das aufklappbare Jahresvergleich-Akkordeon.
+   * Startseite: Netto 2026, Netto ab Januar 2027 und Netto mit Steuerreform
+   * immer untereinander zeigen, mit der Differenz pro Monat und Jahr — ohne dass
+   * der Nutzer etwas umschalten muss. Ersetzt das aufklappbare
+   * Jahresvergleich-Akkordeon.
    */
   jahresvergleich?: boolean;
 }
 
-export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, initialSk = 1, deepLink = true, lang = "de", standDisplay, kirchensteuerSatz = 0.09, sachsen = false, jahresvergleich = false }: CalculatorProps = {}) {
+export default function Calculator({ initialBrutto = 3800, initialJahr = SEITENJAHR, initialSk = 1, deepLink = true, lang = "de", standDisplay, initialLand = "", initialSzenario = STANDARD_SZENARIO_2027, jahresvergleich = false }: CalculatorProps = {}) {
   const t = T[lang];
   const skInfo = STEUERKLASSE_INFO[lang];
   const [bruttoMonat,  setBruttoMonat]  = useState<number>(initialBrutto);
@@ -857,9 +862,10 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
   const [copied,       setCopied]       = useState(false);
   const [showBundesland, setShowBundesland] = useState(false);
   const [showYearCompare, setShowYearCompare] = useState(false);
-  const [szenario,     setSzenario]     = useState<Szenario>("entwurf2027");
-  const [sv2027,       setSv2027]       = useState<Sv2027>("entwurf");
-  /** "" = Durchschnitts-Zusatzbeitrag; sonst Slug aus data/krankenkassen.ts. */
+  const [szenario,     setSzenario]     = useState<Szenario>(initialSzenario);
+  /** "" = nicht angegeben; sonst Slug aus LAENDER. */
+  const [land,         setLand]         = useState<string>(initialLand);
+  /** "" = Durchschnitts-Zusatzbeitrag; sonst Slug aus data/kassenliste.ts. */
   const [kasseSlug,    setKasseSlug]    = useState<string>("");
   const [kinder,       setKinder]       = useState<number>(0);
   const [pkv,          setPkv]          = useState(false);
@@ -877,13 +883,15 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
     if (!isNaN(b) && b > 0 && b <= 200000) { setBruttoMonat(b); setInputStr(String(b)); }
     if (j === 2026 || j === 2027)           setJahr(j as Steuerjahr);
     if (s >= 1 && s <= 6)                   setSteuerklasse(s as Steuerklasse);
-    // Alte Links mit ?sv=entwurf entsprechen jetzt der Voreinstellung.
-    if (p.get("sv") === "2026")             setSv2027("beschlossen");
+    const sz = (Object.keys(SZENARIO_PARAM) as Szenario[]).find((k) => SZENARIO_PARAM[k] === p.get("sz"));
+    if (sz) setSzenario(sz);
+    const landParam = p.get("land");
+    if (landParam && LAENDER.some((l) => l.slug === landParam)) setLand(landParam);
     // Weitere Optionen (seit 25.10.2026 im Teilen-Link)
     if (p.get("kirche") === "1")            setKirche(true);
     if (p.get("kl") === "0")                setKinderlosUeber23(false);
     const kasseParam = p.get("kasse");
-    if (kasseParam && KRANKENKASSEN_2026.some((k) => k.slug === kasseParam)) setKasseSlug(kasseParam);
+    if (kasseParam && findKasse(kasseParam)) setKasseSlug(kasseParam);
     const kinderParam = parseInt(p.get("kinder") ?? "");
     if (kinderParam >= 1 && kinderParam <= 6) setKinder(kinderParam);
     const pkvParam = parseFloat(p.get("pkv") ?? "");
@@ -914,138 +922,96 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
   const sliderPct = Math.min((bruttoMonat || 0) / 20000, 1) * 100;
 
   /*
-   * Krankenkasse (Finanztip und netto-check bieten das an, Okt. 2026): Der
-   * Zusatzbeitrag der gewählten Kasse ersetzt den Durchschnitt. Für 2027 gilt
-   * ihr Satz 2027, sobald in data/krankenkassen.ts eingetragen, sonst der Satz
-   * 2026 — darauf weist der Hinweis unter der Auswahl hin.
+   * Bundesland: ändert nur den Kirchensteuersatz (8 % in Bayern und
+   * Baden-Württemberg, sonst 9 %) und in Sachsen den Arbeitnehmeranteil der
+   * Pflegeversicherung. Alle Wettbewerber fragen es ab (Dez. 2026).
    */
-  const kasse = KRANKENKASSEN_2026.find((k) => k.slug === kasseSlug);
-  const zbFuer = useCallback((y: Steuerjahr, k: Krankenkasse | undefined = kasse): number | undefined => {
-    if (!k) return undefined;
-    const satz = y === 2027 && k.zusatzbeitrag2027 !== undefined ? k.zusatzbeitrag2027 : k.zusatzbeitrag;
-    return satz / 100;
-  }, [kasse]);
+  const landKz = LAENDER.find((l) => l.slug === land)?.kz;
+  const kirchensteuerPct = landKz === "BY" || landKz === "BW" ? 8 : 9;
+  const sachsen = landKz === "SN";
+
+  /*
+   * Krankenkasse: Der Zusatzbeitrag der gewählten Kasse ersetzt den
+   * Durchschnitt, 2027 mit ihrem neuen Satz. Kassen ohne Satz 2027 rechnen mit
+   * dem bisherigen weiter — darauf weist der Hinweis unter der Auswahl hin.
+   */
+  const kasse = findKasse(kasseSlug);
+  const guenstigste = guenstigsteKasse(jahr, landKz);
 
   /*
    * Kinder und PKV (netto-check und Finanztip fragen beides ab, Okt. 2026).
-   * Mit Kindern entfällt der Kinderlosenzuschlag; die Zahl der
-   * Kinderfreibeträge folgt dem üblichen ELStAM-Merkmal: 1,0 je Kind in
-   * Klasse III/IV, 0,5 in Klasse I/II, keine in V/VI (Engine).
+   * Mit Kindern entfällt der Kinderlosenzuschlag, ebenso in Klasse II: die gibt
+   * es nur mit Kind. Die Zahl der Kinderfreibeträge folgt dem üblichen
+   * ELStAM-Merkmal: 1,0 je Kind in Klasse III/IV, 0,5 in Klasse I/II, keine in
+   * V/VI (Engine).
    */
-  const personExtra = useMemo(() => ({
-    kinderlosUeber23: kinder > 0 ? false : kinderlosUeber23,
+  const basis = useMemo(() => ({
+    bruttoMonat: Math.max(0, bruttoMonat || 0),
+    verheiratet,
+    steuerklasse,
+    kinderlosUeber23: kinder > 0 || steuerklasse === 2 ? false : kinderlosUeber23,
     pvKinderUnter25: kinder,
     kinderfreibetraege: kinder * (steuerklasse === 3 || steuerklasse === 4 ? 1 : 0.5),
     pkvBeitragMonat: pkv ? Math.max(0, pkvBeitrag || 0) : undefined,
     freibetragJahr: freibetrag > 0 ? freibetrag : undefined,
-  }), [kinder, kinderlosUeber23, steuerklasse, pkv, pkvBeitrag, freibetrag]);
-
-  const result = useMemo(
-    () => calculateNetto({
-      bruttoMonat: Math.max(0, bruttoMonat || 0),
-      jahr,
-      verheiratet,
-      ...personExtra,
-      kirche,
-      kirchensteuerSatz,
-      sachsen,
-      steuerklasse,
-      szenario,
-      sv2027,
-      kvZusatzbeitrag: zbFuer(jahr),
-    }),
-    [bruttoMonat, jahr, verheiratet, personExtra, kirche, kirchensteuerSatz, sachsen, steuerklasse, szenario, sv2027, zbFuer]
-  );
-
-  /** Netto bei der günstigsten Kasse der Auswahl — für den Spar-Hinweis. */
-  const resGuenstigste = useMemo(() => calculateNetto({
-    bruttoMonat: Math.max(0, bruttoMonat || 0),
-    jahr,
-    verheiratet,
-    ...personExtra,
     kirche,
-    kirchensteuerSatz,
+    kirchensteuerSatz: kirchensteuerPct / 100,
     sachsen,
-    steuerklasse,
-    szenario,
-    sv2027,
-    kvZusatzbeitrag: zbFuer(jahr, GUENSTIGSTE_KASSE),
-  }), [bruttoMonat, jahr, verheiratet, personExtra, kirche, kirchensteuerSatz, sachsen, steuerklasse, szenario, sv2027, zbFuer]);
-  const kassenErsparnis = resGuenstigste.nettoMonat - result.nettoMonat;
+  }), [bruttoMonat, verheiratet, steuerklasse, kinder, kinderlosUeber23, pkv, pkvBeitrag, freibetrag, kirche, kirchensteuerPct, sachsen]);
+
+  const rechne = useCallback((y: Steuerjahr, sz: Szenario, extra: { kirche?: boolean; kirchensteuerSatz?: number; sachsen?: boolean; zusatzbeitragPct?: number; sv2027?: Sv2027 } = {}) => {
+    const { zusatzbeitragPct = kasse ? satzImJahr(kasse, y) : undefined, ...rest } = extra;
+    return calculateNetto({
+      ...basis,
+      ...rest,
+      jahr: y,
+      szenario: sz,
+      kvZusatzbeitrag: zusatzbeitragPct === undefined ? undefined : zusatzbeitragPct / 100,
+    });
+  }, [basis, kasse]);
+
+  const result = useMemo(() => rechne(jahr, szenario), [rechne, jahr, szenario]);
+
+  /** Mehr Netto bei der günstigsten wählbaren Kasse — für den Spar-Hinweis. */
+  const kassenErsparnis = useMemo(
+    () => rechne(jahr, szenario, { zusatzbeitragPct: satzImJahr(guenstigste, jahr) }).nettoMonat - result.nettoMonat,
+    [rechne, jahr, szenario, guenstigste, result]
+  );
 
   /** PKV: Höchstzuschuss des Arbeitgebers (Engine bei sehr hoher Prämie) und Wechselgrenze. */
   const pkvHoechstzuschuss = useMemo(() => calculateNetto({
-    bruttoMonat: 20000, jahr, verheiratet: false, kinderlosUeber23: false, kirche: false, sachsen, sv2027, pkvBeitragMonat: 100000,
-  }).sv.pkvZuschussMonat ?? 0, [jahr, sachsen, sv2027]);
-  const jaegMonat = jahr === 2027 && sv2027 === "entwurf"
+    bruttoMonat: 20000, jahr, verheiratet: false, kinderlosUeber23: false, kirche: false, sachsen, pkvBeitragMonat: 100000,
+  }).sv.pkvZuschussMonat ?? 0, [jahr, sachsen]);
+  const jaegMonat = jahr === 2027
     ? SV_RECHENGROESSEN_2027_ENTWURF.versicherungspflichtgrenzeMonat
     : VERSICHERUNGSPFLICHTGRENZE_2026.monat;
 
-  const resBW_BY = useMemo(() => calculateNetto({
-    bruttoMonat: Math.max(0, bruttoMonat || 0),
-    jahr,
-    verheiratet,
-    ...personExtra,
-    kirche: true,
-    kirchensteuerSatz: 0.08,
-    steuerklasse,
-    szenario,
-    sv2027,
-    kvZusatzbeitrag: zbFuer(jahr),
-  }), [bruttoMonat, jahr, verheiratet, personExtra, steuerklasse, szenario, sv2027, zbFuer]);
+  /* Bundesland-Vergleich: mit Kirchensteuer, 8 % gegen 9 %, ohne die Besonderheit in Sachsen. */
+  const resBW_BY = useMemo(() => rechne(jahr, szenario, { kirche: true, kirchensteuerSatz: 0.08, sachsen: false }), [rechne, jahr, szenario]);
+  const resOtherStates = useMemo(() => rechne(jahr, szenario, { kirche: true, kirchensteuerSatz: 0.09, sachsen: false }), [rechne, jahr, szenario]);
 
-  const resOtherStates = useMemo(() => calculateNetto({
-    bruttoMonat: Math.max(0, bruttoMonat || 0),
-    jahr,
-    verheiratet,
-    ...personExtra,
-    kirche: true,
-    kirchensteuerSatz: 0.09,
-    steuerklasse,
-    szenario,
-    sv2027,
-    kvZusatzbeitrag: zbFuer(jahr),
-  }), [bruttoMonat, jahr, verheiratet, personExtra, steuerklasse, szenario, sv2027, zbFuer]);
-
-  const otherYear = jahr === 2026 ? 2027 : 2026;
-  const resOtherYear = useMemo(() => calculateNetto({
-    bruttoMonat: Math.max(0, bruttoMonat || 0),
-    jahr: otherYear,
-    verheiratet,
-    ...personExtra,
-    kirche,
-    kirchensteuerSatz,
-    sachsen,
-    steuerklasse,
-    szenario,
-    sv2027,
-    kvZusatzbeitrag: zbFuer(otherYear),
-  }), [bruttoMonat, otherYear, verheiratet, personExtra, kirche, kirchensteuerSatz, sachsen, steuerklasse, szenario, sv2027, zbFuer]);
-
+  const otherYear = jahr === SEITENJAHR ? VORJAHR : SEITENJAHR;
+  const resOtherYear = useMemo(() => rechne(otherYear, szenario), [rechne, otherYear, szenario]);
   const diffYear = result.nettoMonat - resOtherYear.nettoMonat;
 
   /*
-   * Fester Jahresvergleich (nur mit `jahresvergleich`): immer 2026 gegen den
-   * Regierungsentwurf 2027 ("entwurf2027"), unabhängig davon, welches Jahr und
-   * welches Szenario oben gewählt ist. Sozialabgaben 2027 folgen dem Schalter
-   * "Sozialabgaben 2027" (Voreinstellung: PAP-2027-Entwurf) — dieselbe Rechnung, die
-   * der Rechner bei Steuerjahr 2027 zeigt.
+   * Die drei festen Werte 2026, ab Januar 2027 und mit Steuerreform, unabhängig
+   * von der Auswahl oben: für den Vergleich auf der Startseite und die nächsten
+   * Schritte unter dem Ergebnis.
    */
   const vergleich = useMemo(() => {
-    if (!jahresvergleich) return null;
-    const basis = {
-      bruttoMonat: Math.max(0, bruttoMonat || 0),
-      verheiratet,
-      ...personExtra,
-      kirche,
-      kirchensteuerSatz,
-      sachsen,
-      steuerklasse,
+    const n2026 = rechne(2026, "ohneReform"), januar = rechne(2027, "ohneReform"), reform = rechne(2027, "entwurf2027");
+    // Wirkung der Reform allein: gleiche Sozialabgaben und gleicher Zusatzbeitrag (siehe reformEntlastung in lib/vergleich2027.ts).
+    const nurSteuer = rechne(2027, "entwurf2027", { sv2027: "beschlossen", zusatzbeitragPct: kasse ? satzImJahr(kasse, 2026) : undefined });
+    return {
+      n2026,
+      reformPlus: n2026.steuer.summeMonat - nurSteuer.steuer.summeMonat,
+      zeilen: [
+        { titel: "Ab Januar 2027", zusatz: "", n: januar },
+        { titel: "Mit Steuerreform 2027", zusatz: "Entwurf", n: reform },
+      ].map((z) => ({ ...z, diffMonat: z.n.nettoMonat - n2026.nettoMonat, diffJahr: z.n.nettoJahr - n2026.nettoJahr })),
     };
-    const n2026 = calculateNetto({ ...basis, jahr: 2026, kvZusatzbeitrag: zbFuer(2026) });
-    const n2027 = calculateNetto({ ...basis, jahr: 2027, szenario: "entwurf2027", sv2027, kvZusatzbeitrag: zbFuer(2027) });
-    return { n2026, n2027, diffMonat: n2027.nettoMonat - n2026.nettoMonat, diffJahr: n2027.nettoJahr - n2026.nettoJahr };
-  }, [jahresvergleich, bruttoMonat, verheiratet, personExtra, kirche, kirchensteuerSatz, sachsen, steuerklasse, sv2027, zbFuer]);
+  }, [rechne, kasse]);
 
   const animatedNetto = useAnimatedValue(
     isJahresansicht ? result.nettoJahr : result.nettoMonat
@@ -1057,7 +1023,8 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
     url.searchParams.set("brutto", bruttoMonat.toFixed(0));
     url.searchParams.set("jahr",   String(jahr));
     url.searchParams.set("sk",     String(steuerklasse));
-    if (jahr === 2027 && sv2027 === "beschlossen") url.searchParams.set("sv", "2026");
+    if (jahr === 2027 && szenario !== initialSzenario) url.searchParams.set("sz", SZENARIO_PARAM[szenario]);
+    if (land) url.searchParams.set("land", land);
     if (kirche) url.searchParams.set("kirche", "1");
     if (!kinderlosUeber23 && kinder === 0) url.searchParams.set("kl", "0");
     if (kinder > 0) url.searchParams.set("kinder", String(kinder));
@@ -1069,7 +1036,7 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch { /* ignore */ }
-  }, [bruttoMonat, jahr, steuerklasse, sv2027, kirche, kinderlosUeber23, kinder, pkv, pkvBeitrag, kasseSlug, freibetrag]);
+  }, [bruttoMonat, jahr, steuerklasse, szenario, initialSzenario, land, kirche, kinderlosUeber23, kinder, pkv, pkvBeitrag, kasseSlug, freibetrag]);
 
   const showVal = (monthly: number) => isJahresansicht ? monthly * 12 : monthly;
 
@@ -1115,7 +1082,7 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
                     id={`ansicht-${val ? "jahr" : "monat"}`}
                     onClick={() => setIsJahresansicht(val)}
                     className={`px-3.5 sm:px-4 py-2 rounded-xl transition-all ${
-                      isJahresansicht === val ? "bg-[#E60A1C] text-white  font-bold" : "text-black/60 hover:text-white"
+                      isJahresansicht === val ? "bg-[#E60A1C] text-white font-bold" : "text-black/60 hover:text-[#16181D]"
                     }`}
                   >
                     {label}
@@ -1182,11 +1149,12 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
             <div className="mb-6 sm:mb-8 w-full max-w-full">
               <span className="text-base font-bold text-[#16181D] block mb-3">{t.taxYear}</span>
               <div className="grid grid-cols-2 gap-2.5 sm:gap-4 w-full">
-                {([2026, 2027] as Steuerjahr[]).map((j) => (
+                {([SEITENJAHR, VORJAHR]).map((j) => (
                   <button
                     key={j}
                     id={`jahr-${j}`}
                     onClick={() => setJahr(j)}
+                    aria-pressed={jahr === j}
                     className={`w-full py-3 sm:py-3.5 rounded-2xl text-sm sm:text-base font-bold border transition-all ${
                       jahr === j
                         ? "text-white border-transparent "
@@ -1199,70 +1167,34 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
                 ))}
               </div>
               {jahr === 2027 && (
-                <>
-                  <div className="flex items-start gap-3 text-xs sm:text-sm text-amber-700 mt-3 bg-amber-50 rounded-2xl p-3.5 sm:p-4 border border-amber-500/30 font-medium">
-                    <AlertCircle size={18} className="flex-shrink-0 mt-0.5 text-amber-600" />
-                    <span>{t.year2027Note}</span>
+                <div className="mt-4">
+                  <span className="text-base font-bold text-[#16181D] block mb-3">{t.scenarioLabel}</span>
+                  <div className="grid grid-cols-3 gap-2 sm:gap-2.5 w-full">
+                    {([
+                      { key: "ohneReform",  label: t.scenarioOhne },
+                      { key: "entwurf2027", label: t.scenarioStufe1 },
+                      { key: "stufe2028",   label: t.scenarioVoll },
+                    ] as { key: Szenario; label: string }[]).map((s) => (
+                      <button
+                        key={s.key}
+                        id={`szenario-${s.key}`}
+                        onClick={() => setSzenario(s.key)}
+                        aria-pressed={szenario === s.key}
+                        className={`w-full py-2.5 sm:py-3 px-1 rounded-2xl text-xs sm:text-sm font-bold border transition-all ${
+                          szenario === s.key
+                            ? "text-white border-transparent"
+                            : "border-black/[0.12] text-black/60 hover:border-black/[0.20] hover:bg-black/[0.04] hover:text-[#16181D]"
+                        }`}
+                        style={szenario === s.key ? { background: "linear-gradient(135deg,#E60A1C,#FF2436)" } : undefined}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
                   </div>
-
-                  <div className="mt-4">
-                    <span className="text-base font-bold text-[#16181D] block mb-3">{t.scenarioLabel}</span>
-                    <div className="grid grid-cols-3 gap-2 sm:gap-2.5 w-full">
-                      {([
-                        { key: "ohneReform" as Szenario, label: t.scenarioOhne,   hint: t.scenarioOhneHint },
-                        { key: "entwurf2027" as Szenario, label: t.scenarioStufe1, hint: t.scenarioStufe1Hint },
-                        { key: "stufe2028"   as Szenario, label: t.scenarioVoll,   hint: t.scenarioVollHint },
-                      ]).map((s) => (
-                        <button
-                          key={s.key}
-                          id={`szenario-${s.key}`}
-                          onClick={() => setSzenario(s.key)}
-                          title={s.hint}
-                          aria-pressed={szenario === s.key}
-                          className={`w-full py-2.5 sm:py-3 px-1 rounded-2xl text-xs sm:text-sm font-bold border transition-all ${
-                            szenario === s.key
-                              ? "text-white border-transparent"
-                              : "border-black/[0.12] text-black/60 hover:border-black/[0.20] hover:bg-black/[0.04] hover:text-[#16181D]"
-                          }`}
-                          style={szenario === s.key ? { background: "linear-gradient(135deg,#E60A1C,#FF2436)" } : undefined}
-                        >
-                          {s.label}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="text-xs text-black/55 mt-2.5 leading-relaxed">
-                      {szenario === "ohneReform" ? t.scenarioOhneHint : szenario === "stufe2028" ? t.scenarioVollHint : t.scenarioStufe1Hint}
-                    </p>
-                  </div>
-
-                  <div className="mt-4">
-                    <span className="text-base font-bold text-[#16181D] block mb-3">{t.svLabel}</span>
-                    <div className="grid grid-cols-2 gap-2 sm:gap-2.5 w-full">
-                      {([
-                        { key: "entwurf" as Sv2027, label: t.svEntwurf },
-                        { key: "beschlossen" as Sv2027, label: t.svBeschlossen },
-                      ]).map((o) => (
-                        <button
-                          key={o.key}
-                          id={`sv2027-${o.key}`}
-                          onClick={() => setSv2027(o.key)}
-                          aria-pressed={sv2027 === o.key}
-                          className={`w-full py-2.5 sm:py-3 px-1 rounded-2xl text-xs sm:text-sm font-bold border transition-all ${
-                            sv2027 === o.key
-                              ? "text-white border-transparent"
-                              : "border-black/[0.12] text-black/60 hover:border-black/[0.20] hover:bg-black/[0.04] hover:text-[#16181D]"
-                          }`}
-                          style={sv2027 === o.key ? { background: "linear-gradient(135deg,#E60A1C,#FF2436)" } : undefined}
-                        >
-                          {o.label}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="text-xs text-black/55 mt-2.5 leading-relaxed">
-                      {sv2027 === "entwurf" ? t.svEntwurfHint : t.svBeschlossenHint}
-                    </p>
-                  </div>
-                </>
+                  <p className="text-xs text-black/60 mt-2.5 leading-relaxed">
+                    {szenario === "ohneReform" ? t.scenarioOhneHint : szenario === "stufe2028" ? t.scenarioVollHint : t.scenarioStufe1Hint}
+                  </p>
+                </div>
               )}
             </div>
 
@@ -1297,20 +1229,37 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
             {/* ── Toggles ───────────────────────────────────────── */}
             <div className="space-y-4 pt-6 border-t border-black/[0.10] mb-8">
               <p className="text-xs font-bold text-[#E60A1C] uppercase tracking-widest mb-4">{t.moreOptions}</p>
-              {kinder === 0 && !pkv && <Toggle
+              {kinder === 0 && steuerklasse !== 2 && !pkv && <Toggle
                 id="toggle-pflegeversicherung"
                 checked={kinderlosUeber23}
                 onChange={setKinderlosUeber23}
                 label={t.childlessLabel}
-                hint={t.childlessHint}
+                hint={t.childlessHint.replace("{pct}", lang === "en" ? (jahr === 2027 ? "0.9" : "0.6") : (jahr === 2027 ? "0,9" : "0,6"))}
               />}
               <Toggle
                 id="toggle-kirchensteuer"
                 checked={kirche}
                 onChange={setKirche}
                 label={t.churchLabel}
-                hint={kirchensteuerSatz === 0.09 ? t.churchHint : t.churchHint.replace("9", String(Math.round(kirchensteuerSatz * 100)))}
+                hint={land ? t.churchHint.replace("{satz}", String(kirchensteuerPct)) : t.churchHintOffen}
               />
+              <div>
+                <label htmlFor="select-bundesland" className="block text-sm sm:text-base font-semibold text-[#16181D] mb-2">
+                  {t.landLabel}
+                </label>
+                <select
+                  id="select-bundesland"
+                  value={land}
+                  onChange={(e) => setLand(e.target.value)}
+                  className="w-full bg-white border border-black/[0.12] rounded-xl px-3 py-2.5 text-sm sm:text-base text-[#16181D] focus:border-[#E60A1C] outline-none"
+                >
+                  <option value="">{t.landNone}</option>
+                  {LAENDER.map((l) => (
+                    <option key={l.slug} value={l.slug}>{l.name}</option>
+                  ))}
+                </select>
+                <p className="text-xs sm:text-sm text-black/60 mt-2 leading-relaxed">{t.landHint}</p>
+              </div>
               {!pkv && <div>
                 <label htmlFor="select-krankenkasse" className="block text-sm sm:text-base font-semibold text-[#16181D] mb-2">
                   {t.kasseLabel}
@@ -1321,23 +1270,29 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
                   onChange={(e) => setKasseSlug(e.target.value)}
                   className="w-full bg-white border border-black/[0.12] rounded-xl px-3 py-2.5 text-sm sm:text-base text-[#16181D] focus:border-[#E60A1C] outline-none"
                 >
-                  <option value="">{t.kasseAvg.replace("{pct}", fmtZb(DURCHSCHNITT_ZUSATZBEITRAG_2026))}</option>
-                  {KASSEN_ALPHABETISCH.map((k) => (
-                    <option key={k.slug} value={k.slug}>
-                      {k.name} · {fmtZb(k.zusatzbeitrag)}
-                    </option>
+                  <option value="">{t.kasseAvg.replace("{pct}", fmtZb(RECHENGROESSEN_2026.kvZusatzbeitragDurchschnitt * 100, lang))}</option>
+                  {KASSEN_GRUPPEN.map((g) => (
+                    <optgroup key={g.art} label={g.label}>
+                      {KASSENLISTE.filter((k) => k.art === g.art).map((k) => (
+                        <option key={k.slug} value={k.slug}>
+                          {k.name} · {fmtZb(satzImJahr(k, jahr), lang)}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
                 <p className="text-xs sm:text-sm text-black/60 mt-2 leading-relaxed">
-                  {kasse?.slug === GUENSTIGSTE_KASSE.slug
+                  {kasse?.slug === guenstigste.slug
                     ? t.kasseCheapest
                     : kassenErsparnis >= 0.5
                       ? t.kasseSaving
-                          .replace("{kasse}", GUENSTIGSTE_KASSE.name)
-                          .replace("{pct}", fmtZb(GUENSTIGSTE_KASSE.zusatzbeitrag))
+                          .replace("{kasse}", guenstigste.name)
+                          .replace("{pct}", fmtZb(satzImJahr(guenstigste, jahr), lang))
                           .replace("{eur}", formatEUR(kassenErsparnis))
                       : null}
-                  {kasse && jahr === 2027 && kasse.zusatzbeitrag2027 === undefined ? <> {t.kasseHint2027}</> : null}
+                  {kasse && jahr === 2027 && (kasse.status === "offen" || kasse.status === "geplant")
+                    ? <> {t.kasseHint2027.replace("{pct}", fmtZb(satzImJahr(kasse, jahr), lang))}</>
+                    : null}
                 </p>
               </div>}
               <div>
@@ -1410,7 +1365,7 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
           {/* Disclaimer */}
           <div className="flex gap-3 text-sm text-black/70 bg-[#F1F3F5] rounded-2xl p-4 border border-black/[0.10] leading-relaxed font-medium">
             <AlertCircle size={18} className="flex-shrink-0 mt-0.5 text-[#E60A1C]" />
-            <span>{t.disclaimer}</span>
+            <span>{jahr === 2027 && szenario !== "ohneReform" ? t.disclaimerEntwurf : t.disclaimer}</span>
           </div>
         </div>
 
@@ -1452,7 +1407,7 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
                   <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-mono uppercase tracking-wider text-black/70 font-semibold mb-2">
                     <Sparkles size={14} className="text-[#E60A1C] flex-shrink-0" />
                     <span>{isJahresansicht ? t.annualNet : t.monthlyNet}</span>
-                    {jahr === 2027 && (
+                    {jahr === 2027 && szenario !== "ohneReform" && (
                       <span
                         title={t.provisionalTip}
                         aria-label={`${t.provisional}: ${t.provisionalTip}`}
@@ -1466,6 +1421,9 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
                   <p className="font-display font-black tabular-nums leading-none tracking-tight text-[#16181D] text-3xl sm:text-5xl lg:text-6xl number-animate break-all sm:break-normal">
                     {formatEUR(animatedNetto)}
                   </p>
+                  {jahr === 2027 && szenario === "ohneReform" && (
+                    <p className="text-xs sm:text-sm text-black/60 mt-3 font-medium">{t.basisJanuar}</p>
+                  )}
                   {isJahresansicht && (
                     <p className="text-xs sm:text-sm text-black/60 mt-3 font-medium flex items-center gap-1.5">
                       {t.equals} <strong className="text-[#16181D] font-bold">{formatEUR(result.nettoMonat)}</strong> {t.perMonthWord}
@@ -1482,47 +1440,51 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
               </div>
             </div>
 
-            {/* ── Fester Jahresvergleich 2026 ↔ 2027 (Startseite) ──────────
-                Immer sichtbar, ohne Umschalten: die Suche „brutto netto rechner
-                2027“ will das 2027er Netto sofort sehen, und zwar neben 2026. */}
-            {vergleich && (
+            {/* ── Fester Jahresvergleich (Startseite) ──────────────────────
+                Immer sichtbar, ohne Umschalten: wer „brutto netto rechner 2027“
+                sucht, will das Netto ab Januar sofort neben 2026 sehen. */}
+            {jahresvergleich && (
               <div className="bg-[#FFFFFF] border border-black/[0.12] rounded-3xl p-4 sm:p-6 mb-6 sm:mb-8 shadow-sm" data-testid="jahresvergleich">
-                <table className="w-full text-left border-collapse text-sm sm:text-base">
+                <table className="w-full text-left border-collapse text-sm sm:text-base tabular-nums">
                   <caption className="text-left text-[11px] sm:text-xs font-mono uppercase tracking-widest text-black/60 font-bold pb-3">
                     Ihr Netto 2026 und 2027 im Vergleich
                   </caption>
                   <thead>
                     <tr className="border-b border-black/[0.10] text-xs text-black/60">
                       <th scope="col" className="py-2 pr-2 font-semibold"><span className="sr-only">Zeitraum</span></th>
-                      <th scope="col" className="py-2 px-2 text-right font-semibold">Netto 2026</th>
-                      <th scope="col" className="py-2 pl-2 text-right font-semibold">Netto 2027 <span className="font-normal">(Entwurf)</span></th>
+                      <th scope="col" className="py-2 px-2 text-right font-semibold">Netto</th>
+                      <th scope="col" className="py-2 pl-2 text-right font-semibold">zu 2026</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-black/[0.06] tabular-nums">
+                  <tbody className="divide-y divide-black/[0.06]">
                     <tr>
-                      <th scope="row" className="py-2 pr-2 font-medium text-black/70">pro Monat</th>
-                      <td className="py-2 px-2 text-right font-mono font-bold text-[#16181D] whitespace-nowrap">{formatEUR(vergleich.n2026.nettoMonat)}</td>
-                      <td className="py-2 pl-2 text-right font-mono font-bold text-[#16181D] whitespace-nowrap">{formatEUR(vergleich.n2027.nettoMonat)}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row" className="py-2 pr-2 font-medium text-black/70">pro Jahr</th>
-                      <td className="py-2 px-2 text-right font-mono text-black/80 whitespace-nowrap">{formatEUR(vergleich.n2026.nettoJahr)}</td>
-                      <td className="py-2 pl-2 text-right font-mono text-black/80 whitespace-nowrap">{formatEUR(vergleich.n2027.nettoJahr)}</td>
-                    </tr>
-                    <tr className="bg-[#F4F5F7]">
-                      <th scope="row" className="py-2 pl-2 pr-2 font-bold text-[#16181D] rounded-l-lg">Unterschied</th>
-                      <td colSpan={2} className={`py-2 pl-2 pr-2 text-right font-mono font-bold whitespace-nowrap rounded-r-lg ${vergleich.diffMonat >= 0.005 ? "text-emerald-700" : vergleich.diffMonat <= -0.005 ? "text-[#E60A1C]" : "text-black/60"}`}>
-                        {vergleich.diffMonat >= 0.005 ? "+" : vergleich.diffMonat <= -0.005 ? "−" : "±"}{formatEUR(Math.abs(vergleich.diffMonat))} / Monat
-                        <span className="text-black/30 font-normal"> · </span>
-                        {vergleich.diffJahr >= 0.005 ? "+" : vergleich.diffJahr <= -0.005 ? "−" : "±"}{formatEUR(Math.abs(vergleich.diffJahr))} / Jahr
+                      <th scope="row" className="py-2.5 pr-2 align-top font-medium text-black/70">2026</th>
+                      <td className="py-2.5 px-2 align-top text-right whitespace-nowrap">
+                        <span className="block font-mono font-bold text-[#16181D]">{formatEUR(vergleich.n2026.nettoMonat)}</span>
+                        <span className="block text-xs text-black/60">{formatEUR(vergleich.n2026.nettoJahr)} / Jahr</span>
                       </td>
+                      <td className="py-2.5 pl-2 align-top text-right text-black/40">–</td>
                     </tr>
+                    {vergleich.zeilen.map((z) => (
+                      <tr key={z.titel}>
+                        <th scope="row" className="py-2.5 pr-2 align-top font-medium text-black/70">
+                          {z.titel}
+                          {z.zusatz ? <span className="block text-xs font-normal text-amber-800">{z.zusatz}</span> : null}
+                        </th>
+                        <td className="py-2.5 px-2 align-top text-right whitespace-nowrap">
+                          <span className="block font-mono font-bold text-[#16181D]">{formatEUR(z.n.nettoMonat)}</span>
+                          <span className="block text-xs text-black/60">{formatEUR(z.n.nettoJahr)} / Jahr</span>
+                        </td>
+                        <td className={`py-2.5 pl-2 align-top text-right whitespace-nowrap ${z.diffMonat >= 0.005 ? "text-emerald-700" : z.diffMonat <= -0.005 ? "text-[#C40818]" : "text-black/60"}`}>
+                          <span className="block font-mono font-bold">{mitVorzeichen(z.diffMonat)}</span>
+                          <span className="block text-xs">{mitVorzeichen(z.diffJahr)}</span>
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
-                <p className="mt-3 text-[11px] sm:text-xs text-black/55 leading-relaxed">
-                  2027 vorläufig: Lohnsteuer nach Regierungsentwurf (BT-Drs. 21/8235),{" "}
-                  {sv2027 === "entwurf" ? "Sozialabgaben wie im PAP-2027-Entwurf (Beitragsbemessungsgrenzen 2027, Pflegezuschlag für Kinderlose 0,9 %)" : "Sozialabgaben mit den Werten 2026"}.
-                  Gleiche Angaben wie oben.
+                <p className="mt-3 text-[11px] sm:text-xs text-black/60 leading-relaxed">
+                  Netto pro Monat, darunter pro Jahr, mit Ihren Angaben oben. Die Steuerreform ist noch nicht beschlossen (BT-Drs. 21/8235).
                 </p>
               </div>
             )}
@@ -1735,17 +1697,17 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
               <div className="p-4 sm:p-5 border-t border-black/[0.08] bg-black/[0.04] space-y-4 text-xs sm:text-sm text-black/80">
                 <p className="leading-relaxed text-black/70">
                   {lang === "en" ? (
-                    <>Deductions in Germany depend on your state of residence. With church-tax liability, Bavaria and Baden-Württemberg apply a reduced rate of <strong>8%</strong>, all other 14 states <strong>9%</strong>. Employees in Saxony also pay a 0.5% higher share of long-term care insurance.</>
+                    <>Deductions in Germany depend on your state of residence. With church-tax liability, Bavaria and Baden-Württemberg apply a reduced rate of <strong>8%</strong>, all other 14 states <strong>9%</strong>. Employees in Saxony also pay a share of long-term care insurance that is 0.5 percentage points higher.</>
                   ) : lang === "ro" ? (
-                    <>Deducerile din Germania depind de landul în care locuiești. Cu impozit bisericesc, Bavaria și Baden-Württemberg aplică o cotă redusă de <strong>8 %</strong>, celelalte 14 landuri <strong>9 %</strong>. Angajații din Saxonia plătesc în plus o cotă cu 0,5 % mai mare la asigurarea de îngrijire.</>
+                    <>Deducerile din Germania depind de landul în care locuiești. Cu impozit bisericesc, Bavaria și Baden-Württemberg aplică o cotă redusă de <strong>8 %</strong>, celelalte 14 landuri <strong>9 %</strong>. Angajații din Saxonia plătesc în plus o cotă cu 0,5 puncte procentuale mai mare la asigurarea de îngrijire.</>
                   ) : lang === "tr" ? (
-                    <>Almanya&apos;da kesintiler oturduğunuz eyalete bağlıdır. Kilise vergisi ödeyenler için Bavyera ve Baden-Württemberg&apos;de indirimli oran <strong>%8</strong>, diğer 14 eyalette <strong>%9</strong>&apos;dur. Saksonya&apos;daki çalışanlar ayrıca bakım sigortasına %0,5 daha fazla pay öder.</>
+                    <>Almanya&apos;da kesintiler oturduğunuz eyalete bağlıdır. Kilise vergisi ödeyenler için Bavyera ve Baden-Württemberg&apos;de indirimli oran <strong>%8</strong>, diğer 14 eyalette <strong>%9</strong>&apos;dur. Saksonya&apos;daki çalışanlar ayrıca bakım sigortasına 0,5 puan daha fazla pay öder.</>
                   ) : lang === "uk" ? (
-                    <>Утримання в Німеччині залежать від федеральної землі проживання. Для платників церковного податку в Баварії та Баден-Вюртемберзі діє знижена ставка <strong>8 %</strong>, в інших 14 землях — <strong>9 %</strong>. Крім того, працівники в Саксонії сплачують на 0,5 % більшу частку внеску на страхування догляду.</>
+                    <>Утримання в Німеччині залежать від федеральної землі проживання. Для платників церковного податку в Баварії та Баден-Вюртемберзі діє знижена ставка <strong>8 %</strong>, в інших 14 землях — <strong>9 %</strong>. Крім того, працівники в Саксонії сплачують на 0,5 відсоткового пункту більшу частку внеску на страхування догляду.</>
                   ) : lang === "pl" ? (
-                    <>Wysokość potrąceń w Niemczech zależy od landu zamieszkania. Przy podatku kościelnym Bawaria i Badenia-Wirtembergia stosują obniżoną stawkę <strong>8%</strong>, pozostałe 14 landów <strong>9%</strong>. Ponadto pracownicy w Saksonii płacą o 0,5% wyższy udział w ubezpieczeniu pielęgnacyjnym.</>
+                    <>Wysokość potrąceń w Niemczech zależy od landu zamieszkania. Przy podatku kościelnym Bawaria i Badenia-Wirtembergia stosują obniżoną stawkę <strong>8%</strong>, pozostałe 14 landów <strong>9%</strong>. Ponadto pracownicy w Saksonii płacą o 0,5 punktu procentowego wyższy udział w ubezpieczeniu pielęgnacyjnym.</>
                   ) : (
-                    <>Die Höhe der Abzüge hängt in Deutschland von Ihrem Wohnsitz-Bundesland ab. Bei Kirchensteuerpflicht gilt in Bayern und Baden-Württemberg ein ermäßigter Satz von <strong>8 %</strong>, in allen anderen 14 Bundesländern <strong>9 %</strong>. Zudem tragen Arbeitnehmer in Sachsen einen um 0,5 % höheren Eigenanteil an der Pflegeversicherung.</>
+                    <>Die Höhe der Abzüge hängt in Deutschland von Ihrem Wohnsitz-Bundesland ab. Bei Kirchensteuerpflicht gilt in Bayern und Baden-Württemberg ein ermäßigter Satz von <strong>8 %</strong>, in allen anderen 14 Bundesländern <strong>9 %</strong>. Zudem tragen Arbeitnehmer in Sachsen einen um 0,5 Prozentpunkte höheren Eigenanteil an der Pflegeversicherung.</>
                   )}
                 </p>
 
@@ -1793,7 +1755,7 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
                     {t.yearCompareTitle} {jahr} {t.yearCompareVs} {otherYear} {t.yearCompareSuffix}
                   </div>
                   <div className="text-xs text-black/50">
-                    {diffYear !== 0 ? (
+                    {Math.abs(diffYear) >= 0.005 ? (
                       <span>{t.diff}: <strong className={diffYear > 0 ? "text-emerald-600" : "text-rose-600"}>{diffYear > 0 ? `+${formatEUR(showVal(diffYear))}` : formatEUR(showVal(diffYear))}</strong> {t.net} ({isJahresansicht ? t.perYearWord : t.perMonthWord2})</span>
                     ) : (
                       <span>{lang === "en" ? `Compare your net pay between tax years 2026 and 2027` : lang === "pl" ? `Porównaj swoje netto między latami podatkowymi 2026 i 2027` : lang === "ro" ? `Compară salariul net între anii fiscali 2026 și 2027` : lang === "tr" ? `2026 ve 2027 vergi yılları arasında net maaşınızı karşılaştırın` : lang === "uk" ? `Порівняйте нетто між податковими роками 2026 і 2027` : `Vergleichen Sie Ihr Netto zwischen Steuerjahr 2026 und 2027`}</span>
@@ -1809,17 +1771,7 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
             {showYearCompare && (
               <div className="p-4 sm:p-5 border-t border-black/[0.08] bg-black/[0.04] space-y-4 text-xs sm:text-sm text-black/80">
                 <p className="leading-relaxed text-black/70">
-                  {lang === "en"
-                    ? "Due to the adjusted § 32a EStG tax tariff and modified contribution ceilings, your net salary changes at the same gross pay as follows:"
-                    : lang === "ro"
-                    ? "Din cauza tarifului modificat conform § 32a EStG și a plafoanelor de contribuții ajustate, salariul tău net se schimbă, la același salariu brut, astfel:"
-                    : lang === "tr"
-                    ? "§ 32a EStG'ye göre değişen vergi tarifesi ve güncellenen prim tavanları nedeniyle, aynı brüt maaşta net maaşınız şöyle değişir:"
-                    : lang === "uk"
-                    ? "Через змінений тариф за § 32a EStG і скориговані граничні суми внесків ваша зарплата нетто за тієї ж суми брутто змінюється так:"
-                    : lang === "pl"
-                    ? "Ze względu na zmienioną taryfę podatkową wg § 32a EStG i zmodyfikowane limity składek, Twoje wynagrodzenie netto przy tym samym brutto zmienia się następująco:"
-                    : "Durch den angepassten Steuertarif nach § 32a EStG und modifizierte Beitragsbemessungsgrenzen verändert sich Ihr Nettogehalt bei gleichem Bruttogehalt wie folgt:"}
+                  {t.yearCompareText}
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -1876,7 +1828,7 @@ export default function Calculator({ initialBrutto = 3800, initialJahr = 2026, i
               brutto={bruttoMonat}
               jahr={jahr}
               steuerklasse={steuerklasse}
-              netto2027Gain={jahr === 2026 ? resOtherYear.nettoMonat - result.nettoMonat : 0}
+              reformPlus={vergleich.reformPlus}
             />
           )}
 

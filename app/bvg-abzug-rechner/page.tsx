@@ -10,7 +10,7 @@ const PATH = "/bvg-abzug-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
 const TITLE = "BVG-Abzug-Rechner 2026 & 2027: Pensionskasse nach Alter";
 const DESCRIPTION =
-  "BVG-Abzug berechnen: koordinierter Lohn, Altersgutschriften 7/10/15/18 % nach Alter und Arbeitnehmeranteil — Tabelle mit den BVG-Grenzbeträgen 2026 und 2027 (Koordinationsabzug 26'880 CHF).";
+  "BVG-Abzug berechnen: koordinierter Lohn, Altersgutschriften von 7 bis 18 % nach Alter und Arbeitnehmeranteil. Mit den BVG-Grenzbeträgen 2026 und 2027.";
 
 export const metadata: Metadata = {
   title: TITLE,

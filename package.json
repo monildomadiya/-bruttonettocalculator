@@ -14,6 +14,7 @@
     "test:midijob": "node --experimental-strip-types --no-warnings scripts/midijob.test.mts",
     "test:rente": "node --experimental-strip-types --no-warnings scripts/rente.test.mts",
     "test:kiz": "node --experimental-strip-types --no-warnings scripts/kinderzuschlag.test.mts",
+    "test:gsg": "node --experimental-strip-types --no-warnings scripts/grundsicherungsgeld.test.mts",
     "test:schenkung": "node --experimental-strip-types --no-warnings scripts/schenkungsteuer.test.mts",
     "test:elternunterhalt": "node --experimental-strip-types --no-warnings scripts/elternunterhalt.test.mts",
     "test:kbg": "node --experimental-strip-types --no-warnings scripts/kinderbetreuungsgeld.test.mts",
@@ -42,7 +43,9 @@
     "test:aktivrente": "node --experimental-strip-types --no-warnings scripts/aktivrente.test.mts",
     "test:tools-2026-12": "node --experimental-strip-types --no-warnings scripts/tools-2026-12.test.mts",
     "test:schweiz": "node --experimental-strip-types --no-warnings scripts/schweiz.test.mts",
-    "test:referenz": "node --experimental-strip-types --no-warnings scripts/lohnsteuer-referenz.test.mts"
+    "test:referenz": "node --experimental-strip-types --no-warnings scripts/lohnsteuer-referenz.test.mts",
+    "test:kassen": "node --experimental-strip-types --no-warnings scripts/kassen.test.mts",
+    "test:pap": "node --experimental-strip-types --no-warnings scripts/pap.test.mts"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.20",

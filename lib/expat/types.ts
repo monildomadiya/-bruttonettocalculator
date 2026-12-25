@@ -40,6 +40,8 @@ export interface ExpatContent {
     spalteBrutto: string;
     spalteSk1: string;
     spalteSk3: string;
+    /** Vergleichsspalte: Netto Klasse I im Vorjahr. */
+    spalteVorjahr: string;
     abzuegeTitel: string;
     abzuege: string[];
     gehaltTitel: string;

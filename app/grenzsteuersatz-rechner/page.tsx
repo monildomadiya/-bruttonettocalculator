@@ -6,12 +6,13 @@ import { Abschnitt, FaqListe, Tabelle, Textblock, linkKlasse, pct } from "@/comp
 import { ENTWURF, formatEUR } from "@/lib/taxCalculator";
 import { TARIF_ECKWERTE, grenzsteuersatzRechnen, progressionsvorbehalt } from "@/lib/grenzsteuersatz";
 import { pageImageUrl } from "@/lib/pageImage";
+import { PAGE_LAST_UPDATED } from "@/lib/pageDates";
 
 const PATH = "/grenzsteuersatz-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Grenzsteuersatz-Rechner 2026 & 2027 mit Tabelle";
+const TITLE = "Grenzsteuersatz-Rechner 2027 & 2026 mit Tabelle";
 const DESCRIPTION =
-  "Grenzsteuersatz berechnen: Steuersatz auf den nächsten Euro, Durchschnittssteuersatz und Progressionsvorbehalt (Elterngeld, ALG I) — Tabelle 2026 und Tarif 2027, einzeln und Splitting.";
+  "Grenzsteuersatz berechnen: Steuer auf den nächsten Euro, Durchschnittssteuersatz und Progressionsvorbehalt. Mit Tabelle nach geltendem Tarif und Entwurf 2027.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -41,11 +42,11 @@ export default function Page() {
   const faqs = [
     {
       q: "Was ist der Grenzsteuersatz?",
-      a: `Der Steuersatz, mit dem der nächste verdiente Euro besteuert wird. Er steigt 2026 von 14 % ab ${formatEUR(e26.gfb + 1)} zu versteuerndem Einkommen bis 42 % ab ${formatEUR(e26.e2 + 1)} und 45 % ab ${formatEUR(e26.top)}. Bei ${formatEUR(50000)} liegt er bei ${pct(g(2026, 50000).grenzPct)}.`,
+      a: `Der Steuersatz, mit dem der nächste verdiente Euro besteuert wird. Er steigt 2026 und vorerst auch 2027 von 14 % ab ${formatEUR(e26.gfb + 1)} zu versteuerndem Einkommen bis 42 % ab ${formatEUR(e26.e2 + 1)} und 45 % ab ${formatEUR(e26.top)}. Bei ${formatEUR(50000)} liegt er bei ${pct(g(2026, 50000).grenzPct)}.`,
     },
     {
       q: "Was ist der Unterschied zwischen Grenzsteuersatz und Durchschnittssteuersatz?",
-      a: `Der Durchschnittssteuersatz ist die gesamte Steuer geteilt durch das Einkommen — er ist immer niedriger, weil die ersten Euros steuerfrei oder niedrig besteuert sind. Bei ${formatEUR(50000)} zvE: Grenzsteuersatz ${pct(g(2026, 50000).grenzPct)}, Durchschnittssteuersatz ${pct(g(2026, 50000).durchschnittPct)} (2026, inkl. Soli).`,
+      a: `Der Durchschnittssteuersatz ist die gesamte Steuer geteilt durch das Einkommen. Er ist immer niedriger, weil die ersten Euros steuerfrei oder niedrig besteuert sind. Bei ${formatEUR(50000)} zu versteuerndem Einkommen beträgt der Grenzsteuersatz ${pct(g(2026, 50000).grenzPct)} und der Durchschnittssteuersatz ${pct(g(2026, 50000).durchschnittPct)}.`,
     },
     {
       q: "Wofür brauche ich den Grenzsteuersatz?",
@@ -53,11 +54,11 @@ export default function Page() {
     },
     {
       q: "Wie ändert sich der Grenzsteuersatz 2027?",
-      a: `Nach dem Regierungsentwurf zum ${ENTWURF.kurzname} steigt der Grundfreibetrag auf ${formatEUR(e27.gfb)}, die 42-%-Zone beginnt erst bei ${formatEUR(e27.e2 + 1)}. Neu: 45 % schon ab ${formatEUR(e27.top)} und 47 % ab ${formatEUR(e27.top2!)}. Für mittlere Einkommen sinkt der Grenzsteuersatz leicht, für sehr hohe steigt er. Der Entwurf ist noch nicht beschlossen.`,
+      a: `Vorerst gar nicht: Bis der Bundestag die Steuerreform beschließt, gilt der Tarif 2026 weiter. Nach dem Regierungsentwurf zum ${ENTWURF.kurzname} steigt der Grundfreibetrag auf ${formatEUR(e27.gfb)}, die 42-%-Zone beginnt erst bei ${formatEUR(e27.e2 + 1)}. Neu: 45 % schon ab ${formatEUR(e27.top)} und 47 % ab ${formatEUR(e27.top2!)}. Für mittlere Einkommen sinkt der Grenzsteuersatz leicht, für sehr hohe steigt er. Das Gesetz könnte rückwirkend zum 1. Januar 2027 gelten.`,
     },
     {
       q: "Wie funktioniert der Progressionsvorbehalt?",
-      a: `Steuerfreie Lohnersatzleistungen wie Elterngeld oder Arbeitslosengeld werden nicht besteuert, aber zur Ermittlung des Steuersatzes zum Einkommen addiert. Beispiel: ${formatEUR(30000)} zvE und ${formatEUR(10000)} Elterngeld — der besondere Steuersatz steigt auf ${pct(bspPv.besondererSatzPct, 2)}, die Steuer um ${formatEUR(bspPv.mehrsteuer)}. Ab 410 € Leistungen ist die Steuererklärung Pflicht.`,
+      a: `Steuerfreie Lohnersatzleistungen wie Elterngeld oder Arbeitslosengeld werden nicht besteuert, aber zur Ermittlung des Steuersatzes zum Einkommen addiert. Beispiel: ${formatEUR(30000)} zvE und ${formatEUR(10000)} Elterngeld. Der besondere Steuersatz steigt auf ${pct(bspPv.besondererSatzPct, 2)}, die Steuer um ${formatEUR(bspPv.mehrsteuer)}. Ab 410 € Leistungen ist die Steuererklärung Pflicht.`,
     },
     {
       q: "Wie hoch ist der Grenzsteuersatz bei Ehepaaren mit Splitting?",
@@ -68,21 +69,22 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Grenzsteuersatz-Rechner 2026 & 2027"
+        name="Grenzsteuersatz-Rechner 2027 & 2026"
         url={URL}
         breadcrumbLabel="Grenzsteuersatz-Rechner"
-        description="Kostenloser Grenzsteuersatz-Rechner: Grenz- und Durchschnittssteuersatz nach § 32a EStG für 2026 und den Tarifentwurf 2027, Grenzbelastung mit Soli und Progressionsvorbehalt nach § 32b EStG."
+        description="Kostenloser Grenzsteuersatz-Rechner: Grenz- und Durchschnittssteuersatz nach § 32a EStG nach dem geltenden Tarif und dem Entwurf 2027, Grenzbelastung mit Soli und Progressionsvorbehalt nach § 32b EStG."
+        dateModified={PAGE_LAST_UPDATED[PATH]}
         faqs={faqs}
       />
       <GrenzsteuersatzRechner />
 
       <Abschnitt
-        titel="Grenzsteuersatz-Tabelle 2026 und 2027"
-        intro="Tarif-Grenzsteuersatz nach zu versteuerndem Einkommen, Einzelveranlagung und Splitting; Durchschnittssteuersatz inklusive Solidaritätszuschlag, ohne Kirchensteuer."
+        titel="Grenzsteuersatz-Tabelle 2027 und 2026"
+        intro="Grenz- und Durchschnittssteuersatz nach zu versteuerndem Einkommen. Der geltende Tarif 2026 wird auch 2027 angewendet, bis die Steuerreform beschlossen ist. Durchschnittssatz mit Solidaritätszuschlag, ohne Kirchensteuer."
       >
         <Tabelle
           minBreite={720}
-          kopf={["zvE / Jahr", "Grenz 2026", "Grenz 2027", "Ø-Satz 2026", "Ø-Satz 2027", "Splitting 2026"]}
+          kopf={["Einkommen im Jahr", "Grenzsteuersatz", "mit Reform 2027", "Durchschnitt", "mit Reform 2027", "Grenzsteuersatz Splitting"]}
           zeilen={ZVES.map((z) => [
             formatEUR(z),
             pct(g(2026, z).grenzPct),
@@ -93,14 +95,14 @@ export default function Page() {
           ])}
         />
         <p className="mt-3 text-xs sm:text-sm text-black/55">
-          2027 nach dem {ENTWURF.langname} ({ENTWURF.drucksache}), noch nicht beschlossen. Die Splitting-Spalte gilt für das
-          gemeinsame zvE eines Ehepaars.
+          Einkommen = zu versteuerndes Einkommen. Reform 2027 nach dem {ENTWURF.langname} ({ENTWURF.drucksache}), noch nicht
+          beschlossen. Die Splitting-Spalte gilt für das gemeinsame Einkommen eines Ehepaars.
         </p>
       </Abschnitt>
 
-      <Abschnitt titel="Die Tarifzonen im Überblick" intro="Eckwerte des Einkommensteuertarifs nach § 32a EStG — zvE für Alleinstehende, beim Splitting jeweils doppelt.">
+      <Abschnitt titel="Die Tarifzonen im Überblick" intro="Eckwerte des Einkommensteuertarifs nach § 32a EStG für Alleinstehende, beim Splitting jeweils doppelt.">
         <Tabelle
-          kopf={["Zone", "2026", "2027 (Entwurf)"]}
+          kopf={["Zone", "Geltender Tarif", "Reform 2027 (Entwurf)"]}
           zeilen={[
             ["0 % (Grundfreibetrag)", `bis ${formatEUR(e26.gfb)}`, `bis ${formatEUR(e27.gfb)}`],
             ["14 % → 23,97 %", `bis ${formatEUR(e26.e1)}`, `bis ${formatEUR(e27.e1)}`],
@@ -114,10 +116,10 @@ export default function Page() {
 
       <Abschnitt
         titel="Progressionsvorbehalt: Mehrsteuer bei 10.000 € Elterngeld"
-        intro="Was steuerfreie Lohnersatzleistungen von 10.000 € im Jahr an Einkommensteuer kosten — Einzelveranlagung 2026, ohne Soli und Kirchensteuer."
+        intro="Was steuerfreie Lohnersatzleistungen von 10.000 € im Jahr an Einkommensteuer kosten. Einzelveranlagung nach geltendem Tarif, ohne Soli und Kirchensteuer."
       >
         <Tabelle
-          kopf={["zvE ohne Leistung", "Mehrsteuer", "Steuer ohne", "Steuer mit", "Bes. Steuersatz"]}
+          kopf={["Einkommen ohne Leistung", "Mehrsteuer", "Steuer ohne", "Steuer mit", "Bes. Steuersatz"]}
           zeilen={ZVE_PV.map((z) => {
             const p = progressionsvorbehalt(2026, z, 10000, false);
             return [formatEUR(z), formatEUR(p.mehrsteuer), formatEUR(p.ohne), formatEUR(p.mit), pct(p.besondererSatzPct, 2)];
@@ -145,7 +147,7 @@ export default function Page() {
           darunter fällt.
         </p>
         <p className="text-xs text-black/55">
-          Rechtsgrundlagen: § 32a EStG (Tarif 2026), § 32b EStG (Progressionsvorbehalt), §§ 3, 4 SolZG; Tarif 2027 aus{" "}
+          Rechtsgrundlagen: § 32a EStG (geltender Tarif), § 32b EStG (Progressionsvorbehalt), §§ 3, 4 SolZG; Tarif 2027 aus{" "}
           <a href={ENTWURF.quelle} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">{ENTWURF.drucksache}</a>.
           Der Rechner nutzt dieselben Formeln wie der Brutto-Netto-Rechner dieser Seite.
         </p>

@@ -3,7 +3,7 @@ import { ShieldAlert } from "lucide-react";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
-  title: "Datenschutzerklärung — Brutto Netto Rechner 2026",
+  title: "Datenschutzerklärung | BruttoNettoCalculator.com",
   description: "Datenschutzerklärung: Verarbeitung personenbezogener Daten, Cookies, Google Analytics und AdSense sowie Ihre Rechte auf BruttoNettoCalculator.com.",
   alternates: { canonical: "https://bruttonettocalculator.com/datenschutz" },
   robots: { index: true, follow: true },

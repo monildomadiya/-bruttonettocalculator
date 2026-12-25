@@ -72,19 +72,19 @@ const matrix: { feature: string; uns: Cell; gehalt: Cell; ft: Cell }[] = [
   },
   {
     feature: "Steuertarif 2027 (Regierungsentwurf vom 2.9.2026)",
-    uns: { state: "yes", note: "eigener Rechner" },
+    uns: { state: "yes", note: "umschaltbar" },
     gehalt: { state: "no", fn: 1 },
     ft: { state: "yes", note: "Jahr umschaltbar", fn: 10 },
   },
   {
-    feature: "Reformszenarien 2027 (ohne Reform · Entwurf · Stufe 2028)",
-    uns: { state: "yes", note: "3 Szenarien" },
+    feature: "Steuerregeln 2027 zur Wahl (ab Januar · mit Reform · Stufe 2028)",
+    uns: { state: "yes", note: "3 Varianten" },
     gehalt: { state: "na", fn: 1 },
     ft: { state: "partial", note: "ein Szenario (Entwurf)", fn: 10 },
   },
   {
     feature: "Sozialabgaben 2027 mit neuen Beitragsbemessungsgrenzen",
-    uns: { state: "yes", note: "PAP-2027-Entwurf, Stand 2026 wählbar", fn: 20 },
+    uns: { state: "yes", note: "beschlossene Werte", fn: 20 },
     gehalt: { state: "na", fn: 1 },
     ft: { state: "yes", note: "BMAS-Entwurf eingerechnet", fn: 11 },
   },
@@ -108,7 +108,7 @@ const matrix: { feature: string; uns: Cell; gehalt: Cell; ft: Cell }[] = [
   },
   {
     feature: "Eigener Krankenkassen-Zusatzbeitrag",
-    uns: { state: "yes", note: "Kassenauswahl im Rechner", fn: 21 },
+    uns: { state: "yes", note: "91 Kassen, 2026 & 2027", fn: 21 },
     gehalt: { state: "yes", note: "Detailmodus", fn: 3 },
     ft: { state: "yes", note: "Kassenauswahl", fn: 13 },
   },
@@ -138,7 +138,7 @@ const matrix: { feature: string; uns: Cell; gehalt: Cell; ft: Cell }[] = [
   },
   {
     feature: "Midijob-Übergangsbereich (603,01–2.000 €)",
-    uns: { state: "yes", note: "eigener Rechner" },
+    uns: { state: "yes", note: "im Hauptrechner, eigener Rechner" },
     gehalt: { state: "na", fn: 5 },
     ft: { state: "no", fn: 15 },
   },
@@ -191,12 +191,12 @@ const fussnoten: Record<number, string> = {
   14: "Finanztip schreibt selbst, der Rechner sei für Beamte „meist nur eine erste Orientierung“, und verweist auf den Bezügerechner des Bundesverwaltungsamts.",
   15: "Finanztip schreibt selbst, man habe sich entschieden, „den Midijob nicht speziell zu berücksichtigen“, und verweist auf den Midijob-Rechner der Deutschen Rentenversicherung.",
   16: "Auf der geprüften Finanztip-Rechnerseite nicht angeboten; Finanztip kann andere Rechner an anderer Stelle führen.",
-  20: "Im Hauptrechner wählbar unter „Sozialabgaben 2027“: voreingestellt wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf des BMF vom 08.10.2026: Beitragsbemessungsgrenzen 2027, Pflegezuschlag für Kinderlose 0,9 %), zum Vergleich auch mit dem Stand 2026. Abweichende Sätze rechnet der Sozialabgaben-Rechner 2027.",
-  21: "Im Hauptrechner wählen Sie Ihre Krankenkasse direkt aus; voreingestellt ist der durchschnittliche Zusatzbeitrag (2026: 2,9 %). Eine eigene Seite je Kasse hat zusätzlich der Brutto-Netto-Rechner mit Krankenkasse.",
+  20: "Für 2027 rechnet der Hauptrechner mit den beschlossenen Werten: Beitragsbemessungsgrenzen von 6.375 € und 8.850 € im Monat und 0,9 % Pflegezuschlag für Kinderlose. Abweichende Sätze rechnet der Sozialabgaben-Rechner 2027.",
+  21: "Im Hauptrechner wählen Sie Ihre Krankenkasse direkt aus, für 2026 und 2027 mit dem jeweiligen Satz; voreingestellt ist der durchschnittliche Zusatzbeitrag von 2,9 %.",
   23: "Der Netto-zu-Brutto-Rechner ist eine eigene Seite (nicht im Hauptrechner) und sucht das Brutto exakt mit derselben Engine, wahlweise für 2026 oder 2027.",
   22: "Private Krankenversicherung rechnet der Hauptrechner mit, inklusive Arbeitgeberzuschuss und Versicherungspflichtgrenze. Eigene Schalter für „ohne Rentenversicherung“ oder „ohne Arbeitslosenversicherung“ hat er nicht; ganz ohne Sozialabgaben rechnet der Beamten-Rechner.",
   17: "Die geprüfte Finanztip-Seite trägt den Stand 19. Oktober 2026 und liegt damit vor der BMG-Festlegung vom 30. Oktober 2026; sie nennt den durchschnittlichen Zusatzbeitrag von 2,9 % für 2026 und lässt die eigene Kasse auswählen. Rechnerisch ändert das für 2027 nichts, weil der Durchschnitt unverändert bei 2,9 % blieb — die Angabe ist nur nicht als amtlicher Wert für 2027 ausgewiesen (geprüft 15.11.2026).",
-  24: "Der durchschnittliche Zusatzbeitrag 2027 steht seit dem 30. Oktober 2026 amtlich bei 2,9 % (§ 242a SGB V); unser Rechner führt Wert, Datum und Quelle der BMG-Festlegung mit. Der Satz der eigenen Kasse kann darüber liegen und wird erst im Dezember beschlossen.",
+  24: "Der durchschnittliche Zusatzbeitrag 2027 steht seit dem 30. Oktober 2026 amtlich bei 2,9 % (§ 242a SGB V); unser Rechner führt Wert, Datum und Quelle der BMG-Festlegung mit. Ihre Kasse kann darüber oder darunter liegen.",
   25: "Im Hauptrechner als „Steuerfreibetrag pro Jahr (ELStAM)“: der vom Finanzamt eingetragene Jahresfreibetrag nach § 39a EStG. Er senkt die Lohnsteuer, nicht die Sozialabgaben.",
 };
 // Aufsteigend sortiert. Ganzzahlige Objekt-Schlüssel ordnet JavaScript ohnehin
@@ -211,7 +211,7 @@ const faqs = [
   },
   {
     q: "Welcher Rechner kann das Steuerjahr 2027?",
-    a: "BruttoNettoCalculator und Finanztip rechnen beide den Steuertarif 2027 nach dem Regierungsentwurf vom 2. September 2026. Beide können auch die geplanten Beitragsbemessungsgrenzen 2027 einrechnen — Finanztip immer, unser Rechner voreingestellt wie im Lohnsteuer-Programmablaufplan 2027 (Entwurf), inklusive des höheren Pflegezuschlags für Kinderlose; zum Vergleich lässt sich auf den Stand 2026 umschalten. Beim durchschnittlichen Zusatzbeitrag 2027 rechnen wir auf amtlicher Grundlage: das Bundesgesundheitsministerium hat ihn am 30. Oktober 2026 auf unveränderte 2,9 % festgelegt, und der Rechner führt Datum und Quelle mit. Zusätzlich bietet unser Rechner drei Steuer-Szenarien — ohne Reform, Entwurf 2027 und Stufe 2028. Auf der geprüften gehalt.de-Seite war auch bei der erneuten Prüfung am 15. November 2026 keine 2027-Berechnung verfügbar.",
+    a: "BruttoNettoCalculator und Finanztip rechnen beide den Steuertarif 2027 nach dem Regierungsentwurf vom 2. September 2026. Beide rechnen mit den neuen Beitragsbemessungsgrenzen. Unser Rechner zeigt für 2027 zuerst, was Arbeitgeber ab Januar wirklich abrechnen: die Lohnsteuer vorerst weiter nach den Regeln 2026, die Sozialabgaben mit den Werten 2027. Die geplante Steuerreform und ihre zweite Stufe 2028 lassen sich dazuschalten. Auf der geprüften gehalt.de-Seite war auch bei der erneuten Prüfung am 15. November 2026 keine 2027-Berechnung verfügbar.",
   },
   {
     q: "Was kann der Brutto-Netto-Rechner von Finanztip?",
@@ -227,7 +227,7 @@ const faqs = [
   },
   {
     q: "Warum zeigen zwei Rechner unterschiedliche Nettobeträge?",
-    a: "Meist wegen unterschiedlicher Voreinstellungen: Krankenkassen-Zusatzbeitrag, Kirchensteuerpflicht, Kinderfreibeträge, Bundesland und der Pflegeversicherungszuschlag für Kinderlose ab 23 Jahren. Für 2027 kommt eine weitere Ursache dazu: ob der Rechner die geplanten Beitragsbemessungsgrenzen schon einrechnet — bei uns lässt sich das umschalten. Das wirkt erst ab rund 5.800 € brutto im Monat — darunter sind die Ergebnisse bei gleichen Eingaben nahezu gleich.",
+    a: "Meist wegen unterschiedlicher Voreinstellungen: Krankenkassen-Zusatzbeitrag, Kirchensteuerpflicht, Kinderfreibeträge, Bundesland und der Pflegeversicherungszuschlag für Kinderlose ab 23 Jahren. Für 2027 kommt eine weitere Ursache dazu: Manche Rechner setzen schon die geplante Steuerreform an, obwohl Arbeitgeber die Lohnsteuer ab Januar vorerst nach den Regeln 2026 berechnen. Bei 4.000 € brutto macht das in Steuerklasse I rund 13 € im Monat aus.",
   },
   {
     q: "Ist dieser Vergleich neutral?",
@@ -407,7 +407,7 @@ export default function VergleichPage() {
 
         <div className="mt-6 flex flex-wrap gap-2.5">
           <Link
-            href="/brutto-netto-rechner-2027"
+            href="/"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold bg-[#E60A1C] hover:bg-[#c50918] text-white px-4 py-2.5 rounded-xl transition-colors"
           >
             Rechner 2027 öffnen <ArrowRight size={14} />
@@ -429,22 +429,21 @@ export default function VergleichPage() {
         <div className="space-y-6 text-sm sm:text-base text-black/70 leading-relaxed">
           <div>
             <h3 className="font-bold text-[#16181D] text-base sm:text-lg mb-2">
-              2027: gleicher Steuerentwurf, Sozialabgaben wählbar
+              2027: ab Januar oder mit Steuerreform?
             </h3>
             <p>
-              Für die Lohnsteuer 2027 nutzen BruttoNettoCalculator und Finanztip denselben Regierungsentwurf vom
-              2. September 2026 — bei gleichen Eingaben stimmt der Steueranteil überein. Bei den Sozialabgaben
-              rechnet Finanztip die geplanten Beitragsbemessungsgrenzen immer ein; im{" "}
-              <Link href="/brutto-netto-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">
-                Rechner 2027
+              Die Steuerreform 2027 ist noch nicht beschlossen, Arbeitgeber berechnen die Lohnsteuer ab Januar deshalb
+              vorerst nach den Regeln 2026. Unser{" "}
+              <Link href="/" className="text-[#E60A1C] font-semibold hover:underline">
+                Brutto Netto Rechner 2027
               </Link>{" "}
-              wählen Sie selbst zwischen dem beschlossenen Stand 2026 und dem Entwurf 2027 — spürbar wird das erst
-              ab rund 5.800 € brutto im Monat. Höhere Beitragssätze spielt der{" "}
+              zeigt zuerst dieses Netto und daneben den Regierungsentwurf vom 2. September 2026, mit dem auch Finanztip
+              rechnet. Die Beitragsbemessungsgrenzen 2027 setzen beide an, spürbar wird das ab rund 5.800 € brutto im
+              Monat. Andere Beitragssätze spielt der{" "}
               <Link href="/sozialabgaben-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">
                 Sozialabgaben-Rechner 2027
               </Link>{" "}
-              durch. Beim Steuerteil können Sie zwischen „ohne Reform“, „Entwurf 2027“ und „Stufe 2028“ wechseln —
-              falls der Entwurf im Bundestag noch geändert wird.
+              durch.
             </p>
           </div>
           <div>
@@ -525,15 +524,15 @@ export default function VergleichPage() {
           {[
             {
               t: "Nennt der Rechner sein Steuerjahr und seine Rechtsgrundlage?",
-              d: "Seriöse Rechner schreiben hin, mit welchem Jahr sie rechnen (2026 oder 2027) und auf welcher Grundlage — der Einkommensteuer-Formel nach § 32a EStG und den Sozialversicherungs-Rechengrößen. Für 2027 sollte zusätzlich klar sein, ob Entwurfswerte verwendet werden.",
+              d: "Seriöse Rechner schreiben hin, mit welchem Jahr sie rechnen (2026 oder 2027) und auf welcher Grundlage — der Einkommensteuer-Formel nach § 32a EStG und den Sozialversicherungs-Rechengrößen. Für 2027 sollte klar sein, ob die geplante Steuerreform eingerechnet ist.",
             },
             {
               t: "Können Sie den Krankenkassen-Zusatzbeitrag anpassen?",
-              d: "Der Zusatzbeitrag liegt 2026 im Schnitt bei 2,9 %, Ihre Kasse kann darüber oder darunter liegen. Bei 3.000 € brutto machen 0,5 Prozentpunkte Unterschied rund 7,50 € netto im Monat aus. Rechner mit fester Voreinstellung sind für den Überblick gut, für die exakte Abrechnung eher nicht.",
+              d: "Der Zusatzbeitrag liegt 2026 und 2027 im Schnitt bei 2,9 %, Ihre Kasse kann darüber oder darunter liegen. Bei 3.000 € brutto machen 0,5 Prozentpunkte Unterschied rund 7,50 € netto im Monat aus. Rechner mit fester Voreinstellung sind für den Überblick gut, für die exakte Abrechnung eher nicht.",
             },
             {
               t: "Wird der Pflegeversicherungs-Zuschlag für Kinderlose berücksichtigt?",
-              d: "Kinderlose ab 23 Jahren zahlen 0,6 % mehr in die Pflegeversicherung. Wer das nicht abfragt, rechnet für einen großen Teil der Nutzer zu hoch.",
+              d: "Kinderlose ab 23 Jahren zahlen mehr in die Pflegeversicherung: 2026 sind es 0,6 Prozentpunkte, ab Januar 2027 0,9. Wer das nicht abfragt, zeigt vielen ein zu hohes Netto.",
             },
             {
               t: "Gibt es ein Feld für Kirchensteuer und Bundesland?",
@@ -607,7 +606,7 @@ export default function VergleichPage() {
         </h2>
         <p className="text-base sm:text-lg text-black/80 leading-relaxed mb-6 max-w-4xl">
           Für das Netto 2026 nehmen sich die drei Rechner wenig — sie nutzen dieselbe gesetzliche Formel. Der
-          Unterschied liegt im Drumherum: Wer <strong className="text-[#16181D]">2027 in mehreren Szenarien</strong> — Steuer und Sozialabgaben getrennt umschaltbar —,
+          Unterschied liegt im Drumherum: Wer das <strong className="text-[#16181D]">Netto ab Januar 2027 neben der Steuerreform</strong> sehen will,
           die <strong className="text-[#16181D]">exakte Netto-zu-Brutto-Rechnung</strong> oder einen Sonderfall
           wie Beamte, Midijob oder Firmenwagen braucht, findet das hier. Wer seine{" "}
           <strong className="text-[#16181D]">eigene Krankenkasse, Alter und Freibetrag</strong> im selben Formular
@@ -616,7 +615,7 @@ export default function VergleichPage() {
         </p>
         <div className="flex flex-wrap gap-2.5">
           <Link
-            href="/brutto-netto-rechner-2027"
+            href="/"
             className="inline-flex items-center gap-1.5 text-sm font-bold bg-[#E60A1C] hover:bg-[#c50918] text-white px-5 py-3 rounded-xl transition-colors"
           >
             Netto 2027 berechnen <ArrowRight size={15} />

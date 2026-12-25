@@ -6,8 +6,9 @@
  * die Tabelle im Ratgeber "rente-netto-berechnen" stammt):
  *   1. KV: halber allgemeiner Beitragssatz (7,3 %) + halber Zusatzbeitrag —
  *      die andere Hälfte trägt die Rentenversicherung.
- *   2. PV: voller Beitragssatz 3,6 %, Kinderlose zusätzlich 0,6 % — Rentner
- *      tragen die Pflegeversicherung allein.
+ *   2. PV: voller Beitragssatz 3,6 %, Kinderlose zusätzlich 0,6 % (2026) bzw.
+ *      0,9 % (ab 1.1.2027, Pflegereform, Bundesrat 18.12.2026) — Rentner tragen
+ *      die Pflegeversicherung allein.
  *   3. Steuerpflichtiger Teil = Jahresrente × Besteuerungsanteil (nach Jahr des
  *      Rentenbeginns, § 22 Nr. 1 Satz 3 Buchst. a Doppelbuchst. aa EStG).
  *   4. zvE = steuerpflichtiger Teil − Werbungskosten-Pauschbetrag 102 € −
@@ -21,18 +22,45 @@
  *     ersten vollen Rentenjahr exakt; danach bleibt der steuerfreie Teil als
  *     fester Euro-Betrag eingefroren, spätere Rentenerhöhungen sind voll
  *     steuerpflichtig — für langjährige Rentner liegt die Steuer also etwas höher.
- *   • 2027: Kranken- und Pflegeversicherung mit den Sätzen 2026 — der
- *     durchschnittliche Zusatzbeitrag 2027 wird erst im Herbst 2026 festgelegt.
+ *   • 2027: Zusatzbeitrag im Schnitt weiter 2,9 % (Bekanntmachung vom
+ *     30.10.2026). Ein neuer Satz der eigenen Kasse wirkt auf die Rente erst ab
+ *     1. März (§ 247 SGB V); der Rechner setzt den eingegebenen Satz fürs Jahr an.
  */
-import { resolveSteuerkontext, soliBerechnen, type Steuerjahr } from "@/lib/taxCalculator";
+import {
+  BBG_2026,
+  PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF,
+  SV_RECHENGROESSEN_2027_ENTWURF,
+  resolveSteuerkontext,
+  soliBerechnen,
+  type Steuerjahr,
+} from "@/lib/taxCalculator";
 
-/** Beitragssätze der Rentner 2026 (auch Platzhalter für 2027, s. o.). */
+/**
+ * Beitragssätze der Rentner. KV, Durchschnitts-Zusatzbeitrag und PV-Grundbeitrag
+ * sind 2026 und 2027 gleich; nur der Zuschlag für Kinderlose ändert sich, siehe
+ * pvZuschlagRentner().
+ */
 export const RENTNER_SV_2026 = {
   kvAllgemein: 0.146,
   zusatzbeitragDurchschnitt: 0.029,
   pv: 0.036,
   pvZuschlagKinderlos: 0.006,
 } as const;
+
+/** Beitragszuschlag für Kinderlose, § 55 Abs. 3 SGB XI: 2026 0,6, ab 2027 0,9 Prozentpunkte. */
+export function pvZuschlagRentner(jahr: Steuerjahr): number {
+  return jahr === 2027 ? PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF : RENTNER_SV_2026.pvZuschlagKinderlos;
+}
+
+/** Pflegebeitrag der Rentner als Anteil: 3,6 % mit Kindern, kinderlos 4,2 % (2026) bzw. 4,5 % (2027). */
+export function pvSatzRentner(jahr: Steuerjahr, kinderlos: boolean): number {
+  return RENTNER_SV_2026.pv + (kinderlos ? pvZuschlagRentner(jahr) : 0);
+}
+
+/** Beitragsbemessungsgrenze der Kranken- und Pflegeversicherung im Monat. */
+export function bbgKvPvRentner(jahr: Steuerjahr): number {
+  return (jahr === 2027 ? SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgJahr : BBG_2026.kvPvJahr) / 12;
+}
 
 /** § 9a Satz 1 Nr. 3 EStG — Werbungskosten-Pauschbetrag für Renten. */
 export const WK_PAUSCHBETRAG_RENTE = 102;
@@ -105,8 +133,9 @@ export interface RentenNettoResult {
 export function calculateRentenNetto(input: RentenNettoInput): RentenNettoResult {
   const brutto = Math.max(0, input.bruttoRenteMonat);
   const zb = input.zusatzbeitrag ?? RENTNER_SV_2026.zusatzbeitragDurchschnitt;
-  const kvMonat = brutto * (RENTNER_SV_2026.kvAllgemein / 2 + zb / 2);
-  const pvMonat = brutto * (RENTNER_SV_2026.pv + (input.kinderlos ? RENTNER_SV_2026.pvZuschlagKinderlos : 0));
+  const beitragspflichtig = Math.min(brutto, bbgKvPvRentner(input.jahr));
+  const kvMonat = beitragspflichtig * (RENTNER_SV_2026.kvAllgemein / 2 + zb / 2);
+  const pvMonat = beitragspflichtig * pvSatzRentner(input.jahr, input.kinderlos);
 
   const anteil = besteuerungsanteilProzent(input.rentenbeginn);
   const steuerpflichtigJahr = brutto * 12 * (anteil / 100);
@@ -115,7 +144,8 @@ export function calculateRentenNetto(input: RentenNettoInput): RentenNettoResult
     steuerpflichtigJahr - WK_PAUSCHBETRAG_RENTE - (kvMonat + pvMonat) * 12 - SONDERAUSGABEN_PAUSCHBETRAG
   );
 
-  const ctx = resolveSteuerkontext(input.jahr);
+  // Jahressteuer: 2027 nach dem Regierungsentwurf, auf den Seiten so ausgewiesen.
+  const ctx = resolveSteuerkontext(input.jahr, "entwurf2027");
   const einkommensteuerJahr = ctx.est(zvEJahr);
   const soliJahr = soliBerechnen(einkommensteuerJahr, false, ctx.soliFaktor);
   const kirchensteuerJahr = einkommensteuerJahr * (input.kirchensteuer ?? 0);

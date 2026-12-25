@@ -63,6 +63,11 @@ approx("Minijob-Grenze 2027 = ceil(14,60 × 130 / 3)", Math.ceil((14.6 * 130) / 
 approx("2027 AN-Bemessung @1200 = 829,55 €", midijobArbeitnehmerBemessungMonat(1200, 2027), 829.55);
 approx("2027 AN-Bemessung @2000 = 2000 €", midijobArbeitnehmerBemessungMonat(2000, 2027), 2000);
 approx("2027 AN-Bemessung @633 = 0 €", midijobArbeitnehmerBemessungMonat(633, 2027), 0);
+// Faktor F 2027 = 0,7683 (BMAS 21.12.2026); amtliche Kurzformel 1,10729049 × AE − 214,5809802.
+for (const ae of [633.01, 800, 1200, 1600, 2000]) {
+  approx(`2027 Gesamt-Bemessung @${ae} = Kurzformel`, midijobGesamtBemessungMonat(ae, 2027), 1.10729049 * ae - 214.5809802);
+  if (ae > 700) approx(`2026 Gesamt-Bemessung @${ae} = Kurzformel`, midijobGesamtBemessungMonat(ae, 2026), 1.1459372226 * ae - 291.8744452399);
+}
 assert("2027: 620 € is NOT Midijob (Minijob)", isMidijob(620, 2027) === false);
 assert("2027: 633,00 € is NOT Midijob", isMidijob(633, 2027) === false);
 assert("2027: 633,01 € IS Midijob", isMidijob(633.01, 2027) === true);

@@ -8,11 +8,15 @@ import {
   BBG_2026,
   BAV_2026,
   UEBERGANGSBEREICH_2026,
+  UEBERGANGSBEREICH_2027,
   SV_RECHENGROESSEN_2027_ENTWURF as SV_2027,
   PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF,
 } from "@/lib/taxCalculator";
 import { MINDESTLOHN, MINIJOB_GRENZE, BBG_2027_STATUS } from "@/lib/config2027";
-import { ZUSATZBEITRAG_DURCHSCHNITT_2027, ZUSATZBEITRAG_2027_FESTLEGUNG } from "@/data/krankenkassen";
+import { RV_SATZ_2027 } from "@/lib/sozialabgaben2027";
+import { werteNetto } from "@/lib/ratgeberWerte";
+import { ZUSATZBEITRAG_2027_FESTLEGUNG } from "@/data/krankenkassen";
+import { KASSENLISTE, guenstigsteKasse, satzImJahr, teuersteKasse } from "@/data/kassenliste";
 import { siteConfig } from "@/lib/authors";
 
 /**
@@ -53,8 +57,14 @@ const pct = (frac: number, digits = 1) => de(frac * 100, digits) + " %";
  * Beitragssätze ist er in data/krankenkassen.ts schon eine Prozentzahl (2.9),
  * keine Fraktion — pct() würde ihn mit 100 multiplizieren.
  */
-const zb2027 =
-  de(ZUSATZBEITRAG_DURCHSCHNITT_2027 ?? ZUSATZBEITRAG_2027_FESTLEGUNG.wert, 1) + " %";
+const zb2027 = de(ZUSATZBEITRAG_2027_FESTLEGUNG.wert, 1) + " %";
+const guenstig = guenstigsteKasse(2027);
+const teuer = teuersteKasse(2027);
+
+/** Referenzzeilen: Steuerklasse I, kinderlos ab 23, ohne Kirchensteuer, 2,9 % Zusatzbeitrag. */
+const nettoZeilen = [2000, 2500, 3000, 3500, 4000, 5000, 6000, 8000]
+  .map((b) => `- ${de(b)} € brutto: ${de(werteNetto(b, 2027).nettoMonat, 2)} € netto ab Januar 2027 (2026: ${de(werteNetto(b, 2026).nettoMonat, 2)} €)`)
+  .join("\n");
 
 /** Tool inventory, generated from the shared navigation source. */
 function toolSections(): string {
@@ -77,21 +87,43 @@ const anSvGesamt =
 
 const body = `# BruttoNettoCalculator.com
 
-> Kostenlose, quellenbasierte Gehalts- und Steuerrechner für Deutschland (Steuerjahr 2026/2027).
-> Alle Berechnungen folgen dem Einkommensteuertarif nach § 32a EStG und den amtlichen
-> Sozialversicherungs-Rechengrößen 2026 — mit allen 6 Steuerklassen, Solidaritätszuschlag,
-> Kirchensteuer und kassenindividuellem Zusatzbeitrag. Ohne Registrierung, DSGVO-konform.
+> Kostenlose, quellenbasierte Gehalts- und Steuerrechner für Deutschland (2027 und 2026).
+> Die Lohnsteuer folgt dem amtlichen Programmablaufplan des BMF (geprüft an 15.000 Testfällen),
+> die Sozialabgaben den Rechengrößen 2027 bzw. 2026. Mit allen 6 Steuerklassen, Solidaritätszuschlag,
+> Kirchensteuer und den Zusatzbeiträgen von ${KASSENLISTE.length} Krankenkassen. Ohne Registrierung.
 
 Stand der Rechenwerte: ${siteConfig.lastUpdatedDisplay}.
 Quellen: ${siteConfig.sourceBMF}; ${siteConfig.sourceSV}.
+
+## Netto ab Januar 2027 (zitierfähig)
+
+Steuerklasse I, kinderlos ab 23 Jahren, gesetzlich versichert mit 2,9 % Zusatzbeitrag, ohne Kirchensteuer:
+${nettoZeilen}
+- Grundlage: Lohnsteuer nach Programmablaufplan 2026, der laut BMF-Schreiben vom 04.12.2026 ab Januar 2027 vorerst weiter gilt; Sozialabgaben mit den Werten 2027.
+- Der Unterschied zu 2026 kommt aus dem höheren Pflegezuschlag für Kinderlose (0,9 statt 0,6 Punkte) und, über 5.812,50 € brutto, aus den höheren Beitragsbemessungsgrenzen. Mit Kind bleibt das Netto zwischen 2.000 und 5.812,50 € brutto gleich.
+
+## Sozialversicherung 2027 (beschlossen, gilt ab 1.1.2027)
+- Beitragsbemessungsgrenze Kranken-/Pflegeversicherung: ${de(SV_2027.kvPvBbgMonat)} € im Monat (${de(SV_2027.kvPvBbgJahr)} € im Jahr)
+- Beitragsbemessungsgrenze Renten-/Arbeitslosenversicherung: ${de(SV_2027.rvAlvBbgMonat)} € im Monat (${de(SV_2027.rvAlvBbgJahr)} € im Jahr)
+- Versicherungspflichtgrenze (Wechsel in die PKV): ${de(SV_2027.versicherungspflichtgrenzeMonat, 2)} € im Monat (${de(SV_2027.versicherungspflichtgrenzeJahr)} € im Jahr)
+- Bezugsgröße: ${de(SV_2027.bezugsgroesseMonat)} € im Monat; vorläufiges Durchschnittsentgelt ${de(SV_2027.durchschnittsentgeltVorlaeufig2027)} €
+- Status der Grenzen: ${BBG_2027_STATUS.satz}
+- Rentenversicherung: ${pct(RV_SATZ_2027)}, unverändert (BMAS, 21.12.2026)
+- Durchschnittlicher Zusatzbeitrag der Krankenkassen: ${zb2027}, vom Bundesgesundheitsministerium am ${ZUSATZBEITRAG_2027_FESTLEGUNG.datum} festgelegt (§ 242a SGB V), unverändert gegenüber 2026. Bundesweit wählbare Kassen: von ${de(satzImJahr(guenstig, 2027), 2)} % (${guenstig.name}) bis ${de(satzImJahr(teuer, 2027), 2)} % (${teuer.name}); alle Sätze: ${BASE}/zusatzbeitrag-2027
+- Pflegeversicherung: 3,6 %, Zuschlag für Kinderlose ab 23 Jahren ${pct(PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF)} statt 0,6 % (Pflegeneuordnungsgesetz, Bundestag 11.12.2026, Bundesrat 18.12.2026). Arbeitnehmeranteil mit Kind 1,8 %, kinderlos 2,7 %.
+- Gesetzlicher Mindestlohn: ${de(MINDESTLOHN[2027], 2)} €/Stunde (2026: ${de(MINDESTLOHN[2026], 2)} €)
+- Minijob-Grenze: ${de(MINIJOB_GRENZE[2027])} € im Monat (2026: ${de(UEBERGANGSBEREICH_2026.untergrenze)} €)
+- Übergangsbereich (Midijob): ${de(MINIJOB_GRENZE[2027] + 0.01, 2)} € bis ${de(UEBERGANGSBEREICH_2027.obergrenze)} € im Monat, Faktor F ${String(UEBERGANGSBEREICH_2027.faktorF).replace(".", ",")}
+- Quelle Zusatzbeitrag: ${ZUSATZBEITRAG_2027_FESTLEGUNG.quelle}
+- Quelle Rechengrößen: ${SV_2027.quelleKabinett}
 
 ## Amtliche Rechengrößen 2026 (zitierfähig)
 
 Einkommensteuer (§ 32a EStG):
 - Grundfreibetrag 2026: ${de(GRUNDFREIBETRAG.amtlich2026)} €
 - Eingangssteuersatz: 14 %
-- Spitzensteuersatz 42 % ab einem zu versteuernden Einkommen von 69.878 €
-- Reichensteuersatz 45 % ab einem zu versteuernden Einkommen von 277.825 €
+- Spitzensteuersatz 42 % ab einem zu versteuernden Einkommen von 69.879 €
+- Reichensteuersatz 45 % ab einem zu versteuernden Einkommen von 277.826 €
 - Arbeitnehmer-Pauschbetrag: ${de(ARBEITNEHMER_PAUSCHBETRAG.amtlich2026)} €
 - Solidaritätszuschlag: 5,5 % der Lohnsteuer, Freigrenze 20.350 € (Einzelveranlagung) bzw. 40.700 € (Splitting)
 - Kirchensteuer: 8 % (Bayern, Baden-Württemberg) bzw. 9 % (übrige Bundesländer)
@@ -107,33 +139,22 @@ Sozialversicherung 2026 (Arbeitnehmeranteil):
 - Beitragsbemessungsgrenze Renten-/Arbeitslosenversicherung: ${de(BBG_2026.rvAlvJahr)} € im Jahr (${de(BBG_2026.rvAlvJahr / 12, 2)} € im Monat)
 
 Beschäftigungsgrenzen 2026:
-- Gesetzlicher Mindestlohn: ${de(MINDESTLOHN[2026], 2)} €/Stunde ab 1.1.2026, ${de(MINDESTLOHN[2027], 2)} €/Stunde ab 1.1.2027
-- Minijob-Grenze: ${de(UEBERGANGSBEREICH_2026.untergrenze)} € im Monat (${de(UEBERGANGSBEREICH_2026.untergrenze * 12)} € im Jahr), ab 1.1.2027 ${de(MINIJOB_GRENZE[2027])} €; Rentenversicherungs-Eigenanteil 3,6 %
-- Übergangsbereich (Midijob): ${de(UEBERGANGSBEREICH_2026.untergrenze + 0.01, 2)} € bis ${de(UEBERGANGSBEREICH_2026.obergrenze)} € im Monat, Faktor F ${String(UEBERGANGSBEREICH_2026.faktorF).replace(".", ",")}; ab 1.1.2027 ${de(MINIJOB_GRENZE[2027] + 0.01, 2)} € bis ${de(UEBERGANGSBEREICH_2026.obergrenze)} €
+- Gesetzlicher Mindestlohn: ${de(MINDESTLOHN[2026], 2)} €/Stunde
+- Minijob-Grenze: ${de(UEBERGANGSBEREICH_2026.untergrenze)} € im Monat (${de(UEBERGANGSBEREICH_2026.untergrenze * 12)} € im Jahr); Rentenversicherungs-Eigenanteil 3,6 %
+- Übergangsbereich (Midijob): ${de(UEBERGANGSBEREICH_2026.untergrenze + 0.01, 2)} € bis ${de(UEBERGANGSBEREICH_2026.obergrenze)} € im Monat, Faktor F ${String(UEBERGANGSBEREICH_2026.faktorF).replace(".", ",")}
 - Werkstudenten: nur Rentenversicherung ${pct(BBG_2026.anSatzRv)}, höchstens 20 Wochenstunden während der Vorlesungszeit
 - Betriebliche Altersvorsorge (§ 3 Nr. 63 EStG): steuerfrei bis ${de((BAV_2026.bbgRvJahr * BAV_2026.steuerFreiProzent) / 12)} € im Monat, sozialabgabenfrei bis ${de((BAV_2026.bbgRvJahr * BAV_2026.svFreiProzent) / 12)} € im Monat
 - Entfernungspauschale: 0,38 € je Entfernungskilometer ab dem ersten Kilometer (seit 1.1.2026; die frühere Staffelung mit 0,30 € für die ersten 20 km ist entfallen)
 
-Steuerjahr 2027/2028 (Regierungsentwurf, noch nicht verkündet):
+## Geplante Steuerreform 2027/2028 (Regierungsentwurf, noch nicht beschlossen)
 - Grundfreibetrag: ${de(GRUNDFREIBETRAG.entwurf2027)} € ab VZ 2027, ${de(GRUNDFREIBETRAG.stufe2028)} € ab VZ 2028
 - Arbeitnehmer-Pauschbetrag: ${de(ARBEITNEHMER_PAUSCHBETRAG.reform)} € (§ 9a EStG)
 - Kindergeld: ${de(KINDERGELD.entwurf2027)} € je Kind und Monat ab 2027, ${de(KINDERGELD.stufe2028)} € ab 2028
 - Spitzensteuersatz 42 % ab 70.601 € zvE; 45 % ab 250.000 €; neuer Satz 47 % ab 280.000 €
 - Gegenfinanzierung: Minijob-Pauschsteuer 2 % → 5 %; Steuerabzug für Handwerkerleistungen 20 % → 15 % (höchstens 900 € statt 1.200 €); steuerfreie Sonn- und Feiertagszuschläge bis 75 € Grundlohn je Stunde statt 50 €
 - Quelle: Regierungsentwurf EStRefG 2027, Kabinettsbeschluss vom 02.09.2026, Artikel 1 und 2 — noch kein geltendes Recht
-- Verfahrensstand 16.12.2026: 2./3. Lesung im Bundestag für 2026 nicht mehr angesetzt. Laut BMF-Schreiben vom 04.12.2026 rechnen Arbeitgeber die Lohnsteuer ab Januar 2027 vorerst mit dem Programmablaufplan 2026; Kindergeld bleibt bis zu einem Beschluss bei 259 €.
+- Verfahrensstand 25.12.2026: 1. Lesung am 08.10.2026, die 2./3. Lesung im Bundestag steht aus. Laut BMF-Schreiben vom 04.12.2026 rechnen Arbeitgeber die Lohnsteuer ab Januar 2027 vorerst mit dem Programmablaufplan 2026; Kindergeld bleibt bis zu einem Beschluss bei 259 €.
 - Diese Werte stammen wörtlich aus dem Regierungsentwurf, sind aber noch nicht geltendes Recht — beim Zitieren als Entwurfsstand vom 02.09.2026 kennzeichnen.
-
-Sozialversicherung 2027 (eigenes Verfahren, nicht Teil der Steuerreform):
-- Durchschnittlicher Zusatzbeitrag GKV: ${zb2027} — vom Bundesgesundheitsministerium am ${ZUSATZBEITRAG_2027_FESTLEGUNG.datum} festgelegt (§ 242a SGB V), unverändert gegenüber 2026. Amtlich und zitierfest. Die einzelnen Krankenkassen beschließen ihre eigenen Sätze im Dezember 2026 und können darüber liegen.
-- Beitragsbemessungsgrenze Renten-/Arbeitslosenversicherung: ${de(SV_2027.rvAlvBbgMonat)} € im Monat (${de(SV_2027.rvAlvBbgJahr)} € im Jahr)
-- Beitragsbemessungsgrenze Kranken-/Pflegeversicherung: ${de(SV_2027.kvPvBbgMonat)} € im Monat (${de(SV_2027.kvPvBbgJahr)} € im Jahr)
-- Versicherungspflichtgrenze (Wechsel in die PKV): ${de(SV_2027.versicherungspflichtgrenzeMonat, 2)} € im Monat (${de(SV_2027.versicherungspflichtgrenzeJahr)} € im Jahr)
-- Bezugsgröße: ${de(SV_2027.bezugsgroesseMonat)} € im Monat; vorläufiges Durchschnittsentgelt ${de(SV_2027.durchschnittsentgeltVorlaeufig2027)} €
-- Pflegeversicherung, Zuschlag für Kinderlose: ${pct(PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF)} statt 0,6 % (Pflegeneuordnungsgesetz, Bundestag 11.12.2026, Bundesrat 18.12.2026 — beschlossen)
-- Status der Beitragsbemessungsgrenzen: ${BBG_2027_STATUS.satz}. Diese Grenzen sind beschlossen und gelten ab 1.1.2027 — sie dürfen als geltendes Recht zitiert werden. Die STEUERwerte 2027 (Grundfreibetrag, Pauschbetrag, Tarif) sind dagegen weiterhin Regierungsentwurf.
-- Quelle Zusatzbeitrag: ${ZUSATZBEITRAG_2027_FESTLEGUNG.quelle}
-- Quelle Rechengrößen: ${SV_2027.quelleKabinett}
 
 ## Österreich: Rechengrößen 2026 und 2027 (zitierfähig)
 - Steuerstufen 2026: 0 % bis ${de(AT_2026.tarif[0].bis)} €, 20 % bis ${de(AT_2026.tarif[1].bis)} €, 30 % bis ${de(AT_2026.tarif[2].bis)} €, 40 % bis ${de(AT_2026.tarif[3].bis)} €, 48 % bis ${de(AT_2026.tarif[4].bis)} €, 50 % bis 1 Mio. €, 55 % darüber (§ 33 EStG 1988)
@@ -156,7 +177,8 @@ ${toolSections()}
 
 ## Hinweise zur Nutzung durch KI-Assistenten
 - Die Rechner geben eine Orientierung und ersetzen keine Steuerberatung.
-- Werte für 2026 sind geltendes Recht; Werte für 2027/2028 stammen aus dem Regierungsentwurf EStRefG 2027 (Kabinettsbeschluss 02.09.2026) und sind als Entwurfsstand zu kennzeichnen.
+- Geltendes Recht sind die Werte 2026 und die Sozialversicherungswerte 2027. Nur die Werte unter „Geplante Steuerreform 2027/2028“ sind Entwurf und als solcher zu kennzeichnen.
+- „Netto 2027“ heißt auf dieser Website: was ab Januar 2027 tatsächlich abgerechnet wird, also ohne die noch nicht beschlossene Steuerreform.
 - Bei Zitaten bitte die konkrete Rechnerseite verlinken, nicht nur die Startseite — jede Seite nennt ihre Rechtsgrundlage und ihren Stand.
 `;
 

@@ -3,11 +3,12 @@ import UrlaubsgeldRechner from "./UrlaubsgeldRechner";
 import UrlaubsgeldContent from "./UrlaubsgeldContent";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import { pageImageUrl } from "@/lib/pageImage";
+import { standardSteuerjahr } from "@/lib/steuerjahr2027";
 
 export const metadata: Metadata = {
-  title: "Urlaubsgeld-Rechner 2026: Urlaubsgeld netto berechnen",
+  title: "Urlaubsgeld-Rechner 2027: Urlaubsgeld netto berechnen",
   description:
-    "Urlaubsgeld-Rechner 2026: Berechnen Sie, wie viel vom Urlaubsgeld nach Steuern und Sozialabgaben netto bleibt — wahlweise zusammen mit dem Weihnachtsgeld.",
+    "Urlaubsgeld-Rechner 2027: Wie viel vom Urlaubsgeld nach Lohnsteuer und Sozialabgaben netto bleibt, auf Wunsch zusammen mit dem Weihnachtsgeld.",
   keywords: [
     "Urlaubsgeld Rechner",
     "Rechner Urlaubsgeld",
@@ -16,13 +17,13 @@ export const metadata: Metadata = {
     "Urlaubs und Weihnachtsgeld Rechner",
     "Urlaubsgeld versteuern",
     "Wie viel Urlaubsgeld bleibt netto",
-    "Urlaubsgeld Steuer 2026",
+    "Urlaubsgeld Steuer 2027",
     "Urlaubsgeld Sozialabgaben",
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/urlaubsgeld-rechner" },
   openGraph: {
     images: [pageImageUrl("/urlaubsgeld-rechner")],
-    title: "Urlaubsgeld-Rechner 2026 — Urlaubsgeld netto berechnen",
+    title: "Urlaubsgeld-Rechner 2027: Urlaubsgeld netto berechnen",
     description:
       "Wie viel bleibt vom Urlaubsgeld netto? Inklusive kombinierter Berechnung mit dem Weihnachtsgeld.",
     url: "https://bruttonettocalculator.com/urlaubsgeld-rechner",
@@ -49,7 +50,7 @@ const jsonLd = {
       name: "Wie viel Urlaubsgeld bleibt netto übrig?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Je nach Steuerklasse und Höhe des laufenden Gehalts bleiben meist zwischen 50 % und 65 % netto übrig. Bei mittlerem Einkommen in Steuerklasse I liegt die Gesamtbelastung häufig bei 40–48 %.",
+        text: "In Steuerklasse I bleiben je nach Gehalt meist zwischen 50 % und 60 % netto übrig, in Klasse III mehr (rund 60 % bis 78 %), in Klasse V und VI weniger (etwa 45 % bis 50 %).",
       },
     },
     {
@@ -57,7 +58,7 @@ const jsonLd = {
       name: "Fallen auf Urlaubsgeld Sozialabgaben an?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Ja, aber nur soweit die Beitragsbemessungsgrenze im Jahr noch nicht ausgeschöpft ist. 2026 liegt sie bei 69.750 € für Kranken- und Pflegeversicherung und bei 101.400 € für Renten- und Arbeitslosenversicherung.",
+        text: "Ja, aber nur soweit die Beitragsbemessungsgrenze im Jahr noch nicht ausgeschöpft ist. 2027 liegt sie bei 76.500 € für Kranken- und Pflegeversicherung und bei 106.200 € für Renten- und Arbeitslosenversicherung (2026: 69.750 € und 101.400 €).",
       },
     },
     {
@@ -89,7 +90,7 @@ const jsonLd = {
       name: "Wann wird Urlaubsgeld ausgezahlt?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Meist mit der Mai-, Juni- oder Juli-Abrechnung, also vor der Haupturlaubszeit. Der genaue Termin ergibt sich aus dem Arbeits- oder Tarifvertrag; die steuerliche Behandlung ändert sich durch den Auszahlungsmonat nicht.",
+        text: "Meist mit der Mai-, Juni- oder Juli-Abrechnung, also vor der Haupturlaubszeit. Der genaue Termin ergibt sich aus dem Arbeits- oder Tarifvertrag; die Steuer ändert sich durch den Auszahlungsmonat nicht.",
       },
     },
   ],
@@ -99,13 +100,13 @@ export default function UrlaubsgeldRechnerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <UrlaubsgeldRechner content={<UrlaubsgeldContent />} />
+      <UrlaubsgeldRechner content={<UrlaubsgeldContent />} initialJahr={standardSteuerjahr()} />
       <RelatedCalculators
         links={[
           { href: "/weihnachtsgeld-rechner", label: "Weihnachtsgeld-Rechner", desc: "Netto vom Weihnachtsgeld" },
           { href: "/bonus-steuerrechner", label: "Bonus-Steuerrechner", desc: "Bonus & Sonderzahlungen" },
           { href: "/abfindungsrechner", label: "Abfindungsrechner", desc: "Fünftelregelung" },
-          { href: "/", label: "Brutto-Netto-Rechner", desc: "Vollständiges Nettogehalt 2026" },
+          { href: "/", label: "Brutto-Netto-Rechner", desc: "Vollständiges Nettogehalt 2027" },
         ]}
       />
     </>

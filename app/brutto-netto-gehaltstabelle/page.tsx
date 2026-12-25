@@ -8,6 +8,8 @@ import { siteConfig } from "@/lib/authors";
 import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
+import { NETTO_2027 } from "@/lib/config2027";
+import { SEITENJAHR as J, VORJAHR as V } from "@/lib/seitenjahr";
 
 /*
  * Statisch — kein `revalidate = 0`.
@@ -28,16 +30,16 @@ import { pageImageUrl } from "@/lib/pageImage";
 
 const CANONICAL = `${SITE_URL}/brutto-netto-gehaltstabelle`;
 
+const TITLE = `Brutto-Netto-Tabelle ${J}: Netto für jedes Gehalt (+ ${V})`;
+
 export const metadata: Metadata = {
-  title: "Brutto-Netto-Tabelle 2026/2027: Netto für jedes Gehalt",
-  description:
-    "Brutto-Netto-Tabelle 2026 und 2027: Nettogehalt von 1.500 € bis 10.000 € brutto in Steuerklasse I und III — mit Steuerreform 2027 und Detailseite je Betrag.",
+  title: TITLE,
+  description: `Brutto-Netto-Tabelle ${J}: Nettogehalt von 1.000 € bis 10.000 € brutto für alle sechs Steuerklassen, in 100-€-Schritten und im Vergleich zu ${V}.`,
   alternates: { canonical: CANONICAL },
   openGraph: {
     images: [pageImageUrl("/brutto-netto-gehaltstabelle")],
-    title: "Brutto-Netto-Tabelle 2026/2027: Netto für jedes Gehalt",
-    description:
-      "Nettogehalt für jeden Bruttobetrag von 1.500 € bis 10.000 € (Steuerklasse I, 2026) — mit Detailseite je Betrag.",
+    title: TITLE,
+    description: `Nettogehalt ${J} für jeden Bruttobetrag von 1.000 € bis 10.000 €, Steuerklasse I bis VI, mit Vergleich zu ${V}.`,
     url: CANONICAL,
     type: "website",
     locale: "de_DE",
@@ -64,12 +66,15 @@ const GROUPS: RangeGroup[] = [
   { label: "9.000 – 10.000 €", from: 9000, to: 10000 },
 ];
 
-function netto(brutto: number, jahr: 2026 | 2027, steuerklasse: 1 | 3): number {
+const STEUERKLASSEN = [1, 2, 3, 4, 5, 6] as const;
+const SK_ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI" } as const;
+
+function netto(brutto: number, steuerklasse: (typeof STEUERKLASSEN)[number] = 1, jahr: 2026 | 2027 = J): number {
   return calculateNetto({
     bruttoMonat: brutto,
     jahr,
-    verheiratet: steuerklasse === 3,
-    kinderlosUeber23: true,
+    verheiratet: steuerklasse === 3 || steuerklasse === 4 || steuerklasse === 5,
+    kinderlosUeber23: steuerklasse !== 2, // Klasse II setzt ein Kind voraus
     kirche: false,
     steuerklasse,
   }).nettoMonat;
@@ -77,33 +82,9 @@ function netto(brutto: number, jahr: 2026 | 2027, steuerklasse: 1 | 3): number {
 
 /** Zeilen der kompletten Tabelle: 1.000–10.000 € in 100-€-Schritten. */
 const TABELLE_KOMPLETT: number[] = Array.from({ length: 91 }, (_, i) => 1000 + i * 100);
-const STEUERKLASSEN = [1, 2, 3, 4, 5, 6] as const;
-const SK_ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI" } as const;
-
-function nettoSk(brutto: number, steuerklasse: (typeof STEUERKLASSEN)[number]): number {
-  return calculateNetto({
-    bruttoMonat: brutto,
-    jahr: 2026,
-    verheiratet: steuerklasse === 3 || steuerklasse === 4 || steuerklasse === 5,
-    kinderlosUeber23: true,
-    kirche: false,
-    steuerklasse,
-  }).nettoMonat;
-}
 
 /** Zeilen der kompakten Tabelle: 1.500–10.000 € in 500-€-Schritten. */
 const TABELLE: number[] = Array.from({ length: 18 }, (_, i) => 1500 + i * 500);
-
-function nettoSK1(brutto: number): number {
-  return calculateNetto({
-    bruttoMonat: brutto,
-    jahr: 2026,
-    verheiratet: false,
-    kinderlosUeber23: true,
-    kirche: false,
-    steuerklasse: 1,
-  }).nettoMonat;
-}
 
 export default function SalaryHubPage() {
   const amounts = getCommonGrossSalaryAmounts();
@@ -121,7 +102,7 @@ export default function SalaryHubPage() {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "@id": `${CANONICAL}#webpage`,
-    name: "Brutto-Netto-Gehaltstabelle 2026",
+    name: `Brutto-Netto-Gehaltstabelle ${J}`,
     url: CANONICAL,
     inLanguage: "de-DE",
     isPartOf: { "@id": WEBSITE_ID },
@@ -150,16 +131,16 @@ export default function SalaryHubPage() {
       {/* Hero */}
       <header className="mb-12">
         <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-4">
-          <Table2 size={14} /> Gehaltstabelle 2026 / 2027
+          <Table2 size={14} /> Gehaltstabelle {J} · Steuerklasse I–VI
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-4">
-          Brutto-Netto-Tabelle <span className="text-gradient-accent">2026 und 2027</span>
+          Brutto-Netto-Tabelle <span className="text-gradient-accent">{J}</span>
         </h1>
         <p className="text-lg sm:text-xl text-black/80 max-w-3xl leading-relaxed">
-          Wie viel Netto bleibt von Ihrem Bruttogehalt? Diese Übersicht listet jeden Bruttobetrag von
-          1.500 € bis 10.000 € mit dem monatlichen Nettogehalt in <strong>Steuerklasse I</strong> (ledig,
-          ohne Kirchensteuer, Steuerjahr 2026). Klicken Sie auf einen Betrag für die vollständige Auswertung
-          aller sechs Steuerklassen, Stundenlohn und Abzüge.
+          Von 3.000 € brutto bleiben {J} in Steuerklasse I <strong>{formatEUR(netto(3000))} netto</strong>, von
+          4.000 € sind es {formatEUR(netto(4000))}. Die Tabelle zeigt das Monatsnetto von 1.000 € bis 10.000 €
+          brutto für alle sechs Steuerklassen und den Vergleich mit {V}. Ein Klick auf einen Betrag öffnet die
+          Einzelauswertung mit Stundenlohn und Abzügen.
         </p>
       </header>
 
@@ -182,27 +163,27 @@ export default function SalaryHubPage() {
           rendering only link cards. Every cell comes from the tax engine. */}
       <section aria-labelledby="tabelle" className="mb-14">
         <h2 id="tabelle" className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
-          Brutto-Netto-Tabelle: Monatsnetto 2026 und 2027
+          Monatsnetto {J} im Vergleich zu {V}
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 leading-relaxed">
-          Ohne Kirchensteuer, kinderlos ab 23, durchschnittlicher Krankenkassen-Zusatzbeitrag. 2027: Steuertarif laut
-          Gesetzentwurf zur Steuerreform, Sozialabgaben wie im Lohnsteuer-PAP-2027-Entwurf (Beitragsbemessungsgrenzen 2027, Pflegezuschlag für Kinderlose 0,9 %).
+          Ohne Kirchensteuer, kinderlos ab 23, durchschnittlicher Krankenkassen-Zusatzbeitrag von 2,9 %.{" "}
+          {NETTO_2027.fussnote}
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl overflow-hidden shadow-xl overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[640px]">
             <thead>
               <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-wider text-black/70">
                 <th scope="col" className="py-3.5 px-4">Brutto / Monat</th>
-                <th scope="col" className="py-3.5 px-4 text-right text-[#16181D] font-bold">Netto SK I 2026</th>
-                <th scope="col" className="py-3.5 px-4 text-right">Netto SK III 2026</th>
-                <th scope="col" className="py-3.5 px-4 text-right">Netto SK I 2027</th>
-                <th scope="col" className="py-3.5 px-4 text-right">Plus 2027</th>
+                <th scope="col" className="py-3.5 px-4 text-right text-[#16181D] font-bold">Netto SK I {J}</th>
+                <th scope="col" className="py-3.5 px-4 text-right">Netto SK III {J}</th>
+                <th scope="col" className="py-3.5 px-4 text-right">Netto SK I {V}</th>
+                <th scope="col" className="py-3.5 px-4 text-right">Unterschied</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/10 text-sm sm:text-base">
               {TABELLE.map((b) => {
-                const n26 = netto(b, 2026, 1);
-                const n27 = netto(b, 2027, 1);
+                const neu = netto(b, 1, J);
+                const alt = netto(b, 1, V);
                 return (
                   <tr key={b} className="hover:bg-black/[0.03]">
                     <th scope="row" className="py-3 px-4 font-semibold text-left">
@@ -214,11 +195,11 @@ export default function SalaryHubPage() {
                         <>{new Intl.NumberFormat("de-DE").format(b)} €</>
                       )}
                     </th>
-                    <td className="py-3 px-4 text-right font-mono font-bold">{formatEUR(n26)}</td>
-                    <td className="py-3 px-4 text-right font-mono text-black/75">{formatEUR(netto(b, 2026, 3))}</td>
-                    <td className="py-3 px-4 text-right font-mono text-black/75">{formatEUR(n27)}</td>
-                    <td className={`py-3 px-4 text-right font-mono ${n27 - n26 >= 0 ? "text-emerald-700" : "text-[#E60A1C]"}`}>
-                      {n27 - n26 >= 0 ? "+" : "−"}{formatEUR(Math.abs(n27 - n26))}
+                    <td className="py-3 px-4 text-right font-mono font-bold">{formatEUR(neu)}</td>
+                    <td className="py-3 px-4 text-right font-mono text-black/75">{formatEUR(netto(b, 3, J))}</td>
+                    <td className="py-3 px-4 text-right font-mono text-black/75">{formatEUR(alt)}</td>
+                    <td className={`py-3 px-4 text-right font-mono ${neu - alt >= 0 ? "text-emerald-700" : "text-[#E60A1C]"}`}>
+                      {neu - alt >= 0 ? "+" : "−"}{formatEUR(Math.abs(neu - alt))}
                     </td>
                   </tr>
                 );
@@ -227,7 +208,7 @@ export default function SalaryHubPage() {
           </table>
         </div>
         <p className="mt-3 text-xs sm:text-sm text-black/55">
-          Mehr zur Reform:{" "}
+          Wie viel mehr mit der geplanten Reform bliebe, zeigt der{" "}
           <Link href="/brutto-netto-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">Steuerreform-Rechner 2027</Link>.
           Darunter: die meistgesuchten Beträge mit eigener Detailseite.
         </p>
@@ -259,7 +240,7 @@ export default function SalaryHubPage() {
                           {new Intl.NumberFormat("de-DE").format(amount)} Euro brutto in netto
                         </span>
                         <span className="block text-xs text-black/55 font-mono">
-                          ≈ {formatEUR(nettoSK1(amount))} netto
+                          {formatEUR(netto(amount))} netto
                         </span>
                       </span>
                       <ArrowRight size={14} className="text-[#E60A1C] flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -276,11 +257,12 @@ export default function SalaryHubPage() {
           indexable detail page, so the values live here in one table instead. */}
       <section aria-labelledby="tabelle-komplett" className="mt-14">
         <h2 id="tabelle-komplett" className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
-          Komplette Brutto-Netto-Tabelle 2026: Steuerklasse I bis VI
+          Komplette Brutto-Netto-Tabelle {J}: Steuerklasse I bis VI
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 leading-relaxed">
-          Monatsnetto von 1.000 € bis 10.000 € brutto in 100-€-Schritten, Steuerjahr 2026. Ohne Kirchensteuer,
-          kinderlos ab 23, durchschnittlicher Zusatzbeitrag; Steuerklasse III, IV und V als verheiratet gerechnet.
+          Monatsnetto von 1.000 € bis 10.000 € brutto in 100-€-Schritten, Abrechnung ab Januar {J}. Ohne Kirchensteuer,
+          kinderlos ab 23 (Steuerklasse II mit Kind), durchschnittlicher Zusatzbeitrag; Steuerklasse III, IV und V als verheiratet
+          gerechnet.
         </p>
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl shadow-xl overflow-auto max-h-[70vh]">
           <table className="w-full text-left border-collapse min-w-[720px]">
@@ -308,7 +290,7 @@ export default function SalaryHubPage() {
                   </th>
                   {STEUERKLASSEN.map((sk) => (
                     <td key={sk} className={`py-2 px-3 text-right font-mono ${sk === 1 ? "font-bold" : "text-black/75"}`}>
-                      {formatEUR(nettoSk(b, sk))}
+                      {formatEUR(netto(b, sk))}
                     </td>
                   ))}
                 </tr>
@@ -320,9 +302,9 @@ export default function SalaryHubPage() {
 
       {/* Footnote */}
       <p className="text-xs text-black/50 mt-12 leading-relaxed max-w-3xl">
-        Nettowerte auf Basis der gesetzlichen Steuer- und Sozialversicherungswerte für 2026 (§ 32a EStG),
-        vereinfacht für Steuerklasse I ohne Kirchensteuer. Es handelt sich um unverbindliche Näherungswerte und
-        keine Steuerberatung. Für ein individuelles Ergebnis nutzen Sie den{" "}
+        Lohnsteuer nach dem amtlichen Programmablaufplan des Bundesfinanzministeriums, Sozialabgaben mit den
+        Beitragssätzen und Beitragsbemessungsgrenzen {J}. Ihre Krankenkasse, Kirchensteuer, Kinder und Freibeträge
+        ändern das Ergebnis; die Tabelle ersetzt keine Steuerberatung. Für Ihren eigenen Wert nutzen Sie den{" "}
         <Link href="/#rechner" className="text-[#E60A1C] font-semibold hover:underline">Brutto-Netto-Rechner</Link>.
       </p>
       <ToolContent config={TOOL_CONTENT["/brutto-netto-gehaltstabelle"]} />

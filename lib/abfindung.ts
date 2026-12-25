@@ -11,18 +11,24 @@
  * Sozialversicherung: Abfindungen für den Verlust des Arbeitsplatzes sind kein
  * Arbeitsentgelt und damit beitragsfrei.
  *
- * Vereinfachungen (auf der Seite offengelegt):
- *  - zvE wie in `calculateNetto` (Brutto − AN-Sozialabgaben − Pauschbeträge).
+ * Auszahlung: exakt nach dem amtlichen Programmablaufplan (sonstiger Bezug,
+ * Entschädigung nach § 24 Nr. 1 EStG — sie erhöht die Vorsorgepauschale nicht).
+ *
+ * Vereinfachungen der Veranlagung (auf der Seite offengelegt):
+ *  - zvE wie im Lohnsteuerabzug (Vorsorgepauschale statt tatsächlicher
+ *    Vorsorgeaufwendungen, nur Pauschbeträge).
  *  - Veranlagung: Klasse III mit Splittingtarif (Partner ohne Einkünfte), alle
  *    anderen Klassen mit dem Grundtarif und nur dem Lohn aus diesem Job. Bei
  *    Klasse IV/V hängt die echte Steuer an der Zusammenveranlagung mit dem Partner.
- *  - Steuerjahr 2026.
+ *  - Auszahlungsjahr 2027 nach geltendem Recht: Lohnsteuer weiter nach dem PAP 2026
+ *    (BMF-Schreiben vom 4.12.2026), Tarif wie 2026, bis die Steuerreform beschlossen ist.
+ *    Für eine Auszahlung 2026 gelten deshalb dieselben Beträge.
  */
 import {
-  calculateNetto,
-  estFormel2026,
+  einkommensteuerFuerZvE,
+  lohnsteuerJahr,
+  lohnsteuerSonstigerBezug,
   soliBerechnen,
-  steuerNachKlasse,
   type Steuerklasse,
 } from "@/lib/taxCalculator";
 
@@ -62,39 +68,25 @@ export interface AbfindungResult {
 
 const leer = (): SteuerTeil => ({ lohnsteuer: 0, soli: 0, kirchensteuer: 0, summe: 0 });
 
-/** Tarifliche ESt der Veranlagung (vereinfacht, s. o.). */
-function estVeranlagung(zvE: number, sk: Steuerklasse): number {
-  const z = Math.max(0, zvE);
-  if (sk === 3) return 2 * estFormel2026(z / 2);
-  if (sk === 2) return estFormel2026(Math.max(0, z - 4260));
-  return estFormel2026(z);
-}
+/** Tarifliche ESt der Veranlagung (vereinfacht, s. o.): Klasse V/VI wie Grundtarif. */
+const estVeranlagung = einkommensteuerFuerZvE;
 
 export function berechneAbfindung(input: AbfindungInput): AbfindungResult {
   const a = Math.max(0, input.abfindung);
   const sk = input.steuerklasse;
   const ks = input.kirchensteuerSatz ?? 0.09;
-  const laufend = calculateNetto({
-    bruttoMonat: Math.max(0, input.jahresbrutto) / 12,
-    jahr: 2026,
+  const lohn = {
+    arbeitslohnJahr: Math.max(0, input.jahresbrutto),
     steuerklasse: sk,
-    verheiratet: sk === 3 || sk === 4 || sk === 5,
+    jahr: 2027 as const,
     kinderlosUeber23: input.kinderlosUeber23 ?? true,
     kirche: input.kirche,
     kirchensteuerSatz: ks,
-  });
-  const zvE = laufend.steuer.zvE;
+  };
+  const zvE = lohnsteuerJahr(lohn).zvE;
 
   // (a) Lohnsteuerabzug: sonstiger Bezug, keine Sozialabgaben, keine Fünftelregelung.
-  const gemeinsam = { steuerklasse: sk, jahr: 2026 as const, kirche: input.kirche, kirchensteuerSatz: ks };
-  const ohne = steuerNachKlasse({ ...gemeinsam, zvE, bruttoJahr: laufend.bruttoJahr, svSummeJahr: laufend.sv.summeJahr });
-  const mit = steuerNachKlasse({ ...gemeinsam, zvE: zvE + a, bruttoJahr: laufend.bruttoJahr + a, svSummeJahr: laufend.sv.summeJahr });
-  const auszahlung: SteuerTeil = {
-    lohnsteuer: mit.estJahr - ohne.estJahr,
-    soli: mit.soliJahr - ohne.soliJahr,
-    kirchensteuer: mit.kirchensteuerJahr - ohne.kirchensteuerJahr,
-    summe: mit.summeJahr - ohne.summeJahr,
-  };
+  const auszahlung: SteuerTeil = lohnsteuerSonstigerBezug({ ...lohn, sonstigerBezug: a, entschaedigung: true });
 
   // (b) Veranlagung: § 34 Abs. 1 EStG — ESt(zvE) + 5 × [ESt(zvE + A/5) − ESt(zvE)],
   // sofern günstiger als die normale Besteuerung (Finanzamt prüft das von sich aus).

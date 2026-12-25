@@ -7,12 +7,12 @@ import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
-  title: "ALG-1-Rechner 2026: Arbeitslosengeld berechnen",
+  title: "ALG-1-Rechner 2027: Arbeitslosengeld berechnen",
   description:
-    "Berechnen Sie Ihr voraussichtliches Arbeitslosengeld 2026. Mit Leistungssatz, Bemessungsentgelt, Anspruchsdauer und verständlichen Beispielen.",
+    "Berechnen Sie Ihr voraussichtliches Arbeitslosengeld 2027. Mit Leistungssatz, Bemessungsentgelt, Anspruchsdauer und verständlichen Beispielen.",
   keywords: [
-    "ALG 1 Rechner 2026",
-    "arbeitslosengeldrechner 2026",
+    "ALG 1 Rechner 2027",
+    "arbeitslosengeldrechner 2027",
     "arbeitslosengeld brutto netto",
     "ALG 1 berechnen",
     "arbeitslosengeld rechner",
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://bruttonettocalculator.com/arbeitslosengeld-rechner" },
   openGraph: {
     images: [pageImageUrl("/arbeitslosengeld-rechner")],
-    title: "ALG-1-Rechner 2026: Arbeitslosengeld berechnen",
-    description: "Voraussichtliches Arbeitslosengeld I 2026 mit Leistungssatz, Bemessungsentgelt und Beispielen.",
+    title: "ALG-1-Rechner 2027: Arbeitslosengeld berechnen",
+    description: "Voraussichtliches Arbeitslosengeld I 2027 mit Leistungssatz, Bemessungsentgelt und Beispielen.",
     url: "https://bruttonettocalculator.com/arbeitslosengeld-rechner",
     locale: "de_DE",
     type: "website",

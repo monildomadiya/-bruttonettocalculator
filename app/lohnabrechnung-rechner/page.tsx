@@ -8,12 +8,14 @@ import TableOfContents from "@/components/TableOfContents";
 import ReviewerByline from "@/components/ReviewerByline";
 import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
 import { pageImageUrl } from "@/lib/pageImage";
+import { NETTO_2027 } from "@/lib/config2027";
+import { SEITENJAHR as J } from "@/lib/seitenjahr";
 
 const BASE = "https://bruttonettocalculator.com";
 const CANONICAL = `${BASE}/lohnabrechnung-rechner`;
-const PAGE_TITLE = "Lohnabrechnung-Rechner 2026/2027: Abzüge Zeile für Zeile";
+const PAGE_TITLE = `Lohnabrechnung-Rechner ${J}: Abzüge Zeile für Zeile`;
 const PAGE_DESCRIPTION =
-  "Lohnabrechnung berechnen: Lohnsteuer, Soli, Kirchensteuer, Kranken-, Pflege-, Renten- und Arbeitslosenversicherung Zeile für Zeile — und jede Position erklärt.";
+  `Lohnabrechnung ${J} berechnen: Lohnsteuer, Soli, Kirchensteuer und alle Sozialabgaben Zeile für Zeile, wie ab Januar abgerechnet — und jede Position erklärt.`;
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
   keywords: [
     "lohnabrechnung rechner",
     "lohnabrechnung berechnen",
-    "lohnabrechnung 2026 rechner",
+    "lohnabrechnung 2027 rechner",
     "lohnabrechnung berechnen online",
     "gehaltsabrechnung rechner",
     "lohnabrechnung verstehen",
@@ -42,7 +44,7 @@ export const metadata: Metadata = {
 };
 
 // Beispiel 3.800 € (Steuerklasse I, kinderlos, ohne Kirche) — direkt aus der Engine, zitierfähig.
-const bsp = calculateNetto({ bruttoMonat: 3800, jahr: 2026, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
+const bsp = calculateNetto({ bruttoMonat: 3800, jahr: J, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 });
 const BEISPIEL: [string, number][] = [
   ["Gesamtbrutto", 3800],
   ["Lohnsteuer", bsp.steuer.einkommensteuerJahr / 12],
@@ -86,10 +88,10 @@ export default function LohnabrechnungPage() {
 
       <div className="mb-4 sm:mb-8">
         <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-4">
-          <FileText size={14} aria-hidden="true" /> Lohnabrechnung · 2026 und 2027
+          <FileText size={14} aria-hidden="true" /> Lohnabrechnung · ab Januar {J}
         </p>
         <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#16181D] mb-3 sm:mb-4 tracking-tight">
-          Lohnabrechnung-<span className="text-gradient-accent">Rechner</span>
+          Lohnabrechnung-<span className="text-gradient-accent">Rechner {J}</span>
         </h1>
         <p className="text-base sm:text-xl text-black/80 max-w-4xl leading-relaxed">
           Bruttogehalt eingeben und jeden Abzug so sehen, wie er auf der Lohnabrechnung steht — Lohnsteuer, Soli,
@@ -135,8 +137,8 @@ export default function LohnabrechnungPage() {
         variant="muted"
         eyebrow="Beispiel"
         eyebrowIcon={Table2}
-        title="Lohnabrechnung bei 3.800 € brutto"
-        intro="Steuerklasse I, kinderlos, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag, Werte 2026 pro Monat."
+        title={`Lohnabrechnung ${J} bei 3.800 € brutto`}
+        intro={`Steuerklasse I, kinderlos, ohne Kirchensteuer, durchschnittlicher Zusatzbeitrag, pro Monat. ${NETTO_2027.satz}`}
       >
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-base">

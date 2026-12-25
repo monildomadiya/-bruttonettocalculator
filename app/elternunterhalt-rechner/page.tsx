@@ -5,21 +5,22 @@ import CalculatorSchema from "@/components/CalculatorSchema";
 import AccordionFaq from "@/components/AccordionFaq";
 import Section from "@/components/ui/Section";
 import { pageImageUrl } from "@/lib/pageImage";
-import { EU, elternunterhalt } from "@/lib/elternunterhalt";
+import { EU, EU_2026, elternunterhalt } from "@/lib/elternunterhalt";
+import { DT_PRESSE } from "@/lib/unterhalt";
 import { formatEUR } from "@/lib/taxCalculator";
 
 /*
  * Semrush DE (18.12.2026): "elternunterhalt rechner" 1.600 Suchen/Monat, KD 6.
- * Rechenkern lib/elternunterhalt.ts (npm run test:elternunterhalt): DT 2026
- * Anm. D.I (2.650 € / 2.120 €, 70 %), § 94 Abs. 1a SGB XII (100.000 €).
+ * Rechenkern lib/elternunterhalt.ts (npm run test:elternunterhalt): DT 2027
+ * Anm. D.I (2.750 € / 2.200 €, 70 %), § 94 Abs. 1a SGB XII (100.000 €).
  */
 
 const PATH = "/elternunterhalt-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Elternunterhalt-Rechner 2026: 100.000-€-Grenze & Selbstbehalt";
+const TITLE = "Elternunterhalt-Rechner 2027: 100.000-€-Grenze & Selbstbehalt";
 const DESCRIPTION =
-  "Elternunterhalt berechnen: Muss ich fürs Pflegeheim zahlen? 100.000-€-Grenze, Selbstbehalt 2.650 € (Ehepaar 4.770 €), 70-%-Regel des BGH, mit Tabelle.";
-const STAND = "18. Dezember 2026";
+  "Elternunterhalt berechnen: Muss ich fürs Pflegeheim zahlen? 100.000-€-Grenze, Selbstbehalt 2027 von 2.750 € (Ehepaar 4.950 €), 70-%-Regel des BGH, mit Tabelle.";
+const STAND = "25. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -28,7 +29,8 @@ export const metadata: Metadata = {
     "elternunterhalt rechner",
     "elternunterhalt berechnen",
     "elternunterhalt 100.000 euro",
-    "elternunterhalt selbstbehalt 2026",
+    "elternunterhalt selbstbehalt 2027",
+    "elternunterhalt 2027",
     "elternunterhalt pflegeheim",
     "muss ich für meine eltern zahlen",
     "elternunterhalt verheiratet",
@@ -46,10 +48,11 @@ export const metadata: Metadata = {
 };
 
 const eur0 = (x: number) => formatEUR(x).replace(/,00\s?€/, " €");
+const MIETE_PAAR = EU.mieteInSelbstbehalt + EU.mieteInEhegatte;
 const BRUTTO = [100_000, 110_000, 120_000, 140_000, 160_000, 200_000, 250_000];
 const zeilen = BRUTTO.map((b) => {
-  const a = elternunterhalt({ bruttoJahr: b, verheiratet: false, warmmiete: 1000, bedarfEltern: 99_999, sozialhilfe: true });
-  const v = elternunterhalt({ bruttoJahr: b, verheiratet: true, nettoEhegatte: 0, warmmiete: 1800, bedarfEltern: 99_999, sozialhilfe: true });
+  const a = elternunterhalt({ bruttoJahr: b, verheiratet: false, warmmiete: EU.mieteInSelbstbehalt, bedarfEltern: 99_999, sozialhilfe: true });
+  const v = elternunterhalt({ bruttoJahr: b, verheiratet: true, nettoEhegatte: 0, warmmiete: MIETE_PAAR, bedarfEltern: 99_999, sozialhilfe: true });
   return { b, ge: a.gesamteinkommen, netto: a.nettoMonat, allein: a.unterhalt, ehe: v.unterhalt };
 });
 const B120 = zeilen.find((z) => z.b === 120_000)!;
@@ -61,16 +64,16 @@ const faqs = [
     a: `Bekommt Ihr Elternteil Sozialhilfe, etwa Hilfe zur Pflege im Heim, erst wenn Ihr jährliches Gesamteinkommen 100.000 € übersteigt (§ 94 Abs. 1a SGB XII). Gemeint ist die Summe der Einkünfte nach dem Einkommensteuerrecht: bei Angestellten das Bruttogehalt minus Werbungskosten (mindestens 1.230 €). Ohne weitere Einkünfte liegt die Grenze damit bei rund ${eur0(GRENZE_BRUTTO)} Bruttogehalt. Das Einkommen von Ehepartnern zählt nicht mit, Vermögen ebenfalls nicht.`,
   },
   {
-    q: "Wie hoch ist der Selbstbehalt beim Elternunterhalt 2026?",
-    a: `Nach der Düsseldorfer Tabelle 2026 mindestens ${eur0(EU.selbstbehalt)} im Monat für das unterhaltspflichtige Kind (inklusive ${eur0(EU.mieteInSelbstbehalt)} Warmmiete) und mindestens ${eur0(EU.selbstbehaltEhegatte)} für den zusammenlebenden Ehepartner (inklusive ${eur0(EU.mieteInEhegatte)} Warmmiete). Zusätzlich bleiben 70 % des Einkommens darüber frei; nur 30 % stehen für den Unterhalt zur Verfügung.`,
+    q: "Wie hoch ist der Selbstbehalt beim Elternunterhalt 2027?",
+    a: `Nach der Düsseldorfer Tabelle 2027 mindestens ${eur0(EU.selbstbehalt)} im Monat für das unterhaltspflichtige Kind (inklusive ${eur0(EU.mieteInSelbstbehalt)} Warmmiete) und mindestens ${eur0(EU.selbstbehaltEhegatte)} für den zusammenlebenden Ehepartner (inklusive ${eur0(EU.mieteInEhegatte)} Warmmiete). Zusätzlich bleiben 70 % des Einkommens darüber frei; nur 30 % stehen für den Unterhalt zur Verfügung. 2026 waren es ${eur0(EU_2026.selbstbehalt)} und ${eur0(EU_2026.selbstbehaltEhegatte)}.`,
   },
   {
     q: "Wie viel Elternunterhalt muss ich bei 120.000 € brutto zahlen?",
-    a: `Alleinstehend, Steuerklasse I, 1.000 € Warmmiete und ohne weitere Abzüge höchstens ${formatEUR(B120.allein)} im Monat; verheiratet mit einem Ehepartner ohne Einkommen ${formatEUR(B120.ehe)}. Mehr als die tatsächlich ungedeckten Heimkosten muss niemand zahlen.`,
+    a: `Alleinstehend, Steuerklasse I, ${eur0(EU.mieteInSelbstbehalt)} Warmmiete und ohne weitere Abzüge höchstens ${formatEUR(B120.allein)} im Monat; verheiratet mit einem Ehepartner ohne Einkommen ${formatEUR(B120.ehe)}. Mehr als die tatsächlich ungedeckten Heimkosten muss niemand zahlen.`,
   },
   {
     q: "Was hat sich durch das BGH-Urteil von 2024 geändert?",
-    a: "Der Bundesgerichtshof hat am 23.10.2024 (XII ZB 6/24) entschieden, dass der Selbstbehalt beim Elternunterhalt den Gedanken des Angehörigen-Entlastungsgesetzes aufnehmen muss. Die Düsseldorfer Tabelle hat daraufhin ab 2026 feste Mindestbeträge eingeführt (2.650 € / 2.120 €) und den anrechnungsfreien Teil des Mehreinkommens von 50 % auf 70 % erhöht. Kinder zahlen dadurch deutlich weniger als früher.",
+    a: "Der Bundesgerichtshof hat am 23.10.2024 (XII ZB 6/24) entschieden, dass der Selbstbehalt beim Elternunterhalt den Gedanken des Angehörigen-Entlastungsgesetzes aufnehmen muss. Die Düsseldorfer Tabelle hat daraufhin ab 2026 feste Mindestbeträge eingeführt (2.650 € und 2.120 €, seit Januar 2027 2.750 € und 2.200 €) und den anrechnungsfreien Teil des Mehreinkommens von 50 % auf 70 % erhöht. Kinder zahlen dadurch deutlich weniger als früher.",
   },
   {
     q: "Wird das Einkommen meines Ehepartners angerechnet?",
@@ -94,12 +97,12 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Elternunterhalt-Rechner 2026"
+        name="Elternunterhalt-Rechner 2027"
         url={URL}
         breadcrumbLabel="Elternunterhalt-Rechner"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-18"
+        dateModified="2026-12-25"
       />
       <ElternunterhaltRechner />
 
@@ -118,11 +121,11 @@ export default function Page() {
             </p>
           </Section>
 
-          <Section id="tabelle" variant="card" title="Elternunterhalt-Tabelle 2026 nach Einkommen" prose>
+          <Section id="tabelle" variant="card" title="Elternunterhalt-Tabelle 2027 nach Einkommen" prose>
             <p>
               Höchstbetrag pro Monat, wenn die Heimkosten höher sind. Angestellt, nur Gehalt, Werbungskosten-Pauschbetrag, ohne
-              Kirchensteuer, Altersvorsorge, Kinder und Kredite. Alleinstehend: Steuerklasse I, 1.000 € Warmmiete. Verheiratet:
-              Steuerklasse III, Ehepartner ohne Einkommen, 1.800 € Warmmiete.
+              Kirchensteuer, Altersvorsorge, Kinder und Kredite. Alleinstehend: Steuerklasse I, {eur0(EU.mieteInSelbstbehalt)} Warmmiete.
+              Verheiratet: Steuerklasse III, Ehepartner ohne Einkommen, {eur0(MIETE_PAAR)} Warmmiete.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm min-w-[560px]">
@@ -188,14 +191,15 @@ export default function Page() {
 
           <Section id="so-rechnen-wir" variant="muted" title="So rechnen wir" prose>
             <p>
-              Selbstbehalt und 70-%-Quote nach der Düsseldorfer Tabelle 2026 (Anm. D.I) auf Grundlage von BGH, Beschluss vom
-              23.10.2024, XII ZB 6/24; Einkommensgrenze nach § 94 Abs. 1a SGB XII mit § 16 SGB IV. Netto mit unserer
-              Lohnsteuer-Engine 2026 aus dem Jahresbrutto. Unser Rechenkern ist gegen handgerechnete Fälle getestet. Eine
-              Düsseldorfer Tabelle 2027 ist noch nicht veröffentlicht; wir aktualisieren, sobald sie erscheint.
+              Selbstbehalt und 70-%-Quote nach der Düsseldorfer Tabelle 2027 (Anm. D.I), veröffentlicht am {DT_PRESSE.datum}, auf
+              Grundlage von BGH, Beschluss vom 23.10.2024, XII ZB 6/24; Einkommensgrenze nach § 94 Abs. 1a SGB XII mit § 16
+              SGB IV. Das Netto entspricht der Gehaltsabrechnung ab Januar 2027. Der Rechenkern ist gegen handgerechnete Fälle
+              getestet.
             </p>
             <p>
               <strong>Stand: {STAND}.</strong> Orientierung, keine Rechtsberatung. Quellen:{" "}
               <a href="https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/index.php" target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] hover:underline">Düsseldorfer Tabelle (OLG Düsseldorf)</a>,{" "}
+              <a href={DT_PRESSE.url} target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] hover:underline">Pressemitteilung zur Tabelle 2027</a>,{" "}
               <a href="https://www.gesetze-im-internet.de/sgb_12/__94.html" target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] hover:underline">§ 94 SGB XII</a>,{" "}
               <a href="https://www.gesetze-im-internet.de/sgb_4/__16.html" target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] hover:underline">§ 16 SGB IV</a>,{" "}
               <a href="https://www.gesetze-im-internet.de/bgb/__1603.html" target="_blank" rel="noopener noreferrer" className="text-[#E60A1C] hover:underline">§ 1603 BGB</a>.

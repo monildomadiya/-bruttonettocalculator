@@ -4,7 +4,8 @@ import { nettoFuerJahr, nettoJanuar2027 } from "@/lib/vergleich2027";
 
 /*
  * Mindestlohn 2026 = 13,90 €, 2027 = 14,60 € (Fünfte Mindestlohnanpassungs-
- * verordnung, beschlossen). Monatslohn = Stundenlohn × Wochenstunden × 4,33.
+ * verordnung, beschlossen). Monatslohn = Stundenlohn × Wochenstunden × 52 ÷ 12, wie
+ * auf /mindestlohn und in den üblichen Tabellen (40 Std. = 173,33 Std. im Monat).
  * Netto: Engine, Steuerklasse I, kinderlos, ohne Kirchensteuer. 2027 so, wie
  * ab Januar abgerechnet wird: Lohnsteuer vorerst nach den Regeln 2026 (BMF
  * 4.12.2026, die Steuerreform ist nicht beschlossen), Sozialabgaben 2027.
@@ -12,13 +13,14 @@ import { nettoFuerJahr, nettoJanuar2027 } from "@/lib/vergleich2027";
  * (2027) Minijob: netto = brutto minus 3,6 % RV-Eigenanteil.
  *
  * Titel mit den Vollzeit-Beträgen: Die Suchen auf diesen Artikel sind
- * "mindestlohn 2027 netto / brutto / vollzeit" (GSC Okt. 2026, Pos. ~8 bei
- * 0,5 % CTR). Der Rechner /mindestlohn besitzt die Rechner-Suchen.
+ * "mindestlohn 2027 netto / brutto / vollzeit" (GSC 28 Tage bis 22.12.2026:
+ * 1.238 Impressionen, Pos. 10, 0 Klicks). Der Rechner /mindestlohn besitzt die
+ * Rechner-Suchen.
  */
 
 const ML = { 2026: 13.9, 2027: 14.6 } as const;
 const MINIJOB = { 2026: 603, 2027: 633 } as const;
-const WOCHEN = 4.33;
+const WOCHEN = 52 / 12;
 
 const eur = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 
@@ -32,13 +34,14 @@ function monat(jahr: Steuerjahr, stunden: number) {
   return { brutto, netto, art: brutto <= 2000 ? "Midijob" : "regulär" };
 }
 
-const STUNDEN = [10, 20, 30, 40];
+const STUNDEN = [10, 15, 20, 25, 30, 35, 38, 40];
 const zeilen = STUNDEN.map((h) => {
   const a = monat(2026, h);
   const b = monat(2027, h);
   return { h, a, b };
 });
-const vollzeit = zeilen.find((z) => z.h === 40)!;
+const zeile = (h: number) => zeilen.find((z) => z.h === h)!;
+const vollzeit = zeile(40);
 // Vollzeit nach Steuerklasse; Klasse II setzt ein Kind voraus.
 const klassen = ([1, 2, 3, 4, 5, 6] as Steuerklasse[]).map((sk) => {
   const o = { steuerklasse: sk, kinderlosUeber23: sk !== 2 };
@@ -52,9 +55,9 @@ const eur0 = (n: number) => Math.round(n).toLocaleString("de-DE") + " €";
 
 export const post: BlogPost = {
   slug: "mindestlohn-2027",
-  headline: "Mindestlohn 2027: 14,60 € – so viel bleibt netto",
-  metaTitle: `Mindestlohn 2027: 14,60 € = ${eur0(vollzeit.b.brutto)} brutto, ${eur0(vollzeit.b.netto)} netto`,
-  metaDescription: `Mindestlohn 2027: 14,60 € pro Stunde ab 1. Januar. In Vollzeit (40 Std.) ${eur(vollzeit.b.brutto)} brutto, rund ${eur(vollzeit.b.netto)} netto. Tabelle für Teilzeit, Minijob-Grenze 633 €.`,
+  headline: "Mindestlohn 2027 netto: So viel bleibt von 14,60 €",
+  metaTitle: `Mindestlohn 2027 netto: ${eur0(vollzeit.b.netto)} im Monat bei Vollzeit`,
+  metaDescription: `Mindestlohn ab Januar 2027: 14,60 € pro Stunde, bei 40 Stunden ${eur0(vollzeit.b.brutto)} brutto und ${eur0(vollzeit.b.netto)} netto. Tabelle für 10 bis 40 Stunden und alle Steuerklassen.`,
   excerpt:
     "Zum 1. Januar 2027 steigt der Mindestlohn auf 14,60 € brutto pro Stunde. Was das in Vollzeit, Teilzeit und im Minijob netto bedeutet, zeigt die Tabelle.",
   focusKeyword: "mindestlohn 2027",
@@ -68,7 +71,7 @@ export const post: BlogPost = {
   category: "Job & Sonderfälle",
   tags: ["Mindestlohn", "Minijob", "Midijob", "Stundenlohn", "2027"],
   publishedISO: "2026-10-05",
-  updatedISO: "2026-12-16",
+  updatedISO: "2026-12-25",
   answer: `Der gesetzliche Mindestlohn steigt am 1. Januar 2027 von 13,90 € auf 14,60 € brutto pro Stunde, ein Plus von gut 5 %. In Vollzeit mit 40 Wochenstunden sind das ${eur(vollzeit.b.brutto)} brutto im Monat. In Steuerklasse I bleiben davon rund ${eur(vollzeit.b.netto)} netto, ${eur(vollzeit.b.netto - vollzeit.a.netto)} mehr als 2026. Pro Stunde sind das etwa ${eur(vollzeit.b.netto / (40 * WOCHEN))} netto. Die Minijob-Grenze steigt mit dem Mindestlohn auf 633 €.`,
   keyFacts: [
     { label: "Mindestlohn 2027", value: "14,60 € pro Stunde" },
@@ -99,7 +102,7 @@ export const post: BlogPost = {
       .join("\n    ")}
   </tbody>
 </table>
-<p>* Wie auf der Abrechnung ab Januar 2027: Lohnsteuer vorerst nach den Regeln 2026, weil die Steuerreform 2027 noch nicht beschlossen ist, Sozialabgaben mit den Werten 2027. Monatslohn = Stundenlohn × Wochenstunden × 4,33. Minijob mit 3,6 % Rentenversicherungs-Eigenanteil. Gerechnet mit derselben Engine wie der <a href="/">Brutto-Netto-Rechner</a>.</p>
+<p>* Wie auf der Abrechnung ab Januar 2027: Lohnsteuer vorerst nach den Regeln 2026, weil die Steuerreform 2027 noch nicht beschlossen ist, Sozialabgaben mit den Werten 2027. Monatslohn = Stundenlohn × Wochenstunden × 52 ÷ 12, bei 40 Stunden also 173,33 Stunden im Monat. Minijob mit 3,6 % Rentenversicherungs-Eigenanteil. Gerechnet mit derselben Engine wie der <a href="/">Brutto-Netto-Rechner</a>.</p>
 
 <h2>Mindestlohn 2027 netto in Vollzeit nach Steuerklasse</h2>
 <p>40 Wochenstunden zum Mindestlohn sind 2027 ${eur(vollzeit.b.brutto)} brutto. So viel kommt je Steuerklasse an:</p>
@@ -113,7 +116,7 @@ export const post: BlogPost = {
 </table>
 <p>Kinderlos und ohne Kirchensteuer; Steuerklasse II mit einem Kind.</p>
 
-<p>Auffällig: Bei 10 Wochenstunden bleibt der Verdienst auch 2027 ein Minijob, weil die Minijob-Grenze mitwächst. Mit 20 und 30 Stunden liegen Sie im Midijob mit reduzierten Sozialabgaben. In Vollzeit zahlen Sie volle Abgaben, aber dank Grundfreibetrag nur wenig Lohnsteuer.</p>
+<p>Bei 10 Wochenstunden ist die Stelle auch 2027 ein Minijob, weil die Grenze mitwächst. Von 11 bis 31 Stunden ist es ein Midijob mit geringeren Sozialabgaben. Ab 32 Stunden zahlen Sie die vollen Beiträge.</p>
 
 <h2>Wie viel mehr ist das als 2026?</h2>
 <p>In Vollzeit steigt der Bruttolohn um ${eur(vollzeit.b.brutto - vollzeit.a.brutto)} im Monat. Netto kommen davon ${eur(vollzeit.b.netto - vollzeit.a.netto)} an. Das Plus stammt allein aus dem höheren Stundenlohn. Beschließt der Bundestag später die Steuerreform 2027 (höherer Grundfreibetrag, höherer Arbeitnehmer-Pauschbetrag), kommen einige Euro dazu. Wie sich die Reform für jedes Gehalt auswirkt, zeigt der <a href="/brutto-netto-rechner-2027">Steuerreform-Rechner 2027</a>.</p>
@@ -138,7 +141,7 @@ export const post: BlogPost = {
 <h2>Ihren Lohn selbst berechnen</h2>
 <p>Den Monatslohn aus einem Stundenlohn und umgekehrt rechnet der <a href="/stundenlohn-rechner">Stundenlohn-Rechner</a> mit Mindestlohn-Check. Für Teilzeitjobs zwischen 633 € und 2.000 € zeigt der <a href="/midijob-rechner">Midijob-Rechner</a> die reduzierten Abgaben, und der <a href="/mindestlohn">Mindestlohn-Rechner</a> rechnet Ihren Mindestlohn für 2026 und 2027 mit allen Steuerklassen.</p>
 
-<p><em>Stand: 16. Dezember 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</em></p>
+<p><em>Stand: 25. Dezember 2026. Alle Angaben ohne Gewähr, keine Steuerberatung.</em></p>
 `,
   faqs: [
     {
@@ -147,7 +150,7 @@ export const post: BlogPost = {
     },
     {
       question: "Wie viel ist der Mindestlohn 2027 netto?",
-      answer: `In Vollzeit mit 40 Wochenstunden sind es ${eur(vollzeit.b.brutto)} brutto im Monat. In Steuerklasse I, kinderlos und ohne Kirchensteuer bleiben rund ${eur(vollzeit.b.netto)} netto. Bei 20 Stunden sind es ${eur(zeilen[1].b.netto)}. Kommt die Steuerreform 2027 doch noch, steigt das Netto leicht.`,
+      answer: `In Vollzeit mit 40 Wochenstunden sind es ${eur(vollzeit.b.brutto)} brutto im Monat. In Steuerklasse I, kinderlos und ohne Kirchensteuer bleiben rund ${eur(vollzeit.b.netto)} netto. Bei 20 Stunden sind es ${eur(zeile(20).b.netto)}. Kommt die Steuerreform 2027 doch noch, steigt das Netto leicht.`,
     },
     {
       question: "Wie hoch ist die Minijob-Grenze mit dem Mindestlohn 2027?",
@@ -155,7 +158,7 @@ export const post: BlogPost = {
     },
     {
       question: "Was verdient man im Monat mit Mindestlohn 2027?",
-      answer: `Bei 40 Wochenstunden ${eur(vollzeit.b.brutto)} brutto, bei 30 Stunden ${eur(zeilen[2].b.brutto)}, bei 20 Stunden ${eur(zeilen[1].b.brutto)} (Wochenstunden × 4,33 × 14,60 €).`,
+      answer: `Bei 40 Wochenstunden ${eur(vollzeit.b.brutto)} brutto, bei 30 Stunden ${eur(zeile(30).b.brutto)}, bei 20 Stunden ${eur(zeile(20).b.brutto)} (Wochenstunden × 52 ÷ 12 × 14,60 €).`,
     },
     {
       question: "Gilt der Mindestlohn 2027 auch für Minijobber und Rentner?",

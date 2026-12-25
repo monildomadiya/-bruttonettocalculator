@@ -5,10 +5,21 @@
  * (BMF, Amtliches Lohnsteuer-Handbuch LStH 2026, § 32a).
  * Sozialversicherungs-Rechengrößen 2026: Sozialversicherungsrechengrößen-Verordnung 2026.
  *
- * WICHTIG: Dies ist eine vereinfachte Berechnung für einen ersten Überblick
- * (Steuerklasse I/IV, keine Kinderfreibeträge, keine individuellen
- * Freibeträge). Sie ersetzt keine Steuerberatung und keine verbindliche
- * Lohnabrechnung.
+ * Lohnsteuer, Soli und die Bemessungsgrundlage der Kirchensteuer folgen Schritt
+ * für Schritt dem amtlichen Programmablaufplan (PAP) des BMF für den maschinellen
+ * Lohnsteuerabzug 2026 — inklusive Vorsorgepauschale (§ 39b Abs. 2 Satz 5 Nr. 3
+ * EStG) und aller Rundungen (`lohnsteuerJahr`). `npm run test:pap` führt den
+ * amtlichen Pseudocode (scripts/pap/Lohnsteuer2026.xml) aus und vergleicht ihn
+ * centgenau mit dieser Datei. Wer hier etwas ändert: den Test laufen lassen.
+ *
+ * Bis 24.12.2026 zog die Engine statt der Vorsorgepauschale die tatsächlichen
+ * Sozialabgaben vom Brutto ab (KV mit 14,6 statt 14,0 %, dazu die volle ALV).
+ * Das zu versteuernde Einkommen war dadurch zu klein und das Netto 10–45 € im
+ * Monat zu hoch.
+ *
+ * Nicht abgebildet: Versorgungsbezüge, Altersentlastungsbetrag, Wochen- und
+ * Tageslohn, Hinzurechnungsbeträge. Der Rechner ersetzt keine Steuerberatung
+ * und keine verbindliche Lohnabrechnung.
  *
  * ── Steuerjahr 2027/2028: Regierungsentwurf EStRefG 2027 ──────────────────
  * Am 02.09.2026 hat das Bundeskabinett den Regierungsentwurf eines Einkommen-
@@ -37,10 +48,11 @@
  *
  * Stand des Verfahrens siehe `components/Reform2027Status.tsx`.
  *
- * WICHTIG: Die Sozialversicherungs-Rechengrößen 2027 (Beitragsbemessungs-
- * grenzen, durchschnittlicher Zusatzbeitrag) werden erst im Herbst 2026 per
- * Verordnung festgelegt. Alle 2027-Szenarien verwenden daher weiterhin die
- * amtlichen SV-Werte 2026; nur der Steuerteil variiert.
+ * Januar 2027: Solange das EStRefG 2027 nicht verkündet ist, rechnen Arbeitgeber
+ * die Lohnsteuer nach dem BMF-Schreiben vom 4.12.2026 mit dem PAP 2026 weiter,
+ * die Sozialabgaben dagegen schon mit den Werten 2027. Das ist `jahr: 2027` mit
+ * `szenario: "ohneReform"` — seit 25.12.2026 die Voreinstellung für 2027, siehe
+ * `STANDARD_SZENARIO_2027`.
  */
 
 export type Steuerjahr = 2026 | 2027;
@@ -50,6 +62,18 @@ export type Steuerjahr = 2026 | 2027;
  * dort gilt immer der amtliche Tarif 2026.
  */
 export type Szenario = "ohneReform" | "entwurf2027" | "stufe2028";
+
+/**
+ * Szenario für `jahr: 2027`, wenn der Aufrufer keines nennt: das, was ab Januar
+ * 2027 tatsächlich vom Lohn abgeht (PAP 2026 + Sozialabgaben 2027).
+ *
+ * Ist das EStRefG 2027 verkündet und hat das BMF den PAP 2027 veröffentlicht,
+ * hier auf "entwurf2027" stellen — alle Rechner, Tabellen und Texte ohne eigenes
+ * Szenario ziehen mit. Vorher den Tarif gegen die Endfassung prüfen (der
+ * Finanzausschuss kann ihn ändern) und `scripts/pap.test.mts` um den PAP 2027
+ * erweitern. Seiten, die ausdrücklich die Reform zeigen, nennen ihr Szenario selbst.
+ */
+export const STANDARD_SZENARIO_2027: Szenario = "ohneReform";
 
 /**
  * Sozialabgaben im Steuerjahr 2027.
@@ -87,8 +111,8 @@ export interface CalculatorInput {
    */
   kvZusatzbeitrag?: number;
   /**
-   * Reformszenario für `jahr: 2027`. Ohne Angabe wird "entwurf2027"
-   * verwendet — der Tarif nach Artikel 1 des Regierungsentwurfs. Für
+   * Reformszenario für `jahr: 2027`. Ohne Angabe gilt
+   * `STANDARD_SZENARIO_2027` — die Abrechnung nach geltendem Recht. Für
    * `jahr: 2026` wirkungslos.
    */
   szenario?: Szenario;
@@ -127,8 +151,8 @@ export interface CalculatorInput {
    * einen Zuschuss nach § 257 Abs. 2 SGB V / § 61 SGB XI: halber allgemeiner
    * Beitragssatz plus halber Ø-Zusatzbeitrag bzw. AG-Anteil PV, je bis zur
    * BBG, höchstens die Hälfte der Prämie. Der Eigenanteil (Prämie − Zuschuss)
-   * mindert wie in der Vorsorgepauschale (PAP: PKPV abzüglich AG-Zuschuss)
-   * die Lohnsteuer — vereinfacht unter der Annahme, die Prämie sei vollständig
+   * geht in die Vorsorgepauschale ein (PAP: PKPV abzüglich PKPVAGZ) und mindert
+   * so die Lohnsteuer — unter der Annahme, die Prämie sei vollständig
    * Basisabsicherung.
    */
   pkvBeitragMonat?: number;
@@ -162,6 +186,7 @@ export interface CalculatorResult {
     kranken: number;
     pflege: number;
     summeMonat: number;
+    /** Zwölf Monatsbeträge, jeder Zweig je Monat kaufmännisch auf Cent gerundet. */
     summeJahr: number;
     /**
      * Die tatsächlich angewandten Arbeitnehmer-Beitragssätze in Prozent.
@@ -176,7 +201,16 @@ export interface CalculatorResult {
     pkvZuschussMonat?: number;
   };
   steuer: {
+    /**
+     * Zu versteuernder Jahresbetrag des Lohnsteuerabzugs: Jahresbrutto minus
+     * Freibetrag, Arbeitnehmer- und Sonderausgaben-Pauschbetrag (beide nicht in
+     * Klasse VI) und Vorsorgepauschale. In Klasse II VOR Abzug des
+     * Entlastungsbetrags (4.260 €) — den zieht `steuerNachKlasse` ab.
+     */
     zvE: number;
+    /** Vorsorgepauschale nach § 39b Abs. 2 Satz 5 Nr. 3 EStG (PAP: VSP). */
+    vorsorgepauschaleJahr: number;
+    /** Zwölf Monatsbeträge der Lohnsteuer (Monatsbetrag auf Cent abgerundet). */
     einkommensteuerJahr: number;
     soliJahr: number;
     kirchensteuerJahr: number;
@@ -190,10 +224,13 @@ export interface CalculatorResult {
 }
 
 // --- 2026 Rechengrößen (amtlich) ---
-const RECHENGROESSEN_2026 = {
+export const RECHENGROESSEN_2026 = {
   kvPvBbgJahr: 69750, // Beitragsbemessungsgrenze KV/PV
   rvAlvBbgJahr: 101400, // Beitragsbemessungsgrenze RV/ALV
   kvSatz: 0.146,
+  // Ermäßigter Beitragssatz ohne Krankengeld (§ 243 SGB V): maßgeblich für die
+  // Vorsorgepauschale im Lohnsteuerabzug, nicht für den Beitrag selbst.
+  kvSatzErmaessigt: 0.14,
   kvZusatzbeitragDurchschnitt: 0.029,
   pvSatzBasis: 0.036,
   pvZuschlagKinderlos: 0.006, // ab 23 Jahre ohne Kinder: 3.6% -> 4.2%
@@ -327,16 +364,17 @@ export const UEBERGANGSBEREICH_2026 = {
  * Mindestlohn × 130 ÷ 3, aufgerundet). Mit dem bereits verordneten Mindestlohn
  * 2027 von 14,60 € ergibt das 632,67 → 633 €. Die Obergrenze bleibt 2.000 €.
  *
- * Faktor F 2027 steht noch nicht fest: Er hängt am Gesamtsozialversicherungs-
- * beitragssatz 2027 (u. a. am durchschnittlichen Zusatzbeitrag, den das BMG erst
- * im Herbst bekannt gibt). F wirkt aber nur auf die *Gesamt*-Bemessung (AG-Seite);
- * die Arbeitnehmer-Bemessung unten braucht nur die beiden Grenzen und ist damit
- * für 2027 schon exakt bestimmbar.
+ * Faktor F 2027: 0,7683 — amtlich seit der BMAS-Mitteilung „Das ändert sich im
+ * neuen Jahr“ vom 21.12.2026 (https://www.bmas.de/DE/Service/Presse/Pressemitteilungen/2026/das-aendert-sich-im-neuen-jahr.html).
+ * Er springt von 0,6619, weil der Pauschalbeitrag zur Krankenversicherung im
+ * Minijob von 13 % auf 17,5 % steigt: (15 % RV + 17,5 % KV) ÷ 42,3 %. F wirkt nur
+ * auf die *Gesamt*-Bemessung, also auf den Arbeitgeberanteil; der Abzug beim
+ * Arbeitnehmer hängt allein an den beiden Grenzen.
  */
 export const UEBERGANGSBEREICH_2027 = {
   untergrenze: 633,
   obergrenze: 2000,
-  faktorF: null,
+  faktorF: 0.7683,
 } as const;
 
 export function uebergangsbereich(jahr: Steuerjahr = 2026) {
@@ -370,11 +408,17 @@ export function midijobArbeitnehmerBemessungMonat(bruttoMonat: number, jahr: Ste
 }
 
 /**
- * Gesamte beitragspflichtige Einnahme (AG + AN) im Übergangsbereich 2026.
- * Formel: 1,1459372226 × Entgelt − 291.8744452399. Bei 1.200 € = 1.083,25 €.
+ * Gesamte beitragspflichtige Einnahme (AG + AN) im Übergangsbereich,
+ * § 20 Abs. 2a Satz 1 SGB IV:
+ *
+ *   BE = F × G + (OG ÷ (OG − G) − G ÷ (OG − G) × F) × (AE − G)
+ *
+ * Kurzformeln: 2026 1,1459372226 × AE − 291,8744452399 (bei 1.200 € = 1.083,25 €),
+ * 2027 1,10729049 × AE − 214,5809802 (Haufe, Jahreswechsel 2026/2027, 4.3).
  */
-export function midijobGesamtBemessungMonat(bruttoMonat: number): number {
-  return 1.1459372226 * bruttoMonat - 291.8744452399;
+export function midijobGesamtBemessungMonat(bruttoMonat: number, jahr: Steuerjahr = 2026): number {
+  const { untergrenze: g, obergrenze: og, faktorF: f } = uebergangsbereich(jahr);
+  return f * g + (og / (og - g) - (g / (og - g)) * f) * (bruttoMonat - g);
 }
 
 export function estFormel2026(zvE: number): number {
@@ -601,51 +645,73 @@ export const TARIF_2028_ENTWURF: Tarif = {
   c5: 24405.47,
 };
 
+/* ── Rundung wie im Programmablaufplan ─────────────────────────────────────
+ * Der PAP rechnet mit Dezimalzahlen. Das Epsilon fängt nur binäre Reste ab
+ * (0,42 · x − 11.135,63 kann als …,9999999998 herauskommen). */
+const EPS = 1e-7;
+/** Auf volle Euro abrunden. */
+const euroAb = (n: number) => Math.floor(n + EPS);
+/** Auf volle Euro aufrunden. */
+const euroAuf = (n: number) => Math.ceil(n - EPS);
+/** Auf Cent abrunden (Bruchteile eines Cents bleiben außer Ansatz). */
+const centAb = (n: number) => Math.floor(n * 100 + EPS) / 100;
+/** Kaufmännisch auf Cent runden (Sozialversicherungsbeiträge, § 2 BVV). */
+const centRund = (n: number) => Math.round(n * 100 + EPS) / 100;
+export const rundeCent = centRund;
+
 /**
- * Auflösung von Steuerjahr + Szenario zu den steuerlich wirksamen Parametern.
- * Für 2026 gilt immer der amtliche Tarif (unveränderte Gesetzesformel).
+ * Grenzbeträge der Steuerklassen V und VI, § 39b Abs. 2 Satz 7 EStG.
+ * 2026: PAP 2026 (W1STKL5, W2STKL5, W3STKL5). 2027/2028: Art. 1 Nr. 6 bzw.
+ * Art. 2 Nr. 3 EStRefG 2027 (BT-Drs. 21/8235) — dort mit einer vierten Grenze,
+ * ab der 47 % gelten.
  */
+export interface GrenzenKlasse56 {
+  w1: number;
+  w2: number;
+  w3: number;
+  w4: number;
+}
+const STKL56_2026: GrenzenKlasse56 = { w1: 14071, w2: 34939, w3: 222260, w4: Infinity };
+const STKL56_2027_ENTWURF: GrenzenKlasse56 = { w1: 14251, w2: 35299, w3: 200000, w4: 224000 };
+const STKL56_2028_ENTWURF: GrenzenKlasse56 = { w1: 14528, w2: 35299, w3: 200000, w4: 224000 };
+
 /**
  * Lohnsteuer der Steuerklassen V und VI (§ 39b Abs. 2 Satz 7 EStG), exakt nach
- * dem BMF-Programmablaufplan 2026 (MST5-6 / UP5-6): das Doppelte der
- * Differenz zwischen der Tarifsteuer auf das 1,25-fache und das 0,75-fache des
- * zvE, mindestens 14 %; über W1 höchstens 42 % Grenzbelastung, über W2 42 %,
- * über W3 45 %. Ersetzt die frühere Näherung (×1,45 für V, ×1,1 für VI), die
- * Klasse VI zeitweise GÜNSTIGER als Klasse V gerechnet hat.
- *
- * Die Grenzwerte 2026 (W1STKL5 14.071, W2STKL5 34.939, W3STKL5 222.260) gelten
- * mangels 2027er-PAP auch für die 2027-Szenarien.
+ * dem Programmablaufplan (MST5_6 / UP5_6): das Doppelte der Differenz zwischen
+ * der Tarifsteuer auf das 1,25-fache und das 0,75-fache des zvE, mindestens
+ * 14 %; über W1 höchstens 42 % Grenzbelastung, über W2 42 %, über W3 45 %
+ * (Entwurf 2027: über W4 47 %). Jeder Schritt wird auf volle Euro abgerundet.
  */
-const W_STKL5 = { w1: 14071, w2: 34939, w3: 222260 } as const;
-
-export function lohnsteuerKlasse56(zvE: number, est: (zvE: number) => number = estFormel2026): number {
-  const up56 = (zx: number) => {
-    const diff = (est(zx * 1.25) - est(zx * 0.75)) * 2;
-    const mist = zx * 0.14;
-    return Math.max(mist, diff);
-  };
-  const zzx = Math.max(0, zvE);
-  const { w1, w2, w3 } = W_STKL5;
-  if (zzx > w2) {
-    let st = up56(w2);
-    if (zzx > w3) st += (w3 - w2) * 0.42 + (zzx - w3) * 0.45;
-    else st += (zzx - w2) * 0.42;
+export function lohnsteuerKlasse56(
+  zvE: number,
+  est: (zvE: number) => number = estFormel2026,
+  w: GrenzenKlasse56 = STKL56_2026
+): number {
+  const tarif = (x: number) => euroAb(est(euroAb(x)));
+  const up56 = (zx: number) => Math.max(euroAb(zx * 0.14), (tarif(zx * 1.25) - tarif(zx * 0.75)) * 2);
+  const zzx = euroAb(Math.max(0, zvE));
+  if (zzx > w.w2) {
+    let st = euroAb(up56(w.w2) + (Math.min(zzx, w.w3) - w.w2) * 0.42);
+    if (zzx > w.w3) st = euroAb(st + (Math.min(zzx, w.w4) - w.w3) * 0.45);
+    if (zzx > w.w4) st = euroAb(st + (zzx - w.w4) * 0.47);
     return st;
   }
   const st = up56(zzx);
-  if (zzx > w1) {
-    const hoch = up56(w1) + (zzx - w1) * 0.42;
-    return Math.min(hoch, st);
-  }
+  if (zzx > w.w1) return Math.min(euroAb(up56(w.w1) + (zzx - w.w1) * 0.42), st);
   return st;
 }
 
-export function resolveSteuerkontext(jahr: Steuerjahr, szenario: Szenario = "entwurf2027") {
+/**
+ * Auflösung von Steuerjahr + Szenario zu den steuerlich wirksamen Parametern.
+ * Für 2026 und für 2027 ohne Reform gilt der amtliche Tarif 2026.
+ */
+export function resolveSteuerkontext(jahr: Steuerjahr, szenario: Szenario = STANDARD_SZENARIO_2027) {
   const amtlich = {
     est: estFormel2026,
     grenz: grenzsteuersatz2026,
     werbungskostenPauschale: ARBEITNEHMER_PAUSCHBETRAG.amtlich2026,
     soliFaktor: 1,
+    stkl56: STKL56_2026,
     grundfreibetrag: GRUNDFREIBETRAG.amtlich2026,
     kindergeld: KINDERGELD.amtlich2026,
     kinderfreibetrag: KINDERFREIBETRAG.amtlich2026,
@@ -668,6 +734,7 @@ export function resolveSteuerkontext(jahr: Steuerjahr, szenario: Szenario = "ent
      * die der Entwurf nicht deckt.)
      */
     soliFaktor: 1,
+    stkl56: zweiteStufe ? STKL56_2028_ENTWURF : STKL56_2027_ENTWURF,
     grundfreibetrag: tarif.gfb,
     kindergeld: zweiteStufe ? KINDERGELD.stufe2028 : KINDERGELD.entwurf2027,
     kinderfreibetrag: zweiteStufe ? KINDERFREIBETRAG.stufe2028 : KINDERFREIBETRAG.entwurf2027,
@@ -675,17 +742,19 @@ export function resolveSteuerkontext(jahr: Steuerjahr, szenario: Szenario = "ent
   };
 }
 
-// Solidaritätszuschlag mit Milderungszone (20%-Abschmelzung)
+// Solidaritätszuschlag (§§ 3, 4 SolZG): 5,5 % der Steuer, in der Milderungszone
+// höchstens 11,9 % des Betrags über der Freigrenze (bis 2020 waren es 20 %).
 // Freigrenze 2026: 20.350 € ESt (Einzelveranlagung) / 40.700 € (Splitting)
-// — § 3 Abs. 3 SolZG, angehoben von 19.950 €/39.900 € (2025).
-// `faktor` skaliert die Freigrenze; der Entwurf EStRefG 2027 ändert das SolzG
-// nicht, dort bleibt es deshalb bei 1.
+// — § 3 Abs. 3 SolZG, angehoben von 19.950 €/39.900 € (2025). Bruchteile eines
+// Cents bleiben außer Ansatz. `faktor` skaliert die Freigrenze; der Entwurf
+// EStRefG 2027 ändert das SolzG nicht, dort bleibt es deshalb bei 1.
+export const SOLI_FREIGRENZE_2026 = { einzel: 20350, splitting: 40700 } as const;
+export const SOLI_SATZ = 0.055;
+export const SOLI_MILDERUNG = 0.119;
 export function soliBerechnen(estJahr: number, verheiratet: boolean, faktor = 1): number {
-  const freigrenze = (verheiratet ? 40700 : 20350) * faktor;
+  const freigrenze = (verheiratet ? SOLI_FREIGRENZE_2026.splitting : SOLI_FREIGRENZE_2026.einzel) * faktor;
   if (estJahr <= freigrenze) return 0;
-  const voll = estJahr * 0.055;
-  const abschmelzung = (estJahr - freigrenze) * 0.2;
-  return Math.min(voll, abschmelzung);
+  return Math.min(centAb(estJahr * SOLI_SATZ), centAb((estJahr - freigrenze) * SOLI_MILDERUNG));
 }
 
 /**
@@ -699,28 +768,40 @@ export function einkommensteuerFuerZvE(zvE: number, steuerklasse: Steuerklasse =
   const z = Math.max(0, zvE);
   switch (steuerklasse) {
     case 3:
-      return 2 * estFormel2026(z / 2); // Splitting
+      return 2 * euroAb(estFormel2026(z / 2)); // Splitting
     case 2:
-      return estFormel2026(Math.max(0, z - 4260)); // Alleinerziehenden-Entlastungsbetrag
+      return euroAb(estFormel2026(Math.max(0, z - ENTLASTUNGSBETRAG_KLASSE_2))); // Alleinerziehende
     default:
-      return estFormel2026(z); // I, IV (und Näherung für V/VI bei der Erstattungs-Differenz)
+      return euroAb(estFormel2026(z)); // I, IV (und Näherung für V/VI bei der Erstattungs-Differenz)
   }
 }
 
+/** Entlastungsbetrag für Alleinerziehende in Klasse II (§ 24b EStG, PAP: EFA). */
+export const ENTLASTUNGSBETRAG_KLASSE_2 = 4260;
+/** Sonderausgaben-Pauschbetrag (§ 10c EStG, PAP: SAP). */
+const SONDERAUSGABEN_PAUSCHBETRAG = RECHENGROESSEN_2026.sonderausgabenPauschale;
+/** Höchstbetrag für KV, PV und ALV in der Vergleichsrechnung (PAP: MVSPHB). */
+const VORSORGE_HOECHSTBETRAG = 1900;
+
+export interface SteuerJahr {
+  /** Jahreslohnsteuer in vollen Euro (PAP: LSTJAHR). */
+  estJahr: number;
+  /** Jahressteuer nach Kinderfreibeträgen — Basis für Soli und Kirchensteuer (PAP: JBMG). */
+  bemessungZuschlagJahr: number;
+  soliJahr: number;
+  kirchensteuerJahr: number;
+  summeJahr: number;
+}
+
 /**
- * Jahres-Lohnsteuer, Soli und Kirchensteuer nach Steuerklasse — genau die
- * Rechnung, die `calculateNetto` intern verwendet. Exportiert für Tools, die
- * eine Steuer-DIFFERENZ brauchen (Einmalzahlungen nach § 39b Abs. 3 EStG:
- * Steuer auf Jahreslohn + sonstiger Bezug minus Steuer auf den Jahreslohn).
+ * Jahres-Lohnsteuer, Soli und Kirchensteuer nach Steuerklasse aus dem zu
+ * versteuernden Jahresbetrag (PAP: UPMLST, UPTAB26, MST5_6, MSOLZ).
  *
- * `zvE` ist das vereinfachte zu versteuernde Einkommen der Engine (Brutto −
- * Sozialabgaben − Arbeitnehmer- und Sonderausgaben-Pauschbetrag);
- * `bruttoJahr` und `svSummeJahr` braucht nur Klasse VI (ohne Pauschbeträge).
+ * `zvE` ist `CalculatorResult.steuer.zvE` bzw. `LohnsteuerErgebnis.zvE`: in
+ * Klasse II vor dem Entlastungsbetrag, in Klasse VI ohne Pauschbeträge.
  */
 export function steuerNachKlasse(opts: {
   zvE: number;
-  bruttoJahr: number;
-  svSummeJahr: number;
   steuerklasse: Steuerklasse;
   jahr: Steuerjahr;
   szenario?: Szenario;
@@ -728,157 +809,323 @@ export function steuerNachKlasse(opts: {
   kirchensteuerSatz?: number;
   /** Zahl der Kinderfreibeträge, siehe CalculatorInput.kinderfreibetraege. */
   kinderfreibetraege?: number;
-  /** Lohnsteuer-Freibetrag (§ 39a EStG); im zvE schon abgezogen, hier nur für Klasse VI. */
-  freibetragJahr?: number;
-}): { estJahr: number; soliJahr: number; kirchensteuerJahr: number; summeJahr: number } {
+}): SteuerJahr {
   const ctx = resolveSteuerkontext(opts.jahr, opts.szenario);
-  const { zvE, steuerklasse: sk } = opts;
+  const sk = opts.steuerklasse;
+  const splitting = sk === 3 ? 2 : 1;
+  const entlastung = sk === 2 ? ENTLASTUNGSBETRAG_KLASSE_2 : 0;
 
-  let estJahr: number;
-  if (sk === 3) {
-    // Steuerklasse III: Splittingverfahren
-    estJahr = 2 * ctx.est(zvE / 2);
-  } else if (sk === 5) {
-    // Steuerklasse V: § 39b Abs. 2 Satz 7 EStG (PAP MST5-6), mit
-    // Arbeitnehmer- und Sonderausgaben-Pauschbetrag wie im zvE oben.
-    estJahr = lohnsteuerKlasse56(zvE, ctx.est);
-  } else if (sk === 6) {
-    // Steuerklasse VI: gleiche Formel, aber ohne Arbeitnehmer- und
-    // Sonderausgaben-Pauschbetrag (PAP MZTABFB: ANP und SAP nur bis Klasse V).
-    const zvE6 = Math.max(0, opts.bruttoJahr - opts.svSummeJahr - Math.max(0, opts.freibetragJahr ?? 0));
-    estJahr = lohnsteuerKlasse56(zvE6, ctx.est);
-  } else if (sk === 2) {
-    // Steuerklasse II: Alleinerziehendenentlastungsbetrag 4.260 € (2026)
-    const zvE2 = Math.max(0, zvE - 4260);
-    estJahr = ctx.est(zvE2);
-  } else {
-    // Steuerklasse I, IV: Grundtarif
-    estJahr = ctx.est(zvE);
-  }
+  const jahressteuer = (zvE: number) => {
+    const z = zvE - entlastung;
+    if (z < 1) return 0;
+    const x = euroAb(z / splitting);
+    return sk >= 5 ? lohnsteuerKlasse56(x, ctx.est, ctx.stkl56) : euroAb(ctx.est(x)) * splitting;
+  };
+  const estJahr = jahressteuer(opts.zvE);
 
   // § 51a Abs. 2a EStG: Bemessungsgrundlage für Soli und Kirchensteuer ist die
   // Lohnsteuer auf das zvE abzüglich der Kinderfreibeträge (Klasse I–III je
   // Zähler doppelt, IV einfach, V/VI keine).
-  const zaehler = sk === 5 || sk === 6 ? 0 : Math.max(0, opts.kinderfreibetraege ?? 0);
-  let estZuschlag = estJahr;
-  if (zaehler > 0) {
-    const abzug = zaehler * (sk === 4 ? 1 : 2) * (ctx.kinderfreibetrag + BETREUUNGSFREIBETRAG);
-    const z = Math.max(0, zvE - abzug);
-    estZuschlag = sk === 3 ? 2 * ctx.est(z / 2) : sk === 2 ? ctx.est(Math.max(0, z - 4260)) : ctx.est(z);
+  const zaehler = sk >= 5 ? 0 : Math.max(0, opts.kinderfreibetraege ?? 0);
+  const kfb = euroAb(zaehler * (sk === 4 ? 1 : 2) * (ctx.kinderfreibetrag + BETREUUNGSFREIBETRAG));
+  const bemessungZuschlagJahr = kfb > 0 ? jahressteuer(opts.zvE - kfb) : estJahr;
+
+  const soliJahr = soliBerechnen(bemessungZuschlagJahr, sk === 3, ctx.soliFaktor);
+  const kirchensteuerJahr = opts.kirche ? centAb(bemessungZuschlagJahr * (opts.kirchensteuerSatz ?? 0.09)) : 0;
+  return {
+    estJahr,
+    bemessungZuschlagJahr,
+    soliJahr,
+    kirchensteuerJahr,
+    summeJahr: estJahr + soliJahr + kirchensteuerJahr,
+  };
+}
+
+/** Arbeitnehmeranteil Pflegeversicherung als Dezimalwert (§§ 55, 58 SGB XI). */
+function pvSatzArbeitnehmer(o: {
+  kinderlosUeber23: boolean;
+  zuschlagKinderlos: number;
+  sachsen?: boolean;
+  pvKinderUnter25?: number;
+}): number {
+  const r = RECHENGROESSEN_2026;
+  // Arbeitgeberanteil PV: die Hälfte des Grundbeitrags (1,8 % bei 3,6 %); den
+  // Kinderlosenzuschlag trägt der AN allein. Sachsen-Sonderfall: der AN trägt
+  // einen Prozentpunkt allein, AG daher nur 1,3 %.
+  const grund = r.pvSatzBasis - (o.sachsen ? r.pvAgAnteilSachsen : r.pvAgAnteil);
+  if (o.kinderlosUeber23) return grund + o.zuschlagKinderlos;
+  const kinderU25 = Math.max(0, Math.floor(o.pvKinderUnter25 ?? 0));
+  return grund - (kinderU25 >= 2 ? PV_ABSCHLAG_JE_KIND * (Math.min(kinderU25, 5) - 1) : 0);
+}
+
+export interface LohnsteuerInput {
+  /** Steuerpflichtiger Jahresarbeitslohn (PAP: ZRE4J). */
+  arbeitslohnJahr: number;
+  /**
+   * Arbeitslohn, nach dem sich die Vorsorgepauschale richtet (PAP: ZRE4VP).
+   * Weicht nur bei Entschädigungen nach § 24 Nr. 1 EStG ab, auf die keine
+   * Sozialabgaben anfallen (Abfindung). Ohne Angabe = `arbeitslohnJahr`.
+   */
+  vorsorgeLohnJahr?: number;
+  steuerklasse: Steuerklasse;
+  jahr: Steuerjahr;
+  szenario?: Szenario;
+  sv2027?: Sv2027;
+  kinderlosUeber23: boolean;
+  pvKinderUnter25?: number;
+  sachsen?: boolean;
+  kvZusatzbeitrag?: number;
+  /**
+   * Gesetzt (auch 0) = nicht gesetzlich krankenversichert: Eigenanteil der
+   * privaten Basis-Kranken- und Pflegeversicherung im Jahr (PAP: PKPV − PKPVAGZ).
+   */
+  pkvEigenanteilJahr?: number;
+  /** Beamte, Werkstudenten in der ALV usw. (PAP: KRV bzw. ALV). Default true. */
+  rentenversicherungspflichtig?: boolean;
+  arbeitslosenversicherungspflichtig?: boolean;
+  /** Lohnsteuer-Freibetrag pro Jahr (§ 39a EStG). */
+  freibetragJahr?: number;
+  kinderfreibetraege?: number;
+  kirche: boolean;
+  kirchensteuerSatz?: number;
+}
+
+export interface LohnsteuerErgebnis extends SteuerJahr {
+  vorsorgepauschaleJahr: number;
+  zvE: number;
+}
+
+/**
+ * Vorsorgepauschale nach § 39b Abs. 2 Satz 5 Nr. 3 EStG (PAP: UPEVP, MVSPKVPV,
+ * MVSPHB), in vollen Euro:
+ *  - Rente: 9,3 % bis zur BBG RV,
+ *  - Kranken und Pflege: 7,0 % (halber ermäßigter Satz) + halber Zusatzbeitrag
+ *    + Arbeitnehmeranteil PV bis zur BBG KV; privat Versicherte: Eigenanteil der
+ *    Basisbeiträge (nicht in Klasse VI),
+ *  - Arbeitslosenversicherung nur in der Vergleichsrechnung: Rente + höchstens
+ *    1.900 € für KV, PV und ALV zusammen, wenn das günstiger ist (nicht in
+ *    Klasse VI).
+ * Die Mindestvorsorgepauschale (12 %, höchstens 1.900/3.000 €) gibt es seit
+ * 1.1.2026 nicht mehr.
+ *
+ * Maßgeblich ist immer das volle Brutto — auch im Übergangsbereich (Midijob).
+ * Rechengrößen: PAP 2026 für 2026 und für 2027 ohne Reform (so rechnen die
+ * Arbeitgeber im Januar 2027), sonst die Werte 2027 wie im PAP-Entwurf.
+ */
+export function vorsorgepauschale(i: Omit<LohnsteuerInput, "arbeitslohnJahr" | "kirche"> & { lohnJahr: number }): number {
+  const r = RECHENGROESSEN_2026;
+  const werte2027 =
+    i.jahr === 2027 && (i.szenario ?? STANDARD_SZENARIO_2027) !== "ohneReform" && (i.sv2027 ?? "entwurf") === "entwurf";
+  const kvPvBbg = werte2027 ? SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgJahr : r.kvPvBbgJahr;
+  const rvAlvBbg = werte2027 ? SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgJahr : r.rvAlvBbgJahr;
+  const lohn = centAb(Math.max(0, i.lohnJahr));
+
+  const rente = i.rentenversicherungspflichtig === false ? 0 : centAb((Math.min(lohn, rvAlvBbg) * r.rvSatz) / 2);
+  let krankenPflege: number;
+  if (i.pkvEigenanteilJahr !== undefined) {
+    krankenPflege = i.steuerklasse === 6 ? 0 : centAb(Math.max(0, i.pkvEigenanteilJahr));
+  } else {
+    const satz =
+      (r.kvSatzErmaessigt + (i.kvZusatzbeitrag ?? r.kvZusatzbeitragDurchschnitt)) / 2 +
+      pvSatzArbeitnehmer({
+        kinderlosUeber23: i.kinderlosUeber23,
+        zuschlagKinderlos: werte2027 ? PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF : r.pvZuschlagKinderlos,
+        sachsen: i.sachsen,
+        pvKinderUnter25: i.pvKinderUnter25,
+      });
+    krankenPflege = centAb(Math.min(lohn, kvPvBbg) * satz);
   }
 
-  const soliJahr = soliBerechnen(estZuschlag, sk === 3, ctx.soliFaktor);
-  const ksSatz = opts.kirchensteuerSatz ?? 0.09;
-  const kirchensteuerJahr = opts.kirche ? estZuschlag * ksSatz : 0;
-  return { estJahr, soliJahr, kirchensteuerJahr, summeJahr: estJahr + soliJahr + kirchensteuerJahr };
+  const vsp = euroAuf(krankenPflege + rente);
+  if (i.arbeitslosenversicherungspflichtig === false || i.steuerklasse === 6) return vsp;
+  const alv = centAb((Math.min(lohn, rvAlvBbg) * r.alvSatz) / 2);
+  return Math.max(vsp, euroAuf(rente + Math.min(VORSORGE_HOECHSTBETRAG, alv + krankenPflege)));
+}
+
+/**
+ * Lohnsteuer, Soli und Kirchensteuer auf einen Jahresarbeitslohn nach dem
+ * amtlichen Programmablaufplan (MRE4ABZ, MZTABFB, MLSTJAHR, MSOLZ).
+ */
+export function lohnsteuerJahr(i: LohnsteuerInput): LohnsteuerErgebnis {
+  const ctx = resolveSteuerkontext(i.jahr, i.szenario);
+  const sk = i.steuerklasse;
+  const lohn = centAb(Math.max(0, i.arbeitslohnJahr));
+  const vorsorgepauschaleJahr = vorsorgepauschale({ ...i, lohnJahr: i.vorsorgeLohnJahr ?? lohn });
+  const nachFreibetrag = Math.max(0, centAb(Math.max(0, lohn - Math.max(0, i.freibetragJahr ?? 0))));
+  const pauschbetraege =
+    sk === 6 ? 0 : Math.min(ctx.werbungskostenPauschale, euroAuf(nachFreibetrag)) + SONDERAUSGABEN_PAUSCHBETRAG;
+  const zvE = Math.max(0, nachFreibetrag - pauschbetraege - vorsorgepauschaleJahr);
+  return {
+    vorsorgepauschaleJahr,
+    zvE,
+    ...steuerNachKlasse({
+      zvE,
+      steuerklasse: sk,
+      jahr: i.jahr,
+      szenario: i.szenario,
+      kirche: i.kirche,
+      kirchensteuerSatz: i.kirchensteuerSatz,
+      kinderfreibetraege: i.kinderfreibetraege,
+    }),
+  };
+}
+
+export interface SonstigerBezugSteuer {
+  lohnsteuer: number;
+  soli: number;
+  kirchensteuer: number;
+  summe: number;
+}
+
+/**
+ * Steuer auf einen sonstigen Bezug (Weihnachtsgeld, Bonus, Abfindung …) nach
+ * § 39b Abs. 3 EStG und PAP MSONST: Jahreslohnsteuer mit minus ohne den Bezug,
+ * die Vorsorgepauschale wird für beide Jahreslöhne neu gerechnet.
+ *
+ * Soli: volle 5,5 % der Lohnsteuer auf den Bezug, sobald die Jahressteuer (nach
+ * Kinderfreibeträgen) die Freigrenze übersteigt — ohne Milderungszone (§ 4
+ * Satz 3 SolZG). Kirchensteuer: Satz auf die Lohnsteuer des Bezugs;
+ * Kinderfreibeträge wirken hier nicht.
+ *
+ * `entschaedigung`: Abfindung nach § 24 Nr. 1 EStG (PAP: SONSTENT) — darauf gibt
+ * es keine Sozialabgaben, sie erhöht deshalb die Vorsorgepauschale nicht.
+ */
+export function lohnsteuerSonstigerBezug(
+  i: LohnsteuerInput & { sonstigerBezug: number; entschaedigung?: boolean }
+): SonstigerBezugSteuer {
+  const { sonstigerBezug, entschaedigung, ...basis } = i;
+  const bezug = Math.max(0, sonstigerBezug);
+  const vorsorgeOhne = basis.vorsorgeLohnJahr ?? basis.arbeitslohnJahr;
+  const ohne = lohnsteuerJahr(basis);
+  const mit = lohnsteuerJahr({
+    ...basis,
+    arbeitslohnJahr: basis.arbeitslohnJahr + bezug,
+    vorsorgeLohnJahr: vorsorgeOhne + (entschaedigung ? 0 : bezug),
+  });
+  const lohnsteuer = Math.max(0, mit.estJahr - ohne.estJahr);
+  const { soliFaktor } = resolveSteuerkontext(basis.jahr, basis.szenario);
+  const freigrenze =
+    (basis.steuerklasse === 3 ? SOLI_FREIGRENZE_2026.splitting : SOLI_FREIGRENZE_2026.einzel) * soliFaktor;
+  const soli = mit.bemessungZuschlagJahr > freigrenze ? centAb(lohnsteuer * SOLI_SATZ) : 0;
+  const kirchensteuer = basis.kirche ? centAb(lohnsteuer * (basis.kirchensteuerSatz ?? 0.09)) : 0;
+  return { lohnsteuer, soli, kirchensteuer, summe: lohnsteuer + soli + kirchensteuer };
 }
 
 export function calculateNetto(input: CalculatorInput): CalculatorResult {
   const bruttoJahr = input.bruttoMonat * 12;
-  const r = RECHENGROESSEN_2026; // 2026-Parameter (auch als 2027-Platzhalter verwendet)
+  const r = RECHENGROESSEN_2026; // Beitragssätze 2026, unverändert auch 2027
+  const jahr = input.jahr ?? 2026;
+  const sk = input.steuerklasse ?? 1;
 
-  // Sozialversicherung (Arbeitnehmeranteil).
+  // Sozialversicherung (Arbeitnehmeranteil), je Monat und Zweig auf Cent gerundet.
   // Im Midijob-Übergangsbereich (2026: 603,01–2.000 €, 2027: 633,01–2.000 €)
   // werden die AN-Beiträge von der reduzierten beitragspflichtigen Einnahme
   // berechnet, sonst vom Brutto.
-  const jahr = input.jahr ?? 2026;
   const svBemessungMonat = input.auszubildend
     ? (input.bruttoMonat <= AZUBI_GERINGVERDIENERGRENZE ? 0 : input.bruttoMonat)
     : isMidijob(input.bruttoMonat, jahr)
-    ? Math.max(0, midijobArbeitnehmerBemessungMonat(input.bruttoMonat, jahr))
+    ? centRund(Math.max(0, midijobArbeitnehmerBemessungMonat(input.bruttoMonat, jahr)))
     : input.bruttoMonat;
-  const svBemessungJahr = svBemessungMonat * 12;
 
-  // Beitragsbemessungsgrenzen: 2027 wahlweise aus der Rechengrößen-Verordnung 2027 (Kabinettsbeschluss).
+  // Beitragsbemessungsgrenzen und Kinderlosenzuschlag: 2027 nach der
+  // Rechengrößen-Verordnung 2027 und dem Pflegeneuordnungsgesetz.
   const svEntwurf = jahr === 2027 && (input.sv2027 ?? "entwurf") === "entwurf";
-  const kvPvBbgJahr = svEntwurf ? SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgJahr : r.kvPvBbgJahr;
-  const rvAlvBbgJahr = svEntwurf ? SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgJahr : r.rvAlvBbgJahr;
-  const kvPvBemessung = Math.min(svBemessungJahr, kvPvBbgJahr);
-  const rvAlvBemessung = Math.min(svBemessungJahr, rvAlvBbgJahr);
+  const kvPvBbgMonat = (svEntwurf ? SV_RECHENGROESSEN_2027_ENTWURF.kvPvBbgJahr : r.kvPvBbgJahr) / 12;
+  const rvAlvBbgMonat = (svEntwurf ? SV_RECHENGROESSEN_2027_ENTWURF.rvAlvBbgJahr : r.rvAlvBbgJahr) / 12;
+  const kvPvBemessung = Math.min(svBemessungMonat, kvPvBbgMonat);
+  const rvAlvBemessung = Math.min(svBemessungMonat, rvAlvBbgMonat);
 
   const zusatzbeitrag = input.kvZusatzbeitrag ?? r.kvZusatzbeitragDurchschnitt;
   const kvSatzAn = (r.kvSatz + zusatzbeitrag) / 2;
-  const pvZuschlagKinderlos = svEntwurf ? PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF : r.pvZuschlagKinderlos;
-  const pvSatzGesamt = r.pvSatzBasis + (input.kinderlosUeber23 ? pvZuschlagKinderlos : 0);
-  // Arbeitgeberanteil PV: die Hälfte des Grundbeitrags (1,8 % bei 3,6 %); den
-  // Kinderlosenzuschlag trägt der AN allein. Sachsen-Sonderfall: der AN trägt
-  // einen Prozentpunkt allein, AG daher nur 1,3 %.
-  const pvAgAnteil = input.sachsen ? r.pvAgAnteilSachsen : r.pvAgAnteil;
-  const kinderU25 = Math.max(0, Math.floor(input.pvKinderUnter25 ?? 0));
-  const pvKinderAbschlag = kinderU25 >= 2 ? PV_ABSCHLAG_JE_KIND * (Math.min(kinderU25, 5) - 1) : 0;
-  const pvSatzAn = pvSatzGesamt - pvAgAnteil - pvKinderAbschlag;
+  const pvSatzAn = pvSatzArbeitnehmer({
+    kinderlosUeber23: input.kinderlosUeber23,
+    zuschlagKinderlos: svEntwurf ? PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF : r.pvZuschlagKinderlos,
+    sachsen: input.sachsen,
+    pvKinderUnter25: input.pvKinderUnter25,
+  });
 
   // Private Kranken-/Pflegeversicherung: Eigenanteil statt GKV/SPV-Beitrag.
   const pkvPraemie = Math.max(0, input.pkvBeitragMonat ?? 0);
   const pkv = pkvPraemie > 0;
+  const pvAgAnteil = input.sachsen ? r.pvAgAnteilSachsen : r.pvAgAnteil;
   const pkvZuschussMonat = pkv
-    ? Math.min(
-        pkvPraemie / 2,
-        (kvPvBbgJahr / 12) * (r.kvSatz / 2 + r.kvZusatzbeitragDurchschnitt / 2 + pvAgAnteil)
+    ? centRund(
+        Math.min(
+          pkvPraemie / 2,
+          kvPvBbgMonat * (r.kvSatz / 2 + r.kvZusatzbeitragDurchschnitt / 2 + pvAgAnteil)
+        )
       )
     : 0;
-  const kranken = pkv ? (pkvPraemie - pkvZuschussMonat) * 12 : kvPvBemessung * kvSatzAn;
-  const pflege = pkv ? 0 : kvPvBemessung * pvSatzAn;
-  const rente = rvAlvBemessung * (r.rvSatz / 2);
-  const arbeitslosen = rvAlvBemessung * (r.alvSatz / 2);
+  const krankenMonat = pkv ? pkvPraemie - pkvZuschussMonat : centRund(kvPvBemessung * kvSatzAn);
+  const pflegeMonat = pkv ? 0 : centRund(kvPvBemessung * pvSatzAn);
+  const renteMonat = centRund((rvAlvBemessung * r.rvSatz) / 2);
+  const arbeitslosenMonat = centRund((rvAlvBemessung * r.alvSatz) / 2);
+  const svSummeMonat = centRund(krankenMonat + pflegeMonat + renteMonat + arbeitslosenMonat);
 
-  const svSummeJahr = kranken + pflege + rente + arbeitslosen;
-
-  // Steuerlicher Kontext: amtlicher Tarif 2026 bzw. das gewählte 2027-Szenario.
-  const ctx = resolveSteuerkontext(input.jahr, input.szenario);
-
-  // Vereinfachtes zu versteuerndes Einkommen für den Lohnsteuerabzug
-  const zvE = Math.max(
-    0,
-    bruttoJahr - svSummeJahr - ctx.werbungskostenPauschale - r.sonderausgabenPauschale - Math.max(0, input.freibetragJahr ?? 0)
-  );
-
-  const sk = input.steuerklasse ?? 1;
-
-  const { estJahr, soliJahr, kirchensteuerJahr, summeJahr: steuerSummeJahr } = steuerNachKlasse({
-    zvE,
-    bruttoJahr,
-    svSummeJahr,
+  // Lohnsteuer, Soli, Kirchensteuer nach dem amtlichen Programmablaufplan;
+  // Monatsbeträge = Jahresbetrag ÷ 12, auf Cent abgerundet (PAP: UPANTEIL).
+  const lst = lohnsteuerJahr({
+    arbeitslohnJahr: bruttoJahr,
     steuerklasse: sk,
-    jahr: input.jahr,
+    jahr,
     szenario: input.szenario,
+    sv2027: input.sv2027,
+    kinderlosUeber23: input.kinderlosUeber23,
+    pvKinderUnter25: input.pvKinderUnter25,
+    sachsen: input.sachsen,
+    kvZusatzbeitrag: input.kvZusatzbeitrag,
+    pkvEigenanteilJahr: pkv ? (pkvPraemie - pkvZuschussMonat) * 12 : undefined,
+    freibetragJahr: input.freibetragJahr,
+    kinderfreibetraege: input.kinderfreibetraege,
     kirche: input.kirche,
     kirchensteuerSatz: input.kirchensteuerSatz,
-    kinderfreibetraege: input.kinderfreibetraege,
-    freibetragJahr: input.freibetragJahr,
   });
-  const nettoJahr = bruttoJahr - svSummeJahr - steuerSummeJahr;
+  const steuer = steuerJeMonat(lst, input.kirche, input.kirchensteuerSatz);
 
-  const grenzsteuersatzPct = ctx.grenz(sk === 3 ? zvE / 2 : zvE) * 100;
-  const durchschnittssteuersatzPct = zvE > 0 ? (estJahr / zvE) * 100 : 0;
+  const nettoMonat = centRund(input.bruttoMonat - svSummeMonat - steuer.summe);
+  const ctx = resolveSteuerkontext(jahr, input.szenario);
+  const zvE = lst.zvE;
 
   return {
     bruttoJahr,
     bruttoMonat: input.bruttoMonat,
     sv: {
-      rente,
-      arbeitslosen,
-      kranken,
-      pflege,
-      summeMonat: svSummeJahr / 12,
-      summeJahr: svSummeJahr,
+      rente: renteMonat * 12,
+      arbeitslosen: arbeitslosenMonat * 12,
+      kranken: krankenMonat * 12,
+      pflege: pflegeMonat * 12,
+      summeMonat: svSummeMonat,
+      summeJahr: svSummeMonat * 12,
       krankenSatzAnPct: pkv ? 0 : kvSatzAn * 100,
       pflegeSatzAnPct: pkv ? 0 : pvSatzAn * 100,
       ...(pkv ? { pkvZuschussMonat } : {}),
     },
     steuer: {
       zvE,
-      einkommensteuerJahr: estJahr,
-      soliJahr,
-      kirchensteuerJahr,
-      summeJahr: steuerSummeJahr,
-      summeMonat: steuerSummeJahr / 12,
+      vorsorgepauschaleJahr: lst.vorsorgepauschaleJahr,
+      einkommensteuerJahr: steuer.lohnsteuer * 12,
+      soliJahr: steuer.soli * 12,
+      kirchensteuerJahr: steuer.kirchensteuer * 12,
+      summeJahr: steuer.summe * 12,
+      summeMonat: steuer.summe,
     },
-    nettoJahr,
-    nettoMonat: nettoJahr / 12,
-    grenzsteuersatzPct,
-    durchschnittssteuersatzPct,
+    nettoJahr: nettoMonat * 12,
+    nettoMonat,
+    grenzsteuersatzPct: ctx.grenz(sk === 3 ? zvE / 2 : zvE) * 100,
+    durchschnittssteuersatzPct: zvE > 0 ? (lst.estJahr / zvE) * 100 : 0,
   };
+}
+
+/** Monatsbeträge aus den Jahreswerten: je 1/12, Bruchteile eines Cents entfallen. */
+function steuerJeMonat(
+  jahr: SteuerJahr,
+  kirche: boolean,
+  kirchensteuerSatz = 0.09
+): { lohnsteuer: number; soli: number; kirchensteuer: number; summe: number } {
+  const lohnsteuer = centAb(jahr.estJahr / 12);
+  const soli = centAb(jahr.soliJahr / 12);
+  const kirchensteuer = kirche ? centAb(centAb(jahr.bemessungZuschlagJahr / 12) * kirchensteuerSatz) : 0;
+  return { lohnsteuer, soli, kirchensteuer, summe: centRund(lohnsteuer + soli + kirchensteuer) };
 }
 
 /**
@@ -887,12 +1134,16 @@ export function calculateNetto(input: CalculatorInput): CalculatorResult {
  * There is no closed-form inverse of the payroll calculation: the wage-tax tariff
  * (§ 32a EStG) is progressive and several contributions cap out at the
  * Beitragsbemessungsgrenzen, so `nettoMonat` is a piecewise-nonlinear function of
- * `bruttoMonat`. It is, however, monotonically increasing, so we invert it with a
- * bounded bisection that reuses the exact same forward engine (`calculateNetto`).
+ * `bruttoMonat`. Apart from tiny steps it is monotonically increasing, so we invert
+ * it with a bounded bisection that reuses the exact same forward engine
+ * (`calculateNetto`). The steps come from the official rounding: the annual wage tax
+ * is a whole euro amount, i.e. the monthly net drops by up to 8 cents whenever it
+ * moves up by one euro. After the bisection we therefore walk up cent by cent until
+ * the target is really reached.
  *
- * Returns the lowest gross monthly amount whose net result reaches (>=) the
- * requested net, matched to within `tolerance` euro where feasible. The `reachable`
- * flag is false when the requested net exceeds what the search ceiling can produce.
+ * Returns the lowest gross monthly amount (in that neighbourhood) whose net result
+ * reaches (>=) the requested net. The `reachable` flag is false when the requested
+ * net exceeds what the search ceiling can produce.
  */
 export interface ReverseInput extends Omit<CalculatorInput, "bruttoMonat"> {
   nettoMonatZiel: number; // gewünschtes monatliches Nettogehalt in EUR
@@ -932,23 +1183,30 @@ export function solveBruttoForNetto(input: ReverseInput, tolerance = 0.01): Reve
     if (hi - lo < tolerance / 10) break;
   }
 
-  const bruttoMonat = Math.round(hi * 100) / 100;
+  let cent = Math.round(hi * 100);
+  if (reachable) {
+    for (let i = 0; i < 100 && netAt(cent / 100) < nettoMonatZiel - 0.004; i++) cent++;
+  }
+  const bruttoMonat = cent / 100;
   return { bruttoMonat, reachable, forward: calculateNetto({ ...rest, bruttoMonat }) };
 }
 
 // --- Beamte (civil servants) ---
 // Beamte zahlen keine Sozialversicherungsbeiträge (keine RV/ALV/GKV/SPV auf
 // Dienstbezüge); sie sichern sich privat (PKV) ab und erhalten Beihilfe.
-// Für den Lohnsteuerabzug gilt statt der SV-Beiträge die
-// Mindestvorsorgepauschale nach § 39b Abs. 2 Satz 5 Nr. 3 EStG:
-// 12 % des Arbeitslohns, höchstens 1.900 € (Steuerklassen I, II, IV–VI)
-// bzw. 3.000 € (Steuerklasse III).
+// Lohnsteuerabzug seit 1.1.2026: Die Mindestvorsorgepauschale (12 %, höchstens
+// 1.900 € bzw. 3.000 € in Klasse III) ist weggefallen. Angesetzt werden nur noch
+// die Beiträge zur privaten Basis-Kranken- und Pflegeversicherung, die der
+// Versicherer elektronisch meldet (PAP 2026: PKPV, nicht in Klasse VI). Der
+// Rechner behandelt die eingegebene Prämie vollständig als Basisabsicherung.
 export interface BeamtenInput {
   bruttoMonat: number;      // Dienstbezüge (Grundgehalt + Zulagen) pro Monat
   steuerklasse?: Steuerklasse;
   kirche: boolean;
   kirchensteuerSatz?: number; // 0.08 oder 0.09, default 0.09
-  pkvMonat?: number;        // private Krankenversicherung (Eigenanteil) pro Monat
+  pkvMonat?: number;        // private Kranken-/Pflegeversicherung (Eigenanteil) pro Monat
+  jahr?: Steuerjahr;        // default 2026
+  szenario?: Szenario;      // nur für 2027, default STANDARD_SZENARIO_2027
 }
 
 export interface BeamtenResult {
@@ -973,57 +1231,70 @@ export interface BeamtenResult {
 export function calculateBeamtenNetto(input: BeamtenInput): BeamtenResult {
   const sk = input.steuerklasse ?? 1;
   const bruttoJahr = input.bruttoMonat * 12;
-
-  // Mindestvorsorgepauschale (KV/PV) für Arbeitnehmer ohne RV-Pflicht
-  const vorsorgepauschaleJahr = Math.min(bruttoJahr * 0.12, sk === 3 ? 3000 : 1900);
-
-  const r = RECHENGROESSEN_2026;
-  const zvE = Math.max(
-    0,
-    bruttoJahr - vorsorgepauschaleJahr - r.werbungskostenPauschale - r.sonderausgabenPauschale
-  );
-
-  // Steuerklassen-Behandlung spiegelt calculateNetto (V/VI nach PAP MST5-6)
-  let estJahr: number;
-  if (sk === 3) {
-    estJahr = 2 * estFormel2026(zvE / 2);
-  } else if (sk === 5) {
-    estJahr = lohnsteuerKlasse56(zvE);
-  } else if (sk === 6) {
-    const zvE6 = Math.max(0, bruttoJahr - vorsorgepauschaleJahr);
-    estJahr = lohnsteuerKlasse56(zvE6);
-  } else if (sk === 2) {
-    estJahr = estFormel2026(Math.max(0, zvE - 4260));
-  } else {
-    estJahr = estFormel2026(zvE);
-  }
-
-  const soliJahr = soliBerechnen(estJahr, sk === 3);
-  const ksSatz = input.kirchensteuerSatz ?? 0.09;
-  const kirchensteuerJahr = input.kirche ? estJahr * ksSatz : 0;
-
-  const steuerSummeJahr = estJahr + soliJahr + kirchensteuerJahr;
-  const nettoVorPkvJahr = bruttoJahr - steuerSummeJahr;
   const pkvMonat = Math.max(0, input.pkvMonat ?? 0);
-  const nettoJahr = nettoVorPkvJahr - pkvMonat * 12;
+
+  const lst = lohnsteuerJahr({
+    arbeitslohnJahr: bruttoJahr,
+    steuerklasse: sk,
+    jahr: input.jahr ?? 2026,
+    szenario: input.szenario,
+    kinderlosUeber23: false,
+    pkvEigenanteilJahr: pkvMonat * 12,
+    rentenversicherungspflichtig: false,
+    arbeitslosenversicherungspflichtig: false,
+    kirche: input.kirche,
+    kirchensteuerSatz: input.kirchensteuerSatz,
+  });
+  const steuer = steuerJeMonat(lst, input.kirche, input.kirchensteuerSatz);
+  const nettoVorPkvMonat = centRund(input.bruttoMonat - steuer.summe);
+  const nettoMonat = centRund(nettoVorPkvMonat - pkvMonat);
 
   return {
     bruttoMonat: input.bruttoMonat,
     bruttoJahr,
-    vorsorgepauschaleJahr,
+    vorsorgepauschaleJahr: lst.vorsorgepauschaleJahr,
     steuer: {
-      zvE,
-      einkommensteuerJahr: estJahr,
-      soliJahr,
-      kirchensteuerJahr,
-      summeJahr: steuerSummeJahr,
-      summeMonat: steuerSummeJahr / 12,
+      zvE: lst.zvE,
+      einkommensteuerJahr: steuer.lohnsteuer * 12,
+      soliJahr: steuer.soli * 12,
+      kirchensteuerJahr: steuer.kirchensteuer * 12,
+      summeJahr: steuer.summe * 12,
+      summeMonat: steuer.summe,
     },
     pkvMonat,
-    nettoVorPkvMonat: nettoVorPkvJahr / 12,
-    nettoVorPkvJahr,
-    nettoMonat: nettoJahr / 12,
-    nettoJahr,
+    nettoVorPkvMonat,
+    nettoVorPkvJahr: nettoVorPkvMonat * 12,
+    nettoMonat,
+    nettoJahr: nettoMonat * 12,
+  };
+}
+
+/**
+ * Werkstudent: nur Rentenversicherung (9,3 %). Beim Lohnsteuerabzug gibt es
+ * keinen Teilbetrag für Kranken- und Pflegeversicherung, wenn kein
+ * Arbeitnehmeranteil anfällt — "regelmäßig bei Schülern und Studenten"
+ * (BMF-Schreiben vom 14.8.2025, Rn. 16: Eingangsparameter PKV = 1).
+ * Klasse I; Soli fällt bei diesen Verdiensten nicht an.
+ */
+export function calculateWerkstudentNetto(bruttoMonat: number, jahr: Steuerjahr = 2026) {
+  const brutto = Math.max(0, bruttoMonat);
+  const rvMonat = centRund(brutto * BBG_2026.anSatzRv);
+  const lst = lohnsteuerJahr({
+    arbeitslohnJahr: brutto * 12,
+    steuerklasse: 1,
+    jahr,
+    szenario: "ohneReform",
+    kinderlosUeber23: false,
+    pkvEigenanteilJahr: 0,
+    arbeitslosenversicherungspflichtig: false,
+    kirche: false,
+  });
+  const steuer = steuerJeMonat(lst, false);
+  return {
+    rvMonat,
+    lohnsteuerMonat: steuer.lohnsteuer,
+    netto: centRund(brutto - rvMonat - steuer.summe),
+    zvE: lst.zvE,
   };
 }
 
@@ -1071,13 +1342,17 @@ const UMLAGEN_SATZ_SCHAETZUNG = 0.019;
 export function calculateArbeitgeberkosten(
   bruttoMonat: number,
   mitUmlagen: boolean = true,
-  kvZusatzbeitrag?: number
+  kvZusatzbeitrag?: number,
+  jahr: Steuerjahr = 2027
 ): ArbeitgeberkostenResult {
+  // Arbeitgebersätze 2027 = 2026 (RV 18,6 %, ALV 2,6 %, KV 14,6 % + Ø 2,9 %, PV 3,6 %);
+  // der höhere Pflegezuschlag trifft nur Arbeitnehmer. Neu sind die Grenzen.
   const r = RECHENGROESSEN_2026;
+  const bbg = jahr === 2027 ? SV_RECHENGROESSEN_2027_ENTWURF : r;
   const bruttoJahr = bruttoMonat * 12;
 
-  const kvPvBemessung = Math.min(bruttoJahr, r.kvPvBbgJahr);
-  const rvAlvBemessung = Math.min(bruttoJahr, r.rvAlvBbgJahr);
+  const kvPvBemessung = Math.min(bruttoJahr, bbg.kvPvBbgJahr);
+  const rvAlvBemessung = Math.min(bruttoJahr, bbg.rvAlvBbgJahr);
 
   // Arbeitgeber trägt den halben KV-Satz inkl. halbem Zusatzbeitrag (Parität seit 2019)
   const kvSatzAg = (r.kvSatz + (kvZusatzbeitrag ?? r.kvZusatzbeitragDurchschnitt)) / 2;

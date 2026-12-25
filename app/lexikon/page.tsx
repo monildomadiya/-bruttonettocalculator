@@ -4,11 +4,11 @@ import { pageImageUrl } from "@/lib/pageImage";
 import { PFAENDUNG } from "@/lib/pfaendung";
 
 export const metadata: Metadata = {
-  title: "Steuer-Lexikon — Brutto Netto Rechner 2026",
-  description: "Über 25 Fachbegriffe rund um Brutto, Netto, Steuern und Sozialversicherung verständlich erklärt — mit aktuellen Zahlen für 2026.",
+  title: "Steuer-Lexikon 2027: Brutto, Netto & Abgaben erklärt",
+  description: "Über 25 Fachbegriffe rund um Brutto, Netto, Steuern und Sozialversicherung verständlich erklärt, mit den Zahlen für 2027.",
   alternates: { canonical: "https://bruttonettocalculator.com/lexikon" },
   openGraph: {
-    title: "Steuer-Lexikon | Brutto Netto Rechner 2026",
+    title: "Steuer-Lexikon 2027: Brutto, Netto & Abgaben erklärt",
     description: "Alle wichtigen Steuerbegriffe einfach erklärt: Grundfreibetrag, Soli, Beitragsbemessungsgrenze & mehr.",
     url: "https://bruttonettocalculator.com/lexikon",
     locale: "de_DE",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Steuer-Lexikon 2026",
+    title: "Steuer-Lexikon 2027",
     description: "Steuerbegriffe einfach erklärt: Grundfreibetrag, Soli, Beitragsbemessungsgrenze & mehr.",
     images: [pageImageUrl("/lexikon")],
   },
@@ -31,7 +31,7 @@ interface Begriff {
 const steuerBegriffe: Begriff[] = [
   {
     titel: "Grundfreibetrag",
-    kurz: "Der Teil Ihres Einkommens, auf den keine Einkommensteuer anfällt. 2026 liegt er bei 12.348 € für Alleinstehende und 24.696 € für zusammen veranlagte Ehepaare. Er soll das steuerliche Existenzminimum absichern und wird deshalb regelmäßig an die Inflation angepasst.",
+    kurz: "Der Teil Ihres Einkommens, auf den keine Einkommensteuer anfällt. 2026 liegt er bei 12.348 € für Alleinstehende und 24.696 € für zusammen veranlagte Ehepaare. Beim Lohnsteuerabzug gilt dieser Wert ab Januar 2027 weiter, bis die Steuerreform beschlossen ist (Entwurf: 12.564 €).",
   },
   {
     titel: "Solidaritätszuschlag",
@@ -63,7 +63,7 @@ const steuerBegriffe: Begriff[] = [
   },
   {
     titel: "Kindergeld",
-    kurz: "Monatliche Familienleistung von 259 € pro Kind im Jahr 2026 (3.108 € jährlich), einheitlich für jedes Kind unabhängig von der Geburtsreihenfolge. Wird direkt ausgezahlt und mit dem Kinderfreibetrag verrechnet, falls Letzterer günstiger ist.",
+    kurz: "Monatliche Familienleistung von 259 € pro Kind im Jahr 2026 (3.108 € jährlich), einheitlich für jedes Kind. Der Betrag bleibt 2027 gleich, solange die geplante Erhöhung auf 267 € nicht beschlossen ist. Wird direkt ausgezahlt und mit dem Kinderfreibetrag verrechnet, falls Letzterer günstiger ist.",
   },
   {
     titel: "Werbungskostenpauschale",
@@ -86,7 +86,7 @@ const steuerBegriffe: Begriff[] = [
 const sozialBegriffe: Begriff[] = [
   {
     titel: "Beitragsbemessungsgrenze",
-    kurz: "Das maximale Bruttoeinkommen, bis zu dem Sozialversicherungsbeiträge erhoben werden. 2026 liegt sie bei 5.812,50 € monatlich für Kranken- und Pflegeversicherung sowie bei 8.450 € monatlich für Renten- und Arbeitslosenversicherung. Einkommen darüber ist beitragsfrei.",
+    kurz: "Das maximale Bruttoeinkommen, bis zu dem Sozialversicherungsbeiträge erhoben werden. 2027 liegt sie bei 6.375 € monatlich für Kranken- und Pflegeversicherung (2026: 5.812,50 €) und bei 8.850 € monatlich für Renten- und Arbeitslosenversicherung (2026: 8.450 €). Einkommen darüber ist beitragsfrei.",
   },
   {
     titel: "Sozialabgaben",
@@ -98,11 +98,11 @@ const sozialBegriffe: Begriff[] = [
   },
   {
     titel: "Krankenversicherung (GKV)",
-    kurz: "Allgemeiner Beitragssatz von 14,6 % plus einen kassenindividuellen Zusatzbeitrag (2026 im Schnitt rund 2,9 %), je zur Hälfte auf Arbeitnehmer und Arbeitgeber verteilt. Der Zusatzbeitrag unterscheidet sich je nach Krankenkasse (z. B. BKK, TK, HKK) teils deutlich.",
+    kurz: "Allgemeiner Beitragssatz von 14,6 % plus einen kassenindividuellen Zusatzbeitrag (2026 und 2027 im Schnitt 2,9 %), je zur Hälfte auf Arbeitnehmer und Arbeitgeber verteilt. Der Zusatzbeitrag unterscheidet sich je nach Krankenkasse deutlich: 2027 reicht er bei den bundesweit offenen Kassen von 2,59 bis 4,30 %.",
   },
   {
     titel: "Pflegeversicherung",
-    kurz: "Beitragssatz von 3,6 % des Bruttogehalts, für kinderlose Versicherte ab 23 Jahren zusätzlich um 0,6 Prozentpunkte erhöht (ab 2027: 0,9 Punkte, Pflegeneuordnungsgesetz, vom Bundesrat am 18. Dezember 2026 gebilligt). Den Grundbeitrag tragen Arbeitgeber und Arbeitnehmer je zur Hälfte (1,8 %); den Kinderlosenzuschlag zahlt der Arbeitnehmer allein.",
+    kurz: "Beitragssatz von 3,6 % des Bruttogehalts, für kinderlose Versicherte ab 23 Jahren ab 2027 um 0,9 Prozentpunkte erhöht (2026: 0,6). Den Grundbeitrag tragen Arbeitgeber und Arbeitnehmer je zur Hälfte (1,8 %); den Kinderlosenzuschlag zahlt der Arbeitnehmer allein.",
   },
   {
     titel: "Arbeitslosenversicherung",
@@ -110,7 +110,7 @@ const sozialBegriffe: Begriff[] = [
   },
   {
     titel: "Minijob-Grenze",
-    kurz: "Die Verdienstgrenze für geringfügige Beschäftigung liegt seit dem 1. Januar 2026 bei 603 € monatlich und ist seit 2024 dynamisch an den gesetzlichen Mindestlohn gekoppelt (130 Wochenstunden-Äquivalent × Mindestlohn ÷ 3).",
+    kurz: "Die Verdienstgrenze für geringfügige Beschäftigung liegt ab dem 1. Januar 2027 bei 633 € monatlich (2026: 603 €) und ist seit Oktober 2022 dynamisch an den gesetzlichen Mindestlohn gekoppelt (130 Wochenstunden-Äquivalent × Mindestlohn ÷ 3).",
   },
   {
     titel: "Midijob (Übergangsbereich)",
@@ -118,7 +118,7 @@ const sozialBegriffe: Begriff[] = [
   },
   {
     titel: "Mindestlohn",
-    kurz: "Der gesetzliche Mindestlohn liegt seit dem 1. Januar 2026 bei 13,90 € brutto pro Stunde und steigt zum 1. Januar 2027 auf 14,60 €. Er gilt grundsätzlich für alle Arbeitnehmer ab 18 Jahren, mit wenigen gesetzlichen Ausnahmen.",
+    kurz: "Der gesetzliche Mindestlohn beträgt ab dem 1. Januar 2027 14,60 € brutto pro Stunde (2026: 13,90 €). Er gilt grundsätzlich für alle Arbeitnehmer ab 18 Jahren, mit wenigen gesetzlichen Ausnahmen.",
   },
 ];
 
@@ -167,7 +167,7 @@ export default function LexikonPage() {
         </h1>
         <p className="text-lg sm:text-xl text-black/80 max-w-3xl mx-auto leading-relaxed">
           Alle relevanten Fachbegriffe rund um Ihr Gehalt, Steuern und Sozialabgaben verständlich
-          erklärt — mit den amtlichen Zahlen für 2026.
+          erklärt, mit den Zahlen für 2027.
         </p>
       </div>
 

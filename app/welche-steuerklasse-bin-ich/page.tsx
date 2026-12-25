@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   // GSC Okt. 2026: "welche steuerklasse habe ich" (Pos. 13–18), "wo finde ich
   // meine steuerklasse", "steuerklasse herausfinden" (Pos. 40–60) — die Seite
   // beantwortet beides, der Titel sprach nur "bin ich" an.
-  title: "Welche Steuerklasse habe ich? Steuerklasse herausfinden 2026",
+  title: "Welche Steuerklasse habe ich? Steuerklasse herausfinden 2027",
   description:
     "Steuerklasse herausfinden in 3 Fragen – oder auf der Lohnabrechnung, in ELSTER, beim Finanzamt. Ledig I, Alleinerziehend II, Verheiratet III/V oder IV.",
   keywords: [
@@ -34,9 +34,9 @@ export const metadata: Metadata = {
   alternates: { canonical: CANONICAL },
   openGraph: {
     images: [pageImageUrl("/welche-steuerklasse-bin-ich")],
-    title: "Welche Steuerklasse bin ich? — Interaktiver Finder 2026",
+    title: "Welche Steuerklasse bin ich? Finder & Test 2027",
     description:
-      "Beantworten Sie 3 kurze Fragen und erfahren Sie sofort Ihre Steuerklasse — inklusive Netto-Vorschau 2026 und Wechsel-Tipps.",
+      "Beantworten Sie 3 kurze Fragen und erfahren Sie sofort Ihre Steuerklasse — inklusive Netto-Vorschau 2027 und Wechsel-Tipps.",
     url: CANONICAL,
     type: "website",
     locale: "de_DE",
@@ -44,9 +44,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Welche Steuerklasse bin ich? Finder & Test 2026",
+    title: "Welche Steuerklasse bin ich? Finder & Test 2027",
     description:
-      "In 3 Fragen zur eigenen Steuerklasse — interaktiver Finder mit Netto-Vorschau 2026.",
+      "In 3 Fragen zur eigenen Steuerklasse — interaktiver Finder mit Netto-Vorschau 2027.",
   },
 };
 
@@ -96,9 +96,9 @@ const schemaJsonLd = {
       "@type": "WebPage",
       "@id": `${CANONICAL}#webpage`,
       url: CANONICAL,
-      name: "Welche Steuerklasse bin ich? — Interaktiver Finder 2026",
+      name: "Welche Steuerklasse bin ich? Interaktiver Finder 2027",
       description:
-        "Interaktiver Steuerklassen-Finder: In 3 Fragen zur eigenen Steuerklasse, mit Netto-Vorschau 2026 und Wechsel-Tipps für Verheiratete.",
+        "Interaktiver Steuerklassen-Finder: In 3 Fragen zur eigenen Steuerklasse, mit Netto-Vorschau 2027 und Wechsel-Tipps für Verheiratete.",
       isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
       breadcrumb: { "@id": `${CANONICAL}#breadcrumb` },
     },
@@ -154,7 +154,7 @@ export default function WelcheSteuerklassePage() {
           <strong className="text-[#16181D]">Alleinerziehende II</strong>, <strong className="text-[#16181D]">Verheiratete
           wählen zwischen III/V, IV/IV und IV mit Faktor</strong> — und ein <strong className="text-[#16181D]">Zweitjob läuft
           immer über VI</strong>. Beantworten Sie unten 3 kurze Fragen, und der Finder nennt Ihnen Ihre Steuerklasse
-          inklusive Netto-Vorschau für 2026.
+          inklusive Netto-Vorschau für 2027.
         </p>
         <ReviewerByline />
       </div>

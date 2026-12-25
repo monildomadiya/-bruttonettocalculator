@@ -17,10 +17,10 @@ import { faktorBeamte } from "@/lib/uebergangsgeldBeamte";
 
 const PATH = "/uebergangsgeld-beamte-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Übergangsgeld Beamte Rechner 2026: Höhe bei Entlassung (§ 47 BeamtVG)";
+const TITLE = "Übergangsgeld für Beamte: Rechner 2027 (§ 47 BeamtVG)";
 const DESCRIPTION =
-  "Übergangsgeld für Beamte berechnen: nach einem Jahr das 1-fache der Dienstbezüge, je weiteres Jahr +0,5, höchstens das 6-fache. Für Probebeamte, mit Tabelle und Ausschlussgründen.";
-const STAND = "19. Dezember 2026";
+  "Übergangsgeld für Beamte bei Entlassung berechnen: nach einem Jahr ein Monatsbezug, je weiteres Jahr ein halber mehr, höchstens sechs. Mit Tabelle.";
+const STAND = "25. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -97,7 +97,7 @@ export default function Page() {
         breadcrumbLabel="Übergangsgeld Beamte"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-19"
+        dateModified="2026-12-25"
       />
       <UebergangsgeldBeamteRechner />
 

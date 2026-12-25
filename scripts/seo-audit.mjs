@@ -17,7 +17,7 @@
 const BASE = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 const CANON_HOST = "bruttonettocalculator.com";
 const LIMIT = process.env.LIMIT ? parseInt(process.env.LIMIT) : Infinity;
-const CONC = 6;
+const CONC = parseInt(process.env.CONC || "6");
 
 const pick = (re, html) => { const m = re.exec(html); return m ? m[1].trim() : null; };
 const decode = (s) => s && s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ");

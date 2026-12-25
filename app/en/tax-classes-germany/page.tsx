@@ -5,16 +5,17 @@ import { calculateNetto, formatEUR, type Steuerklasse } from "@/lib/taxCalculato
 import { vergleichePaar } from "@/lib/steuerklassenPaar";
 import AccordionFaq from "@/components/AccordionFaq";
 import { pageImageUrl } from "@/lib/pageImage";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /*
  * English tax-class explainer for expats. Semrush DE (18.12.2026):
  * "tax class germany" 1.000/Monat (KD 22), "tax classes germany" 590 (KD 10) —
- * no English page targeted them. All figures come from the 2026 engine.
+ * no English page targeted them. All figures come from the engine (January 2027 payroll).
  */
 
 const BASE = "https://bruttonettocalculator.com";
 const URL = `${BASE}/en/tax-classes-germany`;
-const TITLE = "Tax Classes Germany 2026: All 6 Explained (with Net Pay)";
+const TITLE = "Tax Classes Germany 2027: All 6 Explained (with Net Pay)";
 const DESCRIPTION =
   "German tax classes (Steuerklassen) I–VI explained in English: who gets which class, how much net pay each leaves, and when married couples should switch.";
 
@@ -45,7 +46,7 @@ const CLASSES: { k: Steuerklasse; who: string; note: string }[] = [
 
 const GROSS = [2500, 3500, 4500, 6000];
 const net = (gross: number, k: Steuerklasse) =>
-  calculateNetto({ bruttoMonat: gross, jahr: 2026, steuerklasse: k, verheiratet: k === 3 || k === 4 || k === 5, kinderlosUeber23: k !== 2, kirche: false }).nettoMonat;
+  calculateNetto({ bruttoMonat: gross, jahr: SEITENJAHR, steuerklasse: k, verheiratet: k === 3 || k === 4 || k === 5, kinderlosUeber23: k !== 2, kirche: false }).nettoMonat;
 const table = GROSS.map((g) => ({ g, nets: CLASSES.map((c) => net(g, c.k)) }));
 
 const couple = vergleichePaar({ bruttoA: 4500, bruttoB: 2500, kirche: false, kinderlosUeber23: true });
@@ -88,7 +89,7 @@ const pageSchema = {
   url: URL,
   inLanguage: "en",
   description: DESCRIPTION,
-  dateModified: "2026-12-18",
+  dateModified: "2026-12-25",
 };
 
 export default function TaxClassesGermanyPage() {
@@ -105,14 +106,14 @@ export default function TaxClassesGermanyPage() {
 
       <div className="mb-8 sm:mb-12 text-center flex flex-col items-center">
         <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-5">
-          <Layers size={14} /> Steuerklassen · 2026 · English
+          <Layers size={14} /> Steuerklassen · 2027 · English
         </div>
         <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-3 sm:mb-5 max-w-4xl">
-          Tax Classes in Germany 2026, Explained
+          Tax Classes in Germany 2027, Explained
         </h1>
         <p className="text-base sm:text-xl text-black/80 max-w-3xl leading-relaxed">
           Germany has six wage tax classes (Steuerklassen). Your class decides how much tax your employer withholds every
-          month. Here is who gets which class and how much net pay each one leaves, calculated for 2026.
+          month. Here is who gets which class and how much net pay each one leaves, calculated for 2027.
         </p>
       </div>
 
@@ -141,10 +142,11 @@ export default function TaxClassesGermanyPage() {
       </section>
 
       <section className="mb-14">
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">Net pay by tax class (2026)</h2>
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">Net pay by tax class (2027)</h2>
         <p className="text-sm sm:text-base text-black/75 mb-4 max-w-3xl">
           Monthly net pay for the same gross salary in each class. No children (care insurance surcharge applies), no church
-          tax, average health insurance supplement. Class II assumes one child.
+          tax, average health insurance supplement. Class II assumes one child. Figures follow payroll from January 2027:
+          wage tax rules unchanged for now, new social security limits. The planned 2027 tax reform has not been passed.
         </p>
         <div className="overflow-x-auto bg-white border border-black/[0.08] rounded-2xl">
           <table className="w-full text-left border-collapse text-sm min-w-[640px]">
@@ -195,7 +197,8 @@ export default function TaxClassesGermanyPage() {
       </section>
 
       <p className="text-xs text-black/50 max-w-3xl">
-        Calculated with our 2026 wage tax engine (§ 32a, § 39b EStG). For guidance only, not tax advice. Last updated 18 December 2026.
+        Wage tax follows the official calculation rules of the Federal Ministry of Finance (§ 39b EStG). For guidance only, not tax
+        advice. Last updated 25 December 2026.
       </p>
     </div>
   );

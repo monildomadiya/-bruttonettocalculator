@@ -16,14 +16,14 @@ import { formatEUR } from "@/lib/taxCalculator";
  * ist die eigene Landingpage für das Faktorverfahren; der Paarvergleich
  * III/V vs. IV/IV bleibt Sache von /steuerklassenwechsel-rechner.
  *
- * Alle Zahlen kommen aus lib/steuerklassenPaar.ts (§ 39f EStG, Steuerjahr 2026).
+ * Alle Zahlen kommen aus lib/steuerklassenPaar.ts (§ 39f EStG, Steuerjahr 2027).
  */
 
 const URL = "https://bruttonettocalculator.com/steuerklasse-4-mit-faktor";
-const TITLE = "Steuerklasse 4 mit Faktor 2026: Rechner & Berechnung";
+const TITLE = "Steuerklasse 4 mit Faktor 2027: Rechner & Berechnung";
 const DESCRIPTION =
-  "Steuerklasse 4 mit Faktor berechnen: Faktor nach § 39f EStG, Netto beider Partner und Nachzahlung im Vergleich zu 4/4 und 3/5. Mit Beispieltabelle 2026.";
-const STAND = "18. Dezember 2026";
+  "Steuerklasse 4 mit Faktor berechnen: Faktor nach § 39f EStG, Netto beider Partner und Nachzahlung im Vergleich zu 4/4 und 3/5. Mit Beispieltabelle 2027.";
+const STAND = "25. Dezember 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -113,16 +113,16 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Steuerklasse 4 mit Faktor Rechner 2026"
+        name="Steuerklasse 4 mit Faktor Rechner 2027"
         url={URL}
         breadcrumbLabel="Steuerklasse 4 mit Faktor"
         description={DESCRIPTION}
         faqs={faqs}
-        dateModified="2026-12-18"
+        dateModified="2026-12-25"
       />
       <SteuerklassenwechselRechner
         hero={{
-          eyebrow: "Faktorverfahren · § 39f EStG · 2026",
+          eyebrow: "Faktorverfahren · § 39f EStG · 2027",
           titleLead: "Steuerklasse 4",
           titleAccent: "mit Faktor berechnen",
           intro:
@@ -149,7 +149,7 @@ export default function Page() {
           </Section>
 
           <Section id="berechnung" variant="card" title="Berechnung Schritt für Schritt" prose>
-            <p>So rechnet das Finanzamt den Faktor, am Beispiel 4.500 € und 2.500 € brutto im Monat (Steuerjahr 2026):</p>
+            <p>So rechnet das Finanzamt den Faktor, am Beispiel 4.500 € und 2.500 € brutto im Monat (Steuerjahr 2027):</p>
             <ol className="list-decimal pl-5 space-y-2">
               <li>
                 <strong>X: Lohnsteuer beider in Klasse IV.</strong> Zusammen {formatEUR(bsp.lohnsteuerIVJahr)} im Jahr.
@@ -174,7 +174,7 @@ export default function Page() {
             </p>
           </Section>
 
-          <Section id="tabelle" variant="card" title="Faktor-Tabelle 2026: Beispiele" prose>
+          <Section id="tabelle" variant="card" title="Faktor-Tabelle 2027: Beispiele" prose>
             <p>
               Faktor, Netto des Paares pro Monat und Ausgleich mit der Steuererklärung. Kinderlos, ohne Kirchensteuer,
               Ø-Zusatzbeitrag, keine weiteren Einkünfte.
@@ -248,7 +248,7 @@ export default function Page() {
               </Link>
               , alle sechs Klassen erklärt die Übersicht{" "}
               <Link href="/steuerklassen" className="text-[#E60A1C] font-semibold hover:underline">
-                Steuerklassen 2026
+                Steuerklassen 2027
               </Link>
               .
             </p>
@@ -256,8 +256,8 @@ export default function Page() {
 
           <Section id="so-rechnen-wir" variant="muted" title="So rechnen wir" prose>
             <p>
-              Lohnsteuer 2026 je Partner in Klasse IV nach unserer Engine (Programmablaufplan 2026), Sozialabgaben mit dem
-              Ø-Zusatzbeitrag. Faktor nach § 39f EStG: Splitting-Einkommensteuer geteilt durch die Summe der Lohnsteuer beider in
+              Lohnsteuer je Partner in Klasse IV nach dem amtlichen Programmablaufplan 2026, den Arbeitgeber ab Januar 2027
+              vorerst weiter anwenden, Sozialabgaben mit den Werten 2027 und dem Ø-Zusatzbeitrag. Faktor nach § 39f EStG: Splitting-Einkommensteuer geteilt durch die Summe der Lohnsteuer beider in
               Klasse IV, auf drei Nachkommastellen abgeschnitten. Vereinfacht: keine weiteren Einkünfte, Werbungskosten oder
               Freibeträge; der Faktor des Finanzamts kann davon leicht abweichen.
             </p>

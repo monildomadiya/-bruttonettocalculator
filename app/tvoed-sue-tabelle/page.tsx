@@ -4,8 +4,11 @@ import { Baby, Table2, Wallet2, CalendarClock, HelpCircle } from "lucide-react";
 import Section from "@/components/ui/Section";
 import TableOfContents from "@/components/TableOfContents";
 import ReviewerByline from "@/components/ReviewerByline";
-import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
-import { TVOED_SUE_2026, SUE_STAND, SUE_STAND_ISO, SUE_GUELTIG_AB } from "@/data/tvoedSue";
+import { formatEUR } from "@/lib/taxCalculator";
+import { NETTO_2027 } from "@/lib/config2027";
+import { pageStand } from "@/lib/pageDates";
+import { werteNetto } from "@/lib/ratgeberWerte";
+import { TVOED_SUE_2026, SUE_STAND, SUE_GUELTIG_AB } from "@/data/tvoedSue";
 import { GUELTIG_BIS, URLAUBSTAGE_AB_2027, JAHRESSONDERZAHLUNG_VKA_PROZENT } from "@/data/tvoed";
 import { pageImageUrl } from "@/lib/pageImage";
 
@@ -20,16 +23,16 @@ const BASE = "https://bruttonettocalculator.com";
 const CANONICAL = `${BASE}/tvoed-sue-tabelle`;
 // "gehaltsrechner öffentlicher dienst erzieher" +2.600 %, "tvöd sue
 // weihnachtsgeld" +180 % (Google Trends DE, 30 Tage bis 25.10.2026).
-const PAGE_TITLE = "TVöD SuE Tabelle 2026: Erzieher-Gehalt S 2–S 18 mit Netto";
+const PAGE_TITLE = "TVöD SuE Tabelle 2027: Erzieher-Gehalt S 2–S 18 mit Netto";
 const PAGE_DESCRIPTION =
-  "TVöD SuE Entgelttabelle ab 1. Mai 2026: alle S-Gruppen von S 2 bis S 18 in sechs Stufen — und was davon netto bleibt. Mit Erzieher-Beispiel S 8a.";
+  "TVöD SuE 2027: Die Tabelle vom 1. Mai 2026 gilt weiter. Alle S-Gruppen S 2 bis S 18 in sechs Stufen mit Netto ab Januar 2027, Beispiel Erzieher S 8a.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
   keywords: [
-    "tvöd sue tabelle 2026",
-    "tvöd sue entgelttabelle 2026",
+    "tvöd sue tabelle 2027",
+    "tvöd sue entgelttabelle 2027",
     "tvöd sue",
     "tvöd sue 2027",
     "gehaltserhöhung tvöd sue 2027",
@@ -50,8 +53,7 @@ export const metadata: Metadata = {
   },
 };
 
-const netto = (brutto: number) =>
-  calculateNetto({ bruttoMonat: brutto, jahr: 2026, verheiratet: false, kinderlosUeber23: false, kirche: false, steuerklasse: 1 }).nettoMonat;
+const netto = (brutto: number) => werteNetto(brutto).nettoMonat;
 const zahl = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function TvoedSuePage() {
@@ -61,8 +63,8 @@ export default function TvoedSuePage() {
 
   const faqs = [
     {
-      q: "Wie viel verdient eine Erzieherin im TVöD SuE 2026?",
-      a: `Erzieherinnen und Erzieher sind in der Regel in S 8a eingruppiert. Seit dem ${SUE_GUELTIG_AB} sind das ${formatEUR(s8a.stufen[0])} brutto in Stufe 1 bis ${formatEUR(s8a.stufen[5])} in Stufe 6. Netto bleiben in Steuerklasse I davon rund ${formatEUR(netto(s8a.stufen[0]))} bis ${formatEUR(netto(s8a.stufen[5]))}.`,
+      q: "Wie viel verdient eine Erzieherin im TVöD SuE 2027?",
+      a: `Erzieherinnen und Erzieher sind in der Regel in S 8a eingruppiert. Nach der Tabelle vom ${SUE_GUELTIG_AB}, die 2027 zunächst weiter gilt, sind das ${formatEUR(s8a.stufen[0])} brutto in Stufe 1 bis ${formatEUR(s8a.stufen[5])} in Stufe 6. Netto bleiben in Steuerklasse I (kinderlos) ab Januar 2027 rund ${formatEUR(netto(s8a.stufen[0]))} bis ${formatEUR(netto(s8a.stufen[5]))}.`,
     },
     {
       q: "Was ist der TVöD SuE?",
@@ -88,7 +90,7 @@ export default function TvoedSuePage() {
     name: PAGE_TITLE,
     url: CANONICAL,
     inLanguage: "de-DE",
-    dateModified: SUE_STAND_ISO,
+    dateModified: pageStand("/tvoed-sue-tabelle").iso,
     isPartOf: { "@id": `${BASE}/#website` },
     description: PAGE_DESCRIPTION,
   };
@@ -113,14 +115,14 @@ export default function TvoedSuePage() {
           <Baby size={14} aria-hidden="true" /> Sozial- und Erziehungsdienst · ab {SUE_GUELTIG_AB}
         </p>
         <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#16181D] mb-3 sm:mb-4 tracking-tight">
-          TVöD SuE Tabelle <span className="text-gradient-accent">2026</span> — mit Netto
+          TVöD SuE Tabelle <span className="text-gradient-accent">2027</span> mit Netto
         </h1>
         <p className="text-base sm:text-xl text-black/80 max-w-4xl leading-relaxed">
-          Alle 16 S-Gruppen von S 2 bis S 18 in sechs Stufen, gültig seit dem {SUE_GUELTIG_AB} (+2,8 %). Daneben steht,
-          was in Steuerklasse I tatsächlich netto übrig bleibt.
+          Im Januar 2027 gilt die Tabelle vom {SUE_GUELTIG_AB} (+2,8 %) weiter, mindestens bis zum {GUELTIG_BIS}. Hier stehen alle
+          16 S-Gruppen von S 2 bis S 18 in sechs Stufen und was davon in Steuerklasse I netto bleibt.
         </p>
         <div className="mt-4">
-          <ReviewerByline />
+          <ReviewerByline updatedDisplay={pageStand("/tvoed-sue-tabelle").display} />
         </div>
       </div>
 
@@ -139,7 +141,7 @@ export default function TvoedSuePage() {
         id="tabelle"
         eyebrow="Entgelttabelle"
         eyebrowIcon={Table2}
-        title="TVöD SuE Entgelttabelle 2026 (brutto)"
+        title="TVöD SuE Entgelttabelle 2027 (brutto)"
         intro={`Monatliches Tabellenentgelt in Euro, Vollzeit, ohne Zulagen und Jahressonderzahlung. Stand ${SUE_STAND}.`}
       >
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl overflow-x-auto">
@@ -177,7 +179,7 @@ export default function TvoedSuePage() {
         eyebrow="Netto"
         eyebrowIcon={Wallet2}
         title="Was netto bleibt: Stufe 1 bis Stufe 6"
-        intro="Netto pro Monat in Steuerklasse I, mit Kindern, ohne Kirchensteuer, Werte 2026."
+        intro="Netto pro Monat ab Januar 2027 in Steuerklasse I, kinderlos ab 23, ohne Kirchensteuer."
       >
         <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-base">
@@ -205,7 +207,7 @@ export default function TvoedSuePage() {
         <p className="text-xs text-black/50 mt-3">
           Beträge in Euro. Eigene Steuerklasse oder Krankenkasse:{" "}
           <Link href="/" className="text-[#E60A1C] font-semibold hover:underline">Brutto-Netto-Rechner</Link>.
-          „Typisch“ ist eine grobe Orientierung, keine verbindliche Eingruppierung.
+          Die Berufe sind eine grobe Orientierung, keine verbindliche Eingruppierung. {NETTO_2027.fussnote}
         </p>
       </Section>
 

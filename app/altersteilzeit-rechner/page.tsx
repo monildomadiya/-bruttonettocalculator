@@ -9,9 +9,9 @@ import { pageImageUrl } from "@/lib/pageImage";
 
 const PATH = "/altersteilzeit-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Altersteilzeit-Rechner 2026: Wie viel netto bleibt?";
+const TITLE = "Altersteilzeit-Rechner 2027: Wie viel netto bleibt?";
 const DESCRIPTION =
-  "Altersteilzeit-Rechner: Netto aus halbem Gehalt plus steuerfreier Aufstockung (mind. 20 %), Rentenpunkte durch die Extra-Beiträge des Arbeitgebers und die Nachzahlung durch den Progressionsvorbehalt.";
+  "Altersteilzeit netto berechnen: halbes Gehalt plus steuerfreie Aufstockung (mind. 20 %), Rentenpunkte und Steuernachzahlung. Mit Tabelle für 2027.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -76,7 +76,7 @@ export default function Page() {
 
       <Abschnitt
         titel="Netto in Altersteilzeit nach Gehalt"
-        intro="Gesetzliche Mindestwerte: 50 % Arbeitszeit, 20 % Aufstockung, Rentenbeiträge auf 80 % des Teilzeit-Brutto. Mit Kindern, ohne Kirchensteuer, Werte 2026."
+        intro="Gesetzliche Mindestwerte: 50 % Arbeitszeit, 20 % Aufstockung, Rentenbeiträge auf 80 % des Teilzeit-Brutto. Mit Kindern, ohne Kirchensteuer, Netto ab Januar 2027."
       >
         <Tabelle
           minBreite={700}
@@ -105,7 +105,7 @@ export default function Page() {
 
       <Textblock titel="Altersteilzeit, Teilrente, Aktivrente">
         <p>
-          Altersteilzeit ist eine von mehreren Wegen, die letzten Berufsjahre zu verkürzen. Wann Sie überhaupt in Rente gehen können,
+          Altersteilzeit ist einer von mehreren Wegen, die letzten Berufsjahre zu verkürzen. Wann Sie überhaupt in Rente gehen können,
           zeigt der <Link href="/renteneintrittsalter-rechner" className={linkKlasse}>Renteneintrittsalter-Rechner</Link>, was die Rente
           netto bringt der <Link href="/rente-brutto-netto-rechner" className={linkKlasse}>Rente-Brutto-Netto-Rechner</Link>. Wer über die
           Regelaltersgrenze hinaus arbeitet, verdient mit der{" "}
@@ -120,7 +120,8 @@ export default function Page() {
         </p>
         <p className="text-xs text-black/55">
           Rechtsgrundlagen: §§ 1–3 Altersteilzeitgesetz (AltTZG), § 3 Nr. 28 und § 32b Abs. 1 Nr. 1 Buchst. g EStG, § 163 Abs. 5 SGB VI.
-          Netto mit der Lohnsteuer-Engine 2026, Rentenwert 42,52 €, vorläufiges Durchschnittsentgelt 2026 51.944 €.
+          Netto ab Januar 2027 (Lohnsteuer wie 2026, Sozialabgaben 2027), Rentenwert 42,52 €, vorläufiges Durchschnittsentgelt
+          2027 53.452 €.
         </p>
       </Textblock>
 

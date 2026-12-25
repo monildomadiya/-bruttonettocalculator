@@ -27,7 +27,7 @@ const kalendertage = 365;
 const wochenenden = kalendertage - monateRef.reduce((s, m) => s + m.arbeitstage + m.feiertage, 0);
 
 const TITLE = `Arbeitstage ${FEIERTAGE_JAHR}: ${wenigsteArbeitstage.s.arbeitstage} bis ${meisteArbeitstage.s.arbeitstage} je Bundesland`;
-const DESCRIPTION = `Arbeitstage ${FEIERTAGE_JAHR} nach Bundesland und Monat: zwischen ${max.s.arbeitstage} (${max.bl.name}) und ${min.s.arbeitstage} (${min.bl.name}). Mit Monatstabelle — wichtig für Stundenlohn, Gehaltsumrechnung und Projektplanung.`;
+const DESCRIPTION = `Arbeitstage ${FEIERTAGE_JAHR} nach Bundesland und Monat: zwischen ${max.s.arbeitstage} (${max.bl.name}) und ${min.s.arbeitstage} (${min.bl.name}). Mit Tabelle für jeden Monat.`;
 
 export const metadata: Metadata = {
   title: TITLE,

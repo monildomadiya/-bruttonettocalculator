@@ -1,13 +1,35 @@
 import type { BlogPost } from "@/lib/blog";
+import { eur0, eur2, eurPlus } from "@/lib/ratgeberWerte";
+import { vergleichePaar } from "@/lib/steuerklassenPaar";
+
+/*
+ * Alle Beträge rechnet lib/steuerklassenPaar (Lohnsteuer nach dem amtlichen
+ * Programmablaufplan, Splitting nach § 32a Abs. 5 EStG): kinderlos, ohne
+ * Kirchensteuer, ab Januar 2027 (Tarif 2026, Sozialabgaben 2027).
+ */
+const PAARE: [number, number][] = [[5000, 2000], [4500, 2500], [4000, 3000], [3500, 3500]];
+const zeilen = PAARE.map(([a, b]) => {
+  const r = vergleichePaar({ bruttoA: a, bruttoB: b, kirche: false, kinderlosUeber23: true, jahr: 2027 });
+  const k = (key: string) => r.kombinationen.find((x) => x.key === key)!;
+  const drei = k("III/V");
+  const vier = k("IV/IV");
+  const faktor = k("IV/IV-Faktor");
+  return { a, b, drei, vier, faktor, plus: drei.nettoMonat - vier.nettoMonat, steuer: r.splittingSteuerJahr };
+});
+const paar = (a: number) => zeilen.find((x) => x.a === a)!;
+const gross = paar(5000);
+const mittel = paar(4500);
+const gleich = paar(3500);
+const ausgleich = (n: number) =>
+  Math.abs(n) < 12 ? "nahezu 0 €" : `${eur0(Math.abs(n))} ${n < 0 ? "Nachzahlung" : "Erstattung"}`;
 
 export const post: BlogPost = {
   slug: "steuerklasse-3-5-oder-4-4",
   headline: "Steuerklasse 3/5 oder 4/4: Welche Kombination lohnt sich für Ehepaare?",
-  metaTitle: "Steuerklasse 3/5 oder 4/4 — was lohnt sich 2026?",
-  metaDescription:
-    "III/V bringt bis zu 338 € mehr netto pro Monat — aber keinen Cent weniger Jahressteuer. Wann sich welche Kombination wirklich lohnt, mit Vergleichstabelle 2026.",
+  metaTitle: "Steuerklasse 3/5 oder 4/4 — was lohnt sich 2027?",
+  metaDescription: `Bei 5.000 € und 2.000 € Brutto bringt III/V ${eur0(gross.plus)} mehr netto im Monat, bei gleichen Gehältern weniger als IV/IV. Tabelle 2027 mit Nachzahlung und Erstattung.`,
   excerpt:
-    "Die Kombination III/V bringt monatlich spürbar mehr Netto als IV/IV — an der Jahressteuer ändert sie nichts. Wo der echte Vorteil liegt, wann IV/IV mit Faktor die bessere Wahl ist und was bei Lohnersatzleistungen auf dem Spiel steht.",
+    "Die Kombination III/V bringt nur bei deutlich ungleichen Gehältern mehr Monatsnetto als IV/IV — an der Jahressteuer ändert sie nichts. Wo die Grenze liegt, wann IV/IV mit Faktor die bessere Wahl ist und was bei Lohnersatzleistungen auf dem Spiel steht.",
   focusKeyword: "steuerklasse 3 und 5 oder 4 und 4",
   secondaryKeywords: [
     "lohnt sich steuerklasse 3 und 5",
@@ -20,53 +42,51 @@ export const post: BlogPost = {
   category: "Steuerklassen & Gehalt",
   tags: ["Steuerklassen", "Ehepaar", "Steuerklassenwechsel", "Faktorverfahren", "Elterngeld"],
   publishedISO: "2026-08-22",
-  updatedISO: "2026-08-22",
-  answer:
-    "Die Kombination III/V bringt Ehepaaren monatlich mehr Netto als IV/IV — bei 5.000 € und 2.000 € Brutto sind es rund 338 € pro Monat. An der endgültigen Jahressteuer ändert die Steuerklasse jedoch nichts: Sie wird über die gemeinsame Veranlagung nach dem Splittingtarif festgesetzt. III/V verschiebt nur Liquidität ins laufende Jahr und führt regelmäßig zu Nachzahlungen. IV/IV mit Faktor trifft die Jahressteuer am genauesten.",
+  updatedISO: "2026-12-25",
+  answer: `Die Kombination III/V bringt Ehepaaren nur dann mehr Monatsnetto als IV/IV, wenn die Gehälter deutlich auseinanderliegen — bei 5.000 € und 2.000 € Brutto sind es rund ${eur0(gross.plus)} im Monat. Bei 4.000 € und 3.000 € ist der Unterschied nahezu null, bei gleichen Gehältern bringt III/V sogar weniger. An der Jahressteuer ändert die Steuerklasse nichts: Sie wird über die gemeinsame Veranlagung nach dem Splittingtarif festgesetzt. IV/IV mit Faktor trifft sie am genauesten.`,
   keyFacts: [
-    { label: "5.000 € + 2.000 €", value: "III/V bringt +338 €/Monat" },
-    { label: "4.000 € + 3.000 €", value: "III/V bringt +193 €/Monat" },
-    { label: "3.500 € + 3.500 €", value: "III/V bringt +115 €/Monat" },
+    ...zeilen.map((x) => ({
+      label: `${eur0(x.a)} + ${eur0(x.b)}`,
+      value: `III/V: ${eurPlus(x.plus, 0)}/Monat gegenüber IV/IV`,
+    })),
     { label: "Jahressteuer-Unterschied", value: "0 € — identisch bei allen Kombis" },
     { label: "Pflicht zur Steuererklärung", value: "bei III/V und IV/IV mit Faktor" },
-    { label: "Wechsel möglich", value: "mehrfach pro Jahr" },
   ],
   content: `
 <p>Kaum eine Steuerfrage wird so oft falsch beantwortet wie diese. "Mit III/V spart ihr Steuern" hört man ständig — und es stimmt nicht. Was III/V tatsächlich tut, wann es trotzdem sinnvoll ist und wo es richtig teuer werden kann.</p>
 
 <h2>Der Vergleich in Zahlen</h2>
-<p>Die folgenden Werte sind mit dem amtlichen Tarif 2026 berechnet, für kinderlose Paare ohne Kirchensteuer, Summe des Nettos beider Partner:</p>
+<p>Die folgenden Werte gelten ab Januar 2027 für kinderlose Paare ohne Kirchensteuer. Netto ist die Summe beider Partner. Die letzte Spalte zeigt, was mit der Steuererklärung nachkommt:</p>
 
 <table>
   <thead>
-    <tr><th>Brutto Partner A + B</th><th>Netto mit III/V</th><th>Netto mit IV/IV</th><th>Differenz / Monat</th></tr>
+    <tr><th>Brutto Partner A + B</th><th>Netto mit III/V</th><th>Netto mit IV/IV</th><th>Differenz / Monat</th><th>Steuererklärung bei III/V</th></tr>
   </thead>
   <tbody>
-    <tr><td>5.000 € + 2.000 €</td><td>4.979,33 €</td><td>4.641,48 €</td><td>+337,85 €</td></tr>
-    <tr><td>4.500 € + 2.500 €</td><td>4.938,42 €</td><td>4.673,33 €</td><td>+265,08 €</td></tr>
-    <tr><td>4.000 € + 3.000 €</td><td>4.884,98 €</td><td>4.692,41 €</td><td>+192,57 €</td></tr>
-    <tr><td>3.500 € + 3.500 €</td><td>4.814,25 €</td><td>4.698,77 €</td><td>+115,48 €</td></tr>
+${zeilen
+  .map((x) => `    <tr><td>${eur0(x.a)} + ${eur0(x.b)}</td><td>${eur2(x.drei.nettoMonat)}</td><td>${eur2(x.vier.nettoMonat)}</td><td>${eurPlus(x.plus)}</td><td>${ausgleich(x.drei.ausgleichJahr)}</td></tr>`)
+  .join("\n")}
   </tbody>
 </table>
 
 <p>Zwei Muster fallen sofort auf:</p>
 <ol>
-  <li><strong>Je ungleicher die Gehälter, desto größer der Vorteil von III/V.</strong> Bei 5.000/2.000 € sind es 338 €, bei gleichem Gehalt nur noch 115 €.</li>
-  <li><strong>Selbst bei identischem Gehalt bringt III/V mehr.</strong> Das überrascht viele — und ist genau der Punkt, an dem die Nachzahlung entsteht.</li>
+  <li><strong>Je ungleicher die Gehälter, desto größer der Vorteil von III/V.</strong> Bei 5.000/2.000 € sind es ${eur0(gross.plus)} im Monat, bei 4.500/2.500 € noch ${eur0(mittel.plus)}.</li>
+  <li><strong>Bei ähnlichen Gehältern kehrt sich das um.</strong> Bei 4.000/3.000 € liegen beide Kombinationen praktisch gleichauf, bei zwei gleichen Gehältern bringt III/V ${eur0(Math.abs(gleich.plus))} weniger im Monat: Klasse V kostet dann mehr, als Klasse III spart. Die Grenze liegt ungefähr bei einem Gehaltsverhältnis von 60 zu 40.</li>
 </ol>
 
 <h2>Warum das keine Steuerersparnis ist</h2>
 <p>Die Steuerklasse bestimmt <strong>ausschließlich die monatliche Vorauszahlung</strong>. Die endgültige Steuerschuld eines zusammen veranlagten Ehepaars ergibt sich aus dem gemeinsamen zu versteuernden Einkommen nach dem Splittingtarif — unabhängig davon, welche Steuerklassen im Jahr eingetragen waren.</p>
 
-<p>Das heißt: Ein Paar mit 7.000 € Gesamtbrutto zahlt am Jahresende exakt dieselbe Einkommensteuer, egal ob III/V, IV/IV oder IV/IV mit Faktor. Der Unterschied liegt nur darin, <em>wann</em> gezahlt wird:</p>
+<p>Das heißt: Ein Paar mit 7.000 € Gesamtbrutto zahlt für das Jahr dieselbe Einkommensteuer — nach dem Tarif 2026 rund ${eur0(gross.steuer)} —, egal ob III/V, IV/IV oder IV/IV mit Faktor. Der Unterschied liegt nur darin, <em>wann</em> gezahlt wird. Beispiel 5.000 € und 2.000 €:</p>
 
 <ul>
-  <li><strong>III/V:</strong> zu wenig im Monat einbehalten → Nachzahlung mit dem Steuerbescheid</li>
-  <li><strong>IV/IV:</strong> tendenziell zu viel einbehalten → Erstattung</li>
-  <li><strong>IV/IV mit Faktor:</strong> trifft die tatsächliche Jahressteuer am genauesten → weder noch</li>
+  <li><strong>III/V:</strong> zu wenig im Monat einbehalten → ${ausgleich(gross.drei.ausgleichJahr)} mit dem Steuerbescheid</li>
+  <li><strong>IV/IV:</strong> zu viel einbehalten → ${ausgleich(gross.vier.ausgleichJahr)}</li>
+  <li><strong>IV/IV mit Faktor:</strong> trifft die tatsächliche Jahressteuer am genauesten → ${ausgleich(gross.faktor.ausgleichJahr)}</li>
 </ul>
 
-<p>Die 338 € Mehrnetto pro Monat sind also ein zinsloser Kredit vom Finanzamt — den Sie später zurückzahlen. Bei 4.056 € Mehrnetto im Jahr ist die Nachzahlung entsprechend groß. Wer damit nicht rechnet, gerät in Erklärungsnot. Die Kombinationen für Ihr Gehalt vergleicht der <a href="/steuerklassenwechsel-rechner">Steuerklassenwechsel-Rechner</a> direkt gegeneinander.</p>
+<p>Die ${eur0(gross.plus)} Mehrnetto pro Monat sind also ein zinsloser Kredit vom Finanzamt. Übers Jahr sind das ${eur0(gross.plus * 12)} — genau so viel, wie Sie später nachzahlen und an Erstattung verlieren. Wer damit nicht rechnet, gerät in Erklärungsnot. Die Kombinationen für Ihr Gehalt vergleicht der <a href="/steuerklassenwechsel-rechner">Steuerklassenwechsel-Rechner</a> direkt gegeneinander.</p>
 
 <h2>Steuerklasse IV mit Faktor — die unterschätzte Option</h2>
 <p>Das Faktorverfahren (§ 39f EStG) ist der Kompromiss, den kaum jemand nutzt, obwohl er für die meisten Paare am besten passt. Das Finanzamt berechnet aus den voraussichtlichen Jahresbruttolöhnen beider Partner einen Faktor kleiner 1 und multipliziert damit die Lohnsteuer beider.</p>
@@ -96,7 +116,7 @@ export const post: BlogPost = {
 
 <h2>Wann Sie III/V vermeiden sollten</h2>
 <ul>
-  <li><strong>Bei annähernd gleichen Gehältern.</strong> Der Vorteil schrumpft, das Nachzahlungsrisiko bleibt. IV/IV oder IV/IV mit Faktor ist klar besser.</li>
+  <li><strong>Bei annähernd gleichen Gehältern.</strong> III/V bringt dann weniger Monatsnetto als IV/IV, und die Pflicht zur Steuererklärung kommt dazu. IV/IV ist klar besser.</li>
   <li><strong>Wenn Sie Nachzahlungen fürchten.</strong> Ab einer gewissen Höhe setzt das Finanzamt Vorauszahlungen für die Folgejahre fest — dann trifft Sie die Belastung doppelt.</li>
   <li><strong>Wenn der Partner in Klasse V demotiviert ist.</strong> Ein psychologischer, aber realer Effekt: Wer von 2.000 € Brutto kaum etwas übrig behält, empfindet Erwerbsarbeit als sinnlos. Die Zahlen auf der Abrechnung bilden die tatsächliche Belastung nicht ab.</li>
 </ul>
@@ -132,12 +152,12 @@ export const post: BlogPost = {
     {
       question: "Ist Steuerklasse 3/5 oder 4/4 besser?",
       answer:
-        "An der Jahressteuer ändert die Kombination nichts — sie wird bei Zusammenveranlagung immer nach dem Splittingtarif berechnet. III/V bringt monatlich mehr Netto, führt aber zu Nachzahlungen. IV/IV mit Faktor trifft die tatsächliche Jahressteuer am genauesten und ist für die meisten Paare die ausgewogenste Wahl.",
+        "An der Jahressteuer ändert die Kombination nichts — sie wird bei Zusammenveranlagung immer nach dem Splittingtarif berechnet. III/V bringt bei deutlich ungleichen Gehältern monatlich mehr Netto, führt dann aber zu Nachzahlungen; bei ähnlichen Gehältern ist IV/IV besser. IV/IV mit Faktor trifft die tatsächliche Jahressteuer am genauesten und ist für die meisten Paare die ausgewogenste Wahl.",
     },
     {
       question: "Wie viel mehr Netto bringt Steuerklasse 3/5?",
       answer:
-        "Das hängt vom Gehaltsabstand ab. Bei 5.000 € und 2.000 € Brutto bringt III/V 2026 rund 338 € mehr Netto pro Monat als IV/IV. Bei zwei gleich hohen Gehältern von je 3.500 € sind es nur noch etwa 115 €.",
+        `Das hängt vom Gehaltsabstand ab. Bei 5.000 € und 2.000 € Brutto bringt III/V rund ${eur0(gross.plus)} mehr Netto pro Monat als IV/IV, bei 4.500 € und 2.500 € rund ${eur0(mittel.plus)}. Bei 4.000 € und 3.000 € ist der Unterschied nahezu null, bei zwei Gehältern von je 3.500 € bringt III/V ${eur0(Math.abs(gleich.plus))} weniger.`,
     },
     {
       question: "Muss man bei Steuerklasse 3/5 eine Steuererklärung abgeben?",
@@ -147,7 +167,7 @@ export const post: BlogPost = {
     {
       question: "Warum kommt es bei Steuerklasse 3/5 zu Nachzahlungen?",
       answer:
-        "Weil in dieser Kombination im Laufe des Jahres systematisch zu wenig Lohnsteuer einbehalten wird. Die endgültige Steuer wird erst bei der Veranlagung nach dem Splittingtarif berechnet; die Differenz zur zu niedrigen Vorauszahlung wird dann nachgefordert.",
+        `Weil in dieser Kombination bei ungleichen Gehältern im Laufe des Jahres zu wenig Lohnsteuer einbehalten wird. Die endgültige Steuer wird erst bei der Veranlagung nach dem Splittingtarif berechnet; die Differenz wird dann nachgefordert. Bei 5.000 € und 2.000 € Brutto sind das rund ${eur0(Math.abs(gross.drei.ausgleichJahr))} im Jahr.`,
     },
     {
       question: "Welche Steuerklasse ist vor dem Elterngeld die richtige?",

@@ -5,26 +5,26 @@ import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
-  title: "Schonvermögen-Rechner 2026: Grundsicherungsgeld & Bürgergeld",
+  title: "Schonvermögen-Rechner 2027: Grundsicherungsgeld & Bürgergeld",
   description:
-    "Schonvermögen seit 1. Juli 2026: 5.000 bis 20.000 € je Person nach Alter (§ 12 SGB II). Rechner für Grundsicherungsgeld (früher Bürgergeld) und Karenzzeit.",
+    "Schonvermögen 2027: 5.000 bis 20.000 € je Person nach Alter (§ 12 SGB II). Rechner für Grundsicherungsgeld (früher Bürgergeld) und alte Karenzzeit-Fälle.",
   keywords: [
     "schonvermögen rechner",
-    "bürgergeld vermögen 2026",
+    "bürgergeld vermögen 2027",
     "schonvermögen bürgergeld",
     "vermögensfreibetrag bürgergeld",
     "karenzzeit vermögen 40000",
     "grundsicherungsgeld vermögen",
-    "schonvermögen grundsicherung 2026",
+    "schonvermögen grundsicherung 2027",
     "bürgergeld freibetrag vermögen",
-    "schonvermögen 2026",
+    "schonvermögen 2027",
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/schonvermoegen-rechner" },
   openGraph: {
     images: [pageImageUrl("/schonvermoegen-rechner")],
-    title: "Schonvermögen-Rechner 2026: Grundsicherungsgeld & Bürgergeld",
+    title: "Schonvermögen-Rechner 2027: Grundsicherungsgeld & Bürgergeld",
     description:
-      "Anrechnungsfreies Vermögen beim Grundsicherungsgeld berechnen — altersgestaffelt seit 1. Juli 2026.",
+      "Anrechnungsfreies Vermögen beim Grundsicherungsgeld berechnen, gestaffelt nach Alter (seit 1. Juli 2026).",
     url: "https://bruttonettocalculator.com/schonvermoegen-rechner",
     locale: "de_DE",
     type: "website",
@@ -77,10 +77,10 @@ const appSchema = {
   "@type": "WebPage",
   inLanguage: "de-DE",
   isPartOf: { "@id": "https://bruttonettocalculator.com/#website" },
-  name: "Schonvermögen-Rechner 2026 Deutschland",
+  name: "Schonvermögen-Rechner 2027",
   url: "https://bruttonettocalculator.com/schonvermoegen-rechner",
   description:
-    "Kostenloser Schonvermögen-Rechner — anrechnungsfreies Vermögen beim Bürgergeld nach Karenzzeit-Regeln und Neuregelung ab 1. Juli 2026 berechnen.",
+    "Kostenloser Schonvermögen-Rechner: anrechnungsfreies Vermögen beim Grundsicherungsgeld nach der Neuregelung ab 1. Juli 2026 und nach den alten Karenzzeit-Regeln.",
 };
 
 export default function SchonvermoegenRechnerPage() {
