@@ -2,7 +2,7 @@
 
 **Bilder:** `marketing/stories/`, 1080 × 1920 (9:16). Die Nummer im Dateinamen entspricht dem
 Block hier und der Infografik mit derselben Nummer. Neu erzeugen mit
-`npx tsx scripts/generate-infografiken.ts`. Alle Zahlen kommen direkt aus der Engine.
+`npm run infografiken:bilder`. Alle Zahlen kommen direkt aus der Engine.
 
 Das untere Drittel des Bildes ist absichtlich leer. Dort legt der Story-Viewer den
 „Text auf der Story" und die Link-Karte darüber.
@@ -27,7 +27,7 @@ frisch, und neue Stories bekommen den roten „neu"-Ring.
 
 - **Bild:** `0-story-3000-euro-brutto-in-netto-2026.png`
 - **Titel unter dem Ring:** 3.000 € brutto
-- **Text auf der Story:** 3.000 € brutto, aber was landet wirklich auf dem Konto? In Steuerklasse 1 sind es 2.067 €. Alle Steuerklassen siehst du unten.
+- **Text auf der Story:** 3.000 € brutto, aber was landet wirklich auf dem Konto? In Steuerklasse 1 sind es 2.054 €. Alle Steuerklassen siehst du unten.
 - **Link-Karte:** Infografiken → 3.000 € brutto in netto 2026
 - **Text der Link-Karte:** Alle Steuerklassen bei 3.000 € brutto ansehen
 - **Dauer:** 7 Tage
@@ -36,7 +36,7 @@ frisch, und neue Stories bekommen den roten „neu"-Ring.
 
 - **Bild:** `1-story-2000-euro-brutto-in-netto-2026.png`
 - **Titel unter dem Ring:** 2.000 € brutto
-- **Text auf der Story:** Bei 2.000 € brutto bleiben in Steuerklasse 1 genau 1.484 € netto. In Steuerklasse 3 fällt gar keine Lohnsteuer an.
+- **Text auf der Story:** Bei 2.000 € brutto bleiben in Steuerklasse 1 genau 1.477 € netto. In Steuerklasse 3 fällt gar keine Lohnsteuer an.
 - **Link-Karte:** Infografiken → 2.000 € brutto in netto 2026
 - **Text der Link-Karte:** Alle Steuerklassen bei 2.000 € brutto ansehen
 - **Dauer:** 7 Tage
@@ -45,7 +45,7 @@ frisch, und neue Stories bekommen den roten „neu"-Ring.
 
 - **Bild:** `2-story-2500-euro-brutto-in-netto-2026.png`
 - **Titel unter dem Ring:** 2.500 € brutto
-- **Text auf der Story:** 2.500 € brutto ergeben 1.779 € netto in Steuerklasse 1. Mit Steuerklasse 3 sind es 177 € mehr im Monat.
+- **Text auf der Story:** 2.500 € brutto ergeben 1.769 € netto in Steuerklasse 1. Mit Steuerklasse 3 sind es 187 € mehr im Monat.
 - **Link-Karte:** Infografiken → 2.500 € brutto in netto 2026
 - **Text der Link-Karte:** Alle Steuerklassen bei 2.500 € brutto ansehen
 - **Dauer:** 7 Tage
@@ -54,7 +54,7 @@ frisch, und neue Stories bekommen den roten „neu"-Ring.
 
 - **Bild:** `3-story-3500-euro-brutto-in-netto-2026.png`
 - **Titel unter dem Ring:** 3.500 € brutto
-- **Text auf der Story:** Von 3.500 € brutto bleiben in Steuerklasse 1 genau 2.349 € netto. Wohin der Rest geht, zeigt die Grafik.
+- **Text auf der Story:** Von 3.500 € brutto bleiben in Steuerklasse 1 genau 2.333 € netto. Wohin der Rest geht, zeigt die Grafik.
 - **Link-Karte:** Infografiken → 3.500 € brutto in netto 2026
 - **Text der Link-Karte:** Alle Steuerklassen bei 3.500 € brutto ansehen
 - **Dauer:** 7 Tage
@@ -63,7 +63,7 @@ frisch, und neue Stories bekommen den roten „neu"-Ring.
 
 - **Bild:** `4-story-4000-euro-brutto-in-netto-2026.png`
 - **Titel unter dem Ring:** 4.000 € brutto
-- **Text auf der Story:** 4.000 € brutto werden zu 2.625 € netto in Steuerklasse 1. Ab hier ist die Lohnsteuer der größte einzelne Abzug.
+- **Text auf der Story:** 4.000 € brutto werden zu 2.606 € netto in Steuerklasse 1. Der größte einzelne Abzug ist die Lohnsteuer.
 - **Link-Karte:** Infografiken → 4.000 € brutto in netto 2026
 - **Text der Link-Karte:** Alle Steuerklassen bei 4.000 € brutto ansehen
 - **Dauer:** 7 Tage
@@ -72,7 +72,7 @@ frisch, und neue Stories bekommen den roten „neu"-Ring.
 
 - **Bild:** `5-story-5000-euro-brutto-in-netto-2026.png`
 - **Titel unter dem Ring:** 5.000 € brutto
-- **Text auf der Story:** 5.000 € brutto, 3.157 € netto in Steuerklasse 1. Steuerklasse 3 bringt hier schon 374 € mehr im Monat.
+- **Text auf der Story:** 5.000 € brutto, 3.130 € netto in Steuerklasse 1. Steuerklasse 3 bringt hier schon 381 € mehr im Monat.
 - **Link-Karte:** Infografiken → 5.000 € brutto in netto 2026
 - **Text der Link-Karte:** Alle Steuerklassen bei 5.000 € brutto ansehen
 - **Dauer:** 7 Tage
@@ -81,7 +81,7 @@ frisch, und neue Stories bekommen den roten „neu"-Ring.
 
 - **Bild:** `6-story-6000-euro-brutto-in-netto-2026.png`
 - **Titel unter dem Ring:** 6.000 € brutto
-- **Text auf der Story:** 6.000 € brutto ergeben 3.677 € netto in Steuerklasse 1. Hier greift schon die Beitragsgrenze der Krankenkasse.
+- **Text auf der Story:** 6.000 € brutto ergeben 3.642 € netto in Steuerklasse 1. Hier greift schon die Beitragsgrenze der Krankenkasse.
 - **Link-Karte:** Infografiken → 6.000 € brutto in netto 2026
 - **Text der Link-Karte:** Alle Steuerklassen bei 6.000 € brutto ansehen
 - **Dauer:** 7 Tage
@@ -90,7 +90,7 @@ frisch, und neue Stories bekommen den roten „neu"-Ring.
 
 - **Bild:** `7-story-wohin-gehen-3000-euro-brutto-abzuege-2026.png`
 - **Titel unter dem Ring:** Wohin geht dein Geld?
-- **Text auf der Story:** Von 3.000 € brutto gehen jeden Monat 932,57 € ab. Rente, Krankenkasse, Pflege und Lohnsteuer im Detail siehst du unten.
+- **Text auf der Story:** Von 3.000 € brutto gehen jeden Monat 945,58 € ab. Rente, Krankenkasse, Pflege und Lohnsteuer im Detail siehst du unten.
 - **Link-Karte:** Infografiken → Wohin gehen 3.000 € brutto? Alle Abzüge 2026
 - **Text der Link-Karte:** Alle Abzüge von 3.000 € brutto ansehen
 - **Dauer:** 7 Tage
@@ -108,7 +108,7 @@ frisch, und neue Stories bekommen den roten „neu"-Ring.
 
 - **Bild:** `9-story-netto-2027-steuerreform-mehr-netto.png`
 - **Titel unter dem Ring:** Netto 2027
-- **Text auf der Story:** Die Steuerreform 2027 bringt bei 5.000 € brutto nur 10,53 € mehr im Monat. Achtung: Das ist erst ein Entwurf und noch nicht beschlossen.
+- **Text auf der Story:** Die Steuerreform 2027 bringt bei 5.000 € brutto nur 10,66 € mehr im Monat. Achtung: Das ist erst ein Entwurf und noch nicht beschlossen.
 - **Link-Karte:** Infografiken → Netto 2027: So viel mehr bringt die Steuerreform
 - **Text der Link-Karte:** Was die Steuerreform 2027 für dein Netto bedeutet
 - **Dauer:** 7 Tage

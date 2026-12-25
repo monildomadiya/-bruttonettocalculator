@@ -33,7 +33,7 @@ BACKGROUND: flat light grey #F4F5F7, no gradients, no photos, no people.
 
 FONT: bold geometric sans-serif (like Inter / Manrope ExtraBold), tight spacing.
 TEXT: German only, correct umlauts (ä ö ü ß), German number format
-(2.067 € / 652,50 €). Copy every number EXACTLY as I give it. Do not add any
+(2.054 € / 652,50 €). Copy every number EXACTLY as I give it. Do not add any
 extra text, logo, icon, watermark or decoration.
 
 Reply "OK" and wait for my data.
@@ -94,80 +94,80 @@ Fußnote auf allen Gehalts-Grafiken:
 > **Wichtig zu Steuerklasse II:** SK II gibt es nur für Alleinerziehende, also **mit Kind**.
 > Dann fällt der Kinderlosenzuschlag in der Pflegeversicherung weg. Die Werte unten
 > berücksichtigen das. **Die bereits veröffentlichte 3.000-€-Grafik zeigt 2.161 €. Richtig
-> ist 2.174 €** (siehe Paket 0).
+> ist 2.162 €** (siehe Paket 0).
 
 ### Paket 0 — 3.000 € brutto (Korrektur der bestehenden Grafik)
 
 **Bild:** Headline `3.000 € brutto` · Subline `So viel bleibt netto 2026`
-Balken: `Steuerklasse I 2.067 €` · `Steuerklasse II 2.174 €` · `Steuerklasse III 2.320 €` (rot) · `Steuerklasse IV 2.067 €`
-Karten: `Sozialabgaben 652,50 €` · `Lohnsteuer (SK I) 280,07 €`
+Balken: `Steuerklasse I 2.054 €` · `Steuerklasse II 2.162 €` · `Steuerklasse III 2.312 €` (rot) · `Steuerklasse IV 2.054 €`
+Karten: `Sozialabgaben 652,50 €` · `Lohnsteuer (SK I) 293,08 €`
 
-**Daten:** Brutto 3.000 €/Monat (36.000 €/Jahr). Netto SK I 2.067,43 € · SK II 2.174,47 € · SK III 2.319,88 € · SK IV 2.067,43 €.
-Sozialabgaben SK I 652,50 € (RV 279,00 · KV 262,50 · PV 72,00 · ALV 39,00). Lohnsteuer SK I 280,07 € · Soli 0 €.
+**Daten:** Brutto 3.000 €/Monat (36.000 €/Jahr). Netto SK I 2.054,42 € · SK II 2.162,09 € · SK III 2.312,17 € · SK IV 2.054,42 €.
+Sozialabgaben SK I 652,50 € (RV 279,00 · KV 262,50 · PV 72,00 · ALV 39,00). Lohnsteuer SK I 293,08 € · Soli 0 €.
 Rechner: `/brutto-netto-rechner`
 
 ### Paket 1 — 2.000 € brutto
 
 **Bild:** `2.000 € brutto` · `So viel bleibt netto 2026`
-Balken: I `1.484 €` · II `1.564 €` · III `1.565 €` (rot) · IV `1.484 €`
-Karten: `Sozialabgaben 435,00 €` · `Lohnsteuer (SK I) 80,61 €`
+Balken: I `1.477 €` · II `1.559 €` · III `1.565 €` (rot) · IV `1.477 €`
+Karten: `Sozialabgaben 435,00 €` · `Lohnsteuer (SK I) 88,16 €`
 
-**Daten:** Netto SK I 1.484,39 · SK II 1.563,91 · SK III 1.565,00 · SK IV 1.484,39 €. SV 435,00 € (RV 186,00 · KV 175,00 · PV 48,00 · ALV 26,00). LSt 80,61 € · Soli 0 €. Rechner: `/brutto-netto-rechner`
+**Daten:** Netto SK I 1.476,84 · SK II 1.558,75 · SK III 1.565,00 · SK IV 1.476,84 €. SV 435,00 € (RV 186,00 · KV 175,00 · PV 48,00 · ALV 26,00). LSt 88,16 € · Soli 0 €. Rechner: `/brutto-netto-rechner`
 
 ### Paket 2 — 2.500 € brutto
 
 **Bild:** `2.500 € brutto` · `So viel bleibt netto 2026`
-Balken: I `1.779 €` · II `1.878 €` · III `1.956 €` (rot) · IV `1.779 €`
-Karten: `Sozialabgaben 543,75 €` · `Lohnsteuer (SK I) 177,13 €`
+Balken: I `1.769 €` · II `1.869 €` · III `1.956 €` (rot) · IV `1.769 €`
+Karten: `Sozialabgaben 543,75 €` · `Lohnsteuer (SK I) 187,33 €`
 
-**Daten:** Netto SK I 1.779,12 · SK II 1.878,40 · SK III 1.956,25 · SK IV 1.779,12 €. SV 543,75 € (RV 232,50 · KV 218,75 · PV 60,00 · ALV 32,50). LSt 177,13 € · Soli 0 €. Rechner: `/brutto-netto-rechner`
+**Daten:** Netto SK I 1.768,92 · SK II 1.868,75 · SK III 1.956,25 · SK IV 1.768,92 €. SV 543,75 € (RV 232,50 · KV 218,75 · PV 60,00 · ALV 32,50). LSt 187,33 € · Soli 0 €. Rechner: `/brutto-netto-rechner`
 
 ### Paket 3 — 3.500 € brutto
 
 **Bild:** `3.500 € brutto` · `So viel bleibt netto 2026`
-Balken: I `2.349 €` · II `2.464 €` · III `2.640 €` (rot) · IV `2.349 €`
-Karten: `Sozialabgaben 761,25 €` · `Lohnsteuer (SK I) 389,37 €`
+Balken: I `2.333 €` · II `2.449 €` · III `2.629 €` (rot) · IV `2.333 €`
+Karten: `Sozialabgaben 761,25 €` · `Lohnsteuer (SK I) 405,50 €`
 
-**Daten:** Netto SK I 2.349,38 · SK II 2.464,08 · SK III 2.640,07 · SK IV 2.349,38 €. SV 761,25 € (RV 325,50 · KV 306,25 · PV 84,00 · ALV 45,50). LSt 389,37 € · Soli 0 €. Rechner: `/brutto-netto-rechner`
+**Daten:** Netto SK I 2.333,25 · SK II 2.448,75 · SK III 2.628,59 · SK IV 2.333,25 €. SV 761,25 € (RV 325,50 · KV 306,25 · PV 84,00 · ALV 45,50). LSt 405,50 € · Soli 0 €. Rechner: `/brutto-netto-rechner`
 
 ### Paket 4 — 4.000 € brutto
 
 **Bild:** `4.000 € brutto` · `So viel bleibt netto 2026`
-Balken: I `2.625 €` · II `2.747 €` · III `2.944 €` (rot) · IV `2.625 €`
-Karten: `Sozialabgaben 870,00 €` · `Lohnsteuer (SK I) 505,02 €`
+Balken: I `2.606 €` · II `2.729 €` · III `2.928 €` (rot) · IV `2.606 €`
+Karten: `Sozialabgaben 870,00 €` · `Lohnsteuer (SK I) 524,50 €`
 
-**Daten:** Netto SK I 2.624,98 · SK II 2.747,24 · SK III 2.943,58 · SK IV 2.624,98 €. SV 870,00 € (RV 372,00 · KV 350,00 · PV 96,00 · ALV 52,00). LSt 505,02 € · Soli 0 €. Rechner: `/brutto-netto-rechner`
+**Daten:** Netto SK I 2.605,50 · SK II 2.728,67 · SK III 2.928,17 · SK IV 2.605,50 €. SV 870,00 € (RV 372,00 · KV 350,00 · PV 96,00 · ALV 52,00). LSt 524,50 € · Soli 0 €. Rechner: `/brutto-netto-rechner`
 
 ### Paket 5 — 5.000 € brutto
 
 **Bild:** `5.000 € brutto` · `So viel bleibt netto 2026`
-Balken: I `3.157 €` · II `3.294 €` · III `3.531 €` (rot) · IV `3.157 €`
-Karten: `Sozialabgaben 1.087,50 €` · `Lohnsteuer (SK I) 755,41 €`
+Balken: I `3.130 €` · II `3.268 €` · III `3.511 €` (rot) · IV `3.130 €`
+Karten: `Sozialabgaben 1.087,50 €` · `Lohnsteuer (SK I) 782,41 €`
 
-**Daten:** Netto SK I 3.157,09 · SK II 3.294,18 · SK III 3.531,22 · SK IV 3.157,09 €. SV 1.087,50 € (RV 465,00 · KV 437,50 · PV 120,00 · ALV 65,00). LSt 755,41 € · Soli 0 €. Rechner: `/brutto-netto-rechner`
+**Daten:** Netto SK I 3.130,09 · SK II 3.268,25 · SK III 3.510,67 · SK IV 3.130,09 €. SV 1.087,50 € (RV 465,00 · KV 437,50 · PV 120,00 · ALV 65,00). LSt 782,41 € · Soli 0 €. Rechner: `/brutto-netto-rechner`
 
 ### Paket 6 — 6.000 € brutto
 
 **Bild:** `6.000 € brutto` · `So viel bleibt netto 2026`
-Balken: I `3.677 €` · II `3.828 €` · III `4.121 €` (rot) · IV `3.677 €`
-Karten: `Sozialabgaben 1.284,09 €` · `Lohnsteuer (SK I) 1.038,92 €`
+Balken: I `3.642 €` · II `3.794 €` · III `4.095 €` (rot) · IV `3.642 €`
+Karten: `Sozialabgaben 1.284,09 €` · `Lohnsteuer (SK I) 1.074,33 €`
 
-**Daten:** Netto SK I 3.676,98 · SK II 3.828,04 · SK III 4.121,34 · SK IV 3.676,98 €. SV 1.284,09 € (RV 558,00 · KV 508,59 · PV 139,50 · ALV 78,00). LSt 1.038,92 € · Soli 0 €.
+**Daten:** Netto SK I 3.641,58 · SK II 3.793,87 · SK III 4.095,25 · SK IV 3.641,58 €. SV 1.284,09 € (RV 558,00 · KV 508,59 · PV 139,50 · ALV 78,00). LSt 1.074,33 € · Soli 0 €.
 Besonderheit: 72.000 €/Jahr liegt über der Beitragsbemessungsgrenze KV/PV 2026 (69.750 €). KV und PV werden nur bis zu dieser Grenze berechnet. Rechner: `/brutto-netto-rechner`
 
 ### Paket 7 — „Wohin gehen 3.000 €?" (andere Balken, gleiches Design)
 
 **Bild:** Headline `3.000 € brutto` · Subline `Wohin dein Geld geht`
-Balken (6 Zeilen, nur Netto rot): `Netto 2.067,43 €` · `Lohnsteuer 280,07 €` · `Rente 279,00 €` · `Krankenkasse 262,50 €` · `Pflege 72,00 €` · `Arbeitslosen 39,00 €`
-Karten: `Abzüge gesamt 932,57 €` · `Netto-Quote 68,9 %`
+Balken (6 Zeilen, nur Netto rot): `Netto 2.054,42 €` · `Lohnsteuer 293,08 €` · `Rente 279,00 €` · `Krankenkasse 262,50 €` · `Pflege 72,00 €` · `Arbeitslosen 39,00 €`
+Karten: `Abzüge gesamt 945,58 €` · `Netto-Quote 68,5 %`
 Fußnote: `Steuerklasse I, kinderlos, ohne Kirchensteuer, Ø Zusatzbeitrag 2,9 %`
 
-**Daten:** wie Paket 0, Summe Abzüge 932,57 €, Netto = 68,9 % vom Brutto. Kategorie: Sozialversicherung. Rechner: `/lohnabrechnung-rechner`
+**Daten:** wie Paket 0, Summe Abzüge 945,58 €, Netto = 68,5 % vom Brutto. Kategorie: Sozialversicherung. Rechner: `/lohnabrechnung-rechner`
 
 ### Paket 8 — „Brutto-Netto-Leiter" Steuerklasse I
 
 **Bild:** Headline `Steuerklasse I` · Subline `Brutto → Netto 2026`
-Balken (5 Zeilen, Label = Brutto, Wert = Netto, längster Balken rot): `2.000 € → 1.484 €` · `3.000 € → 2.067 €` · `4.000 € → 2.625 €` · `5.000 € → 3.157 €` · `6.000 € → 3.677 €`
+Balken (5 Zeilen, Label = Brutto, Wert = Netto, längster Balken rot): `2.000 € → 1.477 €` · `3.000 € → 2.054 €` · `4.000 € → 2.606 €` · `5.000 € → 3.130 €` · `6.000 € → 3.642 €`
 Karten: `Soli bis 6.000 €` `0 €` · `Grundfreibetrag` `12.348 €`
 Fußnote: `kinderlos, ohne Kirchensteuer, Ø Zusatzbeitrag 2,9 %`
 
@@ -176,11 +176,11 @@ Fußnote: `kinderlos, ohne Kirchensteuer, Ø Zusatzbeitrag 2,9 %`
 ### Paket 9 — 2026 vs. 2027 (Regierungsentwurf)
 
 **Bild:** Headline `Netto 2027` · Subline `Was die Steuerreform bringt`
-Balken (3 Zeilen, Wert = Plus pro Monat, größter rot): `3.000 € brutto +8,09 €` · `4.000 € brutto +9,13 €` · `5.000 € brutto +10,53 €`
+Balken (3 Zeilen, Wert = Plus pro Monat, größter rot): `3.000 € brutto +8,17 €` · `4.000 € brutto +9,25 €` · `5.000 € brutto +10,66 €`
 Karten: `Grundfreibetrag 2027` `12.564 €` · `Status` `Entwurf`
 Fußnote: `Steuerklasse I, kinderlos · Regierungsentwurf EStRefG 2027, nicht beschlossen · Sozialabgaben Stand 2026`
 
-**Daten:** Netto SK I 2026 → 2027: 3.000 € 2.067,43 → 2.075,52 · 4.000 € 2.624,98 → 2.634,11 · 5.000 € 3.157,09 → 3.167,62. Grundfreibetrag 12.348 → 12.564 €. Nur der Steuertarif ist neu, die Sozialabgaben sind noch auf Stand 2026 (Rechengrößen 2027 noch nicht beschlossen). Im Text **muss** „Entwurf / noch nicht beschlossen" stehen. Kategorie: Steuern. Rechner: `/brutto-netto-rechner-2027`
+**Daten:** Lohnsteuer SK I heute → mit Reform: 3.000 € 293,08 → 284,91 · 4.000 € 524,50 → 515,25 · 5.000 € 782,41 → 771,75. Grundfreibetrag 12.348 → 12.564 €. Nur die Wirkung des neuen Steuertarifs; ab Januar 2027 rechnen Arbeitgeber vorerst mit den Regeln von 2026 weiter. Im Text **muss** „Entwurf / noch nicht beschlossen" stehen. Kategorie: Steuern. Rechner: `/brutto-netto-rechner-2027`
 
 ---
 

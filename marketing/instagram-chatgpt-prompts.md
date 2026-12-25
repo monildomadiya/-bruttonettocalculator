@@ -16,7 +16,7 @@ this style guide:
 
 FORMAT: 1080 x 1350 px portrait (4:5), Instagram feed post.
 LANGUAGE: All text ON the image must be in correct German, with correct
-umlauts (ä, ö, ü, ß) and German number format (3.000 € / 2.067,43 €).
+umlauts (ä, ö, ü, ß) and German number format (3.000 € / 2.054,42 €).
 STYLE: Clean, modern, flat fintech design. Lots of white space. No stock-photo
 people, no 3D clutter, no fake logos.
 COLORS: Background #F4F5F7 or white #FFFFFF. Main accent red #E60A1C
@@ -41,7 +41,7 @@ Reply "OK" and wait for my first post.
 **Bild-Prompt**
 ```
 Create post 1. Headline: "3.000 € brutto – was bleibt netto?"
-Big red number in the center: "2.067,43 €". Under it small: "netto im Monat".
+Big red number in the center: "2.054,42 €". Under it small: "netto im Monat".
 Small grey line under that: "Steuerklasse 1 · kinderlos · ohne Kirchensteuer · 2026".
 Bottom: a red pill button "Jetzt selbst rechnen →".
 ```
@@ -50,7 +50,7 @@ Bottom: a red pill button "Jetzt selbst rechnen →".
 ```
 3.000 € brutto klingt gut – aber wie viel landet wirklich auf dem Konto? 💶
 
-In Steuerklasse 1 (kinderlos, ohne Kirchensteuer) bleiben 2026 rund 2.067 € netto.
+In Steuerklasse 1 (kinderlos, ohne Kirchensteuer) bleiben 2026 rund 2.054 € netto.
 Fast ein Drittel geht an Lohnsteuer und Sozialversicherung.
 
 👉 Dein genaues Netto: Link in der Bio – kostenlos, ohne Anmeldung.
@@ -61,7 +61,7 @@ Wie viel bleibt bei dir übrig? Schreib’s in die Kommentare 👇
 **Hashtags**
 `#bruttonetto #gehalt #nettogehalt #steuerklasse1 #finanzen #geldtipps #lohnsteuer #gehaltsrechner #arbeitnehmer #deutschland`
 
-**Alt-Text:** Infografik: 3.000 Euro brutto ergeben 2026 in Steuerklasse 1 rund 2.067,43 Euro netto pro Monat.
+**Alt-Text:** Infografik: 3.000 Euro brutto ergeben 2026 in Steuerklasse 1 rund 2.054,42 Euro netto pro Monat.
 
 ---
 
@@ -72,11 +72,11 @@ Wie viel bleibt bei dir übrig? Schreib’s in die Kommentare 👇
 Create a 4-slide carousel, same style, each slide 1080x1350.
 Slide 1 (cover): "Brutto → Netto 2026" + subline "So viel bleibt dir wirklich" + small arrow "wischen →".
 Slide 2: Table with two columns "Brutto" and "Netto":
-  2.500 € → 1.779,12 €
-  3.000 € → 2.067,43 €
+  2.500 € → 1.768,92 €
+  3.000 € → 2.054,42 €
 Slide 3: Same table design:
-  4.000 € → 2.624,98 €
-  5.000 € → 3.157,09 €
+  4.000 € → 2.605,50 €
+  5.000 € → 3.130,09 €
 Slide 4: "Dein Gehalt ist nicht dabei?" + red button "Rechner in der Bio".
 Small grey note on slides 2–3: "Steuerklasse 1 · kinderlos · ohne Kirche".
 ```
@@ -86,10 +86,10 @@ Small grey note on slides 2–3: "Steuerklasse 1 · kinderlos · ohne Kirche".
 Speicher dir diese Tabelle 📌
 
 Brutto → Netto 2026 (Steuerklasse 1, kinderlos, ohne Kirchensteuer):
-2.500 € → 1.779 €
-3.000 € → 2.067 €
-4.000 € → 2.625 €
-5.000 € → 3.157 €
+2.500 € → 1.769 €
+3.000 € → 2.054 €
+4.000 € → 2.606 €
+5.000 € → 3.130 €
 
 Andere Steuerklasse, Kinder oder Kirchensteuer? Rechne dein exaktes Netto – Link in der Bio.
 ```
@@ -281,7 +281,7 @@ Unsicher? Unser Steuerklassen-Finder sagt es dir in 30 Sekunden (Link in der Bio
 
 ```
 Write a 20-second Instagram Reel script in German for bruttonettocalculator.com.
-Topic: "3.000 € brutto – so viel bleibt netto (2.067,43 €, Steuerklasse 1, 2026)".
+Topic: "3.000 € brutto – so viel bleibt netto (2.054,42 €, Steuerklasse 1, 2026)".
 Format: hook in the first 2 seconds, 4 short on-screen text lines, voice-over
 text, and a call to action "Link in der Bio". Use only the numbers I gave you.
 Also give me 3 alternative hooks.

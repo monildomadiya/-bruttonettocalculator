@@ -9,16 +9,19 @@
  * wie der Rechner, auf den die Grafik verlinkt.
  *
  * AUSFÜHREN
- *   npx tsx scripts/generate-infografiken.ts
+ *   npm run infografiken:bilder
+ * Die Texte zu den Bildern (gleiche Zahlen): npm run infografiken:texte
  */
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
-import { calculateNetto, GRUNDFREIBETRAG, type Steuerklasse } from "../lib/taxCalculator";
+import { GRUNDFREIBETRAG, type Steuerklasse } from "../lib/taxCalculator.ts";
+import { netto, reformPlus } from "./infografiken-zahlen.mts";
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = path.join(ROOT, "marketing", "infografiken");
 const FONT_DIR = path.join(ROOT, "assets", "fonts");
 
@@ -43,18 +46,6 @@ const eur0 = (n: number) => `${Math.round(n).toLocaleString("de-DE")} €`;
 const eur2 = (n: number) =>
   `${n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 const pct1 = (n: number) => `${n.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
-
-/** SK II gibt es nur mit Kind → kein Kinderlosenzuschlag in der PV. */
-function netto(brutto: number, sk: Steuerklasse, jahr: 2026 | 2027 = 2026) {
-  return calculateNetto({
-    bruttoMonat: brutto,
-    jahr,
-    verheiratet: sk === 3 || sk === 4 || sk === 5,
-    kinderlosUeber23: sk !== 2,
-    kirche: false,
-    steuerklasse: sk,
-  });
-}
 
 /* ───────────────────────── Layout ───────────────────────── */
 
@@ -204,10 +195,7 @@ function leiterSk1(): Graphic {
 
 function netto2027(): Graphic {
   const bars = [3000, 4000, 5000].map((b) => {
-    // Auf Cent gerundete Nettos subtrahieren, damit das Plus zu den im Text
-    // genannten Beträgen (2.075,52 − 2.067,43) passt.
-    const cents = (n: number) => Math.round(n * 100);
-    const plus = (cents(netto(b, 1, 2027).nettoMonat) - cents(netto(b, 1).nettoMonat)) / 100;
+    const plus = reformPlus(b);
     return { label: `${b.toLocaleString("de-DE")} € brutto`, value: plus, text: `+${eur2(plus)}` };
   });
   return {
@@ -380,8 +368,7 @@ const STORIES: StoryGraphic[] = [
     footnote: "kinderlos, ohne Kirchensteuer, Ø Zusatzbeitrag 2,9 %",
   },
   (() => {
-    const cents = (x: number) => Math.round(x * 100);
-    const plus = (cents(netto(5000, 1, 2027).nettoMonat) - cents(netto(5000, 1).nettoMonat)) / 100;
+    const plus = reformPlus(5000);
     return {
       slug: "netto-2027-steuerreform-mehr-netto",
       kicker: "STEUERREFORM 2027",
