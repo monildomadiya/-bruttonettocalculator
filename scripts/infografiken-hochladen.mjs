@@ -11,7 +11,8 @@
  *
  * Ohne --schreiben zeigt das Programm nur, was es ändern würde. Vorher sichern.
  * Sichtbar wird die Änderung nach höchstens einer Stunde (Cache-Tag "posts") oder
- * sofort mit dem nächsten Deploy. Parameter wie in lib/postsStore.ts.
+ * sofort mit dem nächsten Deploy ("prebuild" leert dafür den mitkopierten
+ * Fetch-Cache). Parameter wie in lib/postsStore.ts.
  */
 import fs from "node:fs";
 import path from "node:path";
