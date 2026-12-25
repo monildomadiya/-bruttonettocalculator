@@ -216,7 +216,6 @@ export default function JahresgehaltPage({ amount }: { amount: number }) {
 
       {/* Wage context */}
       <div className="mb-14 bg-gradient-to-br from-[#F1F3F5] via-[#FFFFFF] to-[#FFFFFF] border border-black/[0.10] rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
-        <div className="absolute -top-10 -right-10 w-64 h-64 bg-[#E60A1C]/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-wrap items-center justify-between gap-4 mb-4 border-b border-black/[0.08] pb-4">
           <div className="flex items-center gap-2 text-[#E60A1C] font-bold text-sm sm:text-base">
             <BarChart3 size={20} />

@@ -47,6 +47,7 @@
     "test:tools-2026-12": "node --experimental-strip-types --no-warnings scripts/tools-2026-12.test.mts",
     "test:schweiz": "node --experimental-strip-types --no-warnings scripts/schweiz.test.mts",
     "test:referenz": "node --experimental-strip-types --no-warnings scripts/lohnsteuer-referenz.test.mts",
+    "test:menu": "node --experimental-strip-types --no-warnings scripts/menu.test.mts",
     "test:kassen": "node --experimental-strip-types --no-warnings scripts/kassen.test.mts",
     "test:pap": "node --experimental-strip-types --no-warnings scripts/pap.test.mts"
   },

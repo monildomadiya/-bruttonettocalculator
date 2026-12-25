@@ -725,7 +725,6 @@ export default function HomePage() {
 
       {/* ── How it works (3 Steps Dark Tech) ─────────────────────────── */}
       <section data-section="" className="py-24 bg-[#F4F5F7] border-y border-black/[0.10] relative overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#E60A1C]/5 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-6xl mx-auto px-5 relative z-10">
           <div className="text-center mb-16">
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-4">
@@ -871,7 +870,6 @@ export default function HomePage() {
       {/* ── Ready CTA Banner ──────────────────────────────────────────── */}
       <section data-section="" className="max-w-6xl mx-auto px-5 pb-8 sm:pb-10">
         <div className="relative rounded-3xl bg-gradient-to-r from-[#FFFFFF] via-[#F1F3F5] to-[#FFFFFF] p-8 sm:p-14 border border-black/[0.12] overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-8 shadow-sm">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#E60A1C]/15 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 text-center sm:text-left max-w-xl">
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/20 px-4 py-1.5 rounded-full mb-4">
               <Sparkles size={14} /> Kostenloser Rechner

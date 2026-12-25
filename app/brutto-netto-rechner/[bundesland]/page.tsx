@@ -246,7 +246,6 @@ export default async function BundeslandPage(props: PageProps) {
 
       {/* State context */}
       <section className="mb-14 bg-gradient-to-br from-[#F1F3F5] via-[#FFFFFF] to-[#FFFFFF] border border-black/[0.10] rounded-3xl p-6 sm:p-9 shadow-xl relative overflow-hidden">
-        <div className="absolute -top-10 -right-10 w-64 h-64 bg-[#E60A1C]/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex items-center gap-2 text-[#E60A1C] font-bold text-sm sm:text-base mb-3">
           <MapPin size={18} /> {bl.name} · Landeshauptstadt {bl.hauptstadt}
         </div>

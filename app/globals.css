@@ -127,23 +127,14 @@ body { overflow-wrap: break-word; }
 @media (min-width: 640px) { :root:has(.stories-tray) { --stories-offset: 120px; } }
 .stories-tray { height: var(--stories-offset); }
 
-/* ─── Animated hero background (homepage) ───────────────────────────── */
+/* ─── Hero background (homepage) ────────────────────────────────────── */
 .hero-bg {
   position: relative;
   overflow: hidden;
   background: #F4F5F7;
 
-  /* Bleed up behind the sticky header.
-
-     The red glow in ::before is anchored at `50% -10%` — deliberately above the
-     section's own top edge, so only its lower falloff is meant to be visible.
-     While the section started *below* the header, `overflow: hidden` cut that
-     glow off at the section's top edge instead, which read as a hard horizontal
-     seam directly under the header rather than as a light source.
-
-     Pulling the section up to the top of the document puts the glow's origin
-     back where it was designed to be, and lets the translucent header sit on
-     the gradient and blur it — which is the whole point of the glass treatment.
+  /* Bleed up behind the sticky header, so the dot pattern in ::after runs on
+     under the translucent bar instead of starting with a seam below it.
 
      The padding re-adds exactly what the negative margin removed, so the
      section's bottom edge and all of its content stay where they were. Padding
@@ -158,21 +149,6 @@ body { overflow-wrap: break-word; }
   .hero-bg { padding-top: calc(var(--header-offset) + var(--stories-offset) + 3rem); }
 }
 
-.hero-bg::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% -10%, rgba(230,10,28,0.10) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 40% at 85% 80%, rgba(230,10,28,0.05) 0%, transparent 60%),
-    radial-gradient(ellipse 35% 40% at 15% 30%, rgba(16,24,40,0.03) 0%, transparent 55%);
-  pointer-events: none;
-  /* No looping animation here: this layer sits directly under the blurred
-     sticky header, so an infinite pulse forced the header's backdrop-filter to
-     re-render every frame for as long as the homepage stayed open — constant
-     GPU load (and battery drain) on phones for a 3 % scale change nobody sees. */
-}
-
 .hero-bg::after {
   content: "";
   position: absolute;
@@ -183,15 +159,9 @@ body { overflow-wrap: break-word; }
 }
 
 /* ─── Tool-page hero ────────────────────────────────────────────────── */
-/* The shared calculator/table hero anchors both of its light sources to its own
-   top edge: a `from-[#E60A1C]/[8%]` wash on an `inset-0` layer, and a blurred
-   blob at `top-0`. While the section began *below* the sticky header,
-   `overflow-hidden` clipped both there, so the red read as a hard horizontal
-   seam beginning under the header bar rather than as a glow behind it.
-
-   Same remedy as .hero-bg: pull the section up to the top of the document so
-   the light starts behind the translucent header, which then blurs it — the
-   point of the glass treatment. The padding re-adds exactly what the margin
+/* Like .hero-bg, the shared calculator/table hero starts at the top of the
+   document, behind the translucent sticky header, so its background never shows
+   a seam below the header bar. The padding re-adds exactly what the margin
    removed, so the hero's own `py-*` content spacing, its bottom border and
    everything below it stay where they were. */
 .tool-hero {
@@ -248,7 +218,6 @@ body { overflow-wrap: break-word; }
   background: #FFFFFF;
   border-color: rgba(230, 10, 28, 0.45);
   transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(16,24,40,0.07);
 }
 
 /* ─── Animated number ───────────────────────────────────────────────── */
@@ -286,7 +255,6 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 9999px;
   background: #FFFFFF;
   border: 4px solid #E60A1C;
-  box-shadow: 0 1px 3px rgba(16,24,40,0.18);
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -302,7 +270,6 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 9999px;
   background: #FFFFFF;
   border: 4px solid #E60A1C;
-  box-shadow: 0 1px 3px rgba(16,24,40,0.18);
   cursor: pointer;
 }
 
@@ -369,8 +336,7 @@ input[type="number"]::-webkit-outer-spin-button {
   font-weight: 600;
   border-radius: var(--radius-pill);
   padding: 0.9rem 2.4rem;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-  box-shadow: 0 2px 8px rgba(230,10,28,0.18);
+  transition: transform 0.15s ease, filter 0.15s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -379,7 +345,6 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(230,10,28,0.24);
   filter: brightness(1.05);
 }
 

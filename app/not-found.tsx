@@ -21,11 +21,6 @@ export default function NotFound() {
       <NoAdsOnPage />
 
       <div className="max-w-2xl w-full text-center space-y-8 bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-8 sm:p-14 relative overflow-hidden">
-        
-        {/* Subtle Background Glow */}
-        <div className="absolute -top-28 -left-28 w-56 h-56 rounded-full bg-[#E60A1C]/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-28 -right-28 w-56 h-56 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
-
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-[#E60A1C] text-xs font-bold uppercase tracking-widest">
           <span>Fehler 404 • Seite nicht gefunden</span>
         </div>

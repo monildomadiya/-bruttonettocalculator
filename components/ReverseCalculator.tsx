@@ -289,7 +289,6 @@ export default function ReverseCalculator({ initialNetto = 2500 }: { initialNett
 
               {/* Hero: required gross */}
               <div className="bg-gradient-to-br from-[#F1F3F5] via-[#FFFFFF] to-[#FFFFFF] border border-black/[0.12] rounded-3xl p-5 sm:p-8 mb-6 sm:mb-8 shadow-sm relative group overflow-hidden">
-                <div className="absolute top-0 right-0 w-72 h-72 bg-[#E60A1C]/15 rounded-full blur-3xl pointer-events-none group-hover:bg-[#E60A1C]/25 transition-all duration-500" />
                 <div className="relative z-10">
                   <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-mono uppercase tracking-wider text-black/70 font-semibold mb-2">
                     <Wallet size={14} className="text-[#E60A1C] flex-shrink-0" />
@@ -382,7 +381,6 @@ function Toggle({ checked, onChange, label, hint }: {
         style={{
           width: "50px", height: "28px",
           background: checked ? "#E60A1C" : "rgba(16,24,40,0.12)",
-          boxShadow: checked ? "0 1px 3px rgba(16,24,40,0.20)" : "none",
         }}
       >
         <span

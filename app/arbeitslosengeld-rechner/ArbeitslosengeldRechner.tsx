@@ -85,8 +85,6 @@ export default function ArbeitslosengeldRechner({ content }: { content?: React.R
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
       {/* Hero */}
       <section className="tool-hero relative overflow-hidden border-b border-black/[0.08]">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-48 bg-[#E60A1C]/10 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
             <Umbrella size={14} />
@@ -259,7 +257,6 @@ export default function ArbeitslosengeldRechner({ content }: { content?: React.R
       {/* CTA */}
       <section className="max-w-6xl mx-auto px-5 pb-20">
         <div className="relative overflow-hidden bg-gradient-to-br from-[#E60A1C]/20 via-[#E60A1C]/10 to-transparent border border-[#E60A1C]/30 rounded-3xl p-8 sm:p-12 text-center">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-[#E60A1C]/20 blur-3xl pointer-events-none" />
           <div className="relative">
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-3">
               Weitere Gehaltsrechner entdecken

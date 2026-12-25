@@ -51,7 +51,6 @@ export default function LohnfortzahlungRechner() {
   return (
     <div className="bg-[#F4F5F7] text-[#16181D]">
       <section className="tool-hero relative overflow-hidden border-b border-black/[0.08]">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
             <Stethoscope size={14} /> § 3 EFZG · 2026 & 2027

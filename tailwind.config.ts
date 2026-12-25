@@ -83,24 +83,12 @@ const config: Config = {
       backgroundSize: {
         "grain": "3px 3px",
       },
-      boxShadow: {
-        // Softened default scale — flatter, subtle depth (was Tailwind's heavy defaults).
-        "sm":    "0 1px 2px rgba(16,24,40,0.04)",
-        "DEFAULT": "0 1px 3px rgba(16,24,40,0.05)",
-        "md":    "0 2px 6px rgba(16,24,40,0.05)",
-        "lg":    "0 4px 12px rgba(16,24,40,0.06)",
-        "xl":    "0 6px 16px rgba(16,24,40,0.06)",
-        "2xl":   "0 10px 24px rgba(16,24,40,0.07)",
-        // Named tokens (kept, lightly toned down).
-        "card":    "0 0 0 1px rgba(16,24,40,0.05), 0 2px 8px rgba(16,24,40,0.05)",
-        "card-lg": "0 0 0 1px rgba(16,24,40,0.05), 0 6px 18px rgba(16,24,40,0.07)",
-        "float":   "0 0 0 1px rgba(16,24,40,0.05), 0 10px 28px rgba(16,24,40,0.08)",
-        "accent":  "0 0 0 3px rgba(230,10,28,0.18)",
-        "inset-petrol": "inset 0 1px 3px rgba(16,24,40,0.08)",
-        "netto":   "0 4px 14px rgba(14,159,110,0.12)",
-        "glow-accent": "0 4px 14px rgba(230,10,28,0.18)",
-        "glow-petrol": "0 4px 14px rgba(16,24,40,0.08)",
-      },
+      // Flat design: no drop shadows anywhere, surfaces are separated by borders.
+      // Every shadow size is switched off here, so a `shadow-*` class that is
+      // still in the markup (or gets copied into a new page) draws nothing.
+      boxShadow: Object.fromEntries(
+        ["DEFAULT", "sm", "md", "lg", "xl", "2xl", "inner", "card"].map((size) => [size, "none"]),
+      ),
       borderRadius: {
         "2xl": "16px",
         "3xl": "24px",

@@ -153,7 +153,7 @@ export default function SalaryHubPage() {
         <Link
           href="/#rechner"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-white text-sm whitespace-nowrap"
-          style={{ background: "linear-gradient(135deg,#E60A1C,#FF2436)", boxShadow: "0 2px 8px rgba(230,10,28,0.18)" }}
+          style={{ background: "linear-gradient(135deg,#E60A1C,#FF2436)" }}
         >
           <CalcIcon size={16} /> Zum Brutto-Netto-Rechner
         </Link>

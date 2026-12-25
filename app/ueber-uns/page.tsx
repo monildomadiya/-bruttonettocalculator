@@ -75,7 +75,6 @@ export default function UeberUnsPage() {
 
       {/* Reviewer Section — E-E-A-T */}
       <div className="mb-16 bg-gradient-to-br from-[#F1F3F5] to-[#FFFFFF] border border-black/[0.10] rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#E60A1C]/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
         <div className="flex flex-col md:flex-row items-center md:items-start gap-8 relative z-10">
           {primaryReviewer.photo ? (
             <img

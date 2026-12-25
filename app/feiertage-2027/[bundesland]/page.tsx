@@ -137,7 +137,6 @@ export default async function FeiertageLandPage({ params }: PageProps) {
 
       <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
         <section className="tool-hero relative overflow-hidden border-b border-black/[0.08]">
-          <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
           <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24">
             <nav aria-label="Brotkrume" className="text-xs text-black/50 mb-4">
               <Link href="/feiertage-2027" className="hover:underline">

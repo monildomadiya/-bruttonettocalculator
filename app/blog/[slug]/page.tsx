@@ -272,17 +272,6 @@ export default async function ArticleReaderPage(
       )}
 
       <div className="min-h-screen bg-[#F4F5F7] text-[#16181D] relative overflow-hidden">
-        {/* Ambient background */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full -z-10"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, rgba(230,10,28,0.10) 0%, transparent 70%)",
-            filter: "blur(60px)",
-          }}
-        />
-
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
           {/* ── Breadcrumbs ─────────────────────────────────────────── */}
           <nav
@@ -695,19 +684,8 @@ export default async function ArticleReaderPage(
                   background:
                     "linear-gradient(135deg, #FFECEE 0%, #FFF6F7 50%, #FFE4E7 100%)",
                   border: "1px solid rgba(230,10,28,0.20)",
-                  boxShadow: "0 4px 16px rgba(16,24,40,0.06)",
                 }}
               >
-                {/* Glow effect */}
-                <div
-                  aria-hidden="true"
-                  className="absolute top-0 right-0 w-48 h-48 rounded-full pointer-events-none"
-                  style={{
-                    background:
-                      "radial-gradient(circle, rgba(230,10,28,0.14) 0%, transparent 70%)",
-                    filter: "blur(30px)",
-                  }}
-                />
                 <div className="relative z-10 p-7 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6">
                   <div className="space-y-2 sm:space-y-3 max-w-lg">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-[#FF2E44] border border-[#E60A1C]/30 bg-[#E60A1C]/10">
@@ -728,7 +706,6 @@ export default async function ArticleReaderPage(
                     style={{
                       background:
                         "linear-gradient(135deg,#E60A1C,#FF2436)",
-                      boxShadow: "0 2px 8px rgba(230,10,28,0.18)",
                     }}
                   >
                     Jetzt berechnen
@@ -781,7 +758,6 @@ export default async function ArticleReaderPage(
                       background:
                         "linear-gradient(135deg, #FFECEE 0%, #FFE4E7 100%)",
                       border: "1px solid rgba(230,10,28,0.18)",
-                      boxShadow: "0 4px 14px rgba(16,24,40,0.06)",
                     }}
                   >
                     <Calculator
@@ -800,7 +776,6 @@ export default async function ArticleReaderPage(
                       style={{
                         background:
                           "linear-gradient(135deg,#E60A1C,#FF2436)",
-                        boxShadow: "0 2px 8px rgba(230,10,28,0.18)",
                       }}
                     >
                       Jetzt berechnen

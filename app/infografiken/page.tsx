@@ -85,11 +85,6 @@ export default async function InfografikenPage() {
 
       {/* Profile header */}
       <header className="relative mb-8 overflow-hidden rounded-3xl border border-black/[0.08] bg-white p-5 shadow-sm sm:mb-10 sm:p-8">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-[0.12] blur-3xl"
-          style={{ background: "radial-gradient(circle, #FF6A00, #E60A1C)" }}
-        />
         <div className="relative flex items-start gap-4 sm:items-center sm:gap-8">
           <div
             className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full p-[3px] sm:h-28 sm:w-28"

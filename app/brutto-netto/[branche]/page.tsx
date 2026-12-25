@@ -210,8 +210,6 @@ export default async function BranchePage(props: PageProps) {
 
       {/* ── Hero ── */}
       <section className="tool-hero relative overflow-hidden border-b border-black/[0.08]">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#E60A1C]/[8%] via-transparent to-transparent pointer-events-none" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-48 bg-[#E60A1C]/10 blur-3xl pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
           <nav aria-label="Brotkrumen" className="flex items-center justify-center gap-1.5 text-sm text-black/50 mb-6">
             <Link href="/" className="hover:text-[#E60A1C]">Start</Link>
