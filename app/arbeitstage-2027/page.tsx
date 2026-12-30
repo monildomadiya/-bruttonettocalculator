@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarCheck, ArrowRight } from "lucide-react";
 import { FEIERTAGE_JAHR, alleStatistiken, arbeitstageProMonat } from "@/lib/feiertageSeiten";
+import { LAENDER, arbeitstage, type Land } from "@/lib/feiertage";
 import { pageImageUrl } from "@/lib/pageImage";
+import { Abschnitt, FaqListe, Tabelle } from "@/components/ToolKit";
+import ArbeitstageRechner from "./ArbeitstageRechner";
 
 /* Statisch — alle Zahlen aus lib/feiertage.ts, keine Anfragedaten. */
 
@@ -19,15 +22,15 @@ const wenigsteArbeitstage = alle[0];
 const meisteArbeitstage = alle[alle.length - 1];
 const max = wenigsteArbeitstage;
 const min = meisteArbeitstage;
-// Monatstabelle am Beispiel eines Landes ohne Zusatzfeiertage: Niedersachsen
-// hat nur die bundesweiten plus Reformationstag, taugt also als Referenz.
-const monateRef = arbeitstageProMonat("NI", FEIERTAGE_JAHR);
-const monateBY = arbeitstageProMonat("BY", FEIERTAGE_JAHR);
+const monateRef = arbeitstageProMonat("NW", FEIERTAGE_JAHR);
+const MONATE_KURZ = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+const jahrLand = (land: Land, jahr = FEIERTAGE_JAHR) => arbeitstage(jahr, land);
+const zahl = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 1 });
 const kalendertage = 365;
 const wochenenden = kalendertage - monateRef.reduce((s, m) => s + m.arbeitstage + m.feiertage, 0);
 
 const TITLE = `Arbeitstage ${FEIERTAGE_JAHR}: ${wenigsteArbeitstage.s.arbeitstage} bis ${meisteArbeitstage.s.arbeitstage} je Bundesland`;
-const DESCRIPTION = `Arbeitstage ${FEIERTAGE_JAHR} nach Bundesland und Monat: zwischen ${max.s.arbeitstage} (${max.bl.name}) und ${min.s.arbeitstage} (${min.bl.name}). Mit Tabelle für jeden Monat.`;
+const DESCRIPTION = `Arbeitstage ${FEIERTAGE_JAHR} nach Bundesland und Monat: zwischen ${max.s.arbeitstage} (${max.bl.name}) und ${min.s.arbeitstage} (${min.bl.name}). Mit Rechner und Monatstabelle.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -51,35 +54,38 @@ export const metadata: Metadata = {
   },
 };
 
+/** Sichtbare FAQ und FAQPage-Schema kommen aus dieser Liste. */
+const ARBEITSTAGE_FAQS = [
+  {
+    q: `Wie viele Arbeitstage hat ${FEIERTAGE_JAHR}?`,
+    a: `Das hängt vom Bundesland ab. ${FEIERTAGE_JAHR} hat ${kalendertage} Kalendertage, davon ${wochenenden} Samstage und Sonntage. Nach Abzug der gesetzlichen Feiertage bleiben zwischen ${max.s.arbeitstage} Arbeitstagen (${max.bl.name}) und ${min.s.arbeitstage} Arbeitstagen (${min.bl.name}) bei einer Fünftagewoche.`,
+  },
+  {
+    q: `Warum unterscheiden sich die Arbeitstage ${FEIERTAGE_JAHR} je Bundesland?`,
+    a: `Weil neben den neun bundesweiten Feiertagen jedes Land eigene gesetzliche Feiertage hat. ${FEIERTAGE_JAHR} wirkt sich das weniger stark aus als sonst, weil vier bundesweite Feiertage auf ein Wochenende fallen und damit in allen Ländern gleichermaßen verloren gehen.`,
+  },
+  {
+    q: "Wozu braucht man die Zahl der Arbeitstage?",
+    a: "Für die Umrechnung zwischen Jahresgehalt, Monatsgehalt und Tages- oder Stundenlohn, für die Berechnung von Reisekosten und Verpflegungsmehraufwand, für anteilige Urlaubsansprüche und für Projekt- und Kapazitätsplanung. Für den Lohnsteuerabzug selbst spielt die Zahl keine Rolle — ein Monatsgehalt wird unabhängig von der Zahl der Arbeitstage im Monat gezahlt.",
+  },
+  {
+    q: `Wie viele Arbeitstage hat ${FEIERTAGE_JAHR} in NRW und Bayern?`,
+    a: `Nordrhein-Westfalen hat ${FEIERTAGE_JAHR} ${jahrLand("NW")} Arbeitstage, Bayern ${jahrLand("BY")}, Baden-Württemberg ${jahrLand("BW")} und Berlin ${jahrLand("BE")}, jeweils Montag bis Freitag ohne gesetzliche Feiertage.`,
+  },
+  {
+    q: `Wie viele Arbeitsstunden hat ${FEIERTAGE_JAHR}?`,
+    a: `Bei einer 40-Stunden-Woche und ${jahrLand("NW")} Arbeitstagen (Nordrhein-Westfalen) sind es ${zahl(jahrLand("NW") * 8)} Stunden, nach Abzug von 30 Urlaubstagen noch ${zahl((jahrLand("NW") - 30) * 8)}. Bei 38,5 Wochenstunden sind es ${zahl(jahrLand("NW") * 7.7)} Stunden vor Urlaub.`,
+  },
+];
+
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: `Wie viele Arbeitstage hat ${FEIERTAGE_JAHR}?`,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: `Das hängt vom Bundesland ab. ${FEIERTAGE_JAHR} hat ${kalendertage} Kalendertage, davon ${wochenenden} Samstage und Sonntage. Nach Abzug der gesetzlichen Feiertage bleiben zwischen ${max.s.arbeitstage} Arbeitstagen (${max.bl.name}) und ${min.s.arbeitstage} Arbeitstagen (${min.bl.name}) bei einer Fünftagewoche.`,
-      },
-    },
-    {
-      "@type": "Question",
-      name: `Warum unterscheiden sich die Arbeitstage ${FEIERTAGE_JAHR} je Bundesland?`,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: `Weil neben den neun bundesweiten Feiertagen jedes Land eigene gesetzliche Feiertage hat. ${FEIERTAGE_JAHR} wirkt sich das weniger stark aus als sonst, weil vier bundesweite Feiertage auf ein Wochenende fallen und damit in allen Ländern gleichermaßen verloren gehen.`,
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wozu braucht man die Zahl der Arbeitstage?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Für die Umrechnung zwischen Jahresgehalt, Monatsgehalt und Tages- oder Stundenlohn, für die Berechnung von Reisekosten und Verpflegungsmehraufwand, für anteilige Urlaubsansprüche und für Projekt- und Kapazitätsplanung. Für den Lohnsteuerabzug selbst spielt die Zahl keine Rolle — ein Monatsgehalt wird unabhängig von der Zahl der Arbeitstage im Monat gezahlt.",
-      },
-    },
-  ],
+  mainEntity: ARBEITSTAGE_FAQS.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
 };
 
 const breadcrumbSchema = {
@@ -118,6 +124,10 @@ export default function ArbeitstagePage() {
               — ungewöhnlich viele, weil vier bundesweite Feiertage aufs Wochenende fallen.
             </p>
           </div>
+        </section>
+
+        <section className="max-w-6xl mx-auto px-5 pt-6 sm:pt-10">
+          <ArbeitstageRechner />
         </section>
 
         <section data-section="" className="max-w-6xl mx-auto px-5 py-10 sm:py-14">
@@ -160,55 +170,56 @@ export default function ArbeitstagePage() {
           </div>
         </section>
 
-        <section data-section="" className="max-w-6xl mx-auto px-5 pb-10 sm:pb-14">
-          <h2 className="font-display text-display-md font-extrabold mb-5">
-            Arbeitstage {FEIERTAGE_JAHR} nach Monat
-          </h2>
-          <div className="overflow-x-auto rounded-3xl border border-black/[0.08] bg-white p-5 sm:p-7">
-            <table className="w-full text-sm border-collapse">
-              <caption className="sr-only">
-                Arbeitstage je Monat {FEIERTAGE_JAHR}, Niedersachsen und Bayern im Vergleich
-              </caption>
-              <thead>
-                <tr className="text-left border-b border-black/10">
-                  <th scope="col" className="py-2.5 pr-4 font-bold">Monat</th>
-                  <th scope="col" className="py-2.5 pr-4 font-bold">Kalendertage</th>
-                  <th scope="col" className="py-2.5 pr-4 font-bold">Arbeitstage Niedersachsen</th>
-                  <th scope="col" className="py-2.5 font-bold">Arbeitstage Bayern</th>
-                </tr>
-              </thead>
-              <tbody>
-                {monateRef.map((m, i) => (
-                  <tr key={m.nummer} className="border-b border-black/[0.06]">
-                    <td className="py-2.5 pr-4 font-semibold">{m.name}</td>
-                    <td className="py-2.5 pr-4 text-black/60">{m.tage}</td>
-                    <td className="py-2.5 pr-4 font-bold">{m.arbeitstage}</td>
-                    <td className="py-2.5">{monateBY[i].arbeitstage}</td>
-                  </tr>
-                ))}
-                <tr className="border-t-2 border-black/15">
-                  <td className="py-2.5 pr-4 font-extrabold">Jahr</td>
-                  <td className="py-2.5 pr-4 text-black/60">{kalendertage}</td>
-                  <td className="py-2.5 pr-4 font-extrabold">
-                    {monateRef.reduce((s, m) => s + m.arbeitstage, 0)}
-                  </td>
-                  <td className="py-2.5 font-extrabold">
-                    {monateBY.reduce((s, m) => s + m.arbeitstage, 0)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <p className="text-xs text-black/50 mt-4">
-              Niedersachsen steht für die Länder ohne katholische Zusatzfeiertage, Bayern für das Land mit den
-              meisten. Die Monatswerte der übrigen Länder ergeben sich aus deren Feiertagen — die Termine
-              stehen auf der{" "}
-              <Link href="/feiertage-2027" className="text-[#E60A1C] font-semibold hover:underline">
-                Feiertagsübersicht {FEIERTAGE_JAHR}
-              </Link>
-              .
-            </p>
-          </div>
-        </section>
+        <Abschnitt
+          id="monate"
+          titel={`Arbeitstage ${FEIERTAGE_JAHR} nach Monat und Bundesland`}
+          intro="Montag bis Freitag ohne gesetzliche Feiertage, alle 16 Bundesländer. Die Tabelle lässt sich seitlich verschieben."
+        >
+          <Tabelle
+            kopf={["Bundesland", "Jahr", ...MONATE_KURZ]}
+            minBreite={1240}
+            zeilen={LAENDER.map((l) => [l.name, jahrLand(l.code), ...arbeitstageProMonat(l.code).map((x) => x.arbeitstage)])}
+          />
+          <p className="text-xs text-black/50 mt-4">
+            Die Termine stehen auf der{" "}
+            <Link href="/feiertage-2027" className="text-[#E60A1C] font-semibold hover:underline">
+              Feiertagsübersicht {FEIERTAGE_JAHR}
+            </Link>
+            .
+          </p>
+        </Abschnitt>
+
+        <Abschnitt
+          id="arbeitsstunden"
+          titel={`Arbeitsstunden ${FEIERTAGE_JAHR} pro Monat`}
+          intro="Tatsächliche Sollstunden je Monat am Beispiel Nordrhein-Westfalen, bei gleich langen Arbeitstagen von Montag bis Freitag."
+        >
+          <Tabelle
+            kopf={["Monat", "Arbeitstage", "40 h / Woche", "38,5 h / Woche", "35 h / Woche", "20 h / Woche"]}
+            minBreite={700}
+            zeilen={[
+              ...monateRef.map((x) => [x.name, x.arbeitstage, ...[8, 7.7, 7, 4].map((h) => `${zahl(x.arbeitstage * h)} h`)]),
+              ["Jahr", jahrLand("NW"), ...[8, 7.7, 7, 4].map((h) => `${zahl(jahrLand("NW") * h)} h`)],
+            ]}
+          />
+        </Abschnitt>
+
+        <Abschnitt
+          id="vergleich"
+          titel={`Arbeitstage ${FEIERTAGE_JAHR} im Vergleich zu 2026 und 2028`}
+          intro="Je mehr Feiertage auf ein Wochenende fallen, desto mehr Arbeitstage hat das Jahr."
+        >
+          <Tabelle
+            kopf={["Bundesland", `${FEIERTAGE_JAHR}`, "2026", "2028", "Unterschied zu 2026"]}
+            minBreite={600}
+            zeilen={LAENDER.map((l) => {
+              const d = jahrLand(l.code) - jahrLand(l.code, 2026);
+              return [l.name, jahrLand(l.code), jahrLand(l.code, 2026), jahrLand(l.code, 2028), d > 0 ? `+${d}` : d === 0 ? "±0" : `−${-d}`];
+            })}
+          />
+        </Abschnitt>
+
+        <FaqListe titel={`Häufige Fragen zu den Arbeitstagen ${FEIERTAGE_JAHR}`} faqs={ARBEITSTAGE_FAQS} />
 
         <section data-section="" className="max-w-6xl mx-auto px-5 pb-16">
           <div className="rounded-3xl border border-black/[0.08] bg-white p-5 sm:p-9">

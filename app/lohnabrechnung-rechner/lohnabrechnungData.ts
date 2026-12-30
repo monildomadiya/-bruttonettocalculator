@@ -5,6 +5,14 @@
 
 export const LOHNABRECHNUNG_FAQS = [
   {
+    q: "Warum ist mein Netto im Januar 2027 niedriger?",
+    a: "Meist aus drei Gründen: Die Krankenkasse hat ihren Zusatzbeitrag erhöht, der Pflegezuschlag für Kinderlose ab 23 steigt von 0,6 auf 0,9 %, und wer mehr als 5.812,50 € brutto verdient, zahlt durch die höheren Beitragsbemessungsgrenzen auf einen größeren Teil des Gehalts Beiträge. Die Lohnsteuer rechnen Arbeitgeber im Januar vorerst weiter nach den Regeln 2026.",
+  },
+  {
+    q: "Wie lange muss ich Lohnabrechnungen aufbewahren?",
+    a: "Für Arbeitnehmer gibt es keine gesetzliche Pflicht. Sinnvoll ist es, sie mindestens bis zum Steuerbescheid und zur Prüfung des Rentenkontos aufzuheben: Fehlen im Versicherungsverlauf Zeiten, sind Abrechnungen und Meldebescheinigungen der beste Nachweis. Die Lohnsteuerbescheinigung fürs Vorjahr kommt spätestens Ende Februar.",
+  },
+  {
     q: "Wie lese ich meine Lohnabrechnung?",
     a: "Von oben nach unten: Zuerst stehen die Bezüge (Gehalt, Zulagen, Sachbezüge) und daraus das Gesamtbrutto. Darunter folgen Steuerbrutto und SV-Brutto als Bemessungsgrundlagen, dann die gesetzlichen Abzüge — Lohnsteuer, Solidaritätszuschlag, Kirchensteuer sowie die Arbeitnehmeranteile zur Kranken-, Pflege-, Renten- und Arbeitslosenversicherung. Übrig bleibt das Nettoentgelt; nach weiteren Abzügen wie vermögenswirksamen Leistungen folgt der Auszahlungsbetrag.",
   },
@@ -36,4 +44,28 @@ export const POSITIONEN: [string, string][] = [
   ["Steuerbrutto / SV-Brutto", "Bemessungsgrundlagen für Lohnsteuer und Sozialbeiträge — ohne steuer- bzw. beitragsfreie Bezüge, SV-Brutto bis zur Beitragsbemessungsgrenze."],
   ["Gesetzliche Abzüge", "Lohnsteuer, Solidaritätszuschlag, Kirchensteuer und die Arbeitnehmeranteile zu KV, PV, RV und ALV."],
   ["Nettoentgelt / Auszahlungsbetrag", "Netto nach gesetzlichen Abzügen; nach Nettoabzügen (z. B. vermögenswirksame Leistungen, Dienstwagen) der Betrag auf dem Konto."],
+];
+
+export const ABKUERZUNGEN: [string, string][] = [
+  ["LSt", "Lohnsteuer"],
+  ["SolZ", "Solidaritätszuschlag, fällt nur bei höheren Einkommen an"],
+  ["KiSt", "Kirchensteuer: 8 % der Lohnsteuer in Bayern und Baden-Württemberg, sonst 9 %"],
+  ["KV / PV / RV / AV", "Kranken-, Pflege-, Renten- und Arbeitslosenversicherung"],
+  ["AN / AG", "Arbeitnehmer- und Arbeitgeberanteil"],
+  ["StKl", "Steuerklasse I bis VI"],
+  ["KFB", "Zahl der Kinderfreibeträge; sie senkt nur Soli und Kirchensteuer"],
+  ["VWL", "Vermögenswirksame Leistungen, vom Netto an den Anbieter überwiesen"],
+  ["bAV", "Betriebliche Altersversorgung, meist Entgeltumwandlung vom Brutto"],
+  ["GwV", "Geldwerter Vorteil, zum Beispiel Firmenwagen oder Jobticket"],
+  ["Lfd. / EGA", "Laufender Bezug und Einmalzahlung (einmalig gezahltes Arbeitsentgelt)"],
+];
+
+/** Personengruppen nach dem Meldeverfahren der Sozialversicherung (DEÜV, Anlage 2). */
+export const SCHLUESSEL: [string, string, string][] = [
+  ["101", "1111", "Angestellte ohne Besonderheiten"],
+  ["102", "1111", "Auszubildende"],
+  ["106", "0100", "Werkstudenten"],
+  ["109", "6100", "Minijob mit Rentenversicherung"],
+  ["109", "6500", "Minijob, von der Rentenversicherung befreit"],
+  ["110", "0000", "Kurzfristig Beschäftigte"],
 ];

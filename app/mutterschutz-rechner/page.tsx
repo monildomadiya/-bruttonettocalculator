@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import MutterschutzRechner from "./MutterschutzRechner";
+import FristenTabelle from "./FristenTabelle";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
 import { schutzfristen, mutterschaftsgeld, MUTTERSCHAFTSGELD_MAX_TAG, MUTTERSCHAFTSGELD_BAS_MAX } from "@/lib/mutterschutz";
@@ -76,6 +77,7 @@ export default function Page() {
         faqs={faqs}
       />
       <MutterschutzRechner />
+      <FristenTabelle />
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">

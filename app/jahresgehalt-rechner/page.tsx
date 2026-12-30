@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import JahresgehaltRechner from "./JahresgehaltRechner";
+import JahresgehaltTabellen from "./JahresgehaltTabellen";
+import { JAHRESGEHALT_FAQS } from "./faqs";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
@@ -30,21 +32,15 @@ export const metadata: Metadata = {
   },
 };
 
-const faqs = [
-  { q: "Wie berechnet man das Jahresgehalt aus dem Monatsgehalt?", a: "Das Bruttojahresgehalt ergibt sich aus dem Monatsbrutto multipliziert mit der Anzahl der Gehälter pro Jahr. Bei 12 Gehältern 12 × Monatsbrutto; mit Weihnachts- und Urlaubsgeld 13 oder 14 Gehälter." },
-  { q: "Was ist der Unterschied zwischen Brutto- und Nettojahresgehalt?", a: "Das Bruttojahresgehalt ist die Summe aller Bruttobezüge vor Abzügen. Das Nettojahresgehalt ist der Betrag nach Lohnsteuer, Soli, ggf. Kirchensteuer und Sozialabgaben." },
-  { q: "Zählen Weihnachtsgeld und Urlaubsgeld zum Jahresgehalt?", a: "Ja. Weihnachts-, Urlaubsgeld und ein 13./14. Monatsgehalt sind Teil des Bruttojahresgehalts und voll steuer- und sozialversicherungspflichtig." },
-  { q: "Wie viel Netto bleibt vom Jahresgehalt?", a: "Je nach Höhe und Steuerklasse bleiben vom Bruttojahresgehalt meist zwischen 55 % und 70 % netto übrig." },
-];
-
 export default function Page() {
   return (
     <>
       <CalculatorSchema name="Jahresgehalt-Rechner 2027" url={URL}
         breadcrumbLabel="Jahresgehalt-Rechner"
         description="Kostenloser Jahresgehalt-Rechner — Brutto- und Nettojahresgehalt aus dem Monatsgehalt berechnen, inkl. 13./14. Gehalt (2027)."
-        faqs={faqs} />
-      <JahresgehaltRechner />
+        faqs={JAHRESGEHALT_FAQS} />
+      <JahresgehaltRechner faqs={JAHRESGEHALT_FAQS} />
+      <JahresgehaltTabellen />
       <ToolContent config={TOOL_CONTENT["/jahresgehalt-rechner"]} />
     </>
   );

@@ -247,3 +247,25 @@ export function planen(jahr: number, land: Land, budget: number, regional = fals
   gewaehlt.reverse();
   return { bloecke: gewaehlt, urlaub: gewaehlt.reduce((s, b) => s + b.urlaub.length, 0), frei: gewaehlt.reduce((s, b) => s + b.freieTage, 0) };
 }
+
+/** ISO-8601-Kalenderwoche eines Tages; `jahr` ist das Jahr, zu dem die Woche zählt. */
+export function isoWoche(t: number): { nummer: number; jahr: number; montag: number; sonntag: number } {
+  const montag = t - ((wochentag(t) + 6) % 7);
+  const jahr = datum(montag + 3).getUTCFullYear();
+  return { nummer: Math.floor((montag + 3 - tag(jahr, 1, 1)) / 7) + 1, jahr, montag, sonntag: montag + 6 };
+}
+
+/** Arbeitstage (Mo–Fr ohne Feiertage) in einem Zeitraum, beide Tage eingeschlossen. */
+export function arbeitstageZwischen(von: number, bis: number, land: Land) {
+  const frei = new Set<number>();
+  for (let j = datum(von).getUTCFullYear(); j <= datum(bis).getUTCFullYear(); j++) {
+    for (const f of feiertage(j, land)) frei.add(f.t);
+  }
+  let tage = 0, feiertageUnterDerWoche = 0;
+  for (let t = von; t <= bis; t++) {
+    if (istWochenende(t)) continue;
+    if (frei.has(t)) feiertageUnterDerWoche++;
+    else tage++;
+  }
+  return { tage, feiertageUnterDerWoche, kalendertage: Math.max(0, bis - von + 1) };
+}

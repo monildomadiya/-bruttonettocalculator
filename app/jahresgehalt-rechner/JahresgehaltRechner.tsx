@@ -13,14 +13,7 @@ const SK: Record<Steuerklasse, string> = {
   4: "Klasse IV — Verheiratet", 5: "Klasse V — Verheiratet", 6: "Klasse VI — Zweiter Job",
 };
 
-const faqs = [
-  { q: "Wie berechnet man das Jahresgehalt aus dem Monatsgehalt?", a: "Das Bruttojahresgehalt ergibt sich aus dem Monatsbrutto multipliziert mit der Anzahl der Gehälter pro Jahr. Bei 12 Monatsgehältern sind das 12 × Monatsbrutto; mit Weihnachts- und Urlaubsgeld können es 13 oder 14 Gehälter sein." },
-  { q: "Was ist der Unterschied zwischen Brutto- und Nettojahresgehalt?", a: "Das Bruttojahresgehalt ist die Summe aller Bruttobezüge vor Abzügen. Das Nettojahresgehalt ist der Betrag, der nach Lohnsteuer, Soli, ggf. Kirchensteuer und Sozialabgaben tatsächlich ausgezahlt wird." },
-  { q: "Zählen Weihnachtsgeld und Urlaubsgeld zum Jahresgehalt?", a: "Ja. Weihnachts-, Urlaubsgeld und ein 13./14. Monatsgehalt sind Teil des Bruttojahresgehalts und voll steuer- und sozialversicherungspflichtig." },
-  { q: "Wie viel Netto bleibt vom Jahresgehalt?", a: "Je nach Höhe und Steuerklasse bleiben vom Bruttojahresgehalt meist zwischen 55 % und 70 % netto übrig. Nutzen Sie den Rechner für Ihren individuellen Wert." },
-];
-
-export default function JahresgehaltRechner() {
+export default function JahresgehaltRechner({ faqs }: { faqs: { q: string; a: string }[] }) {
   const [brutto, setBrutto] = useState(3500);
   const [anzahl, setAnzahl] = useState(12);
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);

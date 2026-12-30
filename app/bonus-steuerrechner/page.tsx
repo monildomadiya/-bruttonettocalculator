@@ -5,6 +5,7 @@ import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
 import { pageStand } from "@/lib/pageDates";
 import { standardSteuerjahr } from "@/lib/steuerjahr2027";
+import BonusTabellen from "./BonusTabellen";
 import { BONUS_FAQS } from "./faqs";
 
 export const metadata: Metadata = {
@@ -60,7 +61,8 @@ export default function BonusSteuerrechnerPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <BonusSteuerrechner stand={STAND} initialJahr={standardSteuerjahr()} />
+      <BonusSteuerrechner stand={STAND} initialJahr={standardSteuerjahr()} faqs={BONUS_FAQS} />
+      <BonusTabellen />
       <ToolContent config={TOOL_CONTENT["/bonus-steuerrechner"]} stand={null} />
     </>
   );

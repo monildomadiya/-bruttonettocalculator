@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileText, ListChecks, Table2, HelpCircle } from "lucide-react";
 import LohnabrechnungRechner from "./LohnabrechnungRechner";
+import LohnabrechnungTabellen from "./LohnabrechnungTabellen";
 import { LOHNABRECHNUNG_FAQS, POSITIONEN } from "./lohnabrechnungData";
 import Section from "@/components/ui/Section";
 import TableOfContents from "@/components/TableOfContents";
@@ -104,6 +105,9 @@ export default function LohnabrechnungPage() {
         items={[
           { id: "positionen", label: "Positionen erklärt" },
           { id: "beispiel", label: "Beispiel 3.800 €" },
+          { id: "abzuege-tabelle", label: "Abzüge-Tabelle" },
+          { id: "januar-2027", label: "Änderungen Januar 2027" },
+          { id: "abkuerzungen", label: "Abkürzungen" },
           { id: "faq", label: "Häufige Fragen" },
         ]}
       />
@@ -165,6 +169,8 @@ export default function LohnabrechnungPage() {
           .
         </p>
       </Section>
+
+      <LohnabrechnungTabellen />
 
       <Section id="faq" variant="muted" eyebrow="FAQ" eyebrowIcon={HelpCircle} title="Häufige Fragen zur Lohnabrechnung">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 text-sm sm:text-base">

@@ -5,8 +5,15 @@ import { AKTUELLER_RENTENWERT_2026 } from "@/lib/renteNetto";
 /** Arbeitnehmeranteil zur Rentenversicherung (9,3 %), 2027 unverändert. */
 export const RV_ANTEIL_AN: number = BBG_2026.anSatzRv;
 
+const rente = (brutto: number, jahre: number) =>
+  `${Math.round(((brutto * 12) / DURCHSCHNITTSENTGELT_2027) * jahre * AKTUELLER_RENTENWERT_2026).toLocaleString("de-DE")} €`;
+
 /** Sichtbare FAQ und JSON-LD der Seite kommen aus dieser Liste. */
 export const rentenFaqs = [
+  {
+    q: "Wie viel Rente bekomme ich bei 3.000 € brutto?",
+    a: `Nach 40 Jahren mit 3.000 € brutto im Monat sind es nach heutigen Werten rund ${rente(3000, 40)} Bruttorente, nach 45 Jahren rund ${rente(3000, 45)}. Bei 4.000 € sind es rund ${rente(4000, 40)} beziehungsweise ${rente(4000, 45)}. Kranken- und Pflegeversicherung und eventuell Steuern gehen davon noch ab.`,
+  },
   {
     q: "Wie viel zahle ich in die gesetzliche Rentenversicherung ein?",
     a: `Der Beitrag beträgt 18,6 % des Bruttogehalts bis zur Beitragsbemessungsgrenze, 2027 sind das ${formatEUR(SV_2027.rvAlvBbgMonat)} im Monat. Sie und Ihr Arbeitgeber zahlen je 9,3 %. Bei 4.000 € brutto sind das für Sie ${formatEUR(4000 * RV_ANTEIL_AN)} im Monat.`,

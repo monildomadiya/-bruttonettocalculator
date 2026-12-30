@@ -13,14 +13,7 @@ const SK: Record<Steuerklasse, string> = {
   4: "Klasse IV — Verheiratet", 5: "Klasse V — Verheiratet", 6: "Klasse VI — Zweiter Job",
 };
 
-const faqs = [
-  { q: "Wie viel von der Gehaltserhöhung bleibt netto übrig?", a: "Das hängt vom Grenzsteuersatz ab: Auf jeden zusätzlichen Euro fallen Lohnsteuer und Sozialabgaben an. Bei mittleren Einkommen bleiben von einer Bruttoerhöhung oft nur etwa 50–60 % netto übrig, bei hohen Einkommen entsprechend weniger." },
-  { q: "Warum bleibt so wenig von der Gehaltserhöhung übrig?", a: "Weil die Erhöhung „oben drauf\" kommt und mit dem persönlichen Grenzsteuersatz besteuert wird — nicht mit dem niedrigeren Durchschnittssteuersatz. Zusätzlich fallen Sozialabgaben an, solange die Beitragsbemessungsgrenzen nicht überschritten sind." },
-  { q: "Lohnt sich eine Gehaltserhöhung trotzdem?", a: "Ja. Auch wenn netto weniger ankommt als brutto draufkommt, steigt Ihr Nettoeinkommen dauerhaft. Zudem erhöhen sich Ansprüche wie Renten- und Arbeitslosengeld, die sich am Bruttoentgelt orientieren." },
-  { q: "Kann eine Gehaltserhöhung sich negativ auswirken?", a: "In seltenen Fällen an Schwellen (z. B. Überschreiten einer Beitragsbemessungsgrenze oder Wegfall einkommensabhängiger Leistungen). Für die reine Lohnsteuer gibt es aber keinen Nachteil — es bleibt immer netto mehr übrig als vorher." },
-];
-
-export default function GehaltserhoehungRechner() {
+export default function GehaltserhoehungRechner({ faqs }: { faqs: { q: string; a: string }[] }) {
   const [brutto, setBrutto] = useState(3500);
   const [erhoehung, setErhoehung] = useState(300);
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);

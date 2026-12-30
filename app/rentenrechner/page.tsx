@@ -4,6 +4,7 @@ import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import { pageImageUrl } from "@/lib/pageImage";
+import RentenTabellen from "./RentenTabellen";
 import { rentenFaqs } from "./rentenFaqs";
 
 // "brutto netto rentenrechner" und "rente brutto netto" gehören /rente-brutto-netto-rechner.
@@ -44,9 +45,10 @@ export default function RentenrechnerPage() {
         breadcrumbLabel="Rentenrechner"
         description={DESCRIPTION}
         faqs={rentenFaqs}
-        dateModified="2026-12-25"
+        dateModified="2026-12-30"
       />
       <Rentenrechner />
+      <RentenTabellen />
       <ToolContent config={TOOL_CONTENT["/rentenrechner"]} />
     </>
   );

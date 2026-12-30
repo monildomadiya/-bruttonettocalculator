@@ -16,6 +16,9 @@ register(
 );
 const { muetterrenteRechnen, muetterrenteZuschlagBrutto } = await import("../lib/muetterrente.ts");
 const { urlaubsabgeltungRechnen, tagesentgelt, urlaubImAustrittsjahr } = await import("../lib/urlaubsabgeltung.ts");
+const { teilurlaub } = await import("../lib/urlaub.ts");
+const { isoWoche, tag, arbeitstage, arbeitstageZwischen, LAENDER } = await import("../lib/feiertage.ts");
+const { kalenderwochen } = await import("../lib/feiertageSeiten.ts");
 const { grenzsteuersatzRechnen, progressionsvorbehalt, estTarif } = await import("../lib/grenzsteuersatz.ts");
 const { altersteilzeitRechnen } = await import("../lib/altersteilzeit.ts");
 const { nettoEinmalzahlung } = await import("../lib/einmalzahlung.ts");
@@ -55,6 +58,16 @@ approx("Lohnsteuer 2026 = 2027 bis auf den Pflegezuschlag (Vorsorgepauschale unv
 ok("Teilurlaub März, 30 Tage → 7,5 → 8", urlaubImAustrittsjahr(30, 5, 3).anspruch === 8);
 ok("Austritt August → voller Urlaub", urlaubImAustrittsjahr(30, 5, 8).anspruch === 30);
 ok("Austritt August, Vertrag anteilig → 20 (gesetzlich)", urlaubImAustrittsjahr(30, 5, 8, true).anspruch === 20);
+// Teilurlaub: genau ein halber Tag wird aufgerundet (§ 5 Abs. 2 BUrlG), weniger bleibt stehen.
+ok("30 Tage × 5/12 = 12,5 → 13", teilurlaub(30, 5) === 13);
+ok("28 Tage × 7/12 = 16,33 bleibt", Math.abs(teilurlaub(28, 7) - 16.3333) < 0.001);
+ok("20 Tage × 12/12 = 20", teilurlaub(20, 12) === 20);
+// Kalender
+ok("1.1.2027 → KW 53/2026", isoWoche(tag(2027, 1, 1)).nummer === 53 && isoWoche(tag(2027, 1, 1)).jahr === 2026);
+ok("4.1.2027 → KW 1/2027", isoWoche(tag(2027, 1, 4)).nummer === 1 && isoWoche(tag(2027, 1, 4)).jahr === 2027);
+ok("31.12.2029 → KW 1/2030", isoWoche(tag(2029, 12, 31)).nummer === 1 && isoWoche(tag(2029, 12, 31)).jahr === 2030);
+ok("isoWoche = kalenderwochen(2027)", kalenderwochen(2027).every((w) => isoWoche(w.sonntag).nummer === w.nummer && isoWoche(w.montag).nummer === w.nummer));
+ok("arbeitstageZwischen (ganzes Jahr) = arbeitstage", LAENDER.every((l) => arbeitstageZwischen(tag(2027, 1, 1), tag(2027, 12, 31), l.code).tage === arbeitstage(2027, l.code)));
 // Rückwärtskompatibilität der Einmalzahlungs-Engine
 const a = nettoEinmalzahlung({ bruttoMonat: 4000, einmal: 2000, steuerklasse: 1, kirche: false, kinderlosUeber23: true });
 const b = nettoEinmalzahlung({ bruttoMonat: 4000, einmal: 2000, steuerklasse: 1, kirche: false, kinderlosUeber23: true, beschaeftigtBisMonat: 12 });

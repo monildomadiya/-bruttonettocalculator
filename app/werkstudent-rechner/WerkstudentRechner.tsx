@@ -5,14 +5,7 @@ import Link from "next/link";
 import { GraduationCap, Calculator, Info, ChevronDown, ArrowRight } from "lucide-react";
 import { calculateWerkstudentNetto, formatEUR } from "@/lib/taxCalculator";
 
-const faqs = [
-  { q: "Welche Abgaben zahlt ein Werkstudent?", a: "Dank des Werkstudentenprivilegs zahlen Werkstudierende nur den Beitrag zur Rentenversicherung (9,3 % Arbeitnehmeranteil). Kranken-, Pflege- und Arbeitslosenversicherung entfallen, solange während der Vorlesungszeit nicht mehr als 20 Stunden pro Woche gearbeitet wird." },
-  { q: "Muss ein Werkstudent Lohnsteuer zahlen?", a: "Lohnsteuer wird in Steuerklasse I erst ab rund 1.250 € Monatsbrutto einbehalten. Bis dahin bleibt das zu versteuernde Jahreseinkommen unter dem Grundfreibetrag (12.348 €). Wer nur einen Teil des Jahres arbeitet und trotzdem Lohnsteuer zahlt, bekommt sie meist über die Steuererklärung zurück." },
-  { q: "Was ist die 20-Stunden-Regel?", a: "Werkstudierende dürfen während der Vorlesungszeit höchstens 20 Stunden pro Woche arbeiten, um das Werkstudentenprivileg zu behalten. In den Semesterferien ist mehr möglich. Wird die Grenze dauerhaft überschritten, entfällt die Beitragsbefreiung." },
-  { q: "Bleibt ein Werkstudent familienversichert?", a: "In der Regel ja, sofern das regelmäßige Einkommen die Grenze für die Familienversicherung nicht übersteigt. Als Werkstudent ist man häufig aber ohnehin eigenständig studentisch versichert — das hängt vom Einzelfall ab." },
-];
-
-export default function WerkstudentRechner() {
+export default function WerkstudentRechner({ faqs }: { faqs: { q: string; a: string }[] }) {
   const [brutto, setBrutto] = useState(900);
 
   const r = useMemo(() => {

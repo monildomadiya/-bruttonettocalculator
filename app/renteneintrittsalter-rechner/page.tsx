@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import RenteneintrittRechner from "./RenteneintrittRechner";
+import Rente2027Tabelle from "./Rente2027Tabelle";
+import { spanne2027 } from "./rente2027";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import { rentenarten, formatAlter } from "@/lib/renteneintritt";
 import { pageImageUrl } from "@/lib/pageImage";
@@ -45,7 +47,15 @@ const zeilen = JAHRGAENGE.map((jg) => {
 export default function Page() {
   const z1964 = zeilen.find((z) => z.jg === 1964)!;
 
+  const [regelVon, regelBis] = spanne2027("regel");
+  const [bljVon, bljBis] = spanne2027("blj");
+  const [ljVon, ljBis] = spanne2027("lj");
+
   const faqs = [
+    {
+      q: "Wer kann 2027 in Rente gehen?",
+      a: `Die Regelaltersrente ohne Abschlag beginnt 2027 für alle, die zwischen dem ${regelVon} und dem ${regelBis} geboren sind. Mit 45 Versicherungsjahren reicht ein Geburtstag vom ${bljVon} bis ${bljBis}. Mit Abschlag und 35 Versicherungsjahren können 2027 alle ab 63 gehen, erstmals also die vom ${ljVon} bis ${ljBis} Geborenen.`,
+    },
     {
       q: "Wann kann ich in Rente gehen?",
       a: "Ohne Abschlag mit Erreichen der Regelaltersgrenze: Für alle ab 1964 Geborenen liegt sie bei 67 Jahren, für die Jahrgänge 1958 bis 1963 zwischen 66 und 66 Jahren und 10 Monaten. Früher geht es mit 35 Versicherungsjahren ab 63 (mit Abschlag), mit 45 Jahren ab 65 ohne Abschlag und mit Schwerbehinderung ab 65 bzw. mit Abschlag ab 62 (Jahrgang 1964 und jünger).",
@@ -82,6 +92,7 @@ export default function Page() {
         faqs={faqs}
       />
       <RenteneintrittRechner />
+      <Rente2027Tabelle />
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">

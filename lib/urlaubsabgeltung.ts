@@ -24,6 +24,7 @@
  */
 import { nettoEinmalzahlung, type EinmalzahlungResult } from "@/lib/einmalzahlung";
 import type { Steuerjahr, Steuerklasse } from "@/lib/taxCalculator";
+import { teilurlaub } from "@/lib/urlaub";
 
 /** Urlaubsentgelt je Arbeitstag nach § 11 BUrlG bei festem Monatsgehalt. */
 export function tagesentgelt(bruttoMonat: number, tageWoche: number): number {
@@ -51,11 +52,7 @@ export function urlaubImAustrittsjahr(
 ): { anspruch: number; gesetzlich: number; anteilig: boolean } {
   const m = Math.min(12, Math.max(1, Math.round(austrittsMonat)));
   const voll = Math.max(0, jahresurlaub);
-  const zwoelftel = (tage: number) => {
-    const roh = (tage * m) / 12;
-    // § 5 Abs. 2 BUrlG: ab einem halben Tag aufrunden, sonst Bruchteil bleibt (hier abgerundet angezeigt).
-    return roh - Math.floor(roh) >= 0.5 ? Math.ceil(roh) : roh;
-  };
+  const zwoelftel = (tage: number) => teilurlaub(tage, m);
   if (m <= 6) {
     const a = zwoelftel(voll);
     return { anspruch: a, gesetzlich: zwoelftel(Math.min(voll, mindesturlaub(tageWoche))), anteilig: true };

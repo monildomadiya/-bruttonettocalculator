@@ -4,6 +4,7 @@ import CalculatorSchema from "@/components/CalculatorSchema";
 import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import { pageImageUrl } from "@/lib/pageImage";
+import KugTabellen from "./KugTabellen";
 import { KUG_FAQS as faqs } from "./kugData";
 
 const URL = "https://bruttonettocalculator.com/kurzarbeitergeld-rechner";
@@ -41,6 +42,7 @@ export default function Page() {
         description="Kostenloser Kurzarbeitergeld-Rechner — KUG (60 %/67 % der Nettoentgeltdifferenz) und Gesamteinkommen bei Kurzarbeit berechnen (2027)."
         faqs={faqs} />
       <KurzarbeitergeldRechner />
+      <KugTabellen />
       <ToolContent config={TOOL_CONTENT["/kurzarbeitergeld-rechner"]} />
     </>
   );

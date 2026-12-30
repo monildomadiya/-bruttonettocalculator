@@ -11,7 +11,6 @@ import {
   type Steuerklasse,
 } from "@/lib/taxCalculator";
 import { MONATE, nettoEinmalzahlung } from "@/lib/einmalzahlung";
-import { BONUS_FAQS as faqs } from "./faqs";
 
 /*
  * Rechenkern: lib/einmalzahlung.ts — dieselbe Funktion wie im Weihnachtsgeld-,
@@ -30,7 +29,8 @@ const STEUERKLASSE_INFO: Record<Steuerklasse, string> = {
 export default function BonusSteuerrechner({
   stand,
   initialJahr = 2026,
-}: { stand?: { iso: string; display: string }; initialJahr?: Steuerjahr } = {}) {
+  faqs,
+}: { stand?: { iso: string; display: string }; initialJahr?: Steuerjahr; faqs: { q: string; a: string }[] }) {
   const [jahr, setJahr] = useState<Steuerjahr>(initialJahr);
   const [brutto, setBrutto] = useState(4000);
   const [steuerklasse, setSteuerklasse] = useState<Steuerklasse>(1);

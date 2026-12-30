@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import ArbeitslosengeldRechner from "./ArbeitslosengeldRechner";
 import ArbeitslosengeldContent from "./ArbeitslosengeldContent";
+import AlgTabellen from "./AlgTabellen";
+import { ALG_FAQS } from "./faqs";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
@@ -35,41 +37,18 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "Wie viel Arbeitslosengeld (ALG I) bekomme ich?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Das Arbeitslosengeld I beträgt 60 % Ihres pauschalierten Leistungsentgelts, bzw. 67 % mit mindestens einem Kind. Grundlage ist das Bemessungsentgelt (Brutto der letzten 12 Monate, gedeckelt auf die Beitragsbemessungsgrenze) abzüglich einer 20-%-Sozialpauschale und der fiktiven Lohnsteuer.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wie lange bekomme ich Arbeitslosengeld?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Die Bezugsdauer liegt je nach Alter und Beschäftigungsdauer zwischen 6 und 24 Monaten.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wann überweist die Arbeitsagentur das Arbeitslosengeld?",
-      acceptedAnswer: { "@type": "Answer", text: "Arbeitslosengeld wird monatlich nachträglich gezahlt (§ 337 Abs. 2 SGB III): Das Geld für einen Monat überweist die Agentur für Arbeit zum Monatsende, auf dem Konto ist es meist am letzten Bankarbeitstag des Monats oder in den ersten Tagen des Folgemonats. Die erste Zahlung kommt erst, wenn der Antrag bewilligt ist; Zeiten davor werden nachgezahlt. Ruht der Anspruch, etwa wegen einer Sperrzeit, beginnt die Zahlung entsprechend später." },
-    },
-    {
-      "@type": "Question",
-      name: "Wird eine Abfindung auf das Arbeitslosengeld angerechnet?",
-      acceptedAnswer: { "@type": "Answer", text: "Nein, die Abfindung selbst kürzt das Arbeitslosengeld nicht und erhöht auch nicht das Bemessungsentgelt. Endet das Arbeitsverhältnis aber vor Ablauf der ordentlichen Kündigungsfrist, ruht der Anspruch für eine gewisse Zeit (§ 158 SGB III), und wer ohne wichtigen Grund einen Aufhebungsvertrag unterschreibt, riskiert eine Sperrzeit von bis zu zwölf Wochen (§ 159 SGB III). Was von der Abfindung netto bleibt, zeigt der Abfindungsrechner." },
-    },
-  ],
+  mainEntity: ALG_FAQS.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
 };
 
 export default function ArbeitslosengeldRechnerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ArbeitslosengeldRechner content={<ArbeitslosengeldContent />} />
+      <ArbeitslosengeldRechner faqs={ALG_FAQS} content={<><ArbeitslosengeldContent /><AlgTabellen /></>} />
       <RelatedCalculators
         links={[
           { href: "/", label: "Brutto-Netto-Rechner", desc: "Nettogehalt als Basis für die Schätzung" },

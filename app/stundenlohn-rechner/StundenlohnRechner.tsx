@@ -32,34 +32,7 @@ function formatEuro(value: number): string {
 /** Beispiel im Text: 18 € × 40 Std. = 3.120 € im Monat, Steuerklasse I, kinderlos. */
 const BEISPIEL = calculateNetto({ bruttoMonat: 3120, jahr: SEITENJAHR, verheiratet: false, kinderlosUeber23: true, kirche: false, steuerklasse: 1 }).nettoMonat;
 
-const faqs = [
-  {
-    q: "Wie rechne ich Stundenlohn in Monatsgehalt um?",
-    a: "Monatsbrutto = Stundenlohn × Wochenstunden × 52 ÷ 12. Bei einer 40-Stunden-Woche entsprechen das rechnerisch rund 173,33 Stunden pro Monat.",
-  },
-  {
-    q: "Wie hoch ist mein Netto-Stundenlohn?",
-    a: "Der Netto-Stundenlohn ergibt sich, indem Sie Ihr monatliches Nettogehalt durch die monatlichen Arbeitsstunden teilen. Er liegt je nach Steuerklasse und Abzügen meist 25–35 % unter dem Brutto-Stundenlohn.",
-  },
-  {
-    q: "Ändert sich mein Netto-Stundenlohn mit der Stundenzahl?",
-    a: "Der Netto-Stundenlohn kann bei mehr Wochenstunden leicht sinken, da ein höheres Monatsgehalt in eine höhere Steuerprogression rutschen kann. Bei geringen Stundenzahlen bleibt er wegen des Grundfreibetrags oft nahezu konstant zum Brutto-Stundenlohn.",
-  },
-  {
-    q: "Wie berechne ich meinen Stundenlohn aus dem Gehalt?",
-    a: "Stundenlohn = Monatsgehalt × 12 ÷ (Wochenstunden × 52). Bei 3.500 € Brutto und einer 40-Stunden-Woche sind das 3.500 × 12 ÷ 2.080 = 20,19 € pro Stunde. Stellen Sie den Rechner oben auf „Gehalt → Stundenlohn“, um Brutto- und Netto-Stundenlohn direkt zu sehen.",
-  },
-  {
-    q: "Was ist der Unterschied zwischen Stundenlohn und Stundengehalt?",
-    a: "Die Begriffe meinen dasselbe: den Betrag, den Sie pro geleisteter Arbeitsstunde verdienen. „Stundenlohn“ ist im gewerblichen Bereich üblich, „Stundengehalt“ wird häufiger verwendet, wenn ein festes Monatsgehalt auf die Stunde heruntergerechnet wird.",
-  },
-  {
-    q: "Wie viele Arbeitsstunden hat ein Monat?",
-    a: "Rechnerisch hat ein Monat bei einer 40-Stunden-Woche rund 173,33 Stunden (40 × 52 ÷ 12). Bei 38,5 Stunden sind es 166,83, bei 35 Stunden 151,67 und bei 30 Stunden 130 Stunden. Der Wert ist ein Durchschnitt über das Jahr — einzelne Monate haben je nach Kalender mehr oder weniger Arbeitstage.",
-  },
-];
-
-export default function StundenlohnRechner({ content }: { content?: React.ReactNode }) {
+export default function StundenlohnRechner({ content, faqs }: { content?: React.ReactNode; faqs: { q: string; a: string }[] }) {
   const [modus, setModus] = useState<Modus>("zuGehalt");
   const [stundenlohn, setStundenlohn] = useState(18);
   const [monatsgehalt, setMonatsgehalt] = useState(3500);

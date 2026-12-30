@@ -4,6 +4,7 @@ import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import { pageImageUrl } from "@/lib/pageImage";
+import PunkteTabelle from "./PunkteTabelle";
 import { rentenpunkteFaqs } from "./faqs";
 
 const URL = "https://bruttonettocalculator.com/rentenpunkte-rechner";
@@ -44,9 +45,10 @@ export default function RentenpunkteRechnerPage() {
         breadcrumbLabel="Rentenpunkte-Rechner"
         description={DESCRIPTION}
         faqs={rentenpunkteFaqs}
-        dateModified="2026-12-25"
+        dateModified="2026-12-30"
       />
       <RentenpunkteRechner />
+      <PunkteTabelle />
       <ToolContent config={TOOL_CONTENT["/rentenpunkte-rechner"]} />
     </>
   );

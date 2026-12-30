@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarRange, ArrowRight } from "lucide-react";
 import { FEIERTAGE_JAHR, kalenderwochen } from "@/lib/feiertageSeiten";
-import { feiertage, fmt, istWochenende } from "@/lib/feiertage";
+import { feiertage, fmt, isoWoche, istWochenende, ostersonntag, tag } from "@/lib/feiertage";
+import { Abschnitt, FaqListe, Tabelle } from "@/components/ToolKit";
+import KwRechner from "./KwRechner";
 import { pageImageUrl } from "@/lib/pageImage";
 
 /* Statisch — reine Datumsrechnung nach ISO 8601, keine Anfragedaten. */
@@ -13,6 +15,15 @@ const URL = `https://bruttonettocalculator.com${PATH}`;
 const wochen = kalenderwochen(FEIERTAGE_JAHR);
 const erste = wochen[0];
 const letzte = wochen[wochen.length - 1];
+const ostern = ostersonntag(FEIERTAGE_JAHR);
+const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+/** Erste und letzte Woche, die in den Monat hineinreicht. */
+const kwJeMonat = MONATE.map((name, i) => {
+  const ende = new Date(Date.UTC(FEIERTAGE_JAHR, i + 1, 0)).getUTCDate();
+  const a = isoWoche(tag(FEIERTAGE_JAHR, i + 1, 1));
+  const b = isoWoche(tag(FEIERTAGE_JAHR, i + 1, ende));
+  return { name, von: `KW ${a.nummer}${a.jahr !== FEIERTAGE_JAHR ? ` (${a.jahr})` : ""}`, bis: `KW ${b.nummer}`, ersterMontag: fmt(a.montag >= tag(FEIERTAGE_JAHR, i + 1, 1) ? a.montag : a.montag + 7) };
+});
 // Bundesweite Feiertage zur Einordnung in der Tabelle (Bremen = bundesweite + Reformationstag).
 const bundesweitNamen = new Set([
   "Neujahr", "Karfreitag", "Ostermontag", "Tag der Arbeit", "Christi Himmelfahrt",
@@ -29,7 +40,7 @@ for (const f of feiertage(FEIERTAGE_JAHR, "HB")) {
 }
 
 const TITLE = `Kalenderwochen ${FEIERTAGE_JAHR}: alle ${wochen.length} KW mit Datum`;
-const DESCRIPTION = `Kalenderwochen ${FEIERTAGE_JAHR} nach ISO 8601: ${wochen.length} Wochen, KW 1 beginnt am ${fmt(erste.montag)}. Mit Montag- und Sonntagsdatum jeder Woche und den bundesweiten Feiertagen.`;
+const DESCRIPTION = `Kalenderwochen ${FEIERTAGE_JAHR} nach ISO 8601: ${wochen.length} Wochen, KW 1 beginnt am ${fmt(erste.montag)}. Alle Wochen mit Datum und Feiertagen, dazu ein Rechner für die aktuelle KW.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -52,35 +63,38 @@ export const metadata: Metadata = {
   },
 };
 
+/** Sichtbare FAQ und FAQPage-Schema kommen aus dieser Liste. */
+const KW_FAQS = [
+  {
+    q: `Wie viele Kalenderwochen hat ${FEIERTAGE_JAHR}?`,
+    a: `${FEIERTAGE_JAHR} hat ${wochen.length} Kalenderwochen. KW 1 läuft vom ${fmt(erste.montag)} bis zum ${fmt(erste.sonntag)}, KW ${letzte.nummer} vom ${fmt(letzte.montag)} bis zum ${fmt(letzte.sonntag)}.`,
+  },
+  {
+    q: `Zu welcher Kalenderwoche gehört der 1. Januar ${FEIERTAGE_JAHR}?`,
+    a: `Noch zur KW 53 des Vorjahres. Nach ISO 8601 ist Kalenderwoche 1 die Woche, die den ersten Donnerstag des Jahres enthält. Der 1. Januar ${FEIERTAGE_JAHR} ist ein Freitag, der erste Donnerstag fällt auf den 7. Januar — KW 1 beginnt deshalb erst am ${fmt(erste.montag)}.`,
+  },
+  {
+    q: "Wie wird die Kalenderwoche in Deutschland gezählt?",
+    a: "Nach ISO 8601 und DIN 1355: Die Woche beginnt am Montag und endet am Sonntag. Woche 1 ist die erste Woche mit mindestens vier Tagen im neuen Jahr, also die Woche mit dem ersten Donnerstag. Ein Jahr hat dadurch 52 oder 53 Kalenderwochen. Die in den USA übliche Zählung mit Sonntag als Wochenbeginn liefert abweichende Nummern.",
+  },
+  {
+    q: `Welche Kalenderwoche ist Ostern ${FEIERTAGE_JAHR}?`,
+    a: `Karfreitag und Ostersonntag (${fmt(ostern)}) liegen in KW ${isoWoche(ostern).nummer}, der Ostermontag (${fmt(ostern + 1)}) in KW ${isoWoche(ostern + 1).nummer}. Pfingstmontag ${FEIERTAGE_JAHR} fällt auf den ${fmt(ostern + 50)} in KW ${isoWoche(ostern + 50).nummer}, Heiligabend auf KW ${isoWoche(tag(FEIERTAGE_JAHR, 12, 24)).nummer}.`,
+  },
+  {
+    q: `Hat ${FEIERTAGE_JAHR} eine KW 53?`,
+    a: `Nein. ${FEIERTAGE_JAHR} endet mit KW ${letzte.nummer}, die bis zum ${fmt(letzte.sonntag)} reicht. Die KW 53, in der der 1. Januar ${FEIERTAGE_JAHR} liegt, zählt noch zu 2026. Ein Jahr hat nur dann 53 Kalenderwochen, wenn es an einem Donnerstag beginnt oder als Schaltjahr an einem Mittwoch.`,
+  },
+];
+
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: `Wie viele Kalenderwochen hat ${FEIERTAGE_JAHR}?`,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: `${FEIERTAGE_JAHR} hat ${wochen.length} Kalenderwochen. KW 1 läuft vom ${fmt(erste.montag)} bis zum ${fmt(erste.sonntag)}, KW ${letzte.nummer} vom ${fmt(letzte.montag)} bis zum ${fmt(letzte.sonntag)}.`,
-      },
-    },
-    {
-      "@type": "Question",
-      name: `Zu welcher Kalenderwoche gehört der 1. Januar ${FEIERTAGE_JAHR}?`,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: `Noch zur KW 53 des Vorjahres. Nach ISO 8601 ist Kalenderwoche 1 die Woche, die den ersten Donnerstag des Jahres enthält. Der 1. Januar ${FEIERTAGE_JAHR} ist ein Freitag, der erste Donnerstag fällt auf den 7. Januar — KW 1 beginnt deshalb erst am ${fmt(erste.montag)}.`,
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wie wird die Kalenderwoche in Deutschland gezählt?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Nach ISO 8601 und DIN 1355: Die Woche beginnt am Montag und endet am Sonntag. Woche 1 ist die erste Woche mit mindestens vier Tagen im neuen Jahr, also die Woche mit dem ersten Donnerstag. Ein Jahr hat dadurch 52 oder 53 Kalenderwochen. Die in den USA übliche Zählung mit Sonntag als Wochenbeginn liefert abweichende Nummern.",
-      },
-    },
-  ],
+  mainEntity: KW_FAQS.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
 };
 
 const breadcrumbSchema = {
@@ -119,6 +133,10 @@ export default function KalenderwochenPage() {
               Vorjahres.
             </p>
           </div>
+        </section>
+
+        <section className="max-w-3xl mx-auto px-5 pt-6 sm:pt-10">
+          <KwRechner />
         </section>
 
         <section data-section="" className="max-w-6xl mx-auto px-5 py-10 sm:py-14">
@@ -169,6 +187,20 @@ export default function KalenderwochenPage() {
             .
           </p>
         </section>
+
+        <Abschnitt
+          id="kw-monate"
+          titel={`Kalenderwochen ${FEIERTAGE_JAHR} nach Monat`}
+          intro="Welche Wochen in welchen Monat fallen. Wochen am Monatswechsel gehören zu beiden Monaten."
+        >
+          <Tabelle
+            kopf={["Monat", "erste KW", "letzte KW", "erster Montag"]}
+            minBreite={460}
+            zeilen={kwJeMonat.map((m) => [m.name, m.von, m.bis, m.ersterMontag])}
+          />
+        </Abschnitt>
+
+        <FaqListe titel={`Häufige Fragen zu den Kalenderwochen ${FEIERTAGE_JAHR}`} faqs={KW_FAQS} />
 
         <section data-section="" className="max-w-6xl mx-auto px-5 pb-16">
           <div className="rounded-3xl border border-black/[0.08] bg-white p-5 sm:p-9">

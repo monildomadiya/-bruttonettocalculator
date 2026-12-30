@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import UrlaubsanspruchRechner from "./UrlaubsanspruchRechner";
+import UrlaubTabellen from "./UrlaubTabellen";
+import { URLAUB_FAQS } from "./faqs";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://bruttonettocalculator.com/urlaubsanspruch-rechner" },
   openGraph: {
     images: [pageImageUrl("/urlaubsanspruch-rechner")],
-    title: "Urlaubsanspruch berechnen — Rechner 2026",
+    title: "Urlaubsanspruch berechnen: Rechner für Teilzeit & Vollzeit",
     description: "Wie viele Urlaubstage stehen Ihnen zu? Für Teilzeit, 4-Tage-Woche, Minijob und unterjährigen Eintritt.",
     url: "https://bruttonettocalculator.com/urlaubsanspruch-rechner",
     locale: "de_DE",
@@ -28,68 +30,14 @@ export const metadata: Metadata = {
   },
 };
 
-/** Muss inhaltlich mit den FAQ-Fragen in UrlaubsanspruchRechner.tsx übereinstimmen. */
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "Wie viele Urlaubstage stehen mir gesetzlich zu?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Das Bundesurlaubsgesetz nennt 24 Werktage bei einer Sechs-Tage-Woche (§ 3 BUrlG). Weil Werktage Montag bis Samstag umfassen, entspricht das bei der üblichen Fünf-Tage-Woche 20 Urlaubstagen im Jahr. Arbeits- und Tarifverträge sehen häufig mehr vor, meist 25 bis 30 Tage.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wie berechne ich den Urlaubsanspruch bei Teilzeit?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Entscheidend ist die Zahl der Arbeitstage pro Woche, nicht die Stundenzahl. Formel: Urlaubstage × eigene Arbeitstage ÷ Arbeitstage einer Vollzeitkraft. Bei 30 Urlaubstagen und Reduzierung auf drei Tage sind es 18 Tage. Wer dieselbe Stundenzahl auf fünf Tage verteilt, behält die vollen 30 Tage.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wie viel Urlaub steht mir bei einer 4-Tage-Woche zu?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Bei gesetzlichem Mindesturlaub 16 Tage (24 × 4 ÷ 6). Bei einem vertraglichen Anspruch von 30 Tagen auf Basis einer Fünf-Tage-Woche sind es 24 Tage. Die Zahl der Urlaubstage sinkt, der Erholungswert bleibt gleich — für eine freie Woche brauchen Sie nur vier statt fünf Tage.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wie viel Urlaub bekomme ich bei unterjährigem Eintritt?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Für jeden vollen Monat des Arbeitsverhältnisses ein Zwölftel des Jahresanspruchs (§ 5 BUrlG). Bruchteile von mindestens einem halben Tag werden auf volle Tage aufgerundet. Den vollen Jahresanspruch erwerben Sie erstmals nach sechs Monaten Wartezeit.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Was passiert mit dem Urlaub bei Kündigung?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Bei Ausscheiden in der ersten Jahreshälfte gibt es ein Zwölftel pro vollem Beschäftigungsmonat. Bei Ausscheiden nach dem 30. Juni und erfüllter sechsmonatiger Wartezeit steht der volle Jahresurlaub zu. Nicht genommener Urlaub muss abgegolten, also ausgezahlt werden.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Bekommen Minijobber Urlaub?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Ja, in vollem Umfang. Der Urlaubsanspruch hängt nicht vom Verdienst ab, sondern allein von den Arbeitstagen pro Woche. Wer an zwei Tagen pro Woche arbeitet, hat gesetzlich acht Urlaubstage (24 × 2 ÷ 6).",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wann verfällt mein Urlaub?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Grundsätzlich am 31. Dezember des Urlaubsjahres, mit Übertragung bis zum 31. März nur bei dringenden betrieblichen oder persönlichen Gründen. Nach der Rechtsprechung des Bundesarbeitsgerichts verfällt Urlaub aber nur, wenn der Arbeitgeber rechtzeitig auf den Resturlaub und den drohenden Verfall hingewiesen hat.",
-      },
-    },
-  ],
+  mainEntity: URLAUB_FAQS.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
 };
 
 function Content() {
@@ -253,7 +201,7 @@ export default function UrlaubsanspruchRechnerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <UrlaubsanspruchRechner content={<Content />} />
+      <UrlaubsanspruchRechner faqs={URLAUB_FAQS} content={<><Content /><UrlaubTabellen /></>} />
     </>
   );
 }

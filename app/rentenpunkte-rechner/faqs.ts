@@ -29,4 +29,12 @@ export const rentenpunkteFaqs = [
     q: "Warum ist das Ergebnis nur eine Prognose?",
     a: "Der Rechner nimmt an, dass Ihr Gehalt im Verhältnis zum Durchschnitt gleich bleibt, und rechnet mit den heutigen Werten. Verbindlich ist die Renteninformation der Deutschen Rentenversicherung. Sie enthält auch Kindererziehungszeiten und Lücken.",
   },
+  {
+    q: "Kann man Rentenpunkte kaufen?",
+    a: `Ja, aber nur zum Ausgleich von Abschlägen bei vorzeitiger Rente: Ab 50 können Sie dafür eine Auskunft der Rentenversicherung beantragen und Beiträge zahlen (§ 187a SGB VI). Daneben gibt es freiwillige Beiträge für nicht Pflichtversicherte. Ein voller Punkt entspricht 2027 einem Beitrag von ${formatEUR(DURCHSCHNITT * 0.186)} (18,6 % des Durchschnittsentgelts); zum Ausgleich von Abschlägen ist es etwas mehr.`,
+  },
+  {
+    q: "Wie viele Rentenpunkte gibt es für Kinder?",
+    a: `Für jedes ab 1992 geborene Kind werden drei Jahre Kindererziehungszeit angerechnet, das sind rund drei Punkte oder ${formatEUR(3 * RENTENWERT)} Rente im Monat. Für vor 1992 geborene Kinder sind es bisher zweieinhalb Jahre, ab Januar 2027 mit der Mütterrente III ebenfalls drei; ausgezahlt wird der Zuschlag voraussichtlich erst 2028, dann rückwirkend.`,
+  },
 ];
