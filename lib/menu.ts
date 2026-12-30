@@ -129,7 +129,7 @@ const KATEGORIEN: { id: string; label: string; icon: NavLink["icon"]; hrefs: str
   {
     id: "oeffentlicher-dienst", label: "Öffentlicher Dienst", icon: Landmark,
     hrefs: [
-      "/tvoed-rechner", "/tv-l-rechner", "/brutto-netto-rechner-beamte", "/tvoed-sue-tabelle",
+      "/tvoed-rechner", "/tv-l-rechner", "/tvoed-pflege-tabelle", "/tvoed-sue-tabelle", "/brutto-netto-rechner-beamte",
       "/jahressonderzahlung-rechner", "/uebergangsgeld-beamte-rechner", "/uebergangsgebuehrnisse-rechner",
     ],
   },
@@ -192,6 +192,9 @@ export const MENU_TOOL_COUNT = MENU_CATEGORIES.reduce((n, k) => n + k.items.leng
 const PFAD_KATEGORIE: [string, string][] = [
   ["/krankenkasse/", "krankenkasse"],
   ["/tvoed/", "oeffentlicher-dienst"],
+  ["/tvoed-sue/", "oeffentlicher-dienst"],
+  ["/tvoed-pflege/", "oeffentlicher-dienst"],
+  ["/tv-l/", "oeffentlicher-dienst"],
 ];
 
 /** Kategorie der geöffneten Seite, damit das Menü dort aufklappt; undefined außerhalb der Rechner. */
@@ -227,6 +230,8 @@ const SUCHBEGRIFFE: Record<string, string> = {
   "/arbeitslosengeld-rechner": "alg 1 arbeitslos",
   "/buergergeld-rechner": "hartz 4 grundsicherungsgeld alg 2",
   "/tvoed-rechner": "öffentlicher dienst",
+  "/tvoed-pflege-tabelle": "pflegekraft krankenschwester krankenhaus altenpflege öffentlicher dienst",
+  "/tvoed-sue-tabelle": "erzieher erzieherin kita sozialarbeit",
   "/bav-rechner": "betriebliche altersvorsorge",
 };
 

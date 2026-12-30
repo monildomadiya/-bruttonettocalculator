@@ -7,23 +7,25 @@ import { calculateNetto, formatEUR, type Steuerklasse } from "@/lib/taxCalculato
 import { nettoEinmalzahlung } from "@/lib/einmalzahlung";
 import { TVOED_VKA_2026, JAHRESSONDERZAHLUNG_VKA_PROZENT, GUELTIG_AB } from "@/data/tvoed";
 import { TVOED_SUE_2026 } from "@/data/tvoedSue";
+import { TVOED_P_2026, pflegeJszProzent } from "@/data/tvoedPflege";
 import KinderlosFeld from "@/components/KinderlosFeld";
 import { SEITENJAHR } from "@/lib/seitenjahr";
 
 /*
  * Interaktiver TVöD-Netto-Rechner. Nur Tabellen mit geprüfter Quelle:
- * TVöD VKA allgemein (data/tvoed.ts) und SuE (data/tvoedSue.ts), beide gültig
- * ab 1.5.2026. TVöD Bund und die P-Tabelle fehlen bewusst — sie haben eigene
- * Beträge und dürfen nicht abgeleitet werden.
- * Jahressonderzahlung VKA 85 % (auch S-Tabelle), Netto über lib/einmalzahlung.
+ * TVöD VKA allgemein (data/tvoed.ts), SuE (data/tvoedSue.ts) und Pflege
+ * (data/tvoedPflege.ts), alle gültig ab 1.5.2026. TVöD Bund fehlt bewusst — er hat
+ * eigene Beträge und darf nicht abgeleitet werden.
+ * Jahressonderzahlung VKA 85 % (auch S-Tabelle), Pflege P 5–P 8 90 %; Netto über lib/einmalzahlung.
  * Vereinfachung: Bemessung der JSZ mit dem aktuellen Monatsentgelt statt dem
  * Durchschnitt Juli bis September.
  */
 
-type Tarif = "vka" | "sue";
+type Tarif = "vka" | "sue" | "pflege";
 const TARIFE: Record<Tarif, { label: string; gruppen: { slug: string; label: string; stufen: (number | null)[] }[] }> = {
   vka: { label: "TVöD VKA (allgemein, E 1 bis E 15Ü)", gruppen: TVOED_VKA_2026 },
   sue: { label: "TVöD SuE (Sozial- und Erziehungsdienst, S-Gruppen)", gruppen: TVOED_SUE_2026 },
+  pflege: { label: "TVöD Pflege (P 5 bis P 16)", gruppen: TVOED_P_2026 },
 };
 
 const SK_LABEL: Record<Steuerklasse, string> = {
@@ -47,15 +49,16 @@ export default function TvoedNettoRechner() {
   const belegte = gruppe.stufen.map((v, i) => ({ stufe: i + 1, v })).filter((x) => x.v !== null);
   const stufeEff = belegte.some((x) => x.stufe === stufe) ? stufe : belegte[0].stufe;
   const tabellenentgelt = gruppe.stufen[stufeEff - 1] ?? 0;
+  const jszProzent = tarif === "pflege" ? pflegeJszProzent(Number(gruppe.slug.slice(1))) : JAHRESSONDERZAHLUNG_VKA_PROZENT;
 
   const r = useMemo(() => {
     const brutto = (tabellenentgelt * Math.min(100, Math.max(1, teilzeit))) / 100;
     const person = { jahr: SEITENJAHR, steuerklasse: sk, kinderlosUeber23: kinderlos && sk !== 2, kirche } as const;
     const n = calculateNetto({ ...person, bruttoMonat: brutto, verheiratet: sk === 3 || sk === 4 || sk === 5 });
-    const jsz = (brutto * JAHRESSONDERZAHLUNG_VKA_PROZENT) / 100;
+    const jsz = (brutto * jszProzent) / 100;
     const jszNetto = nettoEinmalzahlung({ ...person, bruttoMonat: brutto, einmal: jsz, auszahlungsMonat: 11 });
     return { brutto, n, jsz, jszNetto };
-  }, [tabellenentgelt, teilzeit, sk, kirche, kinderlos]);
+  }, [tabellenentgelt, teilzeit, sk, kirche, kinderlos, jszProzent]);
 
   return (
     <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-3xl p-5 sm:p-8 shadow-sm">
@@ -74,7 +77,7 @@ export default function TvoedNettoRechner() {
               onChange={(e) => {
                 const t = e.target.value as Tarif;
                 setTarif(t);
-                setSlug(t === "vka" ? "e9b" : "s8a");
+                setSlug({ vka: "e9b", sue: "s8a", pflege: "p7" }[t]);
               }}
               className={cls}
             >
@@ -149,15 +152,18 @@ export default function TvoedNettoRechner() {
               <Gift size={15} className="text-[#E60A1C]" /> Jahressonderzahlung (November)
             </p>
             <p className="mt-1 text-black/70">
-              {JAHRESSONDERZAHLUNG_VKA_PROZENT} % = {formatEUR(r.jsz)} brutto, davon rund{" "}
+              {jszProzent} % = {formatEUR(r.jsz)} brutto, davon rund{" "}
               <strong className="text-[#16181D]">{formatEUR(r.jszNetto.netto)} netto</strong>. Genauer rechnet der{" "}
               <Link href="/weihnachtsgeld-rechner" className="text-[#E60A1C] font-semibold hover:underline">Weihnachtsgeld-Rechner</Link>.
             </p>
           </div>
           <p className="text-xs text-black/50 flex gap-1.5">
             <Info size={13} className="flex-shrink-0 mt-0.5" />
+            <span>
+            {tarif === "pflege" && <><Link href="/tvoed-pflege-tabelle" className="text-[#E60A1C] font-semibold hover:underline">Mit Pflegezulage und Schichtzulage rechnen</Link>. </>}
             Ohne Zulagen, Zuschläge und Zusatzversorgung (VBL/ZVK-Umlage). Netto wie ab Januar 2027 abgerechnet,
             Zusatzbeitrag 2,9 %. Alle Angaben ohne Gewähr.
+            </span>
           </p>
         </div>
       </div>

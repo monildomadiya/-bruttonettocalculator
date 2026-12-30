@@ -21,6 +21,7 @@ import {
   type TvlGruppe,
 } from "@/data/tvl";
 import { pageImageUrl } from "@/lib/pageImage";
+import { tarifPfad } from "@/lib/tarifGruppen";
 
 const PATH = "/tv-l-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
@@ -58,7 +59,9 @@ function TvlTabelle({ tabelle }: { tabelle: TvlGruppe[] }) {
         <tbody className="divide-y divide-black/10 text-sm">
           {tabelle.map((g) => (
             <tr key={g.slug}>
-              <th scope="row" className="py-2.5 px-4 font-semibold whitespace-nowrap text-left">{g.label}</th>
+              <th scope="row" className="py-2.5 px-4 font-semibold whitespace-nowrap text-left">
+                {tarifPfad("tvl", g.slug) ? <Link href={tarifPfad("tvl", g.slug)!} className="text-[#E60A1C] hover:underline">{g.label}</Link> : g.label}
+              </th>
               {g.stufen.map((v, i) => (
                 <td key={i} className="py-2.5 px-4 text-right font-mono whitespace-nowrap">
                   {v == null ? "—" : (
@@ -125,7 +128,8 @@ export default function Page() {
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
           Monatsbrutto in Vollzeit, gültig vom {TVL_2027_GUELTIG_AB} bis {TVL_2027_GUELTIG_BIS}. In Grün darunter das Netto in
-          Steuerklasse I, kinderlos ab 23, ohne Kirchensteuer, Zusatzbeitrag 2,9 %.
+          Steuerklasse I, kinderlos ab 23, ohne Kirchensteuer, Zusatzbeitrag 2,9 %. Ein Klick auf die Gruppe zeigt Steuerklasse III,
+          Teilzeit und Jahresgehalt.
         </p>
         <TvlTabelle tabelle={TVL_2027} />
       </section>

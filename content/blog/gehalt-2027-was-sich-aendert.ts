@@ -48,7 +48,7 @@ export const post: BlogPost = {
   category: "Steuerklassen & Gehalt",
   tags: ["2027", "Mindestlohn", "Minijob", "Sozialversicherung", "Steuertarif"],
   publishedISO: "2026-08-23",
-  updatedISO: "2026-12-25",
+  updatedISO: "2026-12-30",
   answer:
     `Ab Januar 2027 steigen der Mindestlohn auf 14,60 €, die Minijob-Grenze auf ${MINIJOB_GRENZE[2027]} € und die Beitragsgrenzen der Sozialversicherung. Kinderlose ab 23 zahlen 0,3 Prozentpunkte mehr Pflegebeitrag. Die Lohnsteuer bleibt vorerst wie 2026, weil die Steuerreform noch nicht beschlossen ist. Bei 4.000 € brutto (Steuerklasse I) bleiben Kinderlosen ${eur2(z4000.n27)} netto, ${eur0(Math.abs(z4000.diff))} weniger als 2026. Mit Kindern ändert sich nichts.`,
   keyFacts: [
@@ -72,10 +72,10 @@ ${zeilen.map((z) => `    <tr><td>${eur0(z.b)}</td><td>${eur2(z.n26)}</td><td><st
   </tbody>
 </table>
 
-<p>Bis 5.812,50 € brutto ändert sich für Eltern nichts. Kinderlosen fehlen 3 € je 1.000 € Brutto, das ist der höhere Pflegebeitrag. Darüber wirken die neuen Beitragsgrenzen: Bei 8.000 € brutto sind es ${eur0(Math.abs(z8000.diff))} weniger im Monat. Ihr eigenes Gehalt rechnen Sie im <a href="/">Brutto-Netto-Rechner</a> aus, er zeigt beide Jahre nebeneinander.</p>
+<p>Bis 5.812,50 € brutto ändert sich für Eltern nichts. Kinderlosen fehlen 3 € je 1.000 € Brutto, das ist der höhere Pflegebeitrag. Darüber wirken die neuen Beitragsgrenzen: Bei 8.000 € brutto sind es ${eur0(Math.abs(z8000.diff))} weniger im Monat. Ihr eigenes Gehalt rechnen Sie im <a href="/">Brutto-Netto-Rechner</a> aus, er zeigt beide Jahre nebeneinander. Fehlt auf Ihrer Abrechnung mehr als hier steht, hilft der Beitrag <a href="/blog/weniger-netto-januar-2027">Weniger Netto im Januar 2027</a>.</p>
 
 <h2>Lohnsteuer: ab Januar vorerst wie 2026</h2>
-<p>Die Steuerreform 2027 ist noch nicht beschlossen. Der Bundestag hat den Entwurf im Oktober 2026 zum ersten Mal beraten, die Schlussabstimmung steht aus. ${LOHNSTEUER_AB_JANUAR_2027.satz}. Auf der Januar-Abrechnung steht deshalb bei gleichem Gehalt fast derselbe Steuerbetrag wie im Dezember.</p>
+<p>Die Steuerreform 2027 ist noch nicht beschlossen. Der Bundestag hat den Entwurf im Oktober 2026 zum ersten Mal beraten, die Schlussabstimmung steht aus. ${LOHNSTEUER_AB_JANUAR_2027.satz}. Auf der Januar-Abrechnung steht deshalb bei gleichem Gehalt fast derselbe Steuerbetrag wie im Dezember. Wie viel bei einem späteren Beschluss <a href="/blog/weniger-netto-januar-2027">je Monat zurückkäme</a>, steht in einem eigenen Beitrag.</p>
 
 <p>Das plant die Bundesregierung für 2027:</p>
 

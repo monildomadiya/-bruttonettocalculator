@@ -59,6 +59,9 @@ const seite: [string, string | undefined][] = [
   ["/krankenkasse/tui-bkk", "krankenkasse"],
   ["/feiertage-2027/bayern", "kalender"],
   ["/tvoed/e9a", "oeffentlicher-dienst"],
+  ["/tvoed-pflege/p8", "oeffentlicher-dienst"],
+  ["/tvoed-sue/s8a", "oeffentlicher-dienst"],
+  ["/tv-l/e13", "oeffentlicher-dienst"],
   ["/impressum", undefined],
 ];
 for (const [p, soll] of seite) ok(`Kategorie für ${p}`, M.menuCategoryFor(p) === soll, String(M.menuCategoryFor(p)));

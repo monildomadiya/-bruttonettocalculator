@@ -13,9 +13,11 @@ import {
   GUELTIG_AB,
   GUELTIG_BIS,
   TARIFERHOEHUNG_PROZENT,
+  JAHRESSONDERZAHLUNG_VKA_PROZENT,
 } from "@/data/tvoed";
 import Tvoed2027Ausblick from "@/components/Tvoed2027Ausblick";
 import ReviewerByline from "@/components/ReviewerByline";
+import { JahresTabelle, TeilzeitTabelle, sonderzahlung, teilzeitSatz } from "@/components/TarifTabellen";
 import { pageImageUrl, pageImageFromCanonical } from "@/lib/pageImage";
 
 /**
@@ -121,6 +123,17 @@ export default async function TvoedGruppenSeite(props: { params: Promise<{ grupp
         `Steuerklasse I bzw. ${formatEUR(zeilen[0].netto3)} in Steuerklasse III. In der höchsten Stufe sind es ` +
         `${formatEUR(zeilen[zeilen.length - 1].netto1)} bzw. ${formatEUR(zeilen[zeilen.length - 1].netto3)}. ` +
         `Gerechnet wie ab Januar 2027 für Kinderlose ohne Kirchensteuer, mit dem durchschnittlichen Zusatzbeitrag zur Krankenkasse.`,
+    },
+    {
+      q: `Was verdient man in ${g.label} in Teilzeit?`,
+      a: `${teilzeitSatz({ stufe: stufen[0][0], brutto: min }, 50)}. ${teilzeitSatz({ stufe: stufen[0][0], brutto: min }, 80)}, jeweils in Steuerklasse I.`,
+    },
+    {
+      q: `Wie hoch ist die Jahressonderzahlung in ${g.label}?`,
+      a:
+        `${JAHRESSONDERZAHLUNG_VKA_PROZENT} % des Monatsentgelts, ausgezahlt im November. In Stufe ${stufen[0][0]} sind das ` +
+        `${formatEUR((min * JAHRESSONDERZAHLUNG_VKA_PROZENT) / 100)} brutto und rund ` +
+        `${formatEUR(sonderzahlung(min, JAHRESSONDERZAHLUNG_VKA_PROZENT).netto)} netto in Steuerklasse I.`,
     },
     {
       q: "Wie komme ich in die nächste Stufe?",
@@ -247,6 +260,26 @@ export default async function TvoedGruppenSeite(props: { params: Promise<{ grupp
               Stand {ENTGELTTABELLE_STAND}. Keine verbindliche Eingruppierung — maßgeblich ist Ihr Arbeitsvertrag.
             </span>
           </div>
+        </section>
+
+        {/* ── Teilzeit und Jahresgehalt ─────────────────────────────── */}
+        <section data-section="" className="mb-12">
+          <h2 className="text-2xl font-extrabold text-[#16181D] mb-2">TVöD {g.label} in Teilzeit: Netto nach Arbeitszeit</h2>
+          <p className="text-sm text-black/60 mb-5 max-w-3xl">
+            Netto im Monat in Steuerklasse I. Beispiel: {teilzeitSatz({ stufe: stufen[0][0], brutto: min }, 75)}. Netto sinkt weniger
+            stark als die Arbeitszeit, weil auf ein kleineres Gehalt weniger Lohnsteuer entfällt.
+          </p>
+          <TeilzeitTabelle stufen={stufen.map(([stufe, brutto]) => ({ stufe, brutto }))} />
+        </section>
+
+        <section data-section="" className="mb-12">
+          <h2 className="text-2xl font-extrabold text-[#16181D] mb-2">TVöD {g.label}: Jahresgehalt mit Jahressonderzahlung</h2>
+          <p className="text-sm text-black/60 mb-5 max-w-3xl">
+            Zwölf Monatsgehälter und {JAHRESSONDERZAHLUNG_VKA_PROZENT} % Jahressonderzahlung im November, solange die heutige Tabelle
+            gilt. Netto in Steuerklasse I, andere Steuerklassen zeigt der{" "}
+            <Link href="/jahressonderzahlung-rechner" className="text-[#E60A1C] font-semibold hover:underline">Jahressonderzahlung-Rechner</Link>.
+          </p>
+          <JahresTabelle stufen={stufen.map(([stufe, brutto]) => ({ stufe, brutto }))} jsz={JAHRESSONDERZAHLUNG_VKA_PROZENT} />
         </section>
 
         {/* ── Stufenaufstieg ────────────────────────────────────────── */}

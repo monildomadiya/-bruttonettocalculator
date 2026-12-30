@@ -137,7 +137,8 @@ function eyebrowFor(p, rubrik, h1 = "") {
   if (/-euro-jahresgehalt-brutto-netto$/.test(p)) return `Jahresgehalt ${SEITENJAHR}`;
   if (/^\/rechner\/\d+-euro-brutto-netto/.test(p)) return `Brutto in Netto ${SEITENJAHR}`;
   if (p.startsWith("/krankenkasse/")) return "Krankenkasse 2027";
-  if (p.startsWith("/tvoed/")) return `TVöD ${SEITENJAHR}`;
+  if (/^\/tvoed(-sue|-pflege)?\//.test(p)) return `TVöD ${SEITENJAHR}`;
+  if (p.startsWith("/tv-l/")) return `TV-L ${SEITENJAHR}`;
   if (p.startsWith("/brutto-netto/")) return "Gehalt nach Branche";
   if (p.startsWith("/brutto-netto-rechner/")) return "Brutto Netto nach Bundesland";
   if (/oesterreich/.test(p)) return "Österreich";

@@ -52,7 +52,7 @@ const raus = at.flatMap((h) => R.getRelatedCalculators(h).map((l) => l.href)).fi
 ok("österreichische Seiten bleiben in Österreich", raus.length === 0, [...new Set(raus)].join(", "));
 
 const varianten = ["/rechner/1300-euro-brutto-netto", "/rechner/3000-euro-brutto-netto-steuerklasse-1", "/rechner/95000-euro-jahresgehalt-brutto-netto",
-  "/rechner/2500-euro-netto-in-brutto", "/krankenkasse/tk", "/tvoed/e9a", "/feiertage-2027/bayern", "/brutto-netto-rechner/hessen", "/brutto-netto/pflege", "/blog/minijob-2027", "/faq"];
+  "/rechner/2500-euro-netto-in-brutto", "/krankenkasse/tk", "/tvoed/e9a", "/tv-l/e13", "/tvoed-sue/s8a", "/tvoed-pflege/p8", "/feiertage-2027/bayern", "/brutto-netto-rechner/hessen", "/brutto-netto/pflege", "/blog/minijob-2027", "/faq"];
 for (const v of varianten) {
   const links = R.getRelatedCalculators(v).map((l) => l.href);
   ok(`sechs Links auf ${v}`, links.length === 6, links.join(", "));

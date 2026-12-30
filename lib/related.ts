@@ -133,7 +133,7 @@ export const THEMEN: Record<string, Thema> = {
   },
   oeffentlicherDienst: {
     kreis: [
-      "/tvoed-rechner", "/tvoed-sue-tabelle", "/tv-l-rechner", "/jahressonderzahlung-rechner", "/brutto-netto-rechner-beamte",
+      "/tvoed-rechner", "/tvoed-pflege-tabelle", "/tvoed-sue-tabelle", "/tv-l-rechner", "/jahressonderzahlung-rechner", "/brutto-netto-rechner-beamte",
       "/uebergangsgeld-beamte-rechner", "/uebergangsgebuehrnisse-rechner",
     ],
     auch: ["/private-krankenversicherung-vs-gesetzlich", "/teilzeitrechner", "/zuschlaege-rechner", "/altersteilzeit-rechner"],
@@ -311,11 +311,11 @@ function auswahl(pfad: string, count: number): string[] {
   if (pfad.startsWith("/krankenkasse/")) {
     return ausVorrat([...THEMEN.abgaben.kreis, ...THEMEN.krank.kreis, "/mutterschutz-rechner", "/midijob-rechner"], pfad, count, "/zusatzbeitrag-2027");
   }
-  if (pfad.startsWith("/tvoed/")) return ausThema("oeffentlicherDienst", pfad, count);
+  if (/^\/(tvoed|tvoed-sue|tvoed-pflege|tv-l)\//.test(pfad)) return ausThema("oeffentlicherDienst", pfad, count);
   if (pfad.startsWith("/feiertage-2027/") || pfad.startsWith("/brueckentage-rechner/")) return ausThema("kalender", pfad, count);
   if (pfad.startsWith("/brutto-netto-rechner/")) return ausVorrat(VORRAT.bundesland, pfad, count);
   if (pfad === "/brutto-netto" || pfad.startsWith("/brutto-netto/")) {
-    return ausVorrat(VORRAT.branche, pfad, count, /pflege|oeffentlicher-dienst/.test(pfad) ? "/tvoed-rechner" : undefined);
+    return ausVorrat(VORRAT.branche, pfad, count, /pflege/.test(pfad) ? "/tvoed-pflege-tabelle" : /oeffentlicher-dienst/.test(pfad) ? "/tvoed-rechner" : undefined);
   }
   if (pfad.startsWith("/blog/")) {
     const treffer = ARTIKEL_THEMA.find(([re]) => re.test(pfad));

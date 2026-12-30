@@ -56,6 +56,7 @@ export const metadata: Metadata = {
     "tvöd entgelttabelle 2026",
     "tvöd vka",
     "tvöd netto rechner",
+    "tvöd pflege rechner",
     "entgeltgruppe tvöd",
   ],
   alternates: { canonical: CANONICAL },
@@ -235,6 +236,10 @@ export default function TvoedHubPage() {
               Für Kitas und Sozialarbeit gilt die{" "}
               <Link href="/tvoed-sue-tabelle" className="text-[#E60A1C] font-semibold hover:underline">
                 TVöD SuE Tabelle (S 2 bis S 18)
+              </Link>
+              , für Pflegekräfte die{" "}
+              <Link href="/tvoed-pflege-tabelle" className="text-[#E60A1C] font-semibold hover:underline">
+                TVöD Pflege Tabelle (P 5 bis P 16)
               </Link>
               , für Beschäftigte der Länder der{" "}
               <Link href="/tv-l-rechner" className="text-[#E60A1C] font-semibold hover:underline">

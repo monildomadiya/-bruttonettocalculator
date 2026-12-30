@@ -63,6 +63,8 @@ import { post as steuerklasseNachHeirat } from "./steuerklasse-nach-heirat";
 
 // Google Trends DE (12/2026): „wer gilt als kinderlos in der pflegeversicherung“
 import { post as pflegeversicherungKinderlos } from "./pflegeversicherung-kinderlos";
+// Erste Abrechnung 2027 ohne beschlossene Reform (12/2026)
+import { post as wenigerNettoJanuar } from "./weniger-netto-januar-2027";
 
 export const BLOG_POSTS: BlogPost[] = [
   kinderfreibetrag2026,
@@ -100,4 +102,5 @@ export const BLOG_POSTS: BlogPost[] = [
   aktivrente,
   steuerklasseNachHeirat,
   pflegeversicherungKinderlos,
+  wenigerNettoJanuar,
 ];

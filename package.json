@@ -51,6 +51,7 @@
     "test:steuererstattung": "node --experimental-strip-types --no-warnings scripts/steuererstattung.test.mts",
     "test:related": "node --experimental-strip-types --no-warnings scripts/related.test.mts",
     "test:kassen": "node --experimental-strip-types --no-warnings scripts/kassen.test.mts",
+    "test:tarif": "node --experimental-strip-types --no-warnings scripts/tarif.test.mts",
     "test:pap": "node --experimental-strip-types --no-warnings scripts/pap.test.mts"
   },
   "dependencies": {

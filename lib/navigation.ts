@@ -52,6 +52,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/brutto-netto-rechner-oesterreich", label: "Brutto-Netto-Rechner Österreich", icon: Calculator, description: "Netto 2027 mit 13. & 14. Gehalt" },
       { href: "/tvoed-rechner", label: "TVöD-Rechner 2027", icon: Landmark, description: "Entgelttabelle mit Netto je Gruppe" },
       { href: "/tvoed-sue-tabelle", label: "TVöD SuE Tabelle", icon: Baby, description: "S 2 bis S 18 mit Netto" },
+      { href: "/tvoed-pflege-tabelle", label: "TVöD Pflege Tabelle", icon: HeartPulse, description: "P 5 bis P 16 mit Netto & Zulagen" },
       { href: "/tv-l-rechner", label: "TV-L-Rechner 2027", icon: Landmark, description: "Länder-Tabelle mit Netto je Gruppe" },
       { href: "/jahressonderzahlung-rechner", label: "Jahressonderzahlung-Rechner", icon: Gift, description: "TVöD & TV-L netto im November" },
       { href: "/brutto-netto-rechner-krankenkasse", label: "Rechner mit Krankenkasse", icon: HeartPulse, description: "91 Kassen · Sätze 2026 & 2027" },

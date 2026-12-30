@@ -95,15 +95,16 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
   "/grundsicherung-rechner": "2026-12-25",
   "/einkommensteuer-rechner": "2026-12-17",
   "/lexikon": "2026-12-25",
-  "/tvoed-rechner": "2026-12-25",
+  "/tvoed-rechner": "2026-12-30",
   "/brutto-netto-rechner-beamte": "2026-12-25",
   "/dienstrad-rechner": "2026-12-25",
   "/private-krankenversicherung-vs-gesetzlich": "2026-12-25",
   "/rentenpunkte-rechner": "2026-12-30",
   "/rentenrechner": "2026-12-30",
   "/riester-rechner": "2026-12-25",
-  "/tv-l-rechner": "2026-12-25",
-  "/tvoed-sue-tabelle": "2026-12-25",
+  "/tv-l-rechner": "2026-12-30",
+  "/tvoed-sue-tabelle": "2026-12-30",
+  "/tvoed-pflege-tabelle": "2026-12-30",
   "/witwenrente-rechner": "2026-12-25",
   "/wohngeld-rechner": "2026-12-25",
   // Seit dem Engine-Stand vom 25.12.2026 unverändert, deshalb eigenes Datum:
@@ -131,6 +132,9 @@ export const PAGE_LAST_UPDATED: Record<string, string> = {
  * (ZUSATZBEITRAG_2027_STAND in data/krankenkassen.ts).
  */
 export const KRANKENKASSE_SEITEN_STAND = "2026-12-25";
+
+/** Stand der Seiten /tv-l/<gruppe>, /tvoed-sue/<gruppe> und /tvoed-pflege/<gruppe>. */
+export const TARIF_SEITEN_STAND = "2026-12-30";
 
 /** Stand der Feiertags- und Brückentage-Seiten je Bundesland (lib/feiertage.ts). */
 export const FEIERTAGE_SEITEN_STAND = "2026-12-08";

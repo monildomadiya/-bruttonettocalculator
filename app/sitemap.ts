@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
 import { KRANKENKASSEN_2026 } from "@/data/krankenkassen";
 import { TVOED_VKA_2026 } from "@/data/tvoed";
+import { ALLE_TARIF_PFADE } from "@/lib/tarifGruppen";
 import { getAllPosts } from "@/lib/blog";
 import { getCommonGrossSalaryAmounts, getSteuerklasse1Amounts, getCommonAnnualSalaryAmounts, getNettoInBruttoAmounts, getSteuerklasseVariantPages } from "@/data/wage-stats";
 import { BUNDESLAENDER } from "@/data/bundeslaender";
 import { BRANCHEN } from "@/data/branchen";
 import { siteConfig } from "@/lib/authors";
 import { LANGUAGE_CLUSTER } from "@/lib/expat/cluster";
-import { pageStand, FEIERTAGE_SEITEN_STAND, KRANKENKASSE_SEITEN_STAND } from "@/lib/pageDates";
+import { pageStand, FEIERTAGE_SEITEN_STAND, KRANKENKASSE_SEITEN_STAND, TARIF_SEITEN_STAND } from "@/lib/pageDates";
 import { getPublishedPosts } from "@/lib/postsStore";
 
 /*
@@ -132,6 +133,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/durchschnittsgehalt-oesterreich",
     "/tvoed-rechner",
     "/tvoed-sue-tabelle",
+    "/tvoed-pflege-tabelle",
     "/durchschnittsgehalt-deutschland",
     "/private-krankenversicherung-vs-gesetzlich",
     "/witwenrente-rechner",
@@ -231,6 +233,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const path of tvoedRoutes) {
     sitemapEntries.push({ url: `${base}${path}`, lastModified: engineUpdated });
+  }
+
+  // TV-L, TVöD SuE und TVöD Pflege: ausgewählte Gruppen (lib/tarifGruppen.ts).
+  for (const path of ALLE_TARIF_PFADE) {
+    sitemapEntries.push({ url: `${base}${path}`, lastModified: new Date(TARIF_SEITEN_STAND) });
   }
 
   for (const path of infoRoutes) {

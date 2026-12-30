@@ -11,6 +11,7 @@ import { werteNetto } from "@/lib/ratgeberWerte";
 import { TVOED_SUE_2026, SUE_STAND, SUE_GUELTIG_AB } from "@/data/tvoedSue";
 import { GUELTIG_BIS, URLAUBSTAGE_AB_2027, JAHRESSONDERZAHLUNG_VKA_PROZENT } from "@/data/tvoed";
 import { pageImageUrl } from "@/lib/pageImage";
+import { tarifPfad, tarifSlugs } from "@/lib/tarifGruppen";
 
 /**
  * TVöD SuE (S-Tabelle) mit Netto. Schließt die größte offene Lücke im
@@ -53,6 +54,16 @@ export const metadata: Metadata = {
   },
 };
 
+/** Leitung von Kitas nach Durchschnittsbelegung (Entgeltordnung VKA, Teil B Abschnitt XXIV). */
+const KITA_LEITUNG: [string, string][] = [
+  ["bis 39 Plätze", "s9"],
+  ["ab 40", "s13"],
+  ["ab 70", "s15"],
+  ["ab 100", "s16"],
+  ["ab 130", "s17"],
+  ["ab 180", "s18"],
+];
+
 const netto = (brutto: number) => werteNetto(brutto).nettoMonat;
 const zahl = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -73,6 +84,10 @@ export default function TvoedSuePage() {
     {
       q: "Wie stark ist der TVöD SuE 2026 gestiegen?",
       a: `Um 2,8 % zum ${SUE_GUELTIG_AB} — die zweite Stufe der Tarifeinigung vom April 2025, die auch für die allgemeine TVöD-Tabelle gilt. In S 8a Stufe 3 sind das zum Beispiel 108,32 € mehr im Monat.`,
+    },
+    {
+      q: "Wie hoch ist die SuE-Zulage?",
+      a: "130 € brutto im Monat in S 2 bis S 11a und 180 € in S 11b und S 12, jeweils in Vollzeit. In Teilzeit gibt es sie anteilig. Ein Teil lässt sich in bis zu zwei freie Tage im Jahr umwandeln.",
     },
     {
       q: "Gibt es 2027 eine Gehaltserhöhung im TVöD SuE?",
@@ -157,7 +172,9 @@ export default function TvoedSuePage() {
             <tbody className="divide-y divide-black/10">
               {gruppen.map((g) => (
                 <tr key={g.slug} className={g.slug === "s8a" ? "bg-[#E60A1C]/[0.04]" : ""}>
-                  <th scope="row" className="py-2.5 px-3 font-bold text-[#16181D] text-left whitespace-nowrap">{g.label}</th>
+                  <th scope="row" className="py-2.5 px-3 font-bold text-[#16181D] text-left whitespace-nowrap">
+                    {tarifPfad("sue", g.slug) ? <Link href={tarifPfad("sue", g.slug)!} className="text-[#E60A1C] hover:underline">{g.label}</Link> : g.label}
+                  </th>
                   {g.stufen.map((v, i) => (
                     <td key={i} className="py-2.5 px-3 text-right font-mono whitespace-nowrap">{zahl(v)}</td>
                   ))}
@@ -240,8 +257,62 @@ export default function TvoedSuePage() {
       </Section>
 
       <Section
+        id="kita-leitung"
+        eyebrow="Leitung"
+        eyebrowIcon={Baby}
+        title="Kita-Leitung: Gruppe nach Zahl der Plätze"
+        intro="Für die Eingruppierung zählt die Durchschnittsbelegung der Kita. Gezeigt ist Stufe 3, Netto in Steuerklasse I."
+      >
+        <div className="bg-[#FFFFFF] border border-black/[0.10] rounded-2xl overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs sm:text-base">
+            <thead>
+              <tr className="bg-[#F1F3F5] border-b border-black/[0.10] text-xs font-mono uppercase tracking-normal sm:tracking-wider text-black/70">
+                <th className="py-3 px-2 sm:px-4">Plätze</th>
+                <th className="py-3 px-2 sm:px-4">Gruppe</th>
+                <th className="py-3 px-2 sm:px-4 text-right">Brutto</th>
+                <th className="py-3 px-2 sm:px-4 text-right">Netto</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-black/10">
+              {KITA_LEITUNG.map(([plaetze, slug]) => {
+                const g = TVOED_SUE_2026.find((x) => x.slug === slug)!;
+                return (
+                  <tr key={slug}>
+                    <th scope="row" className="py-2.5 px-2 sm:px-4 text-left font-bold text-[#16181D]">{plaetze}</th>
+                    <td className="py-2.5 px-2 sm:px-4 whitespace-nowrap">{g.label}</td>
+                    <td className="py-2.5 px-2 sm:px-4 text-right font-mono whitespace-nowrap">{formatEUR(g.stufen[2])}</td>
+                    <td className="py-2.5 px-2 sm:px-4 text-right font-mono font-bold text-[#16181D] whitespace-nowrap">{formatEUR(netto(g.stufen[2]))}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      <Section id="zulage" variant="muted" eyebrow="Zulage" eyebrowIcon={Wallet2} title="SuE-Zulage und Regenerationstage" prose>
+        <p>
+          Zusätzlich zum Tabellenentgelt gibt es jeden Monat die <strong className="text-[#16181D]">SuE-Zulage: 130 € in S 2 bis S 11a
+          und 180 € in S 11b und S 12</strong>, in Teilzeit anteilig. In S 8a Stufe 3 bleiben davon in Steuerklasse I rund{" "}
+          {formatEUR(netto(s8a.stufen[2] + 130) - netto(s8a.stufen[2]))} netto.
+        </p>
+        <p>
+          Dazu kommen zwei Regenerationstage im Jahr. Wer die SuE-Zulage bekommt, kann einen Teil davon in bis zu zwei weitere freie Tage
+          umwandeln. Teilzeit, Jahresgehalt und Zulage je Stufe stehen auf den Seiten der einzelnen Gruppen:{" "}
+          {tarifSlugs("sue").map((s, i) => (
+            <span key={s}>
+              {i > 0 && ", "}
+              <Link href={tarifPfad("sue", s)!} className="text-[#E60A1C] font-semibold hover:underline">
+                {TVOED_SUE_2026.find((g) => g.slug === s)!.label}
+              </Link>
+            </span>
+          ))}
+          .
+        </p>
+      </Section>
+
+      <Section
         id="2027"
-        variant="muted"
         eyebrow="Ausblick 2027"
         eyebrowIcon={CalendarClock}
         title="TVöD SuE 2027: Was feststeht"
