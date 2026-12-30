@@ -3,7 +3,7 @@ import Link from "next/link";
 import DreizehnterRechner from "./DreizehnterRechner";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import { Abschnitt, FaqListe, Tabelle, Textblock, linkKlasse } from "@/components/ToolKit";
-import { dreizehnterAnteilig, formatCHF } from "@/lib/schweiz";
+import { CH_JAHR, dreizehnterAnteilig, ferienzuschlagPct, formatCHF, lohnSchweiz } from "@/lib/schweiz";
 import { pageImageUrl } from "@/lib/pageImage";
 
 const PATH = "/13-monatslohn-rechner-schweiz";
@@ -50,6 +50,10 @@ export default function Page() {
       a: "Dieselben wie der normale Lohn: AHV/IV/EO 5,3 %, ALV 1,1 %, NBU und gegebenenfalls Krankentaggeld. Der Pensionskassen-Beitrag wird meist auf zwölf Monate verteilt und deshalb beim 13. nicht separat abgezogen. Bei quellensteuerpflichtigen Personen kommt Quellensteuer dazu — oft spürbar höher, weil der Monat mehr Lohn enthält.",
     },
     {
+      q: "Wann wird der 13. Monatslohn ausbezahlt?",
+      a: "Meist im November oder Dezember, oft auch hälftig im Juni und im Dezember. Den Zeitpunkt legt der Arbeitsvertrag oder der Gesamtarbeitsvertrag fest. Wer vorher austritt, bekommt den Anteil mit dem letzten Lohn.",
+    },
+    {
       q: "Ist der 13. Monatslohn obligatorisch?",
       a: "Gesetzlich nicht. Er ist geschuldet, wenn Arbeitsvertrag, Gesamtarbeitsvertrag oder Normalarbeitsvertrag ihn vorsehen — in der Schweiz ist das die Regel. Ein im Vertrag als „13. Monatslohn“ bezeichneter Betrag ist Lohn, keine freiwillige Gratifikation.",
     },
@@ -70,6 +74,39 @@ export default function Page() {
         <Tabelle
           kopf={["Monatslohn", ...MONATE.map((m) => `${m} Monate`)]}
           zeilen={LOEHNE.map((l) => [formatCHF(l), ...MONATE.map((m) => formatCHF(dreizehnterAnteilig(l, m)))])}
+        />
+      </Abschnitt>
+
+      <Abschnitt
+        id="netto"
+        titel={`13. Monatslohn netto ${CH_JAHR}`}
+        intro="Ganzer 13. Monatslohn nach AHV/IV/EO (5,3 %), ALV (1,1 %, bis zum Höchstlohn von 148'200 CHF im Jahr), NBU (1,0 %) und Krankentaggeld (0,5 %). Ohne Quellensteuer; der Pensionskassen-Abzug fällt beim 13. nicht an."
+      >
+        <Tabelle
+          kopf={["Monatslohn", "13. netto", "Normaler Monat netto", "Netto im Jahr"]}
+          zeilen={LOEHNE.map((l) => {
+            const r = lohnSchweiz({ jahr: CH_JAHR, monatslohn: l, anzahlLoehne: 13, alter: 40, nbuPct: 1, ktgPct: 0.5 });
+            return [formatCHF(l), formatCHF(r.netto13), formatCHF(r.monat.netto), formatCHF(r.nettoJahr)];
+          })}
+        />
+        <p className="mt-3 text-xs sm:text-sm text-black/55">
+          Alter 40, Pensionskasse mit dem BVG-Minimum. NBU und Krankentaggeld sind Beispielsätze, Ihre stehen auf der Lohnabrechnung.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt
+        id="stundenlohn"
+        titel="13. Monatslohn im Stundenlohn: Zuschlag je Stunde"
+        intro="Bei 8,33 % auf den Grundlohn. In vielen Verträgen kommt vorher der Ferienzuschlag dazu (8,33 % bei vier Wochen Ferien), der 13. wird dann auf Grundlohn und Ferien gerechnet."
+      >
+        <Tabelle
+          kopf={["Grundlohn", "13. auf Grundlohn", "Ferienzuschlag (4 Wochen)", "13. mit Ferien", "Gesamt je Stunde"]}
+          minBreite={680}
+          zeilen={[25, 28, 30, 35, 40, 50].map((s) => {
+            const ferien = (s * ferienzuschlagPct(4)) / 100;
+            const mit = (s + ferien) / 12;
+            return [formatCHF(s), formatCHF(s / 12), formatCHF(ferien), formatCHF(mit), formatCHF(s + ferien + mit)];
+          })}
         />
       </Abschnitt>
 

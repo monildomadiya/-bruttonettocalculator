@@ -39,34 +39,7 @@ const GRUNDLOHNGRENZE_STEUER = 50;
 /** SvEV: sozialversicherungsfrei bleiben Zuschläge nur bis 25 € Grundlohn. */
 const GRUNDLOHNGRENZE_SV = 25;
 
-const faqs = [
-  {
-    q: "Wie werden ausgezahlte Überstunden versteuert?",
-    a: "Ausgezahlte Überstunden sind normaler laufender Arbeitslohn. Sie werden zusammen mit dem Monatsgehalt versteuert und voll verbeitragt — es gibt keine Sonderregel und keinen ermäßigten Steuersatz. Weil das Monatsbrutto dadurch steigt, greift auf den zusätzlichen Betrag Ihr Grenzsteuersatz. Genau deshalb bleibt von der Auszahlung oft weniger übrig als erwartet.",
-  },
-  {
-    q: "Sind Überstunden steuerfrei?",
-    a: "Die Überstunde selbst nie. Steuerfrei sein können nur Zuschläge für Nacht-, Sonntags- und Feiertagsarbeit nach § 3b EStG — und auch nur bis zu bestimmten Prozentsätzen des Grundlohns. Wer also nachts oder sonntags Überstunden macht, bekommt den Grundlohn versteuert und den Zuschlag in den Grenzen des § 3b steuerfrei.",
-  },
-  {
-    q: "Wie hoch sind die steuerfreien Zuschläge?",
-    a: "25 % für Nachtarbeit zwischen 20 und 6 Uhr, 40 % für Nachtarbeit zwischen 0 und 4 Uhr bei vor Mitternacht begonnener Arbeit, 50 % für Sonntagsarbeit, 125 % für gesetzliche Feiertage und 150 % für den 24.12. ab 14 Uhr, den 25. und 26.12. sowie den 1. Mai. Maßgeblich ist jeweils der Grundlohn pro Stunde.",
-  },
-  {
-    q: "Gibt es eine Obergrenze für steuerfreie Zuschläge?",
-    a: "Ja, gleich zwei. Steuerfrei bleiben Zuschläge nur, soweit der Grundlohn 50 € pro Stunde nicht übersteigt (§ 3b Abs. 2 EStG). Beitragsfrei in der Sozialversicherung sind sie sogar nur bis zu einem Grundlohn von 25 € pro Stunde. Wer mehr verdient, zahlt auf den übersteigenden Teil Beiträge, obwohl der Zuschlag steuerfrei bleibt.",
-  },
-  {
-    q: "Ist Auszahlung oder Freizeitausgleich günstiger?",
-    a: "Rein finanziell fast immer der Freizeitausgleich. Bei der Auszahlung gehen je nach Steuerklasse rund 30 bis 45 Prozent an Steuern und Sozialabgaben ab. Beim Freizeitausgleich bekommen Sie die Zeit ungekürzt zurück — steuerlich passiert nichts, weil kein zusätzlicher Arbeitslohn entsteht.",
-  },
-  {
-    q: "Muss mein Arbeitgeber Überstunden auszahlen?",
-    a: "Nicht automatisch. Ob Überstunden ausgezahlt oder in Freizeit ausgeglichen werden, richtet sich nach Arbeitsvertrag, Betriebsvereinbarung oder Tarifvertrag. Pauschalklauseln wie „mit dem Gehalt sind alle Überstunden abgegolten“ sind bei normalen Gehältern häufig unwirksam — bei Besserverdienern über der Beitragsbemessungsgrenze hat die Rechtsprechung sie dagegen teilweise akzeptiert.",
-  },
-];
-
-export default function UeberstundenRechner({ content }: { content?: React.ReactNode }) {
+export default function UeberstundenRechner({ content, faqs }: { content?: React.ReactNode; faqs: { q: string; a: string }[] }) {
   const [brutto, setBrutto] = useState(3500);
   const [wochenstunden, setWochenstunden] = useState(40);
   const [ueberstunden, setUeberstunden] = useState(20);

@@ -8,6 +8,7 @@ import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
 import { schutzfristen, mutterschaftsgeld, MUTTERSCHAFTSGELD_MAX_TAG, MUTTERSCHAFTSGELD_BAS_MAX } from "@/lib/mutterschutz";
 import { pageImageUrl } from "@/lib/pageImage";
 import { SEITENJAHR } from "@/lib/seitenjahr";
+import { Abschnitt, Tabelle } from "@/components/ToolKit";
 
 const PATH = "/mutterschutz-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
@@ -40,6 +41,11 @@ export default function Page() {
     return { b, n, g: mutterschaftsgeld({ nettoMonat: n, fristen: f, gesetzlichVersichert: true }) };
   });
 
+  const lang = schutzfristen(BEISPIEL_ET, true);
+  const m3000 = zeilen[2];
+  const g12 = mutterschaftsgeld({ nettoMonat: m3000.n, fristen: lang, gesetzlichVersichert: true });
+  const privat = mutterschaftsgeld({ nettoMonat: m3000.n, fristen: f, gesetzlichVersichert: false });
+
   const faqs = [
     {
       q: "Wann beginnt der Mutterschutz?",
@@ -60,6 +66,10 @@ export default function Page() {
     {
       q: "Muss ich Mutterschaftsgeld versteuern?",
       a: "Nein. Mutterschaftsgeld und Arbeitgeberzuschuss sind steuerfrei (§ 3 Nr. 1 Buchst. d EStG) und sozialabgabenfrei. Sie unterliegen aber dem Progressionsvorbehalt (§ 32b EStG): Sie erhöhen den Steuersatz auf das übrige Einkommen des Jahres, was zu einer Nachzahlung führen kann. Liegen solche Leistungen über 410 € im Jahr, ist eine Steuererklärung Pflicht (§ 46 Abs. 2 Nr. 1 EStG).",
+    },
+    {
+      q: "Wann und wo beantrage ich Mutterschaftsgeld?",
+      a: "Bei Ihrer Krankenkasse, frühestens sieben Wochen vor dem Termin. Dafür brauchen Sie die Bescheinigung über den voraussichtlichen Entbindungstermin aus der Arztpraxis oder von der Hebamme. Nach der Geburt reichen Sie die Geburtsurkunde nach. Den Arbeitgeberzuschuss zahlt der Betrieb mit dem Gehalt, ein eigener Antrag ist nicht nötig.",
     },
     {
       q: "Wird Mutterschaftsgeld auf das Elterngeld angerechnet?",
@@ -120,6 +130,45 @@ export default function Page() {
           Einmalzahlungen wie Weihnachtsgeld zählen bei der Bemessung nicht mit (§ 21 MuSchG).
         </p>
       </section>
+
+      <Abschnitt
+        id="zuschuss"
+        titel="Arbeitgeberzuschuss berechnen: Schritt für Schritt"
+        intro={`Beispiel mit ${formatEUR(m3000.b)} brutto, Steuerklasse IV, Entbindungstermin ${d(BEISPIEL_ET)}.`}
+      >
+        <Tabelle
+          minBreite={480}
+          kopf={["Schritt", "Betrag"]}
+          zeilen={[
+            ["Netto der letzten drei Monate", formatEUR(m3000.g.netto3Monate)],
+            [`Geteilt durch ${m3000.g.tageBemessung} Kalendertage`, `${formatEUR(m3000.g.nettoKalendertag)} am Tag`],
+            ["Davon zahlt die Krankenkasse", `${formatEUR(MUTTERSCHAFTSGELD_MAX_TAG)} am Tag`],
+            ["Den Rest zahlt der Arbeitgeber", `${formatEUR(m3000.g.nettoKalendertag - MUTTERSCHAFTSGELD_MAX_TAG)} am Tag`],
+            [`Zuschuss für ${f.tageGesamt} Tage Schutzfrist`, formatEUR(m3000.g.arbeitgeber)],
+          ]}
+        />
+        <p className="mt-3 text-sm text-black/65 max-w-4xl leading-relaxed">
+          Eine Gehaltserhöhung, die in die Schutzfrist fällt, erhöht den Zuschuss ab diesem Tag (§ 21 Abs. 4 MuSchG). Kleine Betriebe
+          müssen den Zuschuss nicht allein tragen: Über das Umlageverfahren U2 erstattet die Krankenkasse dem Arbeitgeber die Kosten
+          vollständig, unabhängig von der Betriebsgröße.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt
+        id="vergleich"
+        titel="Frühgeburt, Zwillinge, privat versichert: Was sich ändert"
+        intro={`Alle Werte für ${formatEUR(m3000.b)} brutto in Steuerklasse IV.`}
+      >
+        <Tabelle
+          minBreite={640}
+          kopf={["Fall", "Schutzfrist", "Kasse", "Arbeitgeber", "Gesamt"]}
+          zeilen={[
+            ["Eine Geburt am Termin", `${f.tageGesamt} Tage`, formatEUR(m3000.g.krankenkasse), formatEUR(m3000.g.arbeitgeber), formatEUR(m3000.g.gesamt)],
+            ["Zwillinge oder Frühgeburt", `${lang.tageGesamt} Tage`, formatEUR(g12.krankenkasse), formatEUR(g12.arbeitgeber), formatEUR(g12.gesamt)],
+            ["Privat versichert", `${f.tageGesamt} Tage`, `${formatEUR(privat.krankenkasse)} (Bundesamt)`, formatEUR(privat.arbeitgeber), formatEUR(privat.gesamt)],
+          ]}
+        />
+      </Abschnitt>
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5">

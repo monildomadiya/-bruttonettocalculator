@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import UeberstundenRechner from "./UeberstundenRechner";
+import { Tabelle } from "@/components/ToolKit";
 import { pageImageUrl } from "@/lib/pageImage";
+import { SEITENJAHR } from "@/lib/seitenjahr";
+import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
 
 export const metadata: Metadata = {
   title: "Überstunden auszahlen Rechner 2027: Was bleibt netto?",
@@ -28,60 +31,60 @@ export const metadata: Metadata = {
   },
 };
 
-/** Muss inhaltlich mit den FAQ-Fragen in UeberstundenRechner.tsx übereinstimmen. */
+const STUNDEN_MONAT = (40 * 52) / 12;
+const stundenlohn = (brutto: number) => brutto / STUNDEN_MONAT;
+
+/** Netto je ausgezahlter Überstunde ohne Zuschlag: 10 Stunden mehr im Monat, geteilt durch 10. */
+function nettoJeStunde(brutto: number, sk: 1 | 3 | 4 | 5): number {
+  const n = (b: number) =>
+    calculateNetto({
+      bruttoMonat: b, jahr: SEITENJAHR, steuerklasse: sk, verheiratet: sk !== 1, kinderlosUeber23: sk === 1, kirche: false,
+    }).nettoMonat;
+  return (n(brutto + 10 * stundenlohn(brutto)) - n(brutto)) / 10;
+}
+
+const BRUTTOS = [2500, 3000, 3500, 4000, 4500, 5000, 6000];
+
+/** Eine Liste für die sichtbaren FAQ und das FAQPage-Schema. */
+const faqs = [
+  {
+    q: "Wie werden ausgezahlte Überstunden versteuert?",
+    a: "Ausgezahlte Überstunden sind normaler laufender Arbeitslohn. Sie werden zusammen mit dem Monatsgehalt versteuert und voll verbeitragt — es gibt keine Sonderregel und keinen ermäßigten Steuersatz. Weil das Monatsbrutto dadurch steigt, greift auf den zusätzlichen Betrag Ihr Grenzsteuersatz. Genau deshalb bleibt von der Auszahlung oft weniger übrig als erwartet.",
+  },
+  {
+    q: "Sind Überstunden steuerfrei?",
+    a: "Die Überstunde selbst nie. Steuerfrei sein können nur Zuschläge für Nacht-, Sonntags- und Feiertagsarbeit nach § 3b EStG — und auch nur bis zu bestimmten Prozentsätzen des Grundlohns. Wer also nachts oder sonntags Überstunden macht, bekommt den Grundlohn versteuert und den Zuschlag in den Grenzen des § 3b steuerfrei.",
+  },
+  {
+    q: "Wie hoch sind die steuerfreien Zuschläge?",
+    a: "25 % für Nachtarbeit zwischen 20 und 6 Uhr, 40 % für Nachtarbeit zwischen 0 und 4 Uhr bei vor Mitternacht begonnener Arbeit, 50 % für Sonntagsarbeit, 125 % für gesetzliche Feiertage und 150 % für den 24.12. ab 14 Uhr, den 25. und 26.12. sowie den 1. Mai. Maßgeblich ist jeweils der Grundlohn pro Stunde.",
+  },
+  {
+    q: "Gibt es eine Obergrenze für steuerfreie Zuschläge?",
+    a: "Ja, gleich zwei. Steuerfrei bleiben Zuschläge nur, soweit der Grundlohn 50 € pro Stunde nicht übersteigt (§ 3b Abs. 2 EStG). Beitragsfrei in der Sozialversicherung sind sie sogar nur bis zu einem Grundlohn von 25 € pro Stunde. Wer mehr verdient, zahlt auf den übersteigenden Teil Beiträge, obwohl der Zuschlag steuerfrei bleibt.",
+  },
+  {
+    q: "Ist Auszahlung oder Freizeitausgleich günstiger?",
+    a: "Rein finanziell fast immer der Freizeitausgleich. Bei der Auszahlung gehen je nach Steuerklasse rund 30 bis 45 Prozent an Steuern und Sozialabgaben ab. Beim Freizeitausgleich bekommen Sie die Zeit ungekürzt zurück — steuerlich passiert nichts, weil kein zusätzlicher Arbeitslohn entsteht.",
+  },
+  {
+    q: "Muss mein Arbeitgeber Überstunden auszahlen?",
+    a: "Nicht automatisch. Ob Überstunden ausgezahlt oder in Freizeit ausgeglichen werden, richtet sich nach Arbeitsvertrag, Betriebsvereinbarung oder Tarifvertrag. Pauschalklauseln wie „mit dem Gehalt sind alle Überstunden abgegolten“ sind bei normalen Gehältern häufig unwirksam — bei Besserverdienern über der Beitragsbemessungsgrenze hat die Rechtsprechung sie dagegen teilweise akzeptiert.",
+  },
+  {
+    q: "Wie viel ist eine Überstunde netto wert?",
+    a: `Bei 3.500 € brutto und 40 Stunden pro Woche liegt der Stundenlohn bei ${formatEUR(stundenlohn(3500))}. Von einer ausgezahlten Überstunde bleiben in Steuerklasse I ${formatEUR(nettoJeStunde(3500, 1))} netto, in Klasse III ${formatEUR(nettoJeStunde(3500, 3))} und in Klasse V ${formatEUR(nettoJeStunde(3500, 5))}.`,
+  },
+  {
+    q: "Sind Überstundenzuschläge 2027 steuerfrei?",
+    a: "Nein. Die im Koalitionsvertrag angekündigte Steuerfreiheit für Mehrarbeitszuschläge ist nicht umgesetzt, auch der Entwurf zur Steuerreform 2027 enthält sie nicht (Stand 30. Dezember 2026). Steuerfrei bleiben nur Zuschläge für Nacht-, Sonntags- und Feiertagsarbeit.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "Wie werden ausgezahlte Überstunden versteuert?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Ausgezahlte Überstunden sind normaler laufender Arbeitslohn. Sie werden zusammen mit dem Monatsgehalt versteuert und voll verbeitragt — es gibt keinen ermäßigten Steuersatz. Weil das Monatsbrutto steigt, greift auf den Zusatzbetrag der persönliche Grenzsteuersatz.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Sind Überstunden steuerfrei?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Die Überstunde selbst nie. Steuerfrei sein können nur Zuschläge für Nacht-, Sonntags- und Feiertagsarbeit nach § 3b EStG, und auch nur bis zu bestimmten Prozentsätzen des Grundlohns.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wie hoch sind die steuerfreien Zuschläge?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "25 % für Nachtarbeit zwischen 20 und 6 Uhr, 40 % für Nachtarbeit zwischen 0 und 4 Uhr bei vor Mitternacht begonnener Arbeit, 50 % für Sonntagsarbeit, 125 % für gesetzliche Feiertage und 150 % für den 24.12. ab 14 Uhr, den 25. und 26.12. sowie den 1. Mai.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Gibt es eine Obergrenze für steuerfreie Zuschläge?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Ja. Steuerfrei bleiben Zuschläge nur, soweit der Grundlohn 50 € pro Stunde nicht übersteigt (§ 3b Abs. 2 EStG). Beitragsfrei in der Sozialversicherung sind sie sogar nur bis zu einem Grundlohn von 25 € pro Stunde.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Ist Auszahlung oder Freizeitausgleich günstiger?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Rein finanziell fast immer der Freizeitausgleich. Bei der Auszahlung gehen je nach Steuerklasse rund 30 bis 45 Prozent an Steuern und Sozialabgaben ab, beim Freizeitausgleich bekommen Sie die Zeit ungekürzt zurück.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Muss mein Arbeitgeber Überstunden auszahlen?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Nicht automatisch. Ob ausgezahlt oder in Freizeit ausgeglichen wird, richtet sich nach Arbeitsvertrag, Betriebsvereinbarung oder Tarifvertrag. Pauschale Abgeltungsklauseln sind bei normalen Gehältern häufig unwirksam.",
-      },
-    },
-  ],
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
 function Content() {
@@ -101,6 +104,37 @@ function Content() {
             Feiertagsarbeit nach § 3b EStG — und auch die nur bis zu einem Grundlohn von 50 € pro Stunde.
           </p>
         </div>
+      </section>
+
+      <section className="py-6 text-black/75 text-sm sm:text-base leading-relaxed space-y-4" aria-labelledby="ue-tabelle">
+        <h2 id="ue-tabelle" className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">
+          Überstunden netto: Tabelle nach Gehalt und Steuerklasse
+        </h2>
+        <p>
+          So viel bleibt 2027 von einer ausgezahlten Überstunde ohne Zuschlag. Gerechnet mit 40 Wochenstunden und zehn
+          Überstunden im Monat, Klasse I kinderlos, III und V mit Kind, ohne Kirchensteuer.
+        </p>
+        <Tabelle
+          minBreite={620}
+          kopf={["Brutto / Monat", "Stundenlohn", "Netto Klasse I", "Netto Klasse III", "Netto Klasse V"]}
+          zeilen={BRUTTOS.map((b) => [
+            formatEUR(b), formatEUR(stundenlohn(b)), formatEUR(nettoJeStunde(b, 1)), formatEUR(nettoJeStunde(b, 3)), formatEUR(nettoJeStunde(b, 5)),
+          ])}
+        />
+        <h3 className="text-lg sm:text-xl font-bold text-[#16181D] pt-2">10, 20 oder 40 Überstunden auf einmal auszahlen</h3>
+        <p>
+          Viele Stunden in einem Monat drücken den Betrag je Stunde nur leicht, weil der Steuersatz auf das Monatsgehalt steigt.
+          Über das Jahr gleicht die Steuererklärung das wieder aus. Beispiel: Steuerklasse I, kinderlos.
+        </p>
+        <Tabelle
+          minBreite={560}
+          kopf={["Brutto / Monat", "10 Stunden", "20 Stunden", "40 Stunden"]}
+          zeilen={[2500, 3500, 4500].map((b) => {
+            const n = (x: number) =>
+              calculateNetto({ bruttoMonat: x, jahr: SEITENJAHR, steuerklasse: 1, verheiratet: false, kinderlosUeber23: true, kirche: false }).nettoMonat;
+            return [formatEUR(b), ...[10, 20, 40].map((h) => formatEUR(n(b + h * stundenlohn(b)) - n(b)))];
+          })}
+        />
       </section>
 
       <section
@@ -219,7 +253,7 @@ export default function UeberstundenRechnerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <UeberstundenRechner content={<Content />} />
+      <UeberstundenRechner content={<Content />} faqs={faqs} />
     </>
   );
 }

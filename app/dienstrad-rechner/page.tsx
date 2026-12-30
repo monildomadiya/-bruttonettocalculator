@@ -6,6 +6,7 @@ import CalculatorSchema from "@/components/CalculatorSchema";
 import { formatEUR, SV_RECHENGROESSEN_2027_ENTWURF, type Steuerklasse } from "@/lib/taxCalculator";
 import { DIENSTRAD_QUELLE, dienstradRechnen, geldwerterVorteil } from "@/lib/dienstrad";
 import { pageImageUrl } from "@/lib/pageImage";
+import { Abschnitt, Tabelle } from "@/components/ToolKit";
 
 const PATH = "/dienstrad-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
@@ -38,6 +39,13 @@ export default function Page() {
     });
   const zeilen = BRUTTOS.map((b) => ({ b, sk1: kosten(b, 1), sk3: kosten(b, 3) }));
   const bsp = zeilen[3].sk1;
+
+  /** Leasing über 36 Monate mit Übernahme zu 18 % der UVP gegen Direktkauf ohne und mit 15 % Rabatt. */
+  const vergleich = (uvp: number, brutto: number, sk: Steuerklasse) =>
+    dienstradRechnen({
+      bruttoMonat: brutto, steuerklasse: sk, kinderlosUeber23: sk === 1, kirche: false, uvp, rate: Math.round(uvp * 0.031), zuschuss: 0,
+      typ: "fahrrad", kmArbeitsweg: 0, laufzeitMonate: 36, uebernahme: uvp * 0.18, kaufRabattPct: 0,
+    });
 
   const faqs = [
     {
@@ -146,6 +154,46 @@ export default function Page() {
           (Rdnr. 2, 3 und 6); § 8 Abs. 2 Satz 10 EStG.
         </p>
       </section>
+
+      <Abschnitt
+        id="kaufen"
+        titel="Dienstrad leasen oder kaufen?"
+        intro="Gesamtkosten nach 36 Monaten mit Übernahme, 4.000 € brutto, Steuerklasse I, kinderlos. Angenommen sind eine Rate von 3,1 % der UVP mit Versicherung und ein Übernahmepreis von 18 % der UVP. Ihr Angebot kann abweichen."
+      >
+        <Tabelle
+          minBreite={700}
+          kopf={["UVP", "Rate", "Leasing + Übernahme", "Kauf ohne Rabatt", "Kauf mit 15 % Rabatt"]}
+          zeilen={[2000, 3000, 4000, 5000, 7000].map((u) => {
+            const v = vergleich(u, 4000, 1);
+            return [formatEUR(u), formatEUR(Math.round(u * 0.031)), formatEUR(v.kostenLeasing), formatEUR(u), formatEUR(u * 0.85)];
+          })}
+        />
+        <p className="mt-3 text-sm text-black/65 max-w-4xl leading-relaxed">
+          Gegen den vollen Preis spart das Leasing Geld, gegen ein reduziertes Rad vom Händler wird es eng. Rechnen Sie immer mit dem
+          Preis, den Sie selbst bekämen, und ziehen Sie beim Leasing die Versicherung ab, wenn Sie sie sonst nicht abschließen würden.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt
+        id="ende"
+        titel="Kündigung, Elternzeit, lange Krankheit: Was mit dem Leasing passiert"
+        intro="Der Leasingvertrag läuft zwischen Arbeitgeber und Anbieter, die Raten kommen aus Ihrem Gehalt. Fällt es weg, wird es teuer."
+      >
+        <Tabelle
+          minBreite={620}
+          kopf={["Situation", "Was üblich ist"]}
+          zeilen={[
+            ["Sie wechseln den Job", "Rückgabe, Ablöse oder Übernahme durch den neuen Arbeitgeber"],
+            ["Elternzeit ohne Gehalt", "Raten zahlen Sie aus dem Netto, manche Verträge pausieren"],
+            ["Krank über sechs Wochen", "Bei Krankengeld fehlt das Brutto zum Umwandeln, oft mit Versicherung abgedeckt"],
+            ["Diebstahl oder Totalschaden", "Vollkasko im Leasing, Selbstbeteiligung laut Vertrag"],
+          ]}
+        />
+        <p className="mt-3 text-xs sm:text-sm text-black/55">
+          Maßgeblich ist der Überlassungsvertrag mit Ihrem Arbeitgeber. Lesen Sie die Regeln zum vorzeitigen Ende, bevor Sie
+          unterschreiben.
+        </p>
+      </Abschnitt>
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5">

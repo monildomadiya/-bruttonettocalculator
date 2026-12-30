@@ -187,8 +187,8 @@ const infoCards = [
     Icon:  FileText,
     title: "Was ist der Grundfreibetrag?",
     text:  `Bis ${eur0(GRUNDFREIBETRAG.amtlich2026)} € im Jahr zahlen Sie keine Einkommensteuer, Ehepaare bis ${eur0(GRUNDFREIBETRAG.amtlich2026 * 2)} €. Der Wert gilt vorerst auch 2027, mit der Steuerreform sollen es ${eur0(GRUNDFREIBETRAG.entwurf2027)} € werden.`,
-    href: "/steuerfreibetrag-2026",
-    linkLabel: "Alle Freibeträge",
+    href: "/steuerfreibetrag-2027",
+    linkLabel: "Alle Freibeträge 2027",
   },
   {
     Icon:  TrendingUp,

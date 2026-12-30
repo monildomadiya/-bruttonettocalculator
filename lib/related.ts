@@ -54,7 +54,7 @@ export const THEMEN: Record<string, Thema> = {
     kreis: [
       "/lohnsteuerrechner", "/einkommensteuer-rechner", "/einkommensteuer-rechner-2027", "/grenzsteuersatz-rechner",
       "/steuerrueckerstattung-rechner", "/pendlerpauschale-rechner", "/verpflegungsmehraufwand-rechner",
-      "/steuerfreibetrag-2026", "/brutto-netto-rechner-2027",
+      "/steuerfreibetrag-2027", "/steuerfreibetrag-2026", "/brutto-netto-rechner-2027",
     ],
     auch: ["/steuerklassen", "/firmenwagenrechner", "/bonus-steuerrechner", "/riester-rechner"],
   },
@@ -121,7 +121,7 @@ export const THEMEN: Record<string, Thema> = {
   },
   rente: {
     kreis: [
-      "/rentenrechner", "/rente-brutto-netto-rechner", "/rentenbesteuerung-rechner", "/rentenpunkte-rechner",
+      "/rentenrechner", "/rente-brutto-netto-rechner", "/rentenerhoehung-2027", "/rentenbesteuerung-rechner", "/rentenpunkte-rechner",
       "/renteneintrittsalter-rechner", "/rentenabschlag-rechner", "/altersteilzeit-rechner", "/teilrente-rechner",
       "/aktivrente-rechner", "/erwerbsminderungsrente-rechner", "/muetterrente-rechner", "/witwenrente-rechner",
     ],

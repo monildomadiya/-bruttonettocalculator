@@ -102,6 +102,48 @@ export default function Page() {
         />
       </Abschnitt>
 
+      <Abschnitt
+        id="verlust"
+        titel="Was Kinderkrankentage im Jahr kosten"
+        intro="Verlust gegenüber dem normalen Netto, wenn die Kasse 90 % zahlt (2027, 5-Tage-Woche). In Klammern der Verlust bei 100 %, also mit Weihnachts- oder Urlaubsgeld im letzten Jahr."
+      >
+        <Tabelle
+          minBreite={620}
+          kopf={["Netto / Monat", "3 Tage", "5 Tage", "10 Tage", "20 Tage"]}
+          zeilen={NETTOS.map((n) => [
+            formatEUR(n),
+            ...[3, 5, 10, 20].map((t) => {
+              const v = (einmal: boolean) => {
+                const k = kinderkrankengeldRechnen({ jahr: 2027, nettoMonat: n, fehltage: t, einmalzahlung: einmal });
+                return k.nettoTag * t - k.gesamtNetto;
+              };
+              return `${formatEUR(v(false))} (${formatEUR(v(true))})`;
+            }),
+          ])}
+        />
+      </Abschnitt>
+
+      <Textblock titel="Kinderkrankengeld beantragen: So geht es">
+        <p>
+          <strong className="text-[#16181D]">1. Attest holen.</strong> Sie brauchen es ab dem ersten Tag, auch wenn der Arbeitgeber
+          sonst erst ab dem vierten Tag eine Krankmeldung verlangt. Viele Praxen stellen es nach einem Anruf oder per
+          Videosprechstunde aus, wenn das Kind dort bekannt ist.
+        </p>
+        <p>
+          <strong className="text-[#16181D]">2. Arbeitgeber sofort informieren.</strong> Sie haben Anspruch auf unbezahlte
+          Freistellung und sagen, wie lange Sie voraussichtlich fehlen.
+        </p>
+        <p>
+          <strong className="text-[#16181D]">3. Bescheinigung bei der Krankenkasse einreichen</strong>, meist per App. Den
+          Verdienstausfall meldet der Arbeitgeber elektronisch, danach überweist die Kasse.
+        </p>
+        <p>
+          Wird Ihr Kind stationär behandelt und müssen Sie aus medizinischen Gründen mit aufgenommen werden, zählen diese Tage nicht
+          auf Ihr Jahreskontingent (§ 45 Abs. 1a SGB V). Sind Ihre Tage aufgebraucht, kann der andere Elternteil eigene nehmen; mit
+          Zustimmung der Arbeitgeber lassen sie sich oft übertragen.
+        </p>
+      </Textblock>
+
       <Textblock titel="So wird das Kinderkrankengeld berechnet">
         <p>
           Grundlage ist das Netto, das Ihnen durch die unbezahlte Freistellung entgeht. Ihr Arbeitgeber meldet es der Krankenkasse.

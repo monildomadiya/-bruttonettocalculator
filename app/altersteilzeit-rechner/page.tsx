@@ -103,6 +103,44 @@ export default function Page() {
         />
       </Abschnitt>
 
+      <Abschnitt
+        titel="Was Altersteilzeit bei der Rente kostet"
+        intro={`Monatsrente aus den Jahren in Altersteilzeit gegenüber Vollzeit, bei ${formatEUR(4500)} Vollzeit-Brutto und den gesetzlichen Mindestbeiträgen. Rentenwert 42,52 €.`}
+      >
+        <Tabelle
+          kopf={["Dauer", "Rente bei Vollzeit", "Rente mit ATZ", "Weniger im Monat"]}
+          zeilen={[2, 3, 4, 5, 6].map((j) => [
+            `${j} Jahre`,
+            formatEUR(bsp.renteJeJahrVollzeit * j),
+            formatEUR(bsp.renteJeJahrAltersteilzeit * j),
+            formatEUR((bsp.renteJeJahrVollzeit - bsp.renteJeJahrAltersteilzeit) * j),
+          ])}
+        />
+        <p className="mt-3 text-xs sm:text-sm text-black/55">
+          Nicht enthalten ist ein Abschlag, wenn Sie nach der Altersteilzeit vorzeitig in Rente gehen. Er wiegt meist schwerer:
+          Zwei Jahre früher kosten 7,2 % der ganzen Rente, siehe{" "}
+          <Link href="/rentenabschlag-rechner" className="underline hover:text-[#E60A1C]">Rentenabschlag-Rechner</Link>.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt titel="Blockmodell: So verläuft das Geld" intro={`Beispiel mit vier Jahren Altersteilzeit, ${formatEUR(4500)} Vollzeit-Brutto, Steuerklasse I und 20 % Aufstockung.`}>
+        <Tabelle
+          kopf={["Phase", "Arbeitszeit", "Netto im Monat", "Gegenüber Vollzeit"]}
+          zeilen={[
+            ["Vorher", "100 %", formatEUR(bsp.nettoVollzeit), "–"],
+            ["Jahr 1 und 2 (Arbeitsphase)", "100 %", formatEUR(bsp.nettoAltersteilzeit), `−${formatEUR(bsp.nettoVollzeit - bsp.nettoAltersteilzeit)}`],
+            ["Jahr 3 und 4 (Freistellung)", "0 %", formatEUR(bsp.nettoAltersteilzeit), `−${formatEUR(bsp.nettoVollzeit - bsp.nettoAltersteilzeit)}`],
+          ]}
+        />
+        <p className="mt-3 text-sm text-black/65 max-w-4xl leading-relaxed">
+          In der Arbeitsphase arbeiten Sie voll und sparen die Hälfte des Lohns an. Dieses Guthaben muss der Arbeitgeber gegen
+          Insolvenz absichern, sobald es mehr als das Dreifache des Regelarbeitsentgelts beträgt (§ 8a AltTZG). Lassen Sie sich den
+          Nachweis alle sechs Monate geben. Wer in der Arbeitsphase länger als sechs Wochen krank ist, bekommt Krankengeld nur aus
+          dem halben Gehalt und muss die fehlende Zeit je nach Vertrag zur Hälfte nacharbeiten. In der Freistellung sinkt der
+          Krankenkassenbeitrag leicht, weil kein Anspruch auf Krankengeld mehr besteht; diese wenigen Euro sind hier nicht gerechnet.
+        </p>
+      </Abschnitt>
+
       <Textblock titel="Altersteilzeit, Teilrente, Aktivrente">
         <p>
           Altersteilzeit ist einer von mehreren Wegen, die letzten Berufsjahre zu verkürzen. Wann Sie überhaupt in Rente gehen können,

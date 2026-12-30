@@ -78,5 +78,20 @@ approx("Hohe Einkünfte: Rente nie negativ", W.witwenrenteRechnen({ renteVerstor
 // Beitragsbemessungsgrenze: darüber keine weiteren KV-/PV-Beiträge.
 approx("BBG 2027: 7.000 € Rente zahlt Beiträge auf 6.375 €", r(7000, 2027).pvMonat, 6375 * 0.036, 1e-6);
 
+// Rentenerhöhung 2027 (lib/rentenerhoehung.ts).
+const E = await import("../lib/rentenerhoehung.ts");
+let vor = 29.21; // Rentenwert West ab Juli 2015
+for (const a of E.RENTENANPASSUNGEN) {
+  approx(`Rentenwert ${a.jahr} passt zu +${a.prozent} %`, vor * (1 + a.prozent / 100), a.rentenwert, 0.006);
+  vor = a.rentenwert;
+}
+approx("Prognose 2027: 42,52 € + 4,09 % = 44,26 €", 42.52 * 1.0409, 44.26, 0.006);
+const e15 = E.rentenerhoehungRechnen({ bruttoRenteMonat: 1500, prozent: 4.09, rentenbeginn: 2018, kinderlos: false });
+approx("1.500 € + 4,09 % brutto", e15.nachher.brutto, 1561.35);
+approx("Plus netto = Plus brutto − Beiträge − Steuer", e15.plusNetto, e15.plusBrutto - e15.plusKvPv - e15.plusSteuer, 1e-9);
+approx("Kranken- und Pflegebeitrag 12,35 % vom Plus", e15.plusKvPv, 61.35 * 0.1235, 0.001);
+approx("Kleine Rente: keine Steuer auf die Erhöhung", E.rentenerhoehungRechnen({ bruttoRenteMonat: 900, prozent: 4.09, rentenbeginn: 2010, kinderlos: false }).plusSteuer, 0, 0);
+approx("Null Prozent ändert nichts", E.rentenerhoehungRechnen({ bruttoRenteMonat: 1500, prozent: 0, rentenbeginn: 2018, kinderlos: true }).plusNetto, 0, 1e-9);
+
 console.log(failed === 0 ? "\nALLE RENTEN-PRUEFUNGEN BESTANDEN" : `\n${failed} PRUEFUNG(EN) FEHLGESCHLAGEN`);
 process.exit(failed === 0 ? 0 : 1);

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronRight, Info, TrendingUp, Gavel, Wallet2 } from "lucide-react";
 import { calculateNetto, formatEUR, SV_RECHENGROESSEN_2027_ENTWURF as E, BBG_2026 } from "@/lib/taxCalculator";
 import ReviewerByline from "@/components/ReviewerByline";
+import { Tabelle } from "@/components/ToolKit";
 import { pageImageUrl } from "@/lib/pageImage";
 import { pageStand } from "@/lib/pageDates";
 import { BBG_2027_STATUS } from "@/lib/config2027";
@@ -104,6 +105,15 @@ export default function Beitragsbemessungsgrenze2027Page() {
     return { brutto, mitKind: sv(2027, false) - sv(2026, false), kinderlos: sv(2027, true) - sv(2026, true) };
   });
 
+  /** Höchster Arbeitnehmerbeitrag je Zweig und Monat; der Arbeitgeber zahlt dasselbe. */
+  const hoechst = [
+    { name: "Krankenversicherung", satz: BBG_2026.anSatzKv, neu: E.kvPvBbgMonat, alt: BBG_2026.kvPvJahr / 12 },
+    { name: "Pflegeversicherung", satz: BBG_2026.anSatzPv, neu: E.kvPvBbgMonat, alt: BBG_2026.kvPvJahr / 12 },
+    { name: "Rentenversicherung", satz: BBG_2026.anSatzRv, neu: E.rvAlvBbgMonat, alt: BBG_2026.rvAlvJahr / 12 },
+    { name: "Arbeitslosenversicherung", satz: BBG_2026.anSatzAlv, neu: E.rvAlvBbgMonat, alt: BBG_2026.rvAlvJahr / 12 },
+  ].map((h) => ({ name: h.name, neu: h.neu * h.satz, alt: h.alt * h.satz }));
+  hoechst.push({ name: "Zusammen", neu: hoechst.reduce((s, h) => s + h.neu, 0), alt: hoechst.reduce((s, h) => s + h.alt, 0) });
+
   const weitereWerte = [
     { label: "Bezugsgröße", jahr: E.bezugsgroesseJahr, monat: E.bezugsgroesseMonat },
     {
@@ -172,6 +182,21 @@ export default function Beitragsbemessungsgrenze2027Page() {
         " im Jahr, also " +
         formatEUR(E.versicherungspflichtgrenzeMonat) +
         " im Monat. Erst wer regelmäßig darüber verdient, kann in die private Krankenversicherung wechseln. Wer am 31.12.2026 schon privat versichert war, bleibt es mit mehr als 80.550 € im Jahr.",
+    },
+    {
+      q: "Wie hoch ist der Höchstbeitrag zur Krankenversicherung 2027?",
+      a:
+        "Mit dem durchschnittlichen Zusatzbeitrag von 2,9 % zahlen Arbeitnehmer höchstens " +
+        formatEUR(hoechst[0].neu) +
+        " im Monat, 2026 waren es " +
+        formatEUR(hoechst[0].alt) +
+        ". Dazu kommen bis zu " +
+        formatEUR(hoechst[1].neu) +
+        " für die Pflegeversicherung, kinderlos ab 23 bis zu " +
+        formatEUR(hoechst[1].neu + E.kvPvBbgMonat * 0.009) +
+        ". Privat Versicherte bekommen vom Arbeitgeber die Hälfte ihres Beitrags, höchstens ebenfalls " +
+        formatEUR(hoechst[0].neu) +
+        " für die Krankenversicherung.",
     },
     {
       q: "Rechnet der Brutto-Netto-Rechner schon mit den Werten 2027?",
@@ -371,6 +396,68 @@ export default function Beitragsbemessungsgrenze2027Page() {
             Mit Ihrem eigenen Gehalt rechnet der{" "}
             <Link href="/sozialabgaben-rechner-2027" className="text-[#E60A1C] font-semibold hover:underline">Sozialabgaben-Rechner 2027</Link>.
           </p>
+        </section>
+
+        <section data-section="" className="mb-12" id="hoechstbeitraege">
+          <h2 className="text-2xl font-extrabold text-[#16181D] mb-3">Höchstbeiträge 2027 im Monat</h2>
+          <p className="text-sm sm:text-base text-black/75 leading-relaxed mb-4">
+            So viel zahlen Sie höchstens, wenn Ihr Gehalt an oder über der jeweiligen Grenze liegt. Jeder Euro darüber kostet keine
+            weiteren Beiträge. Gerechnet mit 2,9 % Zusatzbeitrag und Kind; Kinderlose zahlen {formatEUR(E.kvPvBbgMonat * 0.009)} mehr
+            für die Pflege.
+          </p>
+          <Tabelle
+            minBreite={620}
+            kopf={["Versicherung", "Arbeitnehmer", "Arbeitgeber", "Zusammen", "Arbeitnehmer 2026"]}
+            zeilen={hoechst.map((h) => [h.name, formatEUR(h.neu), formatEUR(h.neu), formatEUR(2 * h.neu), formatEUR(h.alt)])}
+          />
+        </section>
+
+        <section data-section="" className="mb-12" id="versicherungspflichtgrenze">
+          <h2 className="text-2xl font-extrabold text-[#16181D] mb-3">
+            Versicherungspflichtgrenze 2027: Wer in die PKV wechseln darf
+          </h2>
+          <div className="text-sm sm:text-base text-black/75 leading-relaxed space-y-4 mb-4">
+            <p>
+              Die Jahresarbeitsentgeltgrenze steigt von 77.400 € auf {eur(E.versicherungspflichtgrenzeJahr)}. Zum Jahresarbeitsentgelt
+              zählen das regelmäßige Gehalt und feste Sonderzahlungen wie Weihnachts- und Urlaubsgeld, nicht aber Überstunden und
+              Boni, die nicht zugesagt sind.
+            </p>
+            <p>
+              Wechseln können Sie, wenn Ihr Gehalt die Grenze im laufenden Jahr überschreitet und voraussichtlich auch die des
+              nächsten Jahres. Wer 2026 knapp über 77.400 € lag und 2027 unter {eur(E.versicherungspflichtgrenzeJahr)} bleibt, wird
+              zum Jahreswechsel wieder versicherungspflichtig. Privat Versicherte können sich davon innerhalb von drei Monaten
+              befreien lassen (§ 8 SGB V), diese Entscheidung gilt aber dauerhaft.
+            </p>
+          </div>
+          <Tabelle
+            minBreite={620}
+            kopf={["Regelmäßiges Entgelt 2027", "Im Monat bei 12 Gehältern", "Status"]}
+            zeilen={[
+              [`bis ${eur(E.kvPvBbgJahr)}`, `bis ${formatEUR(E.kvPvBbgMonat)}`, "pflichtversichert, Beitrag auf das ganze Gehalt"],
+              [`bis ${eur(E.versicherungspflichtgrenzeJahr)}`, `bis ${formatEUR(E.versicherungspflichtgrenzeMonat)}`, "pflichtversichert, Beitrag gedeckelt"],
+              [`über ${eur(E.versicherungspflichtgrenzeJahr)}`, `über ${formatEUR(E.versicherungspflichtgrenzeMonat)}`, "freiwillig gesetzlich oder privat"],
+            ]}
+          />
+        </section>
+
+        <section data-section="" className="mb-12" id="verlauf">
+          <h2 className="text-2xl font-extrabold text-[#16181D] mb-3">Beitragsbemessungsgrenzen seit 2022</h2>
+          <p className="text-sm sm:text-base text-black/75 leading-relaxed mb-4">
+            Jahreswerte. Für Rente und Arbeitslosenversicherung gelten bis 2024 die Werte für Westdeutschland, seit 2025 ist die
+            Grenze bundeseinheitlich.
+          </p>
+          <Tabelle
+            minBreite={620}
+            kopf={["Jahr", "Kranken/Pflege", "Rente/Arbeitslose", "Versicherungspflichtgrenze"]}
+            zeilen={[
+              [2027, eur(E.kvPvBbgJahr), eur(E.rvAlvBbgJahr), eur(E.versicherungspflichtgrenzeJahr)],
+              [2026, eur(BBG_2026.kvPvJahr), eur(BBG_2026.rvAlvJahr), "77.400 €"],
+              [2025, "66.150 €", "96.600 €", "73.800 €"],
+              [2024, "62.100 €", "90.600 €", "69.300 €"],
+              [2023, "59.850 €", "87.600 €", "66.600 €"],
+              [2022, "58.050 €", "84.600 €", "64.350 €"],
+            ]}
+          />
         </section>
 
         <section data-section="" className="mb-12">

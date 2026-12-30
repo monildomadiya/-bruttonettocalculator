@@ -6,6 +6,7 @@ import { Abschnitt, FaqListe, Tabelle, Textblock, linkKlasse } from "@/component
 import { formatEUR } from "@/lib/taxCalculator";
 import { MUETTERRENTE, muetterrenteRechnen, muetterrenteZuschlagBrutto } from "@/lib/muetterrente";
 import { pageImageUrl } from "@/lib/pageImage";
+import { RENTENANPASSUNG_2027_PROGNOSE } from "@/lib/renteNetto";
 
 const PATH = "/muetterrente-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
@@ -58,6 +59,10 @@ export default function Page() {
       a: `Auf den Zuschlag fallen Kranken- und Pflegeversicherung an (zusammen rund 12 %) und, wenn Ihre Rente über dem Grundfreibetrag liegt, Einkommensteuer. Bei ${formatEUR(1200)} Rente und zwei Kindern bleiben von ${formatEUR(muetterrenteZuschlagBrutto(2))} brutto etwa ${formatEUR(netto2(1200).plusNetto)} netto.`,
     },
     {
+      q: "Wird die Mütterrente auf Witwenrente oder Grundsicherung angerechnet?",
+      a: "Ja, in beiden Fällen kann sie angerechnet werden. Bei der Grundsicherung zählt die Rente als Einkommen; wer mindestens 33 Jahre Grundrentenzeiten hat, behält einen Freibetrag. Bei der Witwenrente zählt sie zum eigenen Einkommen, angerechnet werden 40 % des Betrags über dem Freibetrag.",
+    },
+    {
       q: "Bekommen auch Väter die Mütterrente?",
       a: "Ja, wenn ihnen die Kindererziehungszeit zugeordnet ist. Die Zeit bekommt der Elternteil, der das Kind überwiegend erzogen hat — ohne gemeinsame Erklärung in der Regel die Mutter. Für ein Kind gibt es die Punkte nur einmal.",
     },
@@ -106,6 +111,43 @@ export default function Page() {
           ist keine reguläre Rentenanpassung; der steuerfreie Rententeil wird neu berechnet, der Zuschlag also nur mit dem
           Besteuerungsanteil Ihres Rentenbeginns besteuert. Weitere Einkünfte (Betriebsrente, Mieten) erhöhen die Steuer.
         </p>
+      </Abschnitt>
+
+      <Abschnitt
+        id="nachzahlung"
+        titel="Nachzahlung 2028: Womit Sie rechnen können"
+        intro="Weil die Rentenversicherung den Zuschlag voraussichtlich erst 2028 auszahlt, kommt das ganze Jahr 2027 auf einmal. Brutto, je nach Monat der Auszahlung; ab Juli 2027 mit dem Rentenwert der Prognose (44,26 €)."
+      >
+        <Tabelle
+          kopf={["Kinder vor 1992", "Auszahlung Januar 2028", "Auszahlung Juli 2028", "Danach im Monat"]}
+          minBreite={620}
+          zeilen={KINDER.map((k) => {
+            const alt = muetterrenteZuschlagBrutto(k);
+            const neu = muetterrenteZuschlagBrutto(k, RENTENANPASSUNG_2027_PROGNOSE.rentenwert);
+            return [k, formatEUR(6 * alt + 6 * neu), formatEUR(6 * alt + 12 * neu), formatEUR(neu)];
+          })}
+        />
+        <p className="mt-3 text-xs sm:text-sm text-black/55">
+          Zur Erhöhung im Juli 2028 gibt es noch keine Festlegung, sie ist nicht eingerechnet. Die Prognose für 2027 erklärt{" "}
+          <Link href="/rentenerhoehung-2027" className="underline hover:text-[#E60A1C]">Rentenerhöhung 2027</Link>.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt
+        id="stufen"
+        titel="Mütterrente I, II und III im Vergleich"
+        intro="Angerechnete Erziehungszeit je Kind, umgerechnet mit dem heutigen Rentenwert von 42,52 €."
+      >
+        <Tabelle
+          kopf={["Regel", "Gilt seit", "Kind vor 1992", "Rente je Kind"]}
+          minBreite={600}
+          zeilen={[
+            ["Vor der Reform", "bis Juni 2014", "12 Monate", formatEUR(MUETTERRENTE.rentenwert)],
+            ["Mütterrente I", "Juli 2014", "24 Monate", formatEUR(2 * MUETTERRENTE.rentenwert)],
+            ["Mütterrente II", "Januar 2019", "30 Monate", formatEUR(2.5 * MUETTERRENTE.rentenwert)],
+            ["Mütterrente III", "Januar 2027", "36 Monate", formatEUR(3 * MUETTERRENTE.rentenwert)],
+          ]}
+        />
       </Abschnitt>
 
       <Textblock titel="So funktioniert die Mütterrente">

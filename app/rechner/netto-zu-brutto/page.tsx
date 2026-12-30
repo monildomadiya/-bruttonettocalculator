@@ -9,6 +9,8 @@ import { pageImageUrl } from "@/lib/pageImage";
 import { SEITENJAHR as J } from "@/lib/seitenjahr";
 import { NETTO_2027 } from "@/lib/config2027";
 import { eur0 } from "@/lib/ratgeberWerte";
+import { Tabelle } from "@/components/ToolKit";
+import type { Steuerklasse } from "@/lib/taxCalculator";
 
 // GSC 25.11.–22.12.2026: „netto brutto rechner 2027“ 2.160 Impressionen, Position 8,5.
 const TITLE = `Netto-Brutto-Rechner ${J}: Wunsch-Netto in Brutto umrechnen`;
@@ -41,7 +43,17 @@ export const metadata: Metadata = {
   },
 };
 
+const KLASSEN: Steuerklasse[] = [1, 2, 3, 4, 5, 6];
+
 const faqs = [
+  {
+    q: "Wie viel brutto sind 2.500 € netto?",
+    a: `Ab Januar ${J} brauchen Sie in Steuerklasse I ${eur0(solveNetto(2500).bruttoMonat)} brutto im Monat, in Klasse III ${eur0(solveNetto(2500, { steuerklasse: 3 }).bruttoMonat)} und in Klasse V ${eur0(solveNetto(2500, { steuerklasse: 5 }).bruttoMonat)}. Mit 9 % Kirchensteuer sind es in Klasse I ${eur0(solveNetto(2500, { kirche: true }).bruttoMonat)}.`,
+  },
+  {
+    q: "Wie viel mehr Brutto brauche ich für 100 € mehr Netto?",
+    a: `Ausgehend von 2.500 € netto sind es in Steuerklasse I ${eur0(solveNetto(2600).bruttoMonat - solveNetto(2500).bruttoMonat)} brutto mehr im Monat, ausgehend von 3.500 € netto ${eur0(solveNetto(3600).bruttoMonat - solveNetto(3500).bruttoMonat)}. In Gehaltsverhandlungen sollten Sie deshalb immer eine Bruttozahl nennen.`,
+  },
   {
     q: "Warum lässt sich Netto nicht einfach direkt in Brutto zurückrechnen?",
     a: "Weil Lohnsteuer und Sozialabgaben nicht linear vom Brutto abhängen — der Steuertarif nach § 32a EStG ist progressiv, und einige Abgaben entfallen oberhalb der Beitragsbemessungsgrenzen. Es gibt also keine einfache Umkehrformel; das benötigte Brutto muss iterativ ermittelt werden, indem verschiedene Bruttowerte durchgerechnet werden, bis das gewünschte Netto erreicht ist.",
@@ -137,6 +149,42 @@ export default function NettoZuBruttoPage() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div className="w-full max-w-6xl mx-auto mb-16" id="steuerklassen">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
+          Nötiges Brutto in allen Steuerklassen
+        </h2>
+        <p className="text-sm sm:text-base text-black/70 mb-6">
+          Monatsbrutto auf volle Euro, ohne Kirchensteuer. Klasse II mit Kind, alle anderen kinderlos ab 23.
+        </p>
+        <Tabelle
+          minBreite={760}
+          kopf={["Wunsch-Netto", "I", "II", "III", "IV", "V", "VI"]}
+          zeilen={[1500, 2000, 2500, 3000, 3500, 4000].map((n) => [
+            eur0(n),
+            ...KLASSEN.map((sk) => eur0(solveNetto(n, { steuerklasse: sk }).bruttoMonat)),
+          ])}
+        />
+      </div>
+
+      <div className="w-full max-w-6xl mx-auto mb-16" id="vergleich">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
+          Was {J} für dasselbe Netto nötig ist
+        </h2>
+        <p className="text-sm sm:text-base text-black/70 mb-6">
+          Kinderlose brauchen {J} etwas mehr Brutto, weil der Pflegezuschlag von 0,6 auf 0,9 % steigt. Bei hohen Gehältern kommen
+          die höheren Beitragsbemessungsgrenzen dazu. Steuerklasse I, ohne Kirchensteuer.
+        </p>
+        <Tabelle
+          minBreite={620}
+          kopf={["Wunsch-Netto", `Brutto ${J}`, "Brutto 2026", "Unterschied", `Jahresbrutto ${J}`]}
+          zeilen={[2000, 2500, 3000, 3500, 4000, 4500].map((n) => {
+            const neu = Math.round(solveNetto(n).bruttoMonat);
+            const alt = Math.round(solveNetto(n, { jahr: 2026 }).bruttoMonat);
+            return [eur0(n), eur0(neu), eur0(alt), `+${eur0(neu - alt)}`, eur0(neu * 12)];
+          })}
+        />
       </div>
 
       {/* Erklärung: So funktioniert die Rückrechnung */}

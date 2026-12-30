@@ -32,6 +32,17 @@ export const metadata: Metadata = {
 const GEHAELTER = [2000, 2500, 3000, 3500, 4000, 5000];
 const ALTER = [35, 45, 55];
 
+/** § 253a SGB VI, Alter in Jahren und Monaten. */
+const ZURECHNUNG: [string, string][] = [
+  ["2025", "66 Jahre und 2 Monate"],
+  ["2026", "66 Jahre und 3 Monate"],
+  ["2027", "66 Jahre und 4 Monate"],
+  ["2028", "66 Jahre und 6 Monate"],
+  ["2029", "66 Jahre und 8 Monate"],
+  ["2030", "66 Jahre und 10 Monate"],
+  ["ab 2031", "67 Jahre"],
+];
+
 export default function Page() {
   const h26 = hinzuverdienstgrenze(2026);
   const h27 = hinzuverdienstgrenze(2027);
@@ -63,6 +74,10 @@ export default function Page() {
     {
       q: "Wie viel EM-Rente bleibt netto?",
       a: "Abgezogen werden Kranken- und Pflegeversicherung, mit Kindern 12,35 %, kinderlos ab 2027 13,25 %. Dazu kommt Einkommensteuer, wenn die Rente hoch genug ist. Bei Rentenbeginn 2027 sind 84,5 % der Rente steuerpflichtig, 2026 waren es 84 %, wie bei einer Altersrente.",
+    },
+    {
+      q: "Steigt die Erwerbsminderungsrente 2027?",
+      a: "Ja, zum 1. Juli wie alle gesetzlichen Renten. Die Prognose im Rentenversicherungsbericht 2026 liegt bei 4,09 %, festgelegt wird der Satz im Frühjahr 2027. Die Beträge auf dieser Seite sind mit dem Rentenwert von 42,52 € gerechnet, der bis Ende Juni 2027 gilt.",
     },
     {
       q: "Wer bekommt eine Erwerbsminderungsrente?",
@@ -99,6 +114,40 @@ export default function Page() {
         />
       </Abschnitt>
 
+      <Abschnitt
+        id="teilweise"
+        titel="Teilweise Erwerbsminderungsrente: Tabelle 2027"
+        intro="Halbe Rente bei drei bis unter sechs Stunden Arbeitsfähigkeit am Tag. Gleiche Annahmen wie oben, Beträge im Monat."
+      >
+        <Tabelle
+          kopf={["Brutto / Monat", ...ALTER.flatMap((a) => [`mit ${a}: brutto`, `mit ${a}: netto`])]}
+          zeilen={GEHAELTER.map((g) => [
+            formatEUR(g),
+            ...ALTER.flatMap((a) => {
+              const r = emRenteRechnen({ jahr: 2027, alter: a, bruttoMonat: g, beitragsjahre: Math.max(0, a - 20), art: "teil" });
+              return [formatEUR(r.brutto), formatEUR(r.netto)];
+            }),
+          ])}
+          minBreite={720}
+        />
+        <p className="mt-3 text-sm text-black/65 max-w-4xl leading-relaxed">
+          Finden Sie keine passende Teilzeitstelle, weil der Arbeitsmarkt für Sie verschlossen ist, zahlt die Rentenversicherung
+          statt der halben die volle Rente (Arbeitsmarktrente). Sie ist dann immer befristet.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt
+        id="zurechnungszeit"
+        titel="Zurechnungszeit nach Rentenbeginn"
+        intro="Bis zu diesem Alter rechnet die Rentenversicherung Ihre Beiträge weiter (§ 253a SGB VI). Es zählt das Jahr, in dem die Rente beginnt."
+      >
+        <Tabelle
+          minBreite={420}
+          kopf={["Rentenbeginn", "Zurechnungszeit bis"]}
+          zeilen={ZURECHNUNG.map(([j, bis]) => [j, bis])}
+        />
+      </Abschnitt>
+
       <Abschnitt titel="Hinzuverdienstgrenzen 2027 und 2026" intro="Jahresgrenzen nach § 96a SGB VI.">
         <Tabelle
           kopf={["", "2027", "2026"]}
@@ -123,7 +172,8 @@ export default function Page() {
           <Link href="/krankengeld-rechner" className={linkKlasse}>Krankengeld-Rechner</Link>. Wie die Rente besteuert wird, erklärt der{" "}
           <Link href="/rentenbesteuerung-rechner" className={linkKlasse}>Rentenbesteuerung-Rechner</Link>; reicht die Rente nicht,
           prüft der <Link href="/grundsicherung-rechner" className={linkKlasse}>Grundsicherung-Rechner</Link> den Anspruch auf
-          Aufstockung. Für die reguläre Altersrente gibt es den{" "}
+          Aufstockung. Was die Erhöhung im Juli bringt, zeigt{" "}
+          <Link href="/rentenerhoehung-2027" className={linkKlasse}>Rentenerhöhung 2027</Link>. Für die reguläre Altersrente gibt es den{" "}
           <Link href="/rente-brutto-netto-rechner" className={linkKlasse}>Rente-Brutto-Netto-Rechner</Link>.
         </p>
         <p className="text-xs text-black/55">

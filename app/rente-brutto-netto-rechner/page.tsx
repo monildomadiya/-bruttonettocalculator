@@ -385,7 +385,8 @@ export default function RenteBruttoNettoPage() {
             (Kabinett, 18. November 2026) rechnet mit <strong>+{pct(RENTENANPASSUNG_2027_PROGNOSE.prozent)} %</strong>,
             der Rentenwert stiege von {AKTUELLER_RENTENWERT_2026.toLocaleString("de-DE")} € auf{" "}
             {RENTENANPASSUNG_2027_PROGNOSE.rentenwert.toLocaleString("de-DE")} €. Festgelegt wird die Erhöhung im
-            Frühjahr 2027; erst dann rechnet sie dieser Rechner ein.
+            Frühjahr 2027; erst dann rechnet sie dieser Rechner ein. Was sie für Ihre Rente bedeuten würde, zeigt{" "}
+            <Link href="/rentenerhoehung-2027" className="text-[#E60A1C] font-semibold hover:underline">Rentenerhöhung 2027</Link>.
           </li>
         </ul>
         <p>

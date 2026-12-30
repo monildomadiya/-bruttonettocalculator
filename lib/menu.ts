@@ -76,7 +76,8 @@ const KATEGORIEN: { id: string; label: string; icon: NavLink["icon"]; hrefs: str
     hrefs: [
       "/lohnsteuerrechner", "/steuerklassen", "/welche-steuerklasse-bin-ich", "/steuerklassenwechsel-rechner",
       "/brutto-netto-rechner-2027", "/einkommensteuer-rechner", "/einkommensteuer-rechner-2027",
-      "/steuerrueckerstattung-rechner", "/steuerklasse-4-mit-faktor", "/grenzsteuersatz-rechner", "/steuerfreibetrag-2026",
+      "/steuerrueckerstattung-rechner", "/steuerklasse-4-mit-faktor", "/grenzsteuersatz-rechner",
+      "/steuerfreibetrag-2027", "/steuerfreibetrag-2026",
       "/pendlerpauschale-rechner", "/verpflegungsmehraufwand-rechner", "/schenkungssteuer-rechner", "/erbschaftssteuer-rechner",
     ],
   },
@@ -113,7 +114,7 @@ const KATEGORIEN: { id: string; label: string; icon: NavLink["icon"]; hrefs: str
   {
     id: "rente", label: "Rente & Vorsorge", icon: PiggyBank,
     hrefs: [
-      "/rentenrechner", "/rente-brutto-netto-rechner", "/renteneintrittsalter-rechner", "/rentenpunkte-rechner",
+      "/rentenrechner", "/rente-brutto-netto-rechner", "/rentenerhoehung-2027", "/renteneintrittsalter-rechner", "/rentenpunkte-rechner",
       "/rentenabschlag-rechner", "/teilrente-rechner", "/altersteilzeit-rechner", "/rentenbesteuerung-rechner",
       "/aktivrente-rechner", "/erwerbsminderungsrente-rechner", "/muetterrente-rechner", "/witwenrente-rechner",
       "/altersvorsorgedepot-rechner", "/riester-rechner", "/bav-rechner",
@@ -226,6 +227,8 @@ const SUCHBEGRIFFE: Record<string, string> = {
   "/unterhaltsrechner": "kindesunterhalt",
   "/renteneintrittsalter-rechner": "rente mit 63 67 ruhestand",
   "/rente-brutto-netto-rechner": "rentner",
+  "/rentenerhoehung-2027": "rentenanpassung rentenwert mehr rente rentner",
+  "/steuerfreibetrag-2027": "freibeträge pauschbetrag steuerfrei verdienen",
   "/witwenrente-rechner": "hinterbliebenenrente",
   "/arbeitslosengeld-rechner": "alg 1 arbeitslos",
   "/buergergeld-rechner": "hartz 4 grundsicherungsgeld alg 2",

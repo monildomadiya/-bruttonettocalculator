@@ -89,16 +89,16 @@ const freibetraege = [
   },
   {
     name: "Übungsleiterpauschale",
-    wert: "3.000 €",
+    wert: "3.300 €",
     paar: null,
-    desc: "Nebenberufliche Tätigkeit als Trainer, Ausbilder, Dozent oder Pfleger im gemeinnützigen Bereich bleibt bis 3.000 €/Jahr steuer- und sozialabgabenfrei (§ 3 Nr. 26 EStG).",
+    desc: "Nebenberufliche Tätigkeit als Trainer, Ausbilder, Dozent oder Pfleger im gemeinnützigen Bereich bleibt bis 3.300 €/Jahr steuer- und sozialabgabenfrei (§ 3 Nr. 26 EStG). Bis 2025 waren es 3.000 €.",
     link: null,
   },
   {
     name: "Ehrenamtspauschale",
-    wert: "840 €",
+    wert: "960 €",
     paar: null,
-    desc: "Für ehrenamtliches Engagement (z. B. Vereinsvorstand, Kassenwart) — nicht kombinierbar mit der Übungsleiterpauschale für dieselbe Tätigkeit (§ 3 Nr. 26a EStG).",
+    desc: "Für ehrenamtliches Engagement (z. B. Vereinsvorstand, Kassenwart) — nicht kombinierbar mit der Übungsleiterpauschale für dieselbe Tätigkeit (§ 3 Nr. 26a EStG). Bis 2025 waren es 840 €.",
     link: null,
   },
   {

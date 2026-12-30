@@ -3,10 +3,15 @@ import { Calculator as CalcIcon, ListChecks, ChevronDown } from "lucide-react";
 import Calculator from "@/components/Calculator";
 import { pageImageUrl } from "@/lib/pageImage";
 import { SEITENJAHR as J } from "@/lib/seitenjahr";
-import { eur2, werteNetto } from "@/lib/ratgeberWerte";
+import { eur0, eur2, werteNetto } from "@/lib/ratgeberWerte";
+import { NETTO_2027 } from "@/lib/config2027";
+import { Tabelle } from "@/components/ToolKit";
+import Link from "next/link";
 
 const TITLE = `Brutto zu Netto Rechner ${J}: Brutto in Netto umrechnen`;
 const beispiel = werteNetto(3500, J);
+const vorjahr = werteNetto(3500, 2026);
+const BRUTTOS = [1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000];
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -84,6 +89,60 @@ export default function BruttoZuNettoPage() {
 
       <div className="w-full max-w-6xl mx-auto mb-16">
         <Calculator />
+      </div>
+
+      <div className="w-full max-w-6xl mx-auto mb-16" id="tabelle">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
+          Brutto in Netto umrechnen: Tabelle {J}
+        </h2>
+        <p className="text-sm sm:text-base text-black/70 mb-6">
+          Monatsnetto ohne Kirchensteuer. Klasse I und V kinderlos ab 23, Klasse III und IV mit Kind. {NETTO_2027.satz}
+        </p>
+        <Tabelle
+          minBreite={720}
+          kopf={["Brutto", "Klasse I", "Klasse III", "Klasse IV", "Klasse V", "Bleibt in I"]}
+          zeilen={BRUTTOS.map((b) => {
+            const n1 = werteNetto(b, J).nettoMonat;
+            return [
+              eur0(b),
+              eur2(n1),
+              eur2(werteNetto(b, J, { steuerklasse: 3, kinderlos: false }).nettoMonat),
+              eur2(werteNetto(b, J, { steuerklasse: 4, kinderlos: false }).nettoMonat),
+              eur2(werteNetto(b, J, { steuerklasse: 5 }).nettoMonat),
+              `${Math.round((n1 / b) * 100)} %`,
+            ];
+          })}
+        />
+        <p className="mt-3 text-sm text-black/60">
+          Feinere Schritte und alle sechs Klassen zeigt die{" "}
+          <Link href="/brutto-netto-gehaltstabelle" className="text-[#E60A1C] font-semibold hover:underline">Brutto-Netto-Tabelle</Link>,
+          den umgekehrten Weg der{" "}
+          <Link href="/rechner/netto-zu-brutto" className="text-[#E60A1C] font-semibold hover:underline">Netto-Brutto-Rechner</Link>.
+        </p>
+      </div>
+
+      <div className="w-full max-w-6xl mx-auto mb-16" id="abzuege">
+        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
+          Wohin das Brutto geht: 3.500 € im Einzelnen
+        </h2>
+        <p className="text-sm sm:text-base text-black/70 mb-6">
+          Steuerklasse I, kinderlos, ohne Kirchensteuer, Zusatzbeitrag 2,9 %. Links die Abrechnung ab Januar {J}, daneben 2026.
+        </p>
+        <Tabelle
+          minBreite={520}
+          kopf={["Posten", `${J}`, "2026"]}
+          zeilen={(
+            [
+              ["Bruttogehalt", () => 3500],
+              ["Rentenversicherung", (r) => -r.sv.rente / 12],
+              ["Krankenversicherung", (r) => -r.sv.kranken / 12],
+              ["Pflegeversicherung", (r) => -r.sv.pflege / 12],
+              ["Arbeitslosenversicherung", (r) => -r.sv.arbeitslosen / 12],
+              ["Lohnsteuer", (r) => -r.steuer.summeMonat],
+              ["Netto", (r) => r.nettoMonat],
+            ] as [string, (r: typeof beispiel) => number][]
+          ).map(([name, wert]) => [name, eur2(wert(beispiel)), eur2(wert(vorjahr))])}
+        />
       </div>
 
       {/* Erklärung: So wird gerechnet */}

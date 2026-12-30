@@ -1,5 +1,5 @@
 /**
- * Jahressonderzahlung im öffentlichen Dienst 2026 (§ 20 TVöD / § 20 TV-L).
+ * Jahressonderzahlung im öffentlichen Dienst 2026 und 2027 (§ 20 TVöD / § 20 TV-L).
  *
  * Quellen (Stand 04.10.2026, jeweils im Originaltext geprüft):
  * - TVöD Bund und VKA: Einigungspapier der Tarifverhandlungen vom 06.04.2025

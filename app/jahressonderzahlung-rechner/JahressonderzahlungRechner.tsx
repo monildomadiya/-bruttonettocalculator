@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Gift, Calculator, Info } from "lucide-react";
 import { formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
 import { nettoEinmalzahlung } from "@/lib/einmalzahlung";
+import { SEITENJAHR } from "@/lib/seitenjahr";
 import { JSZ_TARIFE, JSZ_ENTGELTGRUPPEN, egLabel, jszProzent, type JszTarif } from "@/data/jahressonderzahlung";
 import { TVOED_VKA_2026 } from "@/data/tvoed";
 
@@ -45,6 +46,7 @@ export default function JahressonderzahlungRechner() {
   const r = useMemo(
     () =>
       nettoEinmalzahlung({
+        jahr: SEITENJAHR,
         bruttoMonat: Math.max(0, brutto),
         einmal: jszBrutto,
         steuerklasse: sk,
@@ -60,16 +62,16 @@ export default function JahressonderzahlungRechner() {
       <section className="tool-hero relative overflow-hidden border-b border-black/[0.08]">
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <Gift size={14} /> TVöD · TV-L · November 2026
+            <Gift size={14} /> TVöD · TV-L · November 2027
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Jahressonderzahlung-
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">Rechner 2026</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">Rechner 2027</span>
             <span className="block text-xl sm:text-3xl lg:text-4xl font-bold text-black/75 mt-2">Weihnachtsgeld im öffentlichen Dienst</span>
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Wie viel <strong className="text-[#16181D]">Weihnachtsgeld</strong> bekommen Sie im öffentlichen Dienst — brutto
-            und netto? Die <strong className="text-[#16181D]">Jahressonderzahlung</strong> im November mit den Sätzen 2026
+            und netto? Die <strong className="text-[#16181D]">Jahressonderzahlung</strong> im November mit den Sätzen 2027
             für TVöD Bund, TVöD VKA und TV-L.
           </p>
         </div>
@@ -135,7 +137,7 @@ export default function JahressonderzahlungRechner() {
               </div>
 
               <div>
-                <label htmlFor="jsz-ohne" className="block text-sm font-semibold text-black/70 mb-2">Monate 2026 ohne Entgelt (je 1/12 weniger)</label>
+                <label htmlFor="jsz-ohne" className="block text-sm font-semibold text-black/70 mb-2">Monate 2027 ohne Entgelt (je 1/12 weniger)</label>
                 <select id="jsz-ohne" value={monateOhne} onChange={(e) => setMonateOhne(Number(e.target.value))} className={feld}>
                   {Array.from({ length: 12 }, (_, i) => <option key={i} value={i}>{i === 0 ? "keine — ganzes Jahr beschäftigt" : `${i} ${i === 1 ? "Monat" : "Monate"}`}</option>)}
                 </select>
@@ -160,7 +162,7 @@ export default function JahressonderzahlungRechner() {
                 </label>
                 <label className="flex items-center gap-3 text-sm font-medium text-black/80 cursor-pointer">
                   <input type="checkbox" checked={kinderlos23} onChange={(e) => setKinderlos23(e.target.checked)} className="h-4 w-4 accent-[#E60A1C]" />
-                  23 Jahre oder älter und kinderlos (+0,6 % Pflegeversicherung)
+                  23 Jahre oder älter und kinderlos (+0,9 % Pflegeversicherung)
                 </label>
               </div>
             </div>
@@ -171,7 +173,7 @@ export default function JahressonderzahlungRechner() {
               <Gift size={22} className="text-[#E60A1C]" /> Ihre Jahressonderzahlung
             </h2>
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-700 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
-              <Info size={13} className="flex-shrink-0" /> Auszahlung mit dem Novembergehalt 2026 — keine Steuerberatung
+              <Info size={13} className="flex-shrink-0" /> Auszahlung mit dem Novembergehalt 2027 — keine Steuerberatung
             </div>
             <div className="space-y-3" aria-live="polite">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 bg-[#FFFFFF] border border-black/[0.08] rounded-xl px-5 py-4">
