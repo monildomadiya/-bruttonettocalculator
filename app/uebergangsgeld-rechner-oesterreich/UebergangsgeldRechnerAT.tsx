@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Calculator, Info } from "lucide-react";
-import { formatEURat as eur } from "@/lib/oesterreich";
+import JahrWahl from "@/components/oesterreich/JahrWahl";
+import { AT_JAHR, formatEURat as eur, type JahrAT } from "@/lib/oesterreich";
 import { berechneUebergangsgeldAT } from "@/lib/uebergangsgeldAT";
 
 const inputCls =
@@ -30,6 +31,7 @@ function Zahl({ label, hint, value, onChange, euro = true, step = 50 }: { label:
 }
 
 export default function UebergangsgeldRechnerAT() {
+  const [jahr, setJahr] = useState<JahrAT>(AT_JAHR);
   const [pension, setPension] = useState(1600);
   const [partner, setPartner] = useState(false);
   const [kinder, setKinder] = useState(0);
@@ -37,8 +39,8 @@ export default function UebergangsgeldRechnerAT() {
   const [anr, setAnr] = useState(0);
 
   const r = useMemo(
-    () => berechneUebergangsgeldAT({ pension, partner, kinder, krankengeldMonat: kg, anrechnungMonat: anr }),
-    [pension, partner, kinder, kg, anr],
+    () => berechneUebergangsgeldAT({ pension, partner, kinder, krankengeldMonat: kg, anrechnungMonat: anr, jahr }),
+    [pension, partner, kinder, kg, anr, jahr],
   );
 
   return (
@@ -48,6 +50,7 @@ export default function UebergangsgeldRechnerAT() {
           <h2 className="text-lg sm:text-xl font-extrabold flex items-center gap-2">
             <Calculator size={20} className="text-[#E60A1C]" /> Ihre Angaben
           </h2>
+          <JahrWahl jahr={jahr} onChange={setJahr} />
           <Zahl
             label="Invaliditäts-/Berufsunfähigkeitspension, die jetzt gebühren würde (brutto/Monat)"
             hint="Laut Auskunft der Pensionsversicherung. Das Pensionskonto allein ist zu niedrig, weil die Zurechnung bis 60 fehlt."
@@ -101,7 +104,7 @@ export default function UebergangsgeldRechnerAT() {
 
           <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
             <Info size={12} className="flex-shrink-0 mt-0.5" />
-            Werte 2026. Übergangsgeld gibt es nur, wenn kein Anspruch auf Rehabilitationsgeld oder Umschulungsgeld besteht; bei
+            Richtsätze {jahr}. Übergangsgeld gibt es nur, wenn kein Anspruch auf Rehabilitationsgeld oder Umschulungsgeld besteht; bei
             medizinischer Rehabilitation erst ab der 27. Woche der Arbeitsunfähigkeit. Die Kinder-Erhöhung des Richtsatzes gilt nur
             für Kinder mit geringem eigenem Einkommen. Verbindlich ist der Bescheid der Pensionsversicherung.
           </p>

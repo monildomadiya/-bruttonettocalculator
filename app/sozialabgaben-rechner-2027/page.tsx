@@ -341,7 +341,7 @@ export default function SozialabgabenRechner2027Page() {
                   </td>
                   <td className="px-4 py-3 text-right">0,6 Pp.</td>
                   <td className="px-4 py-3 text-right font-bold">0,9 Pp.</td>
-                  <td className="px-4 py-3 text-black/60">Bundestag 11.12.2026, Bundesrat 18.12.2026</td>
+                  <td className="px-4 py-3 text-black/60">BGBl. 2026 I Nr. 438</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-3">Pflege-Grundbeitrag / Arbeitslosenversicherung</td>

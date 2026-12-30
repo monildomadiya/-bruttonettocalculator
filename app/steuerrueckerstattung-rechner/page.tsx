@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import SteuerrueckerstattungRechner from "./SteuerrueckerstattungRechner";
 import ToolContent from "@/components/ToolContent";
 import { TOOL_CONTENT } from "@/data/tool-content";
+import { Abschnitt, Tabelle } from "@/components/ToolKit";
+import { berechneErstattung } from "@/lib/steuererstattung";
+import { formatEUR } from "@/lib/taxCalculator";
 import { pageImageUrl } from "@/lib/pageImage";
+import { ERSTATTUNG_FAQS } from "./faqs";
 
 export const metadata: Metadata = {
-  title: "Lohnt sich die Steuererklärung? Steuerrückerstattung-Rechner 2026",
+  title: "Steuerrückerstattung-Rechner 2026: Lohnt sich die Erklärung?",
   description:
-    "Steuerrückerstattung-Rechner 2026: Wie viel Steuer bekomme ich zurück? Erstattung aus Werbungskosten & Sonderausgaben schätzen — im Schnitt rund 1.100 €.",
+    "Wie viel Steuer bekomme ich für 2026 zurück? Erstattung aus Werbungskosten, Sonderausgaben und fehlenden Arbeitsmonaten berechnen. Im Schnitt sind es 1.240 €.",
   keywords: [
     "steuerrückerstattung rechner",
     "steuererklärung rechner",
@@ -18,13 +22,15 @@ export const metadata: Metadata = {
     "werbungskosten steuer zurück",
     "lohnt sich steuererklärung rechner",
     "lohnt sich eine steuererklärung",
+    "steuererklärung 2026 rechner",
+    "steuererstattung nur halbes jahr gearbeitet",
   ],
   alternates: { canonical: "https://bruttonettocalculator.com/steuerrueckerstattung-rechner" },
   openGraph: {
     images: [pageImageUrl("/steuerrueckerstattung-rechner")],
-    title: "Lohnt sich die Steuererklärung? Steuerrückerstattung-Rechner 2026",
+    title: "Steuerrückerstattung-Rechner 2026: Lohnt sich die Erklärung?",
     description:
-      "Schätzen Sie Ihre Steuererstattung aus Werbungskosten & Sonderausgaben. Kostenloser Rechner für die Steuererklärung 2025/2026.",
+      "Steuererstattung für 2026 aus Werbungskosten, Sonderausgaben und fehlenden Arbeitsmonaten schätzen.",
     url: "https://bruttonettocalculator.com/steuerrueckerstattung-rechner",
     locale: "de_DE",
     type: "website",
@@ -38,45 +44,7 @@ export const metadata: Metadata = {
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "Lohnt sich eine Steuererklärung?",
-      acceptedAnswer: { "@type": "Answer", text: "Für die meisten Arbeitnehmer ja: Wer freiwillig abgibt, bekommt laut Statistischem Bundesamt im Schnitt rund 1.100 € zurück, und eine Nachzahlung droht bei der freiwilligen Abgabe nicht, weil Sie den Antrag zurücknehmen können. Besonders lohnt sie sich, wenn Ihre Werbungskosten über dem Pauschbetrag von 1.230 € liegen (2026 schon ab rund 15 km Arbeitsweg bei 220 Arbeitstagen), Sie den Job gewechselt oder nur einen Teil des Jahres gearbeitet haben, eine Abfindung bekamen oder Handwerkerkosten, Spenden oder Kirchensteuer angeben können. Freiwillig geht das vier Jahre rückwirkend; für 2022 also noch bis 31. Dezember 2026." },
-    },
-    {
-      "@type": "Question",
-      name: "Wie viel Steuern bekomme ich durchschnittlich zurück?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Laut Statistischem Bundesamt erhalten Arbeitnehmer, die eine Steuererklärung abgeben, im Durchschnitt rund 1.100 € zurück. Die tatsächliche Erstattung hängt von Einkommen, Steuerklasse und absetzbaren Kosten ab.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wie entsteht eine Steuerrückerstattung?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Der Arbeitgeber behält die Lohnsteuer nur mit dem Arbeitnehmer-Pauschbetrag von 1.230 € ein. Weist man in der Steuererklärung höhere Werbungskosten oder Sonderausgaben nach, sinkt das zu versteuernde Einkommen und die zu viel gezahlte Steuer wird erstattet.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Bis wann muss ich die Steuererklärung 2025 abgeben?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Bei Pflichtveranlagung ist die Frist für 2025 der 31. Juli 2026, mit Steuerberater bis Ende Februar 2027. Eine freiwillige Erklärung ist bis zu 4 Jahre rückwirkend möglich.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Was kann ich alles absetzen?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Häufige Werbungskosten sind Pendlerpauschale, Arbeitsmittel, Homeoffice-Pauschale (6 €/Tag, max. 1.260 €), Fortbildungen und Bewerbungskosten. Sonderausgaben sind z. B. Spenden oder Riester-Beiträge. Handwerkerleistungen mindern die Steuer direkt zu 20 %.",
-      },
-    },
-  ],
+  mainEntity: ERSTATTUNG_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
 const breadcrumbSchema = {
@@ -96,8 +64,14 @@ const appSchema = {
   name: "Steuerrückerstattung-Rechner 2026 Deutschland",
   url: "https://bruttonettocalculator.com/steuerrueckerstattung-rechner",
   description:
-    "Kostenloser Steuerrückerstattung-Rechner — mögliche Steuererstattung aus Werbungskosten und Sonderausgaben für die Steuererklärung 2025/2026 schätzen.",
+    "Kostenloser Steuerrückerstattung-Rechner — mögliche Steuererstattung aus Werbungskosten und Sonderausgaben für die Steuererklärung 2026 schätzen.",
 };
+
+const GEHAELTER = [2500, 3000, 3500, 4000, 5000];
+const MONATE = [3, 6, 9];
+const KILOMETER = [10, 15, 20, 30, 40, 50];
+/** Arbeitsweg: 0,38 € je Entfernungskilometer (§ 9 Abs. 1 Nr. 4 EStG, seit 2026) an 220 Tagen. */
+const fahrtkosten = (km: number) => km * 0.38 * 220;
 
 export default function SteuerrueckerstattungRechnerPage() {
   return (
@@ -106,6 +80,37 @@ export default function SteuerrueckerstattungRechnerPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <SteuerrueckerstattungRechner />
+      <Abschnitt
+        id="teiljahr"
+        titel="Nur einen Teil des Jahres gearbeitet: So viel kommt zurück"
+        intro="Steuerklasse I, 2026, kein weiteres Einkommen, keine zusätzlichen Werbungskosten. Typisch nach dem Berufseinstieg, vor der Elternzeit oder bei einem späten Jobwechsel."
+      >
+        <Tabelle
+          kopf={["Brutto / Monat", ...MONATE.map((m) => `${m} Monate`)]}
+          zeilen={GEHAELTER.map((b) => [
+            formatEUR(b),
+            ...MONATE.map((m) => formatEUR(berechneErstattung({ bruttoMonat: b, monate: m, steuerklasse: 1, werbungskosten: 0 }).gesamt)),
+          ])}
+        />
+        <p className="mt-3 text-xs sm:text-sm text-black/55">
+          Mit Arbeitslosengeld, Elterngeld oder Krankengeld in den übrigen Monaten fällt die Erstattung kleiner aus.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt
+        id="arbeitsweg"
+        titel="Erstattung durch den Arbeitsweg"
+        intro="Ganzes Jahr gearbeitet, 220 Fahrten, 0,38 € je Entfernungskilometer, Steuerklasse I. Nur der Teil über 1.230 € bringt Geld."
+      >
+        <Tabelle
+          kopf={["Einfache Strecke", "Werbungskosten", "bei 3.000 € brutto", "bei 4.500 € brutto"]}
+          zeilen={KILOMETER.map((km) => [
+            `${km} km`,
+            formatEUR(fahrtkosten(km)),
+            ...[3000, 4500].map((b) => formatEUR(berechneErstattung({ bruttoMonat: b, monate: 12, steuerklasse: 1, werbungskosten: fahrtkosten(km) }).gesamt)),
+          ])}
+        />
+      </Abschnitt>
       <ToolContent config={TOOL_CONTENT["/steuerrueckerstattung-rechner"]} />
     </>
   );

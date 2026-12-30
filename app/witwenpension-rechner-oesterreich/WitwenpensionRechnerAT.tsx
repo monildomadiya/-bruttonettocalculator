@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Calculator, Info, CalendarClock } from "lucide-react";
-import { formatEURat as eur, berechnePensionAT } from "@/lib/oesterreich";
+import JahrWahl from "@/components/oesterreich/JahrWahl";
+import { AT_JAHR, formatEURat as eur, berechnePensionAT, type JahrAT } from "@/lib/oesterreich";
 import { berechneWitwenpensionAT, befristung, WITWENPENSION_AT, type StatusBeiHeirat } from "@/lib/witwenpensionAT";
 
 const inputCls =
@@ -33,6 +34,7 @@ function Zahl({ label, hint, value, onChange }: { label: string; hint?: string; 
 }
 
 export default function WitwenpensionRechnerAT() {
+  const [jahr, setJahr] = useState<JahrAT>(AT_JAHR);
   const [pension, setPension] = useState(2200);
   const [einkV, setEinkV] = useState(84000);
   const [einkW, setEinkW] = useState(42000);
@@ -45,10 +47,10 @@ export default function WitwenpensionRechnerAT() {
   const [ausnahme, setAusnahme] = useState(true);
 
   const r = useMemo(
-    () => berechneWitwenpensionAT({ pensionVerstorben: pension, einkommenVerstorben2J: einkV, einkommenWitwe2J: einkW, eigenesEinkommenMonat: eigen }),
-    [pension, einkV, einkW, eigen],
+    () => berechneWitwenpensionAT({ pensionVerstorben: pension, einkommenVerstorben2J: einkV, einkommenWitwe2J: einkW, eigenesEinkommenMonat: eigen, jahr }),
+    [pension, einkV, einkW, eigen, jahr],
   );
-  const netto = useMemo(() => berechnePensionAT({ bruttoPension: r.pension, erhoehterPab: false, avabKinder: 0 }), [r.pension]);
+  const netto = useMemo(() => berechnePensionAT({ bruttoPension: r.pension, erhoehterPab: false, avabKinder: 0, jahr }), [r.pension, jahr]);
   const b = useMemo(
     () => befristung({ alterWitwe: alter, ehedauer: ehe, statusBeiHeirat: status, altersunterschied: diff, ausnahme }),
     [alter, ehe, status, diff, ausnahme],
@@ -61,6 +63,7 @@ export default function WitwenpensionRechnerAT() {
           <h2 className="font-display font-extrabold text-lg flex items-center gap-2">
             <Calculator size={18} className="text-[#E60A1C]" /> Ihre Angaben
           </h2>
+          <JahrWahl jahr={jahr} onChange={setJahr} />
           <Zahl
             label="Pension des verstorbenen Ehepartners (brutto/Monat)"
             hint="Pension, die er/sie bezogen hat oder bezogen hätte — laut Pensionsbescheid oder Pensionskonto."
@@ -117,7 +120,7 @@ export default function WitwenpensionRechnerAT() {
                 {r.erhoehung > 0 && (
                   <tr>
                     <td className="py-2 pr-2">
-                      Erhöhung, weil Ihr Einkommen + Pension unter {eur(Math.max(WITWENPENSION_AT.grenzbetrag2026, pension * 0.6))} lag
+                      Erhöhung, weil Ihr Einkommen + Pension unter {eur(Math.max(WITWENPENSION_AT.grenzbetrag[jahr], pension * 0.6))} lag
                     </td>
                     <td className="py-2 text-right font-semibold">+ {eur(r.erhoehung)}</td>
                   </tr>
@@ -179,7 +182,7 @@ export default function WitwenpensionRechnerAT() {
 
           <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
             <Info size={12} className="flex-shrink-0 mt-0.5" />
-            Grenzbetrag {eur(WITWENPENSION_AT.grenzbetrag2026)} und Obergrenze {eur(WITWENPENSION_AT.obergrenze)} laut PVA (Stand 2026). Nicht
+            Grenzbetrag {jahr}: {eur(WITWENPENSION_AT.grenzbetrag[jahr])}, Obergrenze {eur(WITWENPENSION_AT.obergrenze)}. Nicht
             berücksichtigt: 60 % eines besonderen Steigerungsbetrags (Höherversicherung), die günstigere Vier-Jahres-Berechnung bei
             Krankheit oder Arbeitslosigkeit des Verstorbenen, Unterhaltsgrenze nach einer Scheidung. Netto ohne erhöhten
             Pensionistenabsetzbetrag. Verbindlich ist der Bescheid der Pensionsversicherung.

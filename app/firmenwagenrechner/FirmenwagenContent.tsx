@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { calculateNetto, formatEUR } from "@/lib/taxCalculator";
 import { SEITENJAHR } from "@/lib/seitenjahr";
+import { nettoKosten } from "@/lib/firmenwagen";
+import { Tabelle } from "@/components/ToolKit";
 
 /**
  * Server-rendered SEO content for the Firmenwagenrechner. The worked example
@@ -27,6 +29,9 @@ function worked() {
 
   return { gwvPrivat, gwvPendler, gwv, zusatzAbgaben, nettoOhne: ohne.nettoMonat };
 }
+
+const LISTENPREISE = [30000, 40000, 50000, 60000, 70000, 80000];
+const KILOMETER = [0, 5, 10, 20, 30, 50];
 
 export default function FirmenwagenContent() {
   const w = worked();
@@ -83,6 +88,40 @@ export default function FirmenwagenContent() {
           Die reine private Nutzung kostet Sie also nicht den vollen geldwerten Vorteil, sondern die darauf
           anfallenden zusätzlichen Abgaben von rund {formatEUR(w.zusatzAbgaben)} im Monat. Unverbindliche Berechnung.
         </p>
+      </section>
+
+      <section className="py-6" aria-labelledby="fw-listenpreis">
+        <h2 id="fw-listenpreis" className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
+          Tabelle: Nettokosten nach Listenpreis und Antrieb
+        </h2>
+        <p className="text-black/65 text-sm sm:text-base mb-5 max-w-3xl">
+          So viel weniger Netto bleibt im Monat bei {formatEUR(BEISPIEL.bruttoMonat)} brutto, Steuerklasse&nbsp;I, kinderlos
+          und 15 km Arbeitsweg ({SEITENJAHR}).
+        </p>
+        <Tabelle
+          kopf={["Listenpreis", "Verbrenner (1 %)", "Plug-in-Hybrid (0,5 %)", "Elektro (0,25 %)"]}
+          zeilen={LISTENPREISE.map((lp) => [
+            formatEUR(lp),
+            ...(["verbrenner", "hybrid", "elektro"] as const).map((typ) => formatEUR(nettoKosten({ brutto: BEISPIEL.bruttoMonat, listenpreis: lp, km: 15, typ }))),
+          ])}
+        />
+      </section>
+
+      <section className="py-6" aria-labelledby="fw-kilometer">
+        <h2 id="fw-kilometer" className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-2">
+          Tabelle: Nettokosten nach Arbeitsweg
+        </h2>
+        <p className="text-black/65 text-sm sm:text-base mb-5 max-w-3xl">
+          Listenpreis {formatEUR(BEISPIEL.listenpreis)}, sonst gleiche Angaben. 0 km gilt auch, wenn Sie den Wagen nicht
+          für den Arbeitsweg nutzen dürfen.
+        </p>
+        <Tabelle
+          kopf={["Einfache Strecke", "Verbrenner (1 %)", "Plug-in-Hybrid (0,5 %)", "Elektro (0,25 %)"]}
+          zeilen={KILOMETER.map((km) => [
+            `${km} km`,
+            ...(["verbrenner", "hybrid", "elektro"] as const).map((typ) => formatEUR(nettoKosten({ brutto: BEISPIEL.bruttoMonat, listenpreis: BEISPIEL.listenpreis, km, typ }))),
+          ])}
+        />
       </section>
 
       {/* Erklärungen */}

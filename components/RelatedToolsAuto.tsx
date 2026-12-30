@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import RelatedCalculators from "./RelatedCalculators";
-import { getRelatedCalculators } from "@/lib/navigation";
+import { getRelatedCalculators } from "@/lib/related";
 
 /**
  * Drops a topically-relevant "Ähnliche Rechner" internal-linking block at the
@@ -48,6 +48,13 @@ const EXCLUDED = new Set([
   "/ueber-uns",
 ]);
 
+/** Überschrift und Linktext in der Sprache der Seite. */
+const TEXTE: Record<string, { titel: string; link: string }> = {
+  de: { titel: "Ähnliche Rechner & Tools", link: "Öffnen" },
+  en: { titel: "Related calculators", link: "Open" },
+  pl: { titel: "Inne kalkulatory", link: "Otwórz" },
+};
+
 /**
  * Whether the auto related-tools block renders on this path.
  */
@@ -64,9 +71,12 @@ export default function RelatedToolsAuto() {
 
   const links = getRelatedCalculators(pathname, 6);
 
+  const sprache = TEXTE[pathname.split("/")[1]] ?? TEXTE.de;
+
   return (
     <RelatedCalculators
-      title="Ähnliche Rechner & Tools"
+      title={sprache.titel}
+      linkText={sprache.link}
       links={links}
       className="border-t border-black/[0.08] pt-10 mt-4"
     />

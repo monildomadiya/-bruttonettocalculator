@@ -3,10 +3,13 @@ import Link from "next/link";
 import { Scale, AlertCircle, ChevronDown, Calculator, BookOpen } from "lucide-react";
 import { pageImageUrl } from "@/lib/pageImage";
 import { pageStand } from "@/lib/pageDates";
+import CalculatorSchema from "@/components/CalculatorSchema";
+import PfaendungsRechner from "./PfaendungsRechner";
 import {
   PFAENDUNG,
   pfaendbarerBetrag,
   pfaendungsfreibetrag,
+  P_KONTO_GRUNDFREIBETRAG,
   WEIHNACHTSGELD_UNPFAENDBAR,
 } from "@/lib/pfaendung";
 
@@ -21,13 +24,17 @@ const eur = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2,
 const GRUND = eur(PFAENDUNG.grundfreibetrag);
 const STAND = pageStand("/pfaendungstabelle");
 
-const TITLE = `Pfändungstabelle 2026/27: Freibetrag ${GRUND} € ab Juli`;
-const DESCRIPTION = `Pfändungstabelle ab ${PFAENDUNG.gueltigAb}: Freibetrag ${GRUND} € netto, mit Unterhaltspflichten bis ${eur(pfaendungsfreibetrag(5))} €. Für 0 bis 5 Personen, gültig bis ${PFAENDUNG.gueltigBis}.`;
+const TITLE = "Pfändungsrechner & Pfändungstabelle 2026/2027";
+const DESCRIPTION = `Pfändbaren Betrag berechnen: Netto oder Brutto eingeben, Ergebnis sofort. Freibetrag ${GRUND} €, mit Tabelle für 0 bis 5 Personen. Gültig bis ${PFAENDUNG.gueltigBis}.`;
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
+    "Pfändungsrechner",
+    "Pfändungsrechner 2027",
+    "Lohnpfändung Rechner",
+    "pfändbarer Betrag berechnen",
     "Pfändungstabelle 2026",
     "Pfändungstabelle 2027",
     "Pfändungstabelle",
@@ -49,7 +56,8 @@ export const metadata: Metadata = {
 };
 
 const PERSONEN = [0, 1, 2, 3, 4, 5];
-const NETTO_ZEILEN = [1600, 1700, 1800, 1900, 2000, 2200, 2400, 2600, 2800, 3000, 3200, 3400, 3600, 3800, 4000, 4200, 4400, 4600, 4800];
+/** 1.600 € bis 4.850 € in 50-€-Schritten; Zwischenwerte liefert der Rechner. */
+const NETTO_ZEILEN = Array.from({ length: 66 }, (_, i) => 1600 + i * 50);
 
 const tableData = NETTO_ZEILEN.map((netto) => ({ netto, werte: PERSONEN.map((n) => pfaendbarerBetrag(netto, n)) }));
 
@@ -85,42 +93,51 @@ const faqs = [
     a: `Wenn Ihr Nettolohn unter ${eur(ERSTE_ZEILE)} € bleibt (ohne Unterhaltspflicht). Erst ab dieser Tabellenzeile ist ein Betrag pfändbar, weil die Tabelle den Lohn auf volle 10 € abrundet. Mit Unterhaltspflichten liegt die Grenze entsprechend höher, siehe Übersicht.`,
   },
   {
+    q: "Was darf vom Lohn nicht gepfändet werden?",
+    a: "Ganz unpfändbar sind Urlaubsgeld im üblichen Rahmen, Aufwandsentschädigungen und Spesen sowie Gefahren-, Schmutz- und Erschwerniszulagen (§ 850a ZPO). Auch Zuschläge für Nacht-, Sonn- und Feiertagsarbeit zählen nach der Rechtsprechung des Bundesarbeitsgerichts dazu, soweit sie steuerfrei sind. Die Vergütung für Überstunden ist zur Hälfte geschützt. Diese Beträge zieht der Arbeitgeber ab, bevor er in die Tabelle schaut.",
+  },
+  {
+    q: "Wie viel ist auf dem P-Konto geschützt?",
+    a: `Automatisch ${eur(P_KONTO_GRUNDFREIBETRAG)} € im Kalendermonat, das ist der auf volle 10 € aufgerundete Grundfreibetrag (§ 899 ZPO). Mit einer Bescheinigung steigt der Schutz um ${eur(PFAENDUNG.erstePerson)} € für die erste und je ${eur(PFAENDUNG.weiterePerson)} € für die zweite bis fünfte Person, der Sie Unterhalt zahlen. Die Bescheinigung stellen zum Beispiel Schuldnerberatungen, Arbeitgeber oder die Familienkasse aus.`,
+  },
+  {
+    q: "Gilt die Pfändungstabelle auch bei Unterhaltsschulden?",
+    a: "Nein. Wird wegen Unterhalt gepfändet, setzt das Gericht einen niedrigeren Freibetrag fest, der nur den notwendigen eigenen Unterhalt deckt (§ 850d ZPO). Auch von Überstunden und Weihnachtsgeld bleibt dann weniger geschützt.",
+  },
+  {
     q: "Gilt die Pfändungstabelle auch für Selbstständige?",
     a: "§ 850c ZPO gilt für Arbeitseinkommen. Bei Selbstständigen setzt das Vollstreckungsgericht den pfändungsfreien Betrag auf Antrag fest (§ 850i ZPO) und orientiert sich dabei an denselben Freigrenzen. Für Konten gilt der Pfändungsschutz über das P-Konto (§ 850k ZPO).",
   },
 ];
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-};
-
 export default function PfaendungstabellePage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      <CalculatorSchema
+        name="Pfändungsrechner 2026/2027"
+        url="https://bruttonettocalculator.com/pfaendungstabelle"
+        breadcrumbLabel="Pfändungsrechner & Pfändungstabelle"
+        description="Kostenloser Pfändungsrechner nach § 850c ZPO: pfändbarer Betrag aus Netto- oder Bruttolohn für 0 bis 5 unterhaltsberechtigte Personen, mit vollständiger Tabelle."
+        faqs={faqs}
       />
 
       <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
         {/* Hero */}
         <section className="tool-hero relative overflow-hidden border-b border-black/[0.08]">
-          <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-28 text-center">
+          <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-20 text-center">
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
               <Scale size={14} />
               § 850c ZPO · Gültig ab 01.07.2026
             </div>
-            <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
-              Pfändungstabelle{" "}
+            <h1 className="font-extrabold text-3xl sm:text-5xl tracking-tight mb-3 sm:mb-6 leading-tight">
+              Pfändungsrechner &amp; Pfändungstabelle{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E60A1C] to-[#FF4D5E]">
                 2026/2027
               </span>
             </h1>
             <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
-              Pfändungsfreigrenzen nach § 850c ZPO vom {PFAENDUNG.gueltigAb} bis {PFAENDUNG.gueltigBis}: Freibetrag und
-              pfändbarer Betrag für 0 bis 5&nbsp;Unterhaltspflichten, nach der amtlichen Tabelle berechnet.
+              Wie viel darf vom Lohn gepfändet werden? Netto oder Brutto eingeben und den pfändbaren Betrag nach
+              § 850c ZPO sofort ablesen, gültig vom {PFAENDUNG.gueltigAb} bis {PFAENDUNG.gueltigBis}.
             </p>
 
             {/* Key stat cards */}
@@ -140,6 +157,8 @@ export default function PfaendungstabellePage() {
             </div>
           </div>
         </section>
+
+        <PfaendungsRechner />
 
         {/* Info notice */}
         <section className="max-w-6xl mx-auto px-5 py-8">
@@ -221,7 +240,7 @@ export default function PfaendungstabellePage() {
           </h2>
           <p className="text-black/60 mb-6 text-sm sm:text-base">
             Pfändbarer Betrag in € pro Monat, jeweils für die Tabellenzeile ab diesem Nettolohn (die amtliche Tabelle rechnet
-            in 10-€-Schritten). Spalten: Anzahl der unterhaltsberechtigten Personen.
+            in 10-€-Schritten, die Zwischenwerte zeigt der <a href="#rechner" className="text-[#E60A1C] font-semibold hover:underline">Pfändungsrechner</a>). Spalten: Anzahl der unterhaltsberechtigten Personen.
           </p>
           <div className="overflow-x-auto rounded-2xl border border-black/[0.08]">
             <table className="w-full text-xs sm:text-sm">
@@ -268,7 +287,7 @@ export default function PfaendungstabellePage() {
         {/* FAQ */}
         <section className="max-w-6xl mx-auto px-5 py-10">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D] mb-8">
-            Häufige Fragen zur Pfändungstabelle
+            Häufige Fragen zur Lohnpfändung
           </h2>
           <div className="space-y-3">
             {faqs.map((faq, i) => (

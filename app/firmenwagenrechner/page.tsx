@@ -3,6 +3,7 @@ import FirmenwagenrechnerCalculator from "./FirmenwagenrechnerCalculator";
 import FirmenwagenContent from "./FirmenwagenContent";
 import RelatedCalculators from "@/components/RelatedCalculators";
 import { pageImageUrl } from "@/lib/pageImage";
+import { FIRMENWAGEN_FAQS } from "./faqs";
 
 export const metadata: Metadata = {
   // „brutto netto rechner mit firmenwagen" war Breakout in Google Trends DE (5.10.2026).
@@ -47,32 +48,7 @@ export const metadata: Metadata = {
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "Wie funktioniert die 1%-Regelung beim Firmenwagen?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Bei der 1%-Regelung wird monatlich 1 % des Bruttolistenpreises des Firmenwagens als geldwerter Vorteil zum Bruttogehalt hinzugerechnet. Für den Arbeitsweg kommt ein Zuschlag von 0,03 % des Listenpreises je Entfernungskilometer hinzu.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Wie hoch ist die 1%-Regelung bei Elektroautos?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Für reine Elektroautos, die ab dem 1. Juli 2025 angeschafft wurden, gilt bis 100.000 € Bruttolistenpreis ein Satz von 0,25 % im Monat (für Anschaffungen 2024 bis Juni 2025: bis 70.000 €). Teurere E-Autos und Plug-in-Hybride mit höchstens 50 g CO₂/km oder mindestens 80 km elektrischer Reichweite werden mit 0,5 % versteuert.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Was ist der geldwerte Vorteil beim Firmenwagen?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Der geldwerte Vorteil ist der steuerpflichtige Wert der privaten Nutzung des Firmenwagens. Er wird dem Bruttogehalt hinzugerechnet und erhöht so die Bemessungsgrundlage für Lohnsteuer und Sozialabgaben — das Nettogehalt sinkt entsprechend.",
-      },
-    },
-  ],
+  mainEntity: FIRMENWAGEN_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
 const breadcrumbSchema = {

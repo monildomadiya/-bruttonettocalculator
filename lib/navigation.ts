@@ -49,7 +49,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/beitragsbemessungsgrenze-2026", label: "Beitragsbemessungsgrenze 2026", icon: Scale, description: "69.750 € & 101.400 € · alle Grenzwerte" },
       { href: "/beitragsbemessungsgrenze-2027", label: "Beitragsbemessungsgrenze 2027", icon: Scale, description: "76.500 € & 106.200 € · alle Grenzwerte" },
       { href: "/sozialabgaben-rechner-2027", label: "Sozialabgaben-Rechner 2027", icon: TrendingUp, description: "Wie viel mehr zahlen Sie 2027?" },
-      { href: "/brutto-netto-rechner-oesterreich", label: "Brutto-Netto-Rechner Österreich", icon: Calculator, description: "Netto 2026 mit 13. & 14. Gehalt" },
+      { href: "/brutto-netto-rechner-oesterreich", label: "Brutto-Netto-Rechner Österreich", icon: Calculator, description: "Netto 2027 mit 13. & 14. Gehalt" },
       { href: "/tvoed-rechner", label: "TVöD-Rechner 2027", icon: Landmark, description: "Entgelttabelle mit Netto je Gruppe" },
       { href: "/tvoed-sue-tabelle", label: "TVöD SuE Tabelle", icon: Baby, description: "S 2 bis S 18 mit Netto" },
       { href: "/tv-l-rechner", label: "TV-L-Rechner 2027", icon: Landmark, description: "Länder-Tabelle mit Netto je Gruppe" },
@@ -89,7 +89,7 @@ export const calculatorGroups: NavGroup[] = [
       { href: "/uebergangsgeld-beamte-rechner", label: "Übergangsgeld Beamte", icon: HeartPulse, description: "Entlassung: bis 6-fach" },
       { href: "/kinderkrankengeld-rechner", label: "Kinderkrankengeld-Rechner", icon: HeartPulse, description: "Höhe & Tage 2026/2027" },
       { href: "/pflegegeld-rechner", label: "Pflegegeld-Rechner", icon: HeartHandshake, description: "Pflegegrad 2–5 · Reform 2027" },
-      { href: "/pfaendungstabelle", label: "Pfändungstabelle", icon: Scale, description: "Freigrenzen bis Juni 2027" },
+      { href: "/pfaendungstabelle", label: "Pfändungsrechner & Tabelle", icon: Scale, description: "Pfändbarer Betrag bis Juni 2027" },
     ],
   },
   {
@@ -142,25 +142,25 @@ export const allCalculatorLinks: NavLink[] = calculatorGroups.flatMap((g) => g.i
 /**
  * Länder-Cluster außerhalb des Mega-Menüs (das Menü hat drei Spalten; eine
  * vierte Gruppe landete unter der 27 Einträge langen ersten Spalte). Diese
- * Seiten rechnen fremdes Recht — ihr "Ähnliche Rechner"-Block soll nur auf
- * Seiten desselben Landes zeigen, nicht auf deutsche PKV- oder Riester-Rechner.
+ * Seiten rechnen fremdes Recht — ihr "Ähnliche Rechner"-Block (lib/related.ts)
+ * bleibt im selben Land, statt auf deutsche PKV- oder Riester-Rechner zu zeigen.
  * Verlinkt werden sie crawlbar über den Footer und den Block selbst.
  */
 export const regionalGroups: NavGroup[] = [
   {
     label: "Österreich",
     items: [
-      { href: "/brutto-netto-rechner-oesterreich", label: "Brutto-Netto-Rechner Österreich", icon: Calculator, description: "Netto 2026 mit 13. & 14. Gehalt" },
+      { href: "/brutto-netto-rechner-oesterreich", label: "Brutto-Netto-Rechner Österreich", icon: Calculator, description: "Netto 2027 mit 13. & 14. Gehalt" },
       { href: "/netto-brutto-rechner-oesterreich", label: "Netto-Brutto-Rechner Österreich", icon: Calculator, description: "Wunsch-Netto in Brutto umrechnen" },
-      { href: "/brutto-netto-rechner-oesterreich-2027", label: "Brutto-Netto-Rechner Österreich 2027", icon: Calendar, description: "Neue Steuerstufen ab Jänner 2027" },
-      { href: "/pension-brutto-netto-rechner-oesterreich", label: "Pensionsrechner Österreich", icon: PiggyBank, description: "Nettopension 2026 & 2027" },
+      { href: "/brutto-netto-rechner-oesterreich-2027", label: "Gehalt 2027 Österreich", icon: Calendar, description: "Netto-Vergleich mit 2026" },
+      { href: "/pension-brutto-netto-rechner-oesterreich", label: "Pensionsrechner Österreich", icon: PiggyBank, description: "Nettopension 2027 & 2026" },
       { href: "/witwenpension-rechner-oesterreich", label: "Witwenpension Österreich", icon: PiggyBank, description: "0–60 % nach § 264 ASVG" },
       { href: "/uebergangsgeld-rechner-oesterreich", label: "Übergangsgeld Österreich", icon: PiggyBank, description: "PVA-Reha, § 306 ASVG" },
       { href: "/kinderbetreuungsgeld-rechner", label: "Kinderbetreuungsgeld-Rechner", icon: Baby, description: "KBG-Konto oder einkommensabhängig" },
       { href: "/schenkungssteuer-rechner-oesterreich", label: "Schenkung Österreich", icon: Gift, description: "Grunderwerbsteuer & Meldepflicht" },
       { href: "/erbschaftssteuer-rechner-oesterreich", label: "Erbschaft Österreich", icon: Users, description: "Erbteil, Pflichtteil, Grunderwerbsteuer" },
       { href: "/pendlerpauschale-rechner-oesterreich", label: "Pendlerpauschale Österreich", icon: Route, description: "Klein/groß + Pendlereuro 6 €" },
-      { href: "/familienbeihilfe-rechner-oesterreich", label: "Familienbeihilfe Österreich", icon: Baby, description: "Tabelle 2026, Geschwisterstaffel" },
+      { href: "/familienbeihilfe-rechner-oesterreich", label: "Familienbeihilfe Österreich", icon: Baby, description: "Tabelle und Termine 2027" },
       { href: "/lohnsteuer-oesterreich", label: "Lohnsteuer Österreich", icon: Receipt, description: "Steuerstufen & Lohnsteuertabelle" },
       { href: "/teilzeit-rechner-oesterreich", label: "Teilzeit-Rechner Österreich", icon: Timer, description: "Netto bei 20, 25, 30 Stunden" },
       { href: "/lehrer-gehalt-oesterreich", label: "Lehrer-Gehalt Österreich", icon: GraduationCap, description: "Schema pd mit Netto" },
@@ -171,9 +171,9 @@ export const regionalGroups: NavGroup[] = [
   {
     label: "Schweiz",
     items: [
-      { href: "/brutto-netto-rechner-schweiz", label: "Brutto Netto Rechner Schweiz", icon: Calculator, description: "Nettolohn 2026 & 2027 in CHF" },
+      { href: "/brutto-netto-rechner-schweiz", label: "Brutto Netto Rechner Schweiz", icon: Calculator, description: "Nettolohn 2027 & 2026 in CHF" },
       { href: "/bvg-abzug-rechner", label: "BVG-Abzug-Rechner", icon: PiggyBank, description: "Pensionskasse nach Alter" },
-      { href: "/ahv-abzug-schweiz", label: "AHV-Abzug 2026 & 2027", icon: Receipt, description: "AHV/IV/EO 5,3 % & ALV" },
+      { href: "/ahv-abzug-schweiz", label: "AHV-Abzug 2027 & 2026", icon: Receipt, description: "AHV/IV/EO 5,3 % & ALV" },
       { href: "/13-monatslohn-rechner-schweiz", label: "13. Monatslohn Rechner", icon: Calendar, description: "Pro rata & Stundenlohn" },
     ],
   },
@@ -202,104 +202,3 @@ export const regionalGroups: NavGroup[] = [
     ],
   },
 ];
-
-/**
- * High-value "hub" pages every visitor is likely to want next. Used to fill up
- * a related-tools block once the topically-closest siblings are exhausted, so
- * we always funnel toward the main money pages.
- */
-const EVERGREEN_HREFS = ["/", "/gehaltsrechner", "/steuerklassen", "/brutto-netto-rechner-2026"];
-
-/**
- * Tools whose topic sits in a high-value advertising vertical.
- *
- * Ad revenue on this site is not evenly spread across the ~70 calculators. A
- * generic salary query is bid on at cents; private health insurance, property
- * finance, retirement products, capital-gains tax and inheritance tax are among
- * the most expensive keyword sets in the German market, because a single
- * conversion is worth hundreds of euros to the advertiser. Two visits to
- * `/private-krankenversicherung-vs-gesetzlich` can be worth more than a hundred
- * to a plain brutto-netto page.
- *
- * These pages already exist — they were simply buried. Reserving a couple of
- * slots in every related-tools block for them shifts the session mix toward the
- * inventory that actually earns, without displacing the topically closest
- * siblings, which still fill the block first.
- *
- * Order matters: earlier entries are offered first.
- */
-const HIGH_VALUE_HREFS = [
-  "/private-krankenversicherung-vs-gesetzlich",
-  "/bav-rechner",
-  "/riester-rechner",
-  "/firmenwagenrechner",
-  "/rentenrechner",
-];
-
-/** How many slots of a related-tools block are reserved for high-value tools. */
-const HIGH_VALUE_SLOTS = 2;
-
-/**
- * Returns topically-related tools for a given page, for the "Ähnliche Rechner"
- * internal-linking block.
- *
- * Fill order: siblings from the same category (most relevant), then evergreen
- * hub pages, then anything else — always excluding the current page and
- * de-duplicating. Pages that aren't in the nav (e.g. amount pages) still get a
- * sensible evergreen-led set.
- *
- * The last `HIGH_VALUE_SLOTS` positions are then reserved for
- * `HIGH_VALUE_HREFS` (see above), unless the topical picks already cover them.
- * Relevance keeps the first and largest share of the block, so this trades a
- * little breadth for revenue rather than swapping out the useful links.
- */
-export function getRelatedCalculators(
-  currentHref: string,
-  count = 6
-): { href: string; label: string; desc?: string }[] {
-  const regional = regionalGroups.find((g) => g.items.some((i) => i.href === currentHref));
-  if (regional) {
-    return regional.items
-      .filter((i) => i.href !== currentHref)
-      .slice(0, count)
-      .map((i) => ({ href: i.href, label: i.label, desc: i.description }));
-  }
-
-  const group = calculatorGroups.find((g) => g.items.some((i) => i.href === currentHref));
-  const picked: NavLink[] = [];
-  const add = (link?: NavLink) => {
-    if (!link) return;
-    if (link.href === currentHref) return;
-    if (picked.some((p) => p.href === link.href)) return;
-    picked.push(link);
-  };
-
-  // 1) siblings from the same category — the most relevant next steps
-  group?.items.forEach(add);
-  // 2) evergreen hubs to funnel toward the main pages
-  EVERGREEN_HREFS.forEach((href) => add(allCalculatorLinks.find((l) => l.href === href)));
-  // 3) fall back to filling from everything else
-  allCalculatorLinks.forEach(add);
-
-  const result = picked.slice(0, count);
-
-  // 4) reserve the tail for high-value tools that did not already make the cut
-  const reserved = Math.min(HIGH_VALUE_SLOTS, Math.max(0, count - 1));
-  if (reserved > 0) {
-    const candidates = HIGH_VALUE_HREFS.filter(
-      (href) => href !== currentHref && !result.some((r) => r.href === href)
-    )
-      .map((href) => allCalculatorLinks.find((l) => l.href === href))
-      .filter((l): l is NavLink => Boolean(l))
-      .slice(0, reserved);
-
-    // Replace from the end, so the closest topical matches at the top survive.
-    candidates.forEach((c, i) => {
-      const slot = result.length - candidates.length + i;
-      if (slot >= 0) result[slot] = c;
-      else result.push(c);
-    });
-  }
-
-  return result.map((i) => ({ href: i.href, label: i.label, desc: i.description }));
-}

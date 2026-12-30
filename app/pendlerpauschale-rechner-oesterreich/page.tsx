@@ -3,19 +3,21 @@ import { Table2, Clock, HelpCircle, Wallet } from "lucide-react";
 import Section from "@/components/ui/Section";
 import TableOfContents from "@/components/TableOfContents";
 import PendlerRechnerAT from "./PendlerRechnerAT";
-import { formatEURat as eur, AT_2026 } from "@/lib/oesterreich";
+import { AT_AKTUELL, AT_JAHR, AT_VORJAHR, AT_WERTE, formatEURat as eur } from "@/lib/oesterreich";
 import { pendlerAT } from "@/lib/pendlerAT";
 import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, eur0, type AtFaq } from "@/components/oesterreich/AtShared";
 
 /**
- * Pendlerpauschale Österreich 2026. Rechenkern lib/pendlerAT.ts auf
- * lib/oesterreich.ts (npm run test:pendler-at).
+ * Pendlerpauschale Österreich 2027 (Beträge wie 2026). Rechenkern
+ * lib/pendlerAT.ts auf lib/oesterreich.ts (npm run test:pendler-at).
+ * SV-Rückerstattung 2027 bis 508 €, mit Pendlerpauschale bis 767 €: USP
+ * „Negativsteuer“, geprüft 30.12.2026.
  */
 
 const PATH = "/pendlerpauschale-rechner-oesterreich";
-const TITLE = "Pendlerpauschale Rechner Österreich 2026 (mit Pendlereuro 6 €)";
+const TITLE = "Pendlerpauschale Rechner Österreich 2027 + Pendlereuro";
 const DESCRIPTION =
-  "Pendlerpauschale 2026 berechnen: kleines oder großes Pendlerpauschale, Zumutbarkeit der Öffis (60–120 Minuten), Pendlereuro 6 € pro km und Ihre Steuerersparnis.";
+  "Pendlerpauschale 2027 berechnen: kleines oder großes, Zumutbarkeit der Öffis (60–120 Minuten), Pendlereuro 6 € pro km und Ihre Steuerersparnis pro Jahr.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -23,16 +25,18 @@ export const metadata = atMetadata({
   description: DESCRIPTION,
   keywords: [
     "pendlerpauschale rechner",
-    "pendlerpauschale 2026",
+    "pendlerpauschale 2027",
     "pendlerpauschale österreich",
-    "pendlereuro 2026",
+    "pendlereuro 2027",
+    "pendlerpauschale 2026",
     "großes pendlerpauschale",
     "kleines pendlerpauschale",
     "pendlerrechner",
   ],
 });
 
-const PP = AT_2026.pendlerpauschale;
+const PP = AT_AKTUELL.pendlerpauschale;
+const VAB = AT_AKTUELL.vabErhoeht;
 const STAFFEL = [
   { label: "2 bis 20 km", klein: 0, gross: PP.gross[0].betrag, km: 10 },
   { label: "20 bis 40 km", klein: PP.klein[0].betrag, gross: PP.gross[1].betrag, km: 30 },
@@ -41,20 +45,20 @@ const STAFFEL = [
 ];
 const BRUTTO = [2000, 2500, 3000, 4000, 5000];
 const ERSPARNIS = BRUTTO.map((b) => {
-  const k = pendlerAT({ km: 30, oeffiMinuten: 50, tage: 20, bruttoMonat: b });
-  const g = pendlerAT({ km: 30, oeffiMinuten: 0, keineOeffis: true, tage: 20, bruttoMonat: b });
+  const k = pendlerAT({ km: 30, oeffiMinuten: 50, tage: 20, bruttoMonat: b, jahr: AT_JAHR });
+  const g = pendlerAT({ km: 30, oeffiMinuten: 0, keineOeffis: true, tage: 20, bruttoMonat: b, jahr: AT_JAHR });
   return { b, klein: k.ersparnisJahr ?? 0, gross: g.ersparnisJahr ?? 0 };
 });
 const E3000 = ERSPARNIS.find((z) => z.b === 3000)!;
 
 const FAQS: AtFaq[] = [
   {
-    q: "Wie hoch ist das Pendlerpauschale 2026?",
-    a: `Kleines Pendlerpauschale (Öffis zumutbar): ${eur0(PP.klein[0].betrag)} im Jahr ab 20 km, ${eur0(PP.klein[1].betrag)} ab 40 km, ${eur0(PP.klein[2].betrag)} ab 60 km. Großes Pendlerpauschale (Öffis unzumutbar): ${eur0(PP.gross[0].betrag)} ab 2 km, ${eur0(PP.gross[1].betrag)} ab 20 km, ${eur0(PP.gross[2].betrag)} ab 40 km, ${eur0(PP.gross[3].betrag)} ab 60 km. Die Beträge werden nicht an die Inflation angepasst.`,
+    q: "Wie hoch ist das Pendlerpauschale 2027?",
+    a: `Kleines Pendlerpauschale (Öffis zumutbar): ${eur0(PP.klein[0].betrag)} im Jahr ab 20 km, ${eur0(PP.klein[1].betrag)} ab 40 km, ${eur0(PP.klein[2].betrag)} ab 60 km. Großes Pendlerpauschale (Öffis unzumutbar): ${eur0(PP.gross[0].betrag)} ab 2 km, ${eur0(PP.gross[1].betrag)} ab 20 km, ${eur0(PP.gross[2].betrag)} ab 40 km, ${eur0(PP.gross[3].betrag)} ab 60 km. Die Beträge werden nicht an die Inflation angepasst und sind deshalb gleich wie ${AT_VORJAHR}.`,
   },
   {
-    q: "Wie hoch ist der Pendlereuro 2026?",
-    a: "Seit 1. Jänner 2026 sechs Euro pro Kilometer der einfachen Strecke und Jahr, vorher zwei Euro. Bei 30 km sind das 180 € im Jahr. Der Pendlereuro ist ein Absetzbetrag: Er wird direkt von der Lohnsteuer abgezogen und steht jedem zu, der Anspruch auf ein Pendlerpauschale hat.",
+    q: "Wie hoch ist der Pendlereuro 2027?",
+    a: "Sechs Euro pro Kilometer der einfachen Strecke und Jahr, wie seit 1. Jänner 2026 (vorher zwei Euro). Bei 30 km sind das 180 € im Jahr. Der Pendlereuro ist ein Absetzbetrag: Er wird direkt von der Lohnsteuer abgezogen und steht jedem zu, der Anspruch auf ein Pendlerpauschale hat.",
   },
   {
     q: "Wann ist die Benützung öffentlicher Verkehrsmittel unzumutbar?",
@@ -78,7 +82,11 @@ const FAQS: AtFaq[] = [
   },
   {
     q: "Was ist mit Geringverdienern?",
-    a: "Wer Anspruch auf ein Pendlerpauschale hat, bekommt einen erhöhten Verkehrsabsetzbetrag (853 € statt 496 € bis 15.069 € Einkommen) und bei der Arbeitnehmerveranlagung eine höhere SV-Rückerstattung (Negativsteuer) von bis zu 750 € statt 496 €.",
+    a: `Wer Anspruch auf ein Pendlerpauschale hat, bekommt ${AT_JAHR} einen erhöhten Verkehrsabsetzbetrag (${eur0(VAB.betrag)} statt ${eur0(
+      AT_AKTUELL.verkehrsabsetzbetrag
+    )} bis ${eur0(VAB.voll)} Einkommen) und bei der Arbeitnehmerveranlagung eine höhere SV-Rückerstattung (Negativsteuer) von bis zu 767 € statt 508 €. Für ${AT_VORJAHR} sind es ${eur0(
+      AT_WERTE[AT_VORJAHR].vabErhoeht.betrag
+    )} Verkehrsabsetzbetrag und bis zu 750 € Rückerstattung.`,
   },
 ];
 
@@ -86,7 +94,7 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Pendlerpauschale" faqs={FAQS} />
-      <AtHero crumb="Pendlerpauschale" badge="Österreich · 2026 · Pendlereuro 6 €" title="Pendlerpauschale-Rechner" accent="Österreich">
+      <AtHero crumb="Pendlerpauschale" badge="Österreich · 2027 · Pendlereuro 6 €" title="Pendlerpauschale-Rechner" accent="Österreich">
         <p>
           Kleines oder großes Pendlerpauschale? Der Rechner prüft die Zumutbarkeit der Öffis nach der Pendlerverordnung, kürzt
           nach Fahrtagen und zeigt Pendlereuro und Steuerersparnis aus Ihrem Gehalt.
@@ -99,25 +107,25 @@ export default function Page() {
         <TableOfContents
           className="mb-8"
           items={[
-            { id: "betraege", label: "Beträge 2026" },
+            { id: "betraege", label: "Beträge 2027" },
             { id: "zumutbarkeit", label: "Kleines oder großes?" },
             { id: "ersparnis", label: "Ersparnis nach Gehalt" },
             { id: "faq", label: "Häufige Fragen" },
           ]}
         />
 
-        <Section id="betraege" eyebrow="Tabelle" eyebrowIcon={Table2} title="Pendlerpauschale 2026: alle Beträge">
+        <Section id="betraege" eyebrow="Tabelle" eyebrowIcon={Table2} title="Pendlerpauschale 2027: alle Beträge">
           <AtTabelle
             kopf={["Entfernung", "Kleines / Jahr", "Großes / Jahr", "Großes / Monat", "Pendlereuro (Beispiel)"]}
             minWidth={600}
             formats={[(v) => (v === 0 ? "–" : eur(v)), eur, eur, eur]}
             zeilen={STAFFEL.map((s) => ({
               label: s.label,
-              werte: [s.klein, s.gross, s.gross / 12, AT_2026.pendlereuroProKm * s.km],
+              werte: [s.klein, s.gross, s.gross / 12, AT_AKTUELL.pendlereuroProKm * s.km],
             }))}
           />
           <p className="text-sm text-black/65 mt-3 leading-relaxed">
-            Jahresbeträge nach § 16 Abs. 1 Z 6 EStG, gültig 2026 (nicht indexiert). Pendlereuro: 6 € × km der einfachen Strecke,
+            Jahresbeträge nach § 16 Abs. 1 Z 6 EStG, 2026 und 2027 gleich (nicht indexiert). Pendlereuro: 6 € × km der einfachen Strecke,
             hier für 10, 30, 50 und 70 km.
           </p>
         </Section>
@@ -139,7 +147,7 @@ export default function Page() {
             zeilen={ERSPARNIS.map((z) => ({ label: eur(z.b), werte: [z.klein, z.gross], hervorheben: z.b === 3000 }))}
           />
           <p className="text-sm text-black/65 mt-3">
-            Ersparnis pro Jahr inklusive Pendlereuro (180 €), angestellt, ohne Kinder, mit unserem{" "}
+            Ersparnis pro Jahr inklusive Pendlereuro (180 €), Tarif {AT_JAHR}, angestellt, ohne Kinder, mit unserem{" "}
             <Link href="/brutto-netto-rechner-oesterreich" className="text-[#E60A1C] font-semibold hover:underline">Brutto-Netto-Rechner Österreich</Link>{" "}
             gerechnet. Pendeln Sie nach Deutschland? Dort gilt die{" "}
             <Link href="/pendlerpauschale-rechner" className="text-[#E60A1C] font-semibold hover:underline">deutsche Pendlerpauschale</Link>.
@@ -151,9 +159,10 @@ export default function Page() {
         </Section>
 
         <AtQuellen>
-          Quellen: § 16 Abs. 1 Z 6 und § 33 Abs. 5 EStG 1988 (Fassung 2026); Pendlerverordnung; Bundesministerium für Finanzen,
-          „Allgemeines zum Pendlerpauschale“ und „Unzumutbarkeit der Benützung eines Massenverkehrsmittels“ (Stand 1.1.2026).
-          Verbindlich ist der BMF-Pendlerrechner. Stand 18.12.2026, Angaben ohne Gewähr.
+          Quellen: § 16 Abs. 1 Z 6 und § 33 Abs. 5 EStG 1988 mit Inflationsanpassungsverordnung 2027; Pendlerverordnung; Bundesministerium für Finanzen,
+          „Allgemeines zum Pendlerpauschale“ und „Unzumutbarkeit der Benützung eines Massenverkehrsmittels“; USP,
+          „Negativsteuer“ (SV-Rückerstattung 2027). Verbindlich ist der BMF-Pendlerrechner. Stand 30.12.2026, Angaben ohne
+          Gewähr.
         </AtQuellen>
       </div>
     </div>

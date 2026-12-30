@@ -1,5 +1,5 @@
 /**
- * Witwen-/Witwerpension Österreich (§ 264 ASVG), Stand 19.12.2026.
+ * Witwen-/Witwerpension Österreich (§ 264 ASVG), Stand 30.12.2026.
  *
  * Gesetzestext gelesen am 19.12.2026 (jusline.at, § 264 ASVG idgF):
  * - Abs. 2: Anteil = Berechnungsgrundlage der Witwe in % der Berechnungs-
@@ -18,20 +18,18 @@
  *   60-fache der Höchstbeitragsgrundlage 2012, wird die Witwenpension um den
  *   Überhang gekürzt (bis 0).
  *
- * Beträge laut PVA-Seite „Witwen- und Witwerpension“ (Stand 15.10.2026):
- * Grenzbetrag Abs. 6 = 2.616,70 € (2026), Leistungsobergrenze Abs. 6a =
- * 8.460,00 € monatlich. Den Grenzbetrag 2027 (2.616,70 € × Anpassungsfaktor)
- * hatte am 19.12.2026 weder die PVA noch das RIS veröffentlicht — bewusst
- * NICHT abgeleitet, weil der Faktor 2027 durch § 823 ASVG überlagert wird.
- * WARTUNG: Sobald die PVA den Wert 2027 nennt, `grenzbetrag2027` setzen.
+ * Beträge: Grenzbetrag Abs. 6 = 2.616,70 € (2026, PVA „Witwen- und
+ * Witwerpension“) und 2.705,67 € (2027, Arbeiterkammer „Hinterbliebenenpension“,
+ * geprüft 30.12.2026; entspricht 2.616,70 € × Anpassungsfaktor 1,034 laut
+ * BGBl. II Nr. 308/2026). Leistungsobergrenze Abs. 6a = 8.460,00 € monatlich,
+ * wird nicht angepasst (60-faches der Höchstbeitragsgrundlage 2012).
  *
  * Befristung (§ 258 Abs. 2/3 ASVG, Darstellung der PVA): siehe `befristung`.
  */
 
 export const WITWENPENSION_AT = {
-  grenzbetrag2026: 2616.7,
-  /** Noch nicht veröffentlicht — null, bis die PVA ihn nennt. */
-  grenzbetrag2027: null as number | null,
+  /** Grenzbetrag für die Erhöhung (Abs. 6) je Kalenderjahr. */
+  grenzbetrag: { 2026: 2616.7, 2027: 2705.67 },
   obergrenze: 8460,
   befristetMonate: 30,
   quellePva: "https://www.pv.at/cdscontent/?contentid=10007.707735&portal=pvaportal",
@@ -55,8 +53,8 @@ export interface EingabeWitwenpensionAT {
   einkommenWitwe2J: number;
   /** Aktuelles eigenes Bruttoeinkommen der Witwe im Monat (Lohn, eigene Pension …). */
   eigenesEinkommenMonat: number;
-  /** Grenzbetrag für die Erhöhung; Standard: Wert 2026. */
-  grenzbetrag?: number;
+  /** Kalenderjahr für den Grenzbetrag der Erhöhung; Standard 2026. */
+  jahr?: 2026 | 2027;
 }
 
 export interface ErgebnisWitwenpensionAT {
@@ -88,7 +86,7 @@ export function berechneWitwenpensionAT(e: EingabeWitwenpensionAT): ErgebnisWitw
   const basisPension = r2((P * basisProzent) / 100);
 
   const eigen = Math.max(0, e.eigenesEinkommenMonat);
-  const grenz = e.grenzbetrag ?? WITWENPENSION_AT.grenzbetrag2026;
+  const grenz = WITWENPENSION_AT.grenzbetrag[e.jahr ?? 2026];
   const max60 = r2(P * 0.6);
 
   // Abs. 6 Satz 3: Übersteigt die 60-%-Pension den Grenzbetrag, tritt sie an dessen Stelle.

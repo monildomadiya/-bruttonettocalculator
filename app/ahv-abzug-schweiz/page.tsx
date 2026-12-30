@@ -8,15 +8,15 @@ import { Landmark } from "lucide-react";
 
 const PATH = "/ahv-abzug-schweiz";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "AHV-Abzug 2026 & 2027: 5,3 % vom Lohn — Tabelle";
+const TITLE = "AHV-Abzug 2027 & 2026: 5,3 % vom Lohn — Tabelle";
 const DESCRIPTION =
-  "AHV-Abzug Schweiz 2026 und 2027: AHV, IV und EO zusammen 5,3 %, dazu ALV 1,1 %. Mit Tabelle nach Lohn, Arbeitgeberanteil und Freibetrag für Rentner.";
+  "AHV-Abzug Schweiz 2027 und 2026: AHV, IV und EO zusammen 5,3 %, dazu ALV 1,1 %. Mit Tabelle nach Lohn, Arbeitgeberanteil und Freibetrag für Rentner.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
-    "ahv abzug 2026", "ahv abzug 2027", "ahv abzug prozent", "ahv iv eo abzug 2026", "ahv alv abzug 2026",
+    "ahv abzug 2027", "ahv abzug 2026", "ahv abzug prozent", "ahv iv eo abzug 2027", "ahv alv abzug 2027",
     "ahv abzug arbeitnehmer", "ahv abzug ab welchem alter", "ahv abzug rentner",
   ],
   alternates: { canonical: URL },
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 const LOEHNE = [3000, 4000, 5000, 6000, 7000, 8000, 10000, 13000, 15000];
-const ALV_MONAT = CH_WERTE[2026].alvHoechstlohnJahr / 12;
+const ALV_MONAT = CH_WERTE[2027].alvHoechstlohnJahr / 12;
 
 export default function Page() {
   const ahv = (l: number) => l * 0.053;
@@ -54,28 +54,28 @@ export default function Page() {
     },
     {
       q: "Was ist der ALV-Abzug?",
-      a: `Die Arbeitslosenversicherung kostet 1,1 % des Lohns bis ${formatCHF(CH_WERTE[2026].alvHoechstlohnJahr)} im Jahr (${formatCHF(ALV_MONAT)} im Monat), Arbeitgeber noch einmal 1,1 %. Auf Lohnteile darüber wird seit 2023 kein Solidaritätsbeitrag mehr erhoben.`,
+      a: `Die Arbeitslosenversicherung kostet 1,1 % des Lohns bis ${formatCHF(CH_WERTE[2027].alvHoechstlohnJahr)} im Jahr (${formatCHF(ALV_MONAT)} im Monat), Arbeitgeber noch einmal 1,1 %. Auf Lohnteile darüber wird seit 2023 kein Solidaritätsbeitrag mehr erhoben.`,
     },
   ];
 
   return (
     <>
       <CalculatorSchema
-        name="AHV-Abzug Schweiz 2026 & 2027"
+        name="AHV-Abzug Schweiz 2027 & 2026"
         url={URL}
         breadcrumbLabel="AHV-Abzug Schweiz"
-        description="AHV/IV/EO- und ALV-Abzüge vom Lohn in der Schweiz 2026 und 2027 mit Tabelle nach Bruttolohn, Arbeitgeberanteil und Sonderfällen."
+        description="AHV/IV/EO- und ALV-Abzüge vom Lohn in der Schweiz 2027 und 2026 mit Tabelle nach Bruttolohn, Arbeitgeberanteil und Sonderfällen."
         faqs={faqs}
       />
       <div className="bg-[#F4F5F7] text-[#16181D]">
-        <ToolHero badge={<><Landmark size={14} /> AHVG · IVG · EOG · AVIG</>} titel="AHV-Abzug 2026 & 2027:" akzent="5,3 % vom Lohn">
+        <ToolHero badge={<><Landmark size={14} /> AHVG · IVG · EOG · AVIG</>} titel="AHV-Abzug 2027 & 2026:" akzent="5,3 % vom Lohn">
           Was die AHV, IV, EO und Arbeitslosenversicherung <strong className="text-[#16181D]">jeden Monat</strong> vom Bruttolohn
           abziehen — mit Tabelle, Arbeitgeberanteil und den Regeln für Junge und Rentner. Den kompletten Nettolohn rechnet der{" "}
           <Link href="/brutto-netto-rechner-schweiz" className={linkKlasse}>Brutto Netto Rechner Schweiz</Link>.
         </ToolHero>
       </div>
 
-      <Abschnitt titel="Beitragssätze 2026 und 2027" intro="Prozent des AHV-pflichtigen Lohns. Gleich in beiden Jahren.">
+      <Abschnitt titel="Beitragssätze 2027 und 2026" intro="Prozent des AHV-pflichtigen Lohns. Gleich in beiden Jahren.">
         <Tabelle
           kopf={["Versicherung", "Arbeitnehmer", "Arbeitgeber", "Total"]}
           zeilen={[
@@ -83,7 +83,7 @@ export default function Page() {
             ["IV (Invalidenversicherung)", "0,7 %", "0,7 %", "1,4 %"],
             ["EO (Erwerbsersatz, Mutterschaft)", "0,25 %", "0,25 %", "0,5 %"],
             ["AHV/IV/EO zusammen", "5,3 %", "5,3 %", "10,6 %"],
-            [`ALV bis ${formatCHF(CH_WERTE[2026].alvHoechstlohnJahr)}`, "1,1 %", "1,1 %", "2,2 %"],
+            [`ALV bis ${formatCHF(CH_WERTE[2027].alvHoechstlohnJahr)}`, "1,1 %", "1,1 %", "2,2 %"],
           ]}
         />
         <p className="mt-3 text-xs sm:text-sm text-black/55">
@@ -99,7 +99,7 @@ export default function Page() {
           zeilen={LOEHNE.map((l) => [formatCHF(l), formatCHF(ahv(l)), formatCHF(alv(l)), formatCHF(ahv(l) + alv(l)), formatCHF(ahv(l) + alv(l))])}
         />
         <p className="mt-3 text-xs sm:text-sm text-black/55">
-          Die ALV-Grenze gilt pro Jahr; bei 13 Monatslöhnen liegt sie pro Auszahlung bei {formatCHF(CH_WERTE[2026].alvHoechstlohnJahr / 13)}.
+          Die ALV-Grenze gilt pro Jahr; bei 13 Monatslöhnen liegt sie pro Auszahlung bei {formatCHF(CH_WERTE[2027].alvHoechstlohnJahr / 13)}.
           Quelle für 2027:{" "}
           <a href={CH_QUELLEN.betraege2027} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">BSV, Beträge gültig ab dem 1. Januar 2027</a>.
         </p>

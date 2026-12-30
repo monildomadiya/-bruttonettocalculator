@@ -3,8 +3,8 @@ import { Table2, Lightbulb, HelpCircle } from "lucide-react";
 import Section from "@/components/ui/Section";
 import TableOfContents from "@/components/TableOfContents";
 import TeilzeitRechnerAT from "./TeilzeitRechnerAT";
-import { AT_2026, berechneBruttoNettoAT, formatEURat as eur } from "@/lib/oesterreich";
-import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, AT_STANDARD, type AtFaq } from "@/components/oesterreich/AtShared";
+import { AT_AKTUELL, AT_JAHR, AT_VORJAHR, berechneBruttoNettoAT, formatEURat as eur } from "@/lib/oesterreich";
+import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, AT_STANDARD, eur0, type AtFaq } from "@/components/oesterreich/AtShared";
 
 /**
  * Teilzeit-Rechner Österreich. Rising-CSV AT: "brutto netto rechner teilzeit
@@ -13,9 +13,9 @@ import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, AT_STAN
  */
 
 const PATH = "/teilzeit-rechner-oesterreich";
-const TITLE = "Vollzeit-Teilzeit-Rechner Österreich 2026/27: Brutto Netto";
+const TITLE = "Vollzeit-Teilzeit-Rechner Österreich 2027: Brutto Netto";
 const DESCRIPTION =
-  "Vollzeitgehalt auf Teilzeit umrechnen: Stunden eingeben, Brutto und Netto für Österreich sehen. Tabelle für 20, 25, 30 und 32 Stunden, 2026 und 2027.";
+  "Vollzeitgehalt auf Teilzeit umrechnen: Stunden eingeben, Brutto und Netto für Österreich sehen. Tabelle für 20, 25, 30 und 32 Stunden, 2027 und 2026.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -29,20 +29,21 @@ export const metadata = atMetadata({
     "teilzeit gehalt berechnen österreich",
     "20 stunden netto österreich",
     "30 stunden netto österreich",
-    "teilzeit netto 2026",
+    "teilzeit netto 2027",
   ],
 });
 
 const VZ = 3200;
 const VZH = 38.5;
 const STUNDEN = [10, 15, 20, 25, 30, 32, 35, 38.5];
-const VOLL = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: VZ });
+const VOLL = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: VZ, jahr: AT_JAHR });
 const TABELLE = STUNDEN.map((h) => {
   const brutto = Math.round(((VZ * h) / VZH) * 100) / 100;
-  const r = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: brutto });
-  const n27 = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: brutto, jahr: 2027 }).laufend.netto;
-  return { h, brutto, n27, netto: r.laufend.netto, anteil: r.laufend.netto / VOLL.laufend.netto, jahr: r.jahr.netto, gering: r.geringfuegig };
+  const r = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: brutto, jahr: AT_JAHR });
+  const vorjahr = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: brutto, jahr: AT_VORJAHR }).laufend.netto;
+  return { h, brutto, vorjahr, netto: r.laufend.netto, anteil: r.laufend.netto / VOLL.laufend.netto, jahr: r.jahr.netto, gering: r.geringfuegig };
 });
+const AV = AT_AKTUELL.sv.avStaffel;
 const T20 = TABELLE.find((t) => t.h === 20)!;
 const T30 = TABELLE.find((t) => t.h === 30)!;
 const pct0 = (v: number) => Math.round(v * 100) + " %";
@@ -50,21 +51,27 @@ const pct0 = (v: number) => Math.round(v * 100) + " %";
 const FAQS: AtFaq[] = [
   {
     q: "Wie rechnet man ein Vollzeitgehalt auf Teilzeit um?",
-    a: `Vollzeit-Brutto ÷ Vollzeitstunden × Teilzeitstunden. Beispiel: ${eur(VZ)} bei 38,5 Stunden sind bei 30 Stunden ${eur(VZ)} ÷ 38,5 × 30 = ${eur(T30.brutto)} brutto. Netto bleiben davon 2026 ${eur(T30.netto)} im Monat. Umgekehrt, von Teilzeit auf Vollzeit, teilen Sie durch die Teilzeitstunden und nehmen mit 38,5 oder 40 mal — je nachdem, was Ihr Kollektivvertrag als Vollzeit festlegt.`,
+    a: `Vollzeit-Brutto ÷ Vollzeitstunden × Teilzeitstunden. Beispiel: ${eur(VZ)} bei 38,5 Stunden sind bei 30 Stunden ${eur(VZ)} ÷ 38,5 × 30 = ${eur(T30.brutto)} brutto. Netto bleiben davon ${AT_JAHR} ${eur(T30.netto)} im Monat. Umgekehrt, von Teilzeit auf Vollzeit, teilen Sie durch die Teilzeitstunden und nehmen mit 38,5 oder 40 mal — je nachdem, was Ihr Kollektivvertrag als Vollzeit festlegt.`,
   },
   {
     q: "Wie viel netto bleibt bei 20 Stunden in Österreich?",
-    a: `Bei einem Vollzeitgehalt von ${eur(VZ)} (38,5 Stunden) sind 20 Stunden ${eur(T20.brutto)} brutto. Davon bleiben 2026 ${eur(
+    a: `Bei einem Vollzeitgehalt von ${eur(VZ)} (38,5 Stunden) sind 20 Stunden ${eur(T20.brutto)} brutto. Davon bleiben ${AT_JAHR} ${eur(
       T20.netto
     )} netto im Monat — ${pct0(T20.anteil)} des Vollzeit-Nettos für ${pct0(20 / VZH)} der Arbeitszeit.`,
   },
   {
     q: "Warum verdient man in Teilzeit netto verhältnismäßig mehr?",
-    a: "Weil zwei Abzüge bei kleinem Gehalt überproportional sinken: Die Lohnsteuer ist progressiv — die ersten rund 13.500 € im Jahr bleiben steuerfrei —, und die Arbeitslosenversicherung entfällt bis 2.225 € brutto ganz und ist bis 2.630 € ermäßigt. Wer die Stunden halbiert, verliert deshalb deutlich weniger als die Hälfte des Nettos.",
+    a: `Weil zwei Abzüge bei kleinem Gehalt überproportional sinken: Die Lohnsteuer ist progressiv, die ersten ${eur0(
+      AT_AKTUELL.tarif[0].bis
+    )} im Jahr bleiben steuerfrei. Und die Arbeitslosenversicherung kostet ${AT_JAHR} bis ${eur0(
+      AV[0].bis
+    )} brutto nur 0,5 % statt 2,95 %, bis ${eur0(AV[AV.length - 1].bis)} ist sie ermäßigt. Wer die Stunden halbiert, verliert deshalb deutlich weniger als die Hälfte des Nettos.`,
   },
   {
     q: "Bekommt man in Teilzeit auch 13. und 14. Gehalt?",
-    a: "Ja. Teilzeitbeschäftigte haben Anspruch auf Urlaubs- und Weihnachtsgeld im Verhältnis ihrer Arbeitszeit, wenn der Kollektivvertrag Sonderzahlungen vorsieht — was praktisch alle tun. Steuerlich gelten dieselben Regeln: 620 € steuerfrei, darüber 6 %; liegt das Jahressechstel unter 2.615 €, sind beide Sonderzahlungen steuerfrei.",
+    a: `Ja. Teilzeitbeschäftigte haben Anspruch auf Urlaubs- und Weihnachtsgeld im Verhältnis ihrer Arbeitszeit, wenn der Kollektivvertrag Sonderzahlungen vorsieht, was praktisch alle tun. Steuerlich gelten dieselben Regeln: 620 € steuerfrei, darüber 6 %. Liegt das Jahressechstel nicht über ${eur0(
+      AT_AKTUELL.sonstigeBezuege.freigrenze
+    )} (bei gleichem Gehalt rund ${eur0(AT_AKTUELL.sonstigeBezuege.freigrenze / 2)} im Monat), sind beide Sonderzahlungen steuerfrei.`,
   },
   {
     q: "Gibt es einen Zuschlag für Mehrstunden in Teilzeit?",
@@ -72,7 +79,7 @@ const FAQS: AtFaq[] = [
   },
   {
     q: "Ab wann ist man in Teilzeit geringfügig beschäftigt?",
-    a: `Bis ${eur(AT_2026.sv.geringfuegigkeitsgrenze)} brutto im Monat (2026 und 2027). Dann zahlen Sie keine Sozialversicherung, sind aber auch nur unfallversichert; Kranken- und Pensionsversicherung gibt es über die freiwillige Selbstversicherung.`,
+    a: `Bis ${eur(AT_AKTUELL.sv.geringfuegigkeitsgrenze)} brutto im Monat (2026 und 2027 gleich). Dann zahlen Sie keine Sozialversicherung, sind aber auch nur unfallversichert; Kranken- und Pensionsversicherung gibt es über die freiwillige Selbstversicherung.`,
   },
 ];
 
@@ -80,10 +87,11 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Teilzeit-Rechner" faqs={FAQS} />
-      <AtHero crumb="Teilzeit-Rechner" badge="Österreich · Werte 2026" title="Vollzeit-Teilzeit-Rechner" accent="Österreich">
+      <AtHero crumb="Teilzeit-Rechner" badge="Österreich · Werte 2027 & 2026" title="Vollzeit-Teilzeit-Rechner" accent="Österreich">
         <p>
-          Vollzeitgehalt und Wochenstunden eingeben — der Rechner zeigt Teilzeit-Brutto, Netto, Netto pro Stunde und wie viel
-          Prozent des Vollzeit-Nettos übrig bleiben.
+          Vollzeitgehalt und Wochenstunden eingeben: Der Rechner zeigt Teilzeit-Brutto, Netto, Netto pro Stunde und wie viel
+          Prozent des Vollzeit-Nettos übrig bleiben. Bei {eur(VZ)} Vollzeitgehalt sind es mit 20 Stunden {eur(T20.netto)} netto,
+          mit 30 Stunden {eur(T30.netto)}.
         </p>
       </AtHero>
 
@@ -104,15 +112,15 @@ export default function Page() {
           eyebrow="Tabelle"
           eyebrowIcon={Table2}
           title={`Teilzeit-Tabelle: ${eur(VZ)} Vollzeitgehalt`}
-          intro="Angestellte, 38,5-Stunden-Woche als Vollzeit, 14 Gehälter, ohne Kinder, Bundesland außerhalb Wiens. Netto 2027 mit den Steuerstufen und Beiträgen 2027 bei gleichem Brutto."
+          intro="Angestellte, 38,5-Stunden-Woche als Vollzeit, 14 Gehälter, ohne Kinder, Bundesland außerhalb Wiens, bestehendes Dienstverhältnis."
         >
           <AtTabelle
-            kopf={["Stunden / Woche", "Brutto / Monat", "Netto 2026", "Netto 2027", "Netto / Jahr 2026", "% vom Vollzeit-Netto"]}
+            kopf={["Stunden / Woche", "Brutto / Monat", "Netto 2027", "Netto / Jahr 2027", "Netto 2026", "% vom Vollzeit-Netto"]}
             minWidth={700}
             formats={[eur, eur, eur, eur, pct0]}
             zeilen={TABELLE.map((t) => ({
               label: `${t.h.toLocaleString("de-AT")} Std.${t.gering ? " (geringfügig)" : ""}`,
-              werte: [t.brutto, t.netto, t.n27, t.jahr, t.anteil],
+              werte: [t.brutto, t.netto, t.jahr, t.vorjahr, t.anteil],
               hervorheben: t.h === 20,
             }))}
           />
@@ -129,6 +137,8 @@ export default function Page() {
             Achtung bei der Pension: Weniger Bruttogehalt heißt weniger Beiträge aufs Pensionskonto. Wie viel Steuer Sie bei
             Vollzeit zahlen, zeigt die <Link href="/lohnsteuer-oesterreich">Lohnsteuertabelle Österreich</Link>; das volle Netto
             mit Kindern und Pendlerpauschale der <Link href="/brutto-netto-rechner-oesterreich">Brutto-Netto-Rechner Österreich</Link>.
+            Teilzeit in der Karenz? Wie viel Sie neben dem Kinderbetreuungsgeld verdienen dürfen, steht beim{" "}
+            <Link href="/kinderbetreuungsgeld-rechner">Kinderbetreuungsgeld-Rechner</Link>.
           </p>
         </Section>
 
@@ -137,8 +147,9 @@ export default function Page() {
         </Section>
 
         <AtQuellen>
-          Quellen: Rechenlogik wie im Brutto-Netto-Rechner Österreich (ÖGK Sozialversicherungswerte 2026, § 33 und § 67 EStG
-          1988); Mehrarbeitszuschlag nach § 19d Abs. 3a AZG. Angaben ohne Gewähr.
+          Quellen: Rechenlogik wie im Brutto-Netto-Rechner Österreich (§§ 33 und 67 EStG 1988,
+          Inflationsanpassungsverordnung 2027, Sozialversicherungswerte 2027 laut BGBl. II Nr. 386/2026); Mehrarbeitszuschlag
+          nach § 19d Abs. 3a AZG. Stand 30.12.2026. Angaben ohne Gewähr.
         </AtQuellen>
       </div>
     </div>

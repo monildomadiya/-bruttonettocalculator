@@ -29,6 +29,9 @@
  */
 
 export type ChJahr = 2026 | 2027;
+/** Jahr, das die Schweizer Seiten zuerst zeigen (Rechner, Titel, Tabellen). */
+export const CH_JAHR: ChJahr = 2027;
+export const CH_VORJAHR: ChJahr = 2026;
 
 export const CH_WERTE = {
   2026: {

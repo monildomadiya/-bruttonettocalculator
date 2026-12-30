@@ -3,12 +3,12 @@ import Link from "next/link";
 import RechnerSchweiz from "./RechnerSchweiz";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import { Abschnitt, FaqListe, Tabelle, Textblock, linkKlasse, pct } from "@/components/ToolKit";
-import { CH_QUELLEN, CH_WERTE, formatCHF, lohnSchweiz } from "@/lib/schweiz";
+import { CH_JAHR, CH_QUELLEN, CH_WERTE, formatCHF, lohnSchweiz } from "@/lib/schweiz";
 import { pageImageUrl } from "@/lib/pageImage";
 
 const PATH = "/brutto-netto-rechner-schweiz";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Brutto Netto Rechner Schweiz 2026 & 2027 — Lohnrechner";
+const TITLE = "Brutto Netto Rechner Schweiz 2027 & 2026 — Lohnrechner";
 const DESCRIPTION =
   "Lohnrechner Schweiz: Nettolohn aus dem Bruttolohn mit AHV/IV/EO, ALV, BVG nach Alter, NBU und Krankentaggeld. Mit 13. Monatslohn und BVG-Werten 2027.";
 
@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
-    "brutto netto rechner schweiz", "lohnrechner schweiz", "lohnrechner schweiz 2026", "lohnrechner schweiz 2027",
-    "nettolohn berechnen schweiz", "bruttolohn nettolohn schweiz", "nettolohn schweiz ohne quellensteuer", "lohnabzüge schweiz 2026",
+    "brutto netto rechner schweiz", "lohnrechner schweiz", "lohnrechner schweiz 2027", "brutto netto rechner schweiz 2027",
+    "nettolohn berechnen schweiz", "bruttolohn nettolohn schweiz", "nettolohn schweiz ohne quellensteuer", "lohnabzüge schweiz 2027",
   ],
   alternates: { canonical: URL },
   openGraph: {
@@ -34,12 +34,12 @@ const basis = { anzahlLoehne: 13 as const, alter: 40, nbuPct: 1, ktgPct: 0.5 };
 export default function Page() {
   const w26 = CH_WERTE[2026];
   const w27 = CH_WERTE[2027];
-  const bsp = lohnSchweiz({ jahr: 2026, monatslohn: 6000, ...basis });
+  const bsp = lohnSchweiz({ jahr: CH_JAHR, monatslohn: 6000, ...basis });
 
   const faqs = [
     {
       q: "Wie viel Abzüge hat man in der Schweiz vom Bruttolohn?",
-      a: `Meist 12 bis 15 %. Fix sind AHV/IV/EO mit 5,3 % und ALV mit 1,1 % (bis ${formatCHF(w26.alvHoechstlohnJahr)} Jahreslohn). Dazu kommen Pensionskasse (BVG, je nach Alter und Kasse 3,5 bis 9 % des koordinierten Lohns), Nichtberufsunfall und oft Krankentaggeld. Beispiel: ${formatCHF(6000)} brutto, 40 Jahre — ${formatCHF(bsp.monat.netto)} netto im Monat.`,
+      a: `Meist 12 bis 15 %. Fix sind AHV/IV/EO mit 5,3 % und ALV mit 1,1 % (bis ${formatCHF(w27.alvHoechstlohnJahr)} Jahreslohn). Dazu kommen Pensionskasse (BVG, je nach Alter und Kasse 3,5 bis 9 % des koordinierten Lohns), Nichtberufsunfall und oft Krankentaggeld. Beispiel ${CH_JAHR}: Von ${formatCHF(6000)} brutto bleiben mit 40 Jahren ${formatCHF(bsp.monat.netto)} netto im Monat.`,
     },
     {
       q: "Wird in der Schweiz die Steuer vom Lohn abgezogen?",
@@ -51,7 +51,7 @@ export default function Page() {
     },
     {
       q: "Wie hoch ist der BVG-Abzug?",
-      a: `Im Obligatorium: Altersgutschrift auf den koordinierten Lohn (Jahreslohn bis ${formatCHF(w26.bvg.obereLimite)} minus ${formatCHF(w26.bvg.koordination)}) — 7 % ab 25, 10 % ab 35, 15 % ab 45, 18 % ab 55 Jahren, mindestens zur Hälfte vom Arbeitgeber bezahlt. Viele Pensionskassen versichern mehr (überobligatorisch); dann ist der Abzug höher. Details im BVG-Abzug-Rechner.`,
+      a: `Im Obligatorium: Altersgutschrift auf den koordinierten Lohn (2027: Jahreslohn bis ${formatCHF(w27.bvg.obereLimite)} minus ${formatCHF(w27.bvg.koordination)}): 7 % ab 25, 10 % ab 35, 15 % ab 45, 18 % ab 55 Jahren, mindestens zur Hälfte vom Arbeitgeber bezahlt. Viele Pensionskassen versichern mehr (überobligatorisch); dann ist der Abzug höher. Details im BVG-Abzug-Rechner.`,
     },
     {
       q: "Wie wird der Stundenlohn in der Schweiz berechnet?",
@@ -66,24 +66,24 @@ export default function Page() {
   return (
     <>
       <CalculatorSchema
-        name="Brutto Netto Rechner Schweiz 2026 & 2027"
+        name="Brutto Netto Rechner Schweiz 2027 & 2026"
         url={URL}
         breadcrumbLabel="Brutto Netto Rechner Schweiz"
-        description="Kostenloser Lohnrechner für die Schweiz: Nettolohn nach AHV/IV/EO, ALV, BVG, NBU und Krankentaggeld, mit 13. Monatslohn und Stundenlohn, Werte 2026 und 2027."
+        description="Kostenloser Lohnrechner für die Schweiz: Nettolohn nach AHV/IV/EO, ALV, BVG, NBU und Krankentaggeld, mit 13. Monatslohn und Stundenlohn, Werte 2027 und 2026."
         faqs={faqs}
       />
       <RechnerSchweiz />
 
       <Abschnitt
-        titel="Nettolohn Schweiz: Tabelle 2026 und 2027"
+        titel="Nettolohn Schweiz: Tabelle 2027 und 2026"
         intro="Monatlicher Nettolohn (12 Auszahlungen + 13. Monatslohn), 40 Jahre, BVG-Minimum, NBU 1,0 %, Krankentaggeld 0,5 %, ohne Quellensteuer."
       >
         <Tabelle
           minBreite={680}
-          kopf={["Bruttolohn / Monat", "Netto 2026", "Netto 2027", "BVG 2026", "Abzüge 2026"]}
+          kopf={["Bruttolohn / Monat", "Netto 2027", "Netto 2026", "BVG 2027", "Abzüge 2027"]}
           zeilen={LOEHNE.map((l) => {
-            const a = lohnSchweiz({ jahr: 2026, monatslohn: l, ...basis });
-            const b = lohnSchweiz({ jahr: 2027, monatslohn: l, ...basis });
+            const a = lohnSchweiz({ jahr: 2027, monatslohn: l, ...basis });
+            const b = lohnSchweiz({ jahr: 2026, monatslohn: l, ...basis });
             return [formatCHF(l), formatCHF(a.monat.netto), formatCHF(b.monat.netto), formatCHF(a.monat.bvg), pct(a.abzugQuotePct)];
           })}
         />
@@ -92,15 +92,15 @@ export default function Page() {
       <Abschnitt titel="Lohnabzüge Schweiz im Überblick" intro="Arbeitnehmeranteile; der Arbeitgeber zahlt bei AHV/IV/EO und ALV gleich viel dazu, beim BVG mindestens gleich viel.">
         <Tabelle
           minBreite={640}
-          kopf={["Abzug", "Satz", "Grenze 2026", "Grenze 2027"]}
+          kopf={["Abzug", "Satz", "Grenze 2027", "Grenze 2026"]}
           zeilen={[
             ["AHV / IV / EO", "5,3 %", "keine", "keine"],
-            ["ALV", "1,1 %", `bis ${formatCHF(w26.alvHoechstlohnJahr)}`, `bis ${formatCHF(w27.alvHoechstlohnJahr)}`],
-            ["BVG-Eintrittsschwelle", "—", formatCHF(w26.bvg.eintritt), formatCHF(w27.bvg.eintritt)],
-            ["BVG-Koordinationsabzug", "—", formatCHF(w26.bvg.koordination), formatCHF(w27.bvg.koordination)],
-            ["BVG obere Limite", "—", formatCHF(w26.bvg.obereLimite), formatCHF(w27.bvg.obereLimite)],
-            ["Säule 3a (mit PK)", "—", formatCHF(w26.saeule3a), formatCHF(w27.saeule3a)],
-            ["NBU", "je Versicherer", `bis ${formatCHF(w26.alvHoechstlohnJahr)}`, `bis ${formatCHF(w27.alvHoechstlohnJahr)}`],
+            ["ALV", "1,1 %", `bis ${formatCHF(w27.alvHoechstlohnJahr)}`, `bis ${formatCHF(w26.alvHoechstlohnJahr)}`],
+            ["BVG-Eintrittsschwelle", "—", formatCHF(w27.bvg.eintritt), formatCHF(w26.bvg.eintritt)],
+            ["BVG-Koordinationsabzug", "—", formatCHF(w27.bvg.koordination), formatCHF(w26.bvg.koordination)],
+            ["BVG obere Limite", "—", formatCHF(w27.bvg.obereLimite), formatCHF(w26.bvg.obereLimite)],
+            ["Säule 3a (mit PK)", "—", formatCHF(w27.saeule3a), formatCHF(w26.saeule3a)],
+            ["NBU", "je Versicherer", `bis ${formatCHF(w27.alvHoechstlohnJahr)}`, `bis ${formatCHF(w26.alvHoechstlohnJahr)}`],
           ]}
         />
         <p className="mt-3 text-xs sm:text-sm text-black/55">
@@ -113,7 +113,7 @@ export default function Page() {
         <p>
           Wie sich der Pensionskassen-Abzug nach Alter zusammensetzt, zeigt der{" "}
           <Link href="/bvg-abzug-rechner" className={linkKlasse}>BVG-Abzug-Rechner</Link>; alle AHV-Sätze und den Abzug nach Lohn finden
-          Sie unter <Link href="/ahv-abzug-schweiz" className={linkKlasse}>AHV-Abzug 2026 &amp; 2027</Link>. Den anteiligen 13. Monatslohn
+          Sie unter <Link href="/ahv-abzug-schweiz" className={linkKlasse}>AHV-Abzug 2027 &amp; 2026</Link>. Den anteiligen 13. Monatslohn
           bei Ein- oder Austritt rechnet der{" "}
           <Link href="/13-monatslohn-rechner-schweiz" className={linkKlasse}>13.-Monatslohn-Rechner</Link>.
         </p>

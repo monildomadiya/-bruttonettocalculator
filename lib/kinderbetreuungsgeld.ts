@@ -1,7 +1,9 @@
 /**
  * Kinderbetreuungsgeld (KBG) Österreich — Werte laut Broschüre
  * „Kinderbetreuungsgeld und Familienzeitbonus“ des Bundeskanzleramts,
- * Ausgabe 2026 (PDF Stand 15.1.2026), gelesen am 18.12.2026:
+ * Ausgabe 2026 (PDF Stand 15.1.2026), gelesen am 18.12.2026. 2027 gelten
+ * dieselben Beträge: Die Valorisierung ist für 2026 und 2027 ausgesetzt, mit
+ * dem Budgetbegleitgesetz 2027-2028 auch für 2028 (geprüft 30.12.2026):
  * - KBG-Konto: 365–851 Tage (ein Elternteil) bzw. 456–1.063 Tage (beide),
  *   41,14 € (kürzeste) bis 17,65 € (längste Variante) täglich; der
  *   Gesamtbetrag bleibt gleich, der Tagsatz ergibt sich aus der Dauer.

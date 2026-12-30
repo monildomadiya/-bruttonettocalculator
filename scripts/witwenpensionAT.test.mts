@@ -33,6 +33,11 @@ eq("Erhöhung auf 2.616,70 − 1.500 = 1.116,70", b.pension, 1116.7);
 eq("Erhöhung 316,70", b.erhoehung, 316.7);
 eq("Gesamt = Grenzbetrag", b.gesamtMonat, 2616.7);
 
+// 2027: Grenzbetrag 2.705,67 € (Arbeiterkammer „Hinterbliebenenpension“).
+const b27 = berechneWitwenpensionAT({ pensionVerstorben: 2000, einkommenVerstorben2J: 50000, einkommenWitwe2J: 50000, eigenesEinkommenMonat: 1700, jahr: 2027 });
+eq("2027: Erhöhung auf 2.705,67 − 1.700 = 1.005,67", b27.pension, 1005.67);
+eq("2027: Gesamt = Grenzbetrag", b27.gesamtMonat, 2705.67);
+
 // Ohne eigenes Einkommen: höchstens 60 %.
 const c = berechneWitwenpensionAT({ pensionVerstorben: 2000, einkommenVerstorben2J: 50000, einkommenWitwe2J: 50000, eigenesEinkommenMonat: 0 });
 eq("ohne Einkommen → 60 % = 1.200", c.pension, 1200);

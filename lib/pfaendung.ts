@@ -59,3 +59,6 @@ export function pfaendbarerBetrag(nettoMonat: number, unterhaltspflichten: numbe
  * volle 10 € aufgerundeten Grundfreibetrags.
  */
 export const WEIHNACHTSGELD_UNPFAENDBAR = Math.ceil(PFAENDUNG.grundfreibetrag / 10) * 10 / 2;
+
+/** Automatisch geschützter Betrag auf dem P-Konto: Grundfreibetrag, auf volle 10 € aufgerundet (§ 899 Abs. 1 ZPO). */
+export const P_KONTO_GRUNDFREIBETRAG = Math.ceil(PFAENDUNG.grundfreibetrag / 10) * 10;

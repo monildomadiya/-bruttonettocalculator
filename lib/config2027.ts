@@ -75,13 +75,13 @@ export const NETTO_2027 = {
  * 11.12.2026 beschlossen (Kinderlosenzuschlag 0,9 statt 0,6 Punkte ab
  * 1.1.2027), der Bundesrat hat es am 18.12.2026 passieren lassen (1071. Sitzung,
  * TOP 50; BundesratKOMPAKT: Kinderlose zahlen damit 4,5 % statt 4,2 %).
- * Nächster Schritt: Verkündung im BGBl. — dann kurz/satz um die Fundstelle ergänzen.
+ * Ausgefertigt am 22.12.2026, verkündet am 30.12.2026 (BGBl. 2026 I Nr. 438).
  */
 export const PFLEGE_2027_STATUS = {
-  kurz: "beschlossen (Bundesrat 18.12.2026)",
-  satz: "Das Pflegeneuordnungsgesetz ist beschlossen: Der Bundestag hat es am 11. Dezember 2026 verabschiedet, der Bundesrat hat es am 18. Dezember 2026 passieren lassen",
-  quelle: "https://www.bundesrat.de/DE/plenum/bundesrat-kompakt/26/1071/1071-node.html",
-  quelleName: "Bundesrat — BundesratKOMPAKT, 1071. Sitzung am 18.12.2026",
+  kurz: "verkündet (BGBl. 2026 I Nr. 438)",
+  satz: "Das Pflegeneuordnungsgesetz steht seit dem 30. Dezember 2026 im Bundesgesetzblatt (BGBl. 2026 I Nr. 438), der Bundesrat hatte es am 18. Dezember 2026 gebilligt",
+  quelle: "https://www.recht.bund.de/bgbl/1/2026/438/VO.html",
+  quelleName: "Pflegeneuordnungsgesetz, BGBl. 2026 I Nr. 438 vom 30.12.2026",
 } as const;
 
 /**
@@ -114,9 +114,7 @@ export const BBG_2027_FINAL = true;
  *
  * Stand 7.12.2026: Der Bundesrat hat der Verordnung am 20. November 2026
  * zugestimmt (BR-Drs. 576/26); die Werte stehen damit fest und gelten ab dem
- * 1. Januar 2027. Die Fundstelle im Bundesgesetzblatt war am 7.12.2026 noch
- * nicht veröffentlicht — deshalb steht hier die Mitteilung der Deutschen
- * Rentenversicherung vom Tag der Zustimmung und keine erfundene BGBl-Nummer.
+ * 1. Januar 2027. Verkündet am 18.12.2026 (BGBl. 2026 I Nr. 387).
  * Die Zahlen selbst sind gegenüber Referentenentwurf und Kabinettsbeschluss
  * unverändert geblieben (siehe SV_RECHENGROESSEN_2027_ENTWURF).
  */
@@ -126,9 +124,8 @@ export const BBG_2027_STATUS = {
   /** Für Fließtext: „Die Grenzen sind …“ */
   satz: "am 20. November 2026 vom Bundesrat beschlossen und gelten ab 1. Januar 2027",
   /** Für Quellenangaben. */
-  quelleName: "Sozialversicherungsrechengrößen 2027: Bundesrat stimmt zu (DRV, 20.11.2026)",
-  quelle:
-    "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/261120-sv-rechengroessen-vo-2027.html",
+  quelleName: "Sozialversicherungsrechengrößen-Verordnung 2027, BGBl. 2026 I Nr. 387",
+  quelle: "https://www.recht.bund.de/bgbl/1/2026/387/VO.html",
   datum: "2026-11-20",
 } as const;
 

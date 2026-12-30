@@ -14,9 +14,9 @@ import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, eur0, t
  */
 
 const PATH = "/kinderbetreuungsgeld-rechner";
-const TITLE = "Kinderbetreuungsgeld-Rechner 2026 Österreich (KBG)";
+const TITLE = "Kinderbetreuungsgeld-Rechner 2027 Österreich (KBG)";
 const DESCRIPTION =
-  "KBG berechnen: Tagsatz im Konto (41,14 € bis 17,65 €) für jede Dauer, einkommensabhängig bis 80,12 €/Tag, Vergleich, Zuverdienstgrenze und Partnerschaftsbonus.";
+  "KBG 2027 berechnen: Tagsatz im Konto (41,14 € bis 17,65 €) für jede Dauer, einkommensabhängig bis 80,12 € pro Tag, Vergleich und Zuverdienstgrenze.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -24,6 +24,7 @@ export const metadata = atMetadata({
   description: DESCRIPTION,
   keywords: [
     "kinderbetreuungsgeld rechner",
+    "kinderbetreuungsgeld 2027",
     "kinderbetreuungsgeld 2026",
     "kbg rechner",
     "kinderbetreuungsgeld konto rechner",
@@ -46,7 +47,7 @@ const K730 = kontoTagsatz(730, false);
 
 const FAQS: AtFaq[] = [
   {
-    q: "Wie hoch ist das Kinderbetreuungsgeld 2026?",
+    q: "Wie hoch ist das Kinderbetreuungsgeld 2027?",
     a: `Beim KBG-Konto zwischen ${eur(KBG.kontoMaxTag)} täglich (kürzeste Variante, 365 Tage) und ${eur(KBG.kontoMinTag)} (längste Variante, 851 Tage bzw. 1.063 Tage mit beiden Eltern). Insgesamt sind das rund ${eur0(kontoGesamt(false))} für einen Elternteil und ${eur0(kontoGesamt(true))}, wenn beide beziehen. Das einkommensabhängige KBG beträgt 80 % des Wochengeldes, mindestens ${eur(KBG.eaMinTag)} und höchstens ${eur(KBG.eaMaxTag)} pro Tag.`,
   },
   {
@@ -75,7 +76,7 @@ const FAQS: AtFaq[] = [
   },
   {
     q: "Ändert sich das Kinderbetreuungsgeld 2027?",
-    a: "Für 2027 sind uns noch keine neuen Beträge bekannt. Der Rechner nutzt die Werte der offiziellen Broschüre 2026 des Bundeskanzleramts; sobald neue Werte veröffentlicht sind, aktualisieren wir ihn.",
+    a: `Nein. Die jährliche Inflationsanpassung ist für 2026 und 2027 ausgesetzt, mit dem Budgetbegleitgesetz 2027–2028 auch für 2028. Tagsätze, Höchstbetrag (${eur(KBG.eaMaxTag)} pro Tag) und Familienzeitbonus bleiben deshalb gleich, ebenso die Zuverdienstgrenzen von ${eur0(KBG.zuverdienstKonto)} und ${eur0(KBG.zuverdienstEa)}.`,
   },
 ];
 
@@ -83,7 +84,7 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Kinderbetreuungsgeld" faqs={FAQS} />
-      <AtHero crumb="Kinderbetreuungsgeld" badge="Österreich · KBG 2026" title="Kinderbetreuungsgeld-Rechner" accent="Österreich">
+      <AtHero crumb="Kinderbetreuungsgeld" badge="Österreich · KBG 2027 und 2026" title="Kinderbetreuungsgeld-Rechner" accent="Österreich">
         <p>
           Tagsatz und Gesamtbetrag für jede Bezugsdauer im KBG-Konto, das einkommensabhängige KBG aus Ihrem Gehalt und der
           direkte Vergleich: Welche Variante bringt mehr? Mit Zuverdienstgrenze, Partnerschaftsbonus und Mehrlingszuschlag.
@@ -103,7 +104,7 @@ export default function Page() {
           ]}
         />
 
-        <Section id="konto" eyebrow="KBG-Konto" eyebrowIcon={Table2} title="Kinderbetreuungsgeld-Konto: Tagsatz nach Bezugsdauer 2026">
+        <Section id="konto" eyebrow="KBG-Konto" eyebrowIcon={Table2} title="Kinderbetreuungsgeld-Konto: Tagsatz nach Bezugsdauer 2027">
           <AtTabelle
             kopf={["Bezugsdauer", "Monate (ca.)", "Ein Elternteil / Tag", "Beide Eltern / Tag"]}
             minWidth={520}
@@ -155,9 +156,10 @@ export default function Page() {
 
         <AtQuellen>
           Quelle: Bundeskanzleramt, Broschüre „Kinderbetreuungsgeld und Familienzeitbonus“ 2026 (Tagsätze, Zuverdienstgrenzen,
-          Günstigkeitsformel, Partnerschaftsbonus, Familienzeitbonus); Kinderbetreuungsgeldgesetz (KBGG). Das Wochengeld wird hier
+          Günstigkeitsformel, Partnerschaftsbonus, Familienzeitbonus); Kinderbetreuungsgeldgesetz (KBGG) und
+          Budgetbegleitgesetz 2027–2028 (keine Valorisierung). Das Wochengeld wird hier
           geschätzt; verbindlich rechnet Ihre Krankenkasse (ÖGK, BVAEB, SVS). Den offiziellen Rechner finden Sie unter
-          bundeskanzleramt.gv.at/kbg-rechner. Stand 18.12.2026, Angaben ohne Gewähr.
+          bundeskanzleramt.gv.at/kbg-rechner. Stand 30.12.2026, Angaben ohne Gewähr.
         </AtQuellen>
       </div>
     </div>

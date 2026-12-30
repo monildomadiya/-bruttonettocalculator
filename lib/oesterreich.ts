@@ -1,6 +1,6 @@
 /**
- * Brutto-Netto-Berechnung Österreich 2026 (Angestellte, laufende Bezüge plus
- * 13./14. Gehalt).
+ * Brutto-Netto-Berechnung Österreich 2026 und 2027 (Angestellte, laufende
+ * Bezüge plus 13./14. Gehalt).
  *
  * Eigenes Modul, weil fast nichts mit Deutschland übereinstimmt: anderer Tarif
  * (§ 33 EStG 1988), Absetzbeträge statt Freibeträge, begünstigte Besteuerung
@@ -16,18 +16,25 @@
  *  - Absetzbeträge, Familienbonus Plus, Pendlerpauschale/-euro: BMF/USP.
  *  - DB 3,7 %, DZ je Bundesland, Kommunalsteuer 3 %: WKO.
  *
- * Werte 2027 (Inflationsanpassung +2,27 %, Inflationsanpassungsverordnung 2027,
- * BGBl. II Nr. 260/2026; SV-Werte 2027 laut ÖGK „Voraussichtliche Werte 2027“,
- * Budgetbegleitgesetz 2027-2028: AV-Staffel wird schrittweise abgeschafft).
+ * Werte 2027, geprüft am 30.12.2026:
+ *  - Tarif und Absetzbeträge: Inflationsanpassungsverordnung 2027, BGBl. II
+ *    Nr. 260/2026 (+2,2666 %, zwei Drittel von 3,4 %; auf volle Euro aufgerundet).
+ *  - SV endgültig: Kundmachung BGBl. II Nr. 386/2026 vom 23.12.2026 —
+ *    Höchstbeitragsgrundlage 247 €/Tag = 7.410 €/Monat, Geringfügigkeitsgrenze
+ *    weiter 551,10 €.
+ *  - AV-Staffel: Budgetbegleitgesetz 2027-2028 (schrittweise Abschaffung; Sätze
+ *    laut WKO/AK für bestehende und ab 1.1.2027 begonnene Dienstverhältnisse).
+ *  - Sonstige Bezüge: Freigrenze 2.675 € (AK „Was sich 2027 ändert“).
  *
  * Pensionen (berechnePensionAT): 6 % Krankenversicherung auf laufende Pension
  * und Sonderzahlungen, Pensionistenabsetzbetrag statt Verkehrsabsetzbetrag,
  * keine Werbungskostenpauschale (PVA-Merkblatt „Sonderzahlungen“, BMF
  * Steuerbuch 2026).
  *
- * Geprüft gegen veröffentlichte Referenzrechnungen 2026 (scripts/oesterreich.test.mts):
- *  3.000 € → SV 542,10 €, LSt 283,82 €, netto 2.174,08 €; Urlaubsgeld netto
+ * Geprüft gegen veröffentlichte Referenzrechnungen (scripts/oesterreich.test.mts):
+ *  2026: 3.000 € → SV 542,10 €, LSt 283,82 €, netto 2.174,08 €; Urlaubsgeld netto
  *  2.375,83 €, Weihnachtsgeld netto 2.338,63 €. 4.000 € → Jahresnetto 38.971,02 €.
+ *  2027: 3.000 € → netto 2.184,35 €, in Wien 2.179,10 €.
  *
  * Nicht abgebildet: Arbeiter-/Lehrlingssätze, Ältere (AV-Entfall ab
  * Pensionsalter), Überstundenzuschläge, Sachbezüge, Kindermehrbetrag und
@@ -177,14 +184,16 @@ export const AT_2027 = {
     geringfuegigkeitsgrenze: 551.1,
     /** Dienstnehmeranteile Angestellte. */
     an: { kv: 0.0387, pv: 0.1025, av: 0.0295, akUmlage: 0.005, wf: 0.005, wfWien: 0.0075 },
-    /** AV-Verminderung bei geringem Entgelt (je Beitragszeitraum, SZ separat). */
-    /** Dienstverhältnisse, die am 31.12.2026 bereits bestanden (ÖGK). */
+    /**
+     * AV-Verminderung bei geringem Entgelt (je Beitragszeitraum, SZ separat),
+     * für Dienstverhältnisse, die am 31.12.2026 bereits bestanden.
+     */
     avStaffel: [
       { bis: 2327, satz: 0.005 },
       { bis: 2539, satz: 0.015 },
       { bis: 2751, satz: 0.025 },
     ],
-    /** Dienstverhältnisse ab 1.1.2027 (ÖGK). */
+    /** Dienstverhältnisse, die ab 1.1.2027 beginnen. */
     avStaffelNeu: [
       { bis: 2327, satz: 0.01 },
       { bis: 2539, satz: 0.02 },
@@ -196,11 +205,11 @@ export const AT_2027 = {
   sonstigeBezuege: {
     freibetrag: 620,
     /**
-     * Freigrenze/Einschleifgrenze 2027: 2026er-Werte × 1,0227, gerundet —
-     * die Verordnung selbst war beim Abruf (RIS) nicht lesbar. Wirkt nur bei
-     * Monatsbezügen um 1.300 €.
+     * Freigrenze 2.675 € laut AK „Was sich 2027 ändert“ (2.615 € × 1,022666,
+     * aufgerundet). Die Einschleifgrenze folgt derselben Rundungsregel
+     * (2.490 € → 2.547 €). Beides wirkt nur bei Monatsbezügen um 1.300 €.
      */
-    freigrenze: 2674,
+    freigrenze: 2675,
     einschleifgrenze: 2547,
     /** Stufen auf die Bemessungsgrundlage nach Abzug des Freibetrags. */
     stufen: [
@@ -222,6 +231,20 @@ export const AT_2027 = {
 export type JahrAT = 2026 | 2027;
 type WerteAT = typeof AT_2026 | typeof AT_2027;
 export const AT_WERTE: Record<JahrAT, WerteAT> = { 2026: AT_2026, 2027: AT_2027 };
+
+/**
+ * Jahr, das die Österreich-Seiten zeigen: Voreinstellung der Rechner, Titel,
+ * Tabellen und Beispiele (Gegenstück zu SEITENJAHR für Deutschland). Seit
+ * 30.12.2026 auf 2027. Die Funktionen unten behalten 2026 als Standard, deshalb
+ * geben Seiten und Rechner das Jahr immer ausdrücklich mit.
+ *
+ * Jahreswechsel 2028: AT_2028 ergänzen, hier umstellen und
+ * `grep -rn "AT_JAHR\|AT_VORJAHR"` durchgehen.
+ */
+export const AT_JAHR: JahrAT = 2027;
+export const AT_VORJAHR: JahrAT = 2026;
+/** Werte des gezeigten Jahres. */
+export const AT_AKTUELL = AT_WERTE[AT_JAHR];
 
 /** Tarifsteuer auf ein Jahreseinkommen (§ 33 Abs. 1 EStG 1988). */
 export function tarifsteuerAT(einkommen: number, jahr: JahrAT = 2026): number {
@@ -660,12 +683,12 @@ export function pensionMitAnpassung2027(brutto2026: number, erstanpassung = fals
 }
 
 /**
- * Ausgleichszulagen-Richtsätze (§ 293 ASVG), monatlich brutto. 2027: +3,3 %
- * (PVA-Pensionsanpassung 2027; 1.351,57 € / 2.132,24 €, geprüft 18.12.2026).
+ * Ausgleichszulagen-Richtsätze (§ 293 ASVG), monatlich brutto; `kind` ist die
+ * Erhöhung je Kind. 2027: +3,3 % (PVA „Aktuelle Werte“, geprüft 30.12.2026).
  */
-export const AUSGLEICHSZULAGE: Record<JahrAT, { allein: number; paar: number }> = {
-  2026: { allein: 1308.39, paar: 2064.12 },
-  2027: { allein: 1351.57, paar: 2132.24 },
+export const AUSGLEICHSZULAGE: Record<JahrAT, { allein: number; paar: number; kind: number }> = {
+  2026: { allein: 1308.39, paar: 2064.12, kind: 201.88 },
+  2027: { allein: 1351.57, paar: 2132.24, kind: 208.54 },
 };
 
 /** Netto → Brutto für eine Pension (Bisektion; Netto steigt mit dem Brutto monoton). */

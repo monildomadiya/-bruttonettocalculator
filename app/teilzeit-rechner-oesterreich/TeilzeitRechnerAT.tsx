@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Calculator, Info } from "lucide-react";
-import { berechneBruttoNettoAT, BUNDESLAENDER_AT, formatEURat as eur, type Bundesland } from "@/lib/oesterreich";
+import JahrWahl from "@/components/oesterreich/JahrWahl";
+import { AT_JAHR, berechneBruttoNettoAT, BUNDESLAENDER_AT, formatEURat as eur, type Bundesland, type JahrAT } from "@/lib/oesterreich";
 
 const inputCls =
   "w-full px-3 py-2.5 rounded-xl border border-black/[0.14] text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#E60A1C]/30";
@@ -18,6 +19,7 @@ const basis = {
 };
 
 export default function TeilzeitRechnerAT() {
+  const [jahr, setJahr] = useState<JahrAT>(AT_JAHR);
   const [vollzeit, setVollzeit] = useState(3200);
   const [vzStunden, setVzStunden] = useState(38.5);
   const [tzStunden, setTzStunden] = useState(25);
@@ -28,10 +30,10 @@ export default function TeilzeitRechnerAT() {
     const tzBrutto = Math.round(vollzeit * anteil * 100) / 100;
     return {
       tzBrutto,
-      vz: berechneBruttoNettoAT({ ...basis, bundesland, bruttoMonat: vollzeit }),
-      tz: berechneBruttoNettoAT({ ...basis, bundesland, bruttoMonat: tzBrutto }),
+      vz: berechneBruttoNettoAT({ ...basis, bundesland, bruttoMonat: vollzeit, jahr }),
+      tz: berechneBruttoNettoAT({ ...basis, bundesland, bruttoMonat: tzBrutto, jahr }),
     };
-  }, [vollzeit, vzStunden, tzStunden, bundesland]);
+  }, [vollzeit, vzStunden, tzStunden, bundesland, jahr]);
 
   const nettoAnteil = vz.laufend.netto > 0 ? tz.laufend.netto / vz.laufend.netto : 0;
   const stundenAnteil = vzStunden > 0 ? tzStunden / vzStunden : 0;
@@ -45,6 +47,7 @@ export default function TeilzeitRechnerAT() {
           <h2 className="font-display font-extrabold text-lg flex items-center gap-2">
             <Calculator size={18} className="text-[#E60A1C]" /> Ihre Angaben
           </h2>
+          <JahrWahl jahr={jahr} onChange={setJahr} />
           <label className="block">
             <span className="block text-sm font-bold mb-2">Vollzeitgehalt brutto / Monat</span>
             <div className="relative">
@@ -158,7 +161,7 @@ export default function TeilzeitRechnerAT() {
 
           <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
             <Info size={12} className="flex-shrink-0 mt-0.5" />
-            Angestellte, Werte 2026, 14 Gehälter, ohne Kinder und Pendlerpauschale. Stundenlohn auf Basis von 52/12 Wochen pro
+            Angestellte, Werte {jahr}, 14 Gehälter, ohne Kinder und Pendlerpauschale. Stundenlohn auf Basis von 52/12 Wochen pro
             Monat. Mehrstunden über die vereinbarte Teilzeit hinaus bekommen 25 % Zuschlag, wenn sie nicht ausgeglichen werden.
           </p>
         </div>

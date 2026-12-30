@@ -1,5 +1,5 @@
 // npm run test:fbh-at — Familienbeihilfe AT gegen die Beträge des Bundeskanzleramts 2026.
-import { familienbeihilfeAT, grundbetrag, geschwisterZuschlag, hatAnspruch } from "../lib/familienbeihilfeAT.ts";
+import { auszahlungstermineFBH, familienbeihilfeAT, grundbetrag, geschwisterZuschlag, hatAnspruch } from "../lib/familienbeihilfeAT.ts";
 
 let fail = 0;
 function eq(name: string, got: unknown, want: unknown, tol = 0.001) {
@@ -38,6 +38,13 @@ eq("3 Kinder Monat", drei.monat, 138.4 + 148 + 148 + 3 * 21.1 + 3 * 70.9, 0.01);
 eq("Staffel ohne 20-Jährigen ohne Ausbildung", familienbeihilfeAT([{ alter: 5 }, { alter: 20 }]).geschwisterZuschlag, 0);
 // Behinderung
 eq("Behinderung", familienbeihilfeAT([{ alter: 7, behindert: true }]).monat, 148 + 189.2 + 70.9, 0.01);
+
+// Auszahlungstermine 2027 wie veröffentlicht (finanz.at, abgerufen 30.12.2026).
+eq(
+  "Termine 2027",
+  auszahlungstermineFBH(2027).join(" "),
+  "2027-01-08 2027-02-08 2027-03-08 2027-04-08 2027-05-07 2027-06-08 2027-07-08 2027-08-06 2027-09-08 2027-10-08 2027-11-08 2027-12-07",
+);
 
 if (fail) {
   console.error(`\n${fail} FEHLER`);

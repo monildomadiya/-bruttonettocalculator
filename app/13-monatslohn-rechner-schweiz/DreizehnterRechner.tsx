@@ -13,7 +13,7 @@ export default function DreizehnterRechner() {
   const [nbu, setNbu] = useState(1.0);
   const [ktg, setKtg] = useState(0.5);
 
-  const w = CH_WERTE[2026];
+  const w = CH_WERTE[2027];
   const brutto = modus === "monat" ? dreizehnterAnteilig(monatslohn, monate) : 0;
   const stdZuschlag = Math.max(0, stundenlohn) / 12;
   const abz = (b: number) => {

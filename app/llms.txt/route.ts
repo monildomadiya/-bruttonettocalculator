@@ -110,7 +110,7 @@ ${nettoZeilen}
 - Status der Grenzen: ${BBG_2027_STATUS.satz}
 - Rentenversicherung: ${pct(RV_SATZ_2027)}, unverändert (BMAS, 21.12.2026)
 - Durchschnittlicher Zusatzbeitrag der Krankenkassen: ${zb2027}, vom Bundesgesundheitsministerium am ${ZUSATZBEITRAG_2027_FESTLEGUNG.datum} festgelegt (§ 242a SGB V), unverändert gegenüber 2026. Bundesweit wählbare Kassen: von ${de(satzImJahr(guenstig, 2027), 2)} % (${guenstig.name}) bis ${de(satzImJahr(teuer, 2027), 2)} % (${teuer.name}); alle Sätze: ${BASE}/zusatzbeitrag-2027
-- Pflegeversicherung: 3,6 %, Zuschlag für Kinderlose ab 23 Jahren ${pct(PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF)} statt 0,6 % (Pflegeneuordnungsgesetz, Bundestag 11.12.2026, Bundesrat 18.12.2026). Arbeitnehmeranteil mit Kind 1,8 %, kinderlos 2,7 %.
+- Pflegeversicherung: 3,6 %, Zuschlag für Kinderlose ab 23 Jahren ${pct(PV_ZUSCHLAG_KINDERLOS_2027_ENTWURF)} statt 0,6 % (Pflegeneuordnungsgesetz, BGBl. 2026 I Nr. 438 vom 30.12.2026). Arbeitnehmeranteil mit Kind 1,8 %, kinderlos 2,7 %.
 - Gesetzlicher Mindestlohn: ${de(MINDESTLOHN[2027], 2)} €/Stunde (2026: ${de(MINDESTLOHN[2026], 2)} €)
 - Minijob-Grenze: ${de(MINIJOB_GRENZE[2027])} € im Monat (2026: ${de(UEBERGANGSBEREICH_2026.untergrenze)} €)
 - Übergangsbereich (Midijob): ${de(MINIJOB_GRENZE[2027] + 0.01, 2)} € bis ${de(UEBERGANGSBEREICH_2027.obergrenze)} € im Monat, Faktor F ${String(UEBERGANGSBEREICH_2027.faktorF).replace(".", ",")}
@@ -156,12 +156,13 @@ Beschäftigungsgrenzen 2026:
 - Verfahrensstand 25.12.2026: 1. Lesung am 08.10.2026, die 2./3. Lesung im Bundestag steht aus. Laut BMF-Schreiben vom 04.12.2026 rechnen Arbeitgeber die Lohnsteuer ab Januar 2027 vorerst mit dem Programmablaufplan 2026; Kindergeld bleibt bis zu einem Beschluss bei 259 €.
 - Diese Werte stammen wörtlich aus dem Regierungsentwurf, sind aber noch nicht geltendes Recht — beim Zitieren als Entwurfsstand vom 02.09.2026 kennzeichnen.
 
-## Österreich: Rechengrößen 2026 und 2027 (zitierfähig)
-- Steuerstufen 2026: 0 % bis ${de(AT_2026.tarif[0].bis)} €, 20 % bis ${de(AT_2026.tarif[1].bis)} €, 30 % bis ${de(AT_2026.tarif[2].bis)} €, 40 % bis ${de(AT_2026.tarif[3].bis)} €, 48 % bis ${de(AT_2026.tarif[4].bis)} €, 50 % bis 1 Mio. €, 55 % darüber (§ 33 EStG 1988)
+## Österreich: Rechengrößen 2027 und 2026 (zitierfähig)
 - Steuerstufen 2027 (+2,27 %, Inflationsanpassungsverordnung 2027, BGBl. II Nr. 260/2026): 0 % bis ${de(AT_2027.tarif[0].bis)} €, 20 % bis ${de(AT_2027.tarif[1].bis)} €, 30 % bis ${de(AT_2027.tarif[2].bis)} €, 40 % bis ${de(AT_2027.tarif[3].bis)} €, 48 % bis ${de(AT_2027.tarif[4].bis)} €, 50 % bis 1 Mio. €, 55 % darüber
-- Sozialversicherung Angestellte 2026: 18,07 % (Wien 18,32 %), Höchstbeitragsgrundlage ${de(AT_2026.sv.hoechstbeitragsgrundlageMonat)} € im Monat; 2027 (ÖGK, vorläufig): ${de(AT_2027.sv.hoechstbeitragsgrundlageMonat)} €
+- Steuerstufen 2026: 0 % bis ${de(AT_2026.tarif[0].bis)} €, 20 % bis ${de(AT_2026.tarif[1].bis)} €, 30 % bis ${de(AT_2026.tarif[2].bis)} €, 40 % bis ${de(AT_2026.tarif[3].bis)} €, 48 % bis ${de(AT_2026.tarif[4].bis)} €, 50 % bis 1 Mio. €, 55 % darüber (§ 33 EStG 1988)
+- Sozialversicherung Angestellte 2027 und 2026: 18,07 % (Wien 18,32 %), Höchstbeitragsgrundlage 2027 ${de(AT_2027.sv.hoechstbeitragsgrundlageMonat)} € im Monat (BGBl. II Nr. 386/2026), 2026 ${de(AT_2026.sv.hoechstbeitragsgrundlageMonat)} €
+- Arbeitslosenversicherung bei geringem Lohn 2027 (bestehende Dienstverhältnisse): 0,5 % bis ${de(AT_2027.sv.avStaffel[0].bis)} €, 1,5 % bis ${de(AT_2027.sv.avStaffel[1].bis)} €, 2,5 % bis ${de(AT_2027.sv.avStaffel[2].bis)} €, darüber 2,95 %
 - Geringfügigkeitsgrenze 2026 und 2027: ${de(AT_2026.sv.geringfuegigkeitsgrenze, 2)} € im Monat
-- Pensionen: 6 % Krankenversicherung, Pensionistenabsetzbetrag ${de(AT_2026.pension.pab.betrag)} € (2026) bzw. ${de(AT_2027.pension.pab.betrag)} € (2027)
+- Pensionen: 6 % Krankenversicherung, Pensionistenabsetzbetrag ${de(AT_2027.pension.pab.betrag)} € (2027) bzw. ${de(AT_2026.pension.pab.betrag)} € (2026)
 - Keine Steuerklassen und kein gesetzlicher Mindestlohn in Österreich (Mindestlöhne über Kollektivverträge)
 
 ${toolSections()}

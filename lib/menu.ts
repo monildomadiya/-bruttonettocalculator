@@ -11,7 +11,7 @@ import { calculatorGroups, regionalGroups, type NavLink } from "@/lib/navigation
  * in welcher Kategorie und Reihenfolge ein Rechner erscheint. Die ersten fünf
  * Einträge jeder Kategorie sind im Footer sofort sichtbar, also gehören die
  * meistgesuchten nach vorn. `calculatorGroups` bleibt davon getrennt, weil es
- * die Blöcke "Ähnliche Rechner" und llms.txt steuert.
+ * llms.txt steuert; die Blöcke "Ähnliche Rechner" kommen aus lib/related.ts.
  *
  * Ein neuer Rechner, der hier fehlt, landet unter "Weitere Rechner";
  * `npm run test:menu` meldet ihn.

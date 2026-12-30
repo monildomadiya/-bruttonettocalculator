@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import KuendigungsfristRechner from "./KuendigungsfristRechner";
+import { Abschnitt, Tabelle } from "@/components/ToolKit";
 import CalculatorSchema from "@/components/CalculatorSchema";
 import { STAFFEL_AG, fristEnde, spaetesterZugang } from "@/lib/kuendigungsfrist";
 import { pageImageUrl } from "@/lib/pageImage";
@@ -25,12 +26,19 @@ export const metadata: Metadata = {
   },
 };
 
+/** Grundfrist für Arbeitnehmer, § 622 Abs. 1 BGB. */
+const GRUND = { wochen: 4, termin: "15oderMonatsende" } as const;
+
 export default function Page() {
   const d = (x: Date) => x.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-  const bsp = new Date(2026, 9, 15); // 15.10.2026
-  const grund = fristEnde(bsp, { wochen: 4, termin: "15oderMonatsende" });
-  const spaetNov = spaetesterZugang(new Date(2026, 10, 30), { wochen: 4, termin: "15oderMonatsende" });
-  const spaetDez = spaetesterZugang(new Date(2026, 11, 31), { wochen: 4, termin: "15oderMonatsende" });
+  const bsp = new Date(2027, 0, 15); // 15.01.2027
+  const grund = fristEnde(bsp, GRUND);
+  // Stichtage 2027 mit der Grundfrist des § 622 Abs. 1 BGB: zum 15. und zum Monatsende.
+  const stichtage = Array.from({ length: 12 }, (_, m) => {
+    const mitte = new Date(2027, m, 15);
+    const ende = new Date(2027, m + 1, 0);
+    return { monat: mitte.toLocaleDateString("de-DE", { month: "long" }), mitte: d(spaetesterZugang(mitte, GRUND)), endeAm: d(ende), ende: d(spaetesterZugang(ende, GRUND)) };
+  });
 
   const faqs = [
     {
@@ -43,7 +51,7 @@ export default function Page() {
     },
     {
       q: "Bis wann muss ich kündigen, um zum Monatsende rauszukommen?",
-      a: `Mit der Grundfrist muss die Kündigung vier Wochen vor dem Monatsende zugehen. Für ein Ende am 30.11.2026 also spätestens am ${d(spaetNov)}, für den 31.12.2026 spätestens am ${d(spaetDez)}. Der Tag des Zugangs zählt nicht mit (§ 187 Abs. 1 BGB).`,
+      a: `Mit der Grundfrist muss die Kündigung vier Wochen vor dem Monatsende zugehen. Für ein Ende am ${stichtage[1].endeAm} also spätestens am ${stichtage[1].ende}, für den ${stichtage[2].endeAm} spätestens am ${stichtage[2].ende}. Der Tag des Zugangs zählt nicht mit (§ 187 Abs. 1 BGB).`,
     },
     {
       q: "Welche Kündigungsfrist gilt in der Probezeit?",
@@ -105,6 +113,17 @@ export default function Page() {
           sich oben unter „Andere Frist“ eintragen.
         </p>
       </section>
+
+      <Abschnitt
+        id="stichtage"
+        titel="Kündigungstermine 2027: Bis wann muss die Kündigung da sein?"
+        intro="Spätester Tag, an dem Ihre Kündigung mit der gesetzlichen Frist von vier Wochen beim Arbeitgeber zugehen muss. Es zählt der Zugang, nicht der Poststempel. Fällt der Tag auf ein Wochenende oder einen Feiertag, verlängert sich die Frist nicht: Geben Sie die Kündigung dann am letzten Werktag davor ab."
+      >
+        <Tabelle
+          kopf={["Ende im", "zum 15.: Zugang bis", "zum Monatsende: Zugang bis", "letzter Tag"]}
+          zeilen={stichtage.map((s) => [`${s.monat} 2027`, s.mitte, s.ende, s.endeAm])}
+        />
+      </Abschnitt>
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5">

@@ -1,6 +1,7 @@
 /**
- * Pendlerpauschale und Pendlereuro Österreich 2026, Stand 18.12.2026:
- * - Beträge § 16 Abs. 1 Z 6 EStG (jusline, Fassung 2026) — in lib/oesterreich.ts
+ * Pendlerpauschale und Pendlereuro Österreich, Stand 30.12.2026 (die Beträge
+ * sind 2026 und 2027 gleich, sie werden nicht an die Inflation angepasst):
+ * - Beträge § 16 Abs. 1 Z 6 EStG (jusline) — in lib/oesterreich.ts
  * - Pendlereuro 6 € je km der einfachen Strecke (§ 33 Abs. 5 Z 4, seit 2026)
  * - Zumutbarkeit öffentlicher Verkehrsmittel (Pendlerverordnung § 2, BMF):
  *   bis 60 min immer zumutbar, über 120 min nie; dazwischen Höchstdauer
@@ -10,7 +11,7 @@
  * - Aliquotierung (BMF): ab 11 Fahrtagen im Monat voll, 8–10 zwei Drittel,
  *   4–7 ein Drittel; der Pendlereuro im gleichen Ausmaß.
  */
-import { AT_2026, berechneBruttoNettoAT, pendlerpauschaleJahr, type PendlerArt } from "@/lib/oesterreich";
+import { AT_WERTE, berechneBruttoNettoAT, pendlerpauschaleJahr, type JahrAT, type PendlerArt } from "@/lib/oesterreich";
 
 export interface PendlerEingabe {
   km: number;
@@ -22,6 +23,8 @@ export interface PendlerEingabe {
   /** Fahrtage im Monat. */
   tage: number;
   bruttoMonat?: number;
+  /** Kalenderjahr für Tarif und Absetzbeträge; Standard 2026. */
+  jahr?: JahrAT;
 }
 
 export function hoechstdauer(km: number): number {
@@ -55,7 +58,8 @@ export function pendlerAT(e: PendlerEingabe) {
   if (pendlerpauschaleJahr(art, km) === 0) art = "keine";
   const faktor = aliquotFaktor(e.tage);
   const ppJahr = r2(pendlerpauschaleJahr(art, km) * faktor);
-  const euroJahr = art === "keine" ? 0 : r2(AT_2026.pendlereuroProKm * km * faktor);
+  const jahr = e.jahr ?? 2026;
+  const euroJahr = art === "keine" ? 0 : r2(AT_WERTE[jahr].pendlereuroProKm * km * faktor);
 
   let ersparnisJahr: number | null = null;
   let nettoMonatOhne = 0;
@@ -70,6 +74,7 @@ export function pendlerAT(e: PendlerEingabe) {
       familienbonusVoll: false,
       avab: false,
       pendlerKm: km,
+      jahr,
     };
     const ohne = berechneBruttoNettoAT({ ...basis, pendler: "keine" });
     const mit = berechneBruttoNettoAT({ ...basis, pendler: art, pendlerFaktor: faktor });

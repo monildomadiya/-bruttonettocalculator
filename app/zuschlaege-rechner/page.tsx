@@ -19,7 +19,7 @@ import { SEITENJAHR } from "@/lib/seitenjahr";
 
 const PATH = "/zuschlaege-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Zuschläge-Rechner 2027: Nacht-, Sonntags- & Feiertagszuschlag";
+const TITLE = "Zuschläge-Rechner 2027: Nacht-, Sonntags-, Feiertagslohn";
 const DESCRIPTION =
   "Nacht-, Sonntags- und Feiertagszuschläge berechnen: was steuerfrei und sozialversicherungsfrei ist und wie viel 2027 netto bleibt. Mit allen Prozentsätzen.";
 const STAND = "25. Dezember 2026";

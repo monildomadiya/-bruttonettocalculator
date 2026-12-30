@@ -1,7 +1,8 @@
 /**
- * Familienbeihilfe Österreich 2026/2027, Stand 18.12.2026 — Beträge laut
+ * Familienbeihilfe Österreich 2026/2027, Stand 30.12.2026 — Beträge laut
  * Bundeskanzleramt („Familienbeihilfenbeträge“), für 2025, 2026 und 2027
- * gleich (keine Valorisierung):
+ * gleich (keine Valorisierung; mit dem Budgetbegleitgesetz 2027-2028 auch 2028
+ * ausgesetzt, USP „Budgetbegleitgesetz 2027-2028“):
  * - Grundbetrag je Kind/Monat: ab Geburt 138,40 €, ab 3 J. 148,00 €,
  *   ab 10 J. 171,80 €, ab 19 J. 200,40 €
  * - Geschwisterstaffel für jedes Kind: 2 Kinder +8,60, 3 +21,10, 4 +32,10,
@@ -11,7 +12,10 @@
  *   15 wird); Mehrkindzuschlag 24,40 €/Monat ab dem 3. Kind bei
  *   Familieneinkommen bis 55.000 € (Antrag in der Arbeitnehmerveranlagung)
  * - Anspruch bis 24 (erheblich behindert bis 25); Zuverdienstgrenze des
- *   Kindes ab dem Jahr des 20. Geburtstags 17.212 € (2026)
+ *   Kindes ab dem Jahr des 20. Geburtstags 17.212 € (2026 und 2027)
+ * - Auszahlung monatlich spätestens am 8.; fällt er auf ein Wochenende oder
+ *   einen Feiertag, am letzten Werktag davor (stimmt mit den veröffentlichten
+ *   Terminen 2027 überein, siehe `auszahlungstermineFBH`)
  */
 
 export const FBH_AT = {
@@ -29,9 +33,39 @@ export const FBH_AT = {
   mehrkindEinkommensgrenze: 55_000,
   altersgrenze: 24,
   altersgrenzeBehindert: 25,
-  zuverdienstgrenze2026: 17_212,
+  zuverdienstgrenze: 17_212,
   quelle: "https://www.bundeskanzleramt.gv.at/agenda/familie/familienbeihilfe/basisinformation-zur-familienbeihilfe/familienbeihilfenbetraege.html",
 } as const;
+
+/** Gesetzliche Feiertage in Österreich, die auf den 1.–8. eines Monats fallen können. */
+function feiertageAT(jahr: number): Set<string> {
+  // Ostersonntag nach der Gaußschen Osterformel (Lichtenberg).
+  const k = Math.floor(jahr / 100);
+  const m = 15 + Math.floor((3 * k + 3) / 4) - Math.floor((8 * k + 13) / 25);
+  const s = 2 - Math.floor((3 * k + 3) / 4);
+  const a = jahr % 19;
+  const d = (19 * a + m) % 30;
+  const r = Math.floor((d + Math.floor(a / 11)) / 29);
+  const og = 21 + d - r;
+  const sz = 7 - ((jahr + Math.floor(jahr / 4) + s) % 7);
+  const oe = 7 - ((og - sz) % 7);
+  const ostern = Date.UTC(jahr, 2, og + oe);
+  const plus = (tage: number) => new Date(ostern + tage * 86_400_000).toISOString().slice(0, 10);
+  return new Set([
+    `${jahr}-01-01`, `${jahr}-01-06`, `${jahr}-05-01`, `${jahr}-08-15`, `${jahr}-10-26`, `${jahr}-11-01`,
+    `${jahr}-12-08`, `${jahr}-12-25`, `${jahr}-12-26`, plus(1), plus(39), plus(50), plus(60),
+  ]);
+}
+
+/** Späteste Auszahlungstage der Familienbeihilfe je Monat (ISO-Datum). */
+export function auszahlungstermineFBH(jahr: number): string[] {
+  const frei = feiertageAT(jahr);
+  return Array.from({ length: 12 }, (_, monat) => {
+    const t = new Date(Date.UTC(jahr, monat, 8));
+    while (t.getUTCDay() === 0 || t.getUTCDay() === 6 || frei.has(t.toISOString().slice(0, 10))) t.setUTCDate(t.getUTCDate() - 1);
+    return t.toISOString().slice(0, 10);
+  });
+}
 
 export interface KindAT {
   /** Alter in vollendeten Jahren. */

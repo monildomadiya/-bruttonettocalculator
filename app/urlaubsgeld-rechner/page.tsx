@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import UrlaubsgeldRechner from "./UrlaubsgeldRechner";
 import UrlaubsgeldContent from "./UrlaubsgeldContent";
-import RelatedCalculators from "@/components/RelatedCalculators";
 import { pageImageUrl } from "@/lib/pageImage";
 import { standardSteuerjahr } from "@/lib/steuerjahr2027";
 
@@ -101,14 +100,6 @@ export default function UrlaubsgeldRechnerPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <UrlaubsgeldRechner content={<UrlaubsgeldContent />} initialJahr={standardSteuerjahr()} />
-      <RelatedCalculators
-        links={[
-          { href: "/weihnachtsgeld-rechner", label: "Weihnachtsgeld-Rechner", desc: "Netto vom Weihnachtsgeld" },
-          { href: "/bonus-steuerrechner", label: "Bonus-Steuerrechner", desc: "Bonus & Sonderzahlungen" },
-          { href: "/abfindungsrechner", label: "Abfindungsrechner", desc: "Fünftelregelung" },
-          { href: "/", label: "Brutto-Netto-Rechner", desc: "Vollständiges Nettogehalt 2027" },
-        ]}
-      />
     </>
   );
 }

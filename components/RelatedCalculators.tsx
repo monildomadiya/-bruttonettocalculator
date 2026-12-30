@@ -14,10 +14,12 @@ export interface RelatedLink {
  */
 export default function RelatedCalculators({
   title = "Ähnliche Rechner",
+  linkText = "Öffnen",
   links,
   className = "",
 }: {
   title?: string;
+  linkText?: string;
   links: RelatedLink[];
   className?: string;
 }) {
@@ -40,7 +42,7 @@ export default function RelatedCalculators({
               {l.desc && <div className="text-xs text-black/60 leading-relaxed">{l.desc}</div>}
             </div>
             <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#E60A1C]">
-              Öffnen <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
+              {linkText} <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
             </span>
           </Link>
         ))}

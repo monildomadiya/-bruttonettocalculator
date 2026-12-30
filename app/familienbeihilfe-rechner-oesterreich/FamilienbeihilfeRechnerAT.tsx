@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Calculator, Plus, Trash2, Info, Baby } from "lucide-react";
-import { formatEURat as eur, AT_2026 } from "@/lib/oesterreich";
+import { AT_AKTUELL, formatEURat as eur } from "@/lib/oesterreich";
 import { familienbeihilfeAT, FBH_AT, type KindAT } from "@/lib/familienbeihilfeAT";
 
 const selectCls =
@@ -14,7 +14,7 @@ export default function FamilienbeihilfeRechnerAT() {
   const [mehrkind, setMehrkind] = useState(false);
   const r = useMemo(() => familienbeihilfeAT(kinder, { mehrkindzuschlag: mehrkind }), [kinder, mehrkind]);
   const set = (i: number, k: Partial<KindAT>) => setKinder((ks) => ks.map((x, j) => (j === i ? { ...x, ...k } : x)));
-  const fbPlus = kinder.reduce((s, k, i) => s + (!r.proKind[i]?.anspruch ? 0 : k.alter < 18 ? AT_2026.familienbonus.unter18 : AT_2026.familienbonus.ab18), 0);
+  const fbPlus = kinder.reduce((s, k, i) => s + (!r.proKind[i]?.anspruch ? 0 : k.alter < 18 ? AT_AKTUELL.familienbonus.unter18 : AT_AKTUELL.familienbonus.ab18), 0);
 
   return (
     <section id="rechner" className="max-w-6xl mx-auto px-3 sm:px-5 -mt-6 sm:-mt-10 pb-12 relative z-10 scroll-mt-24">
@@ -131,7 +131,7 @@ export default function FamilienbeihilfeRechnerAT() {
 
           <div className="bg-white border border-black/[0.08] rounded-3xl p-5 shadow-card text-sm text-black/70 leading-relaxed">
             <strong className="text-[#16181D]">Zusätzlich: Familienbonus Plus.</strong> Er senkt die Lohnsteuer um bis zu{" "}
-            {eur(fbPlus)} im Jahr ({eur(AT_2026.familienbonus.unter18)} je Kind unter 18, {eur(AT_2026.familienbonus.ab18)} ab 18 mit
+            {eur(fbPlus)} im Jahr ({eur(AT_AKTUELL.familienbonus.unter18)} je Kind unter 18, {eur(AT_AKTUELL.familienbonus.ab18)} ab 18 mit
             Familienbeihilfe), wenn genug Lohnsteuer anfällt. Den Effekt aufs Gehalt zeigt der Brutto-Netto-Rechner Österreich.
           </div>
 

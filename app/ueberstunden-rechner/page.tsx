@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import UeberstundenRechner from "./UeberstundenRechner";
-import RelatedCalculators from "@/components/RelatedCalculators";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
@@ -221,14 +220,6 @@ export default function UeberstundenRechnerPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <UeberstundenRechner content={<Content />} />
-      <RelatedCalculators
-        links={[
-          { href: "/stundenlohn-rechner", label: "Stundenlohn-Rechner", desc: "Netto pro Stunde" },
-          { href: "/gehaltserhoehung-rechner", label: "Gehaltserhöhung-Rechner", desc: "Netto von der Erhöhung" },
-          { href: "/teilzeitrechner", label: "Teilzeitrechner", desc: "Netto bei reduzierter Stundenzahl" },
-          { href: "/", label: "Brutto-Netto-Rechner", desc: "Vollständiges Nettogehalt 2027" },
-        ]}
-      />
     </>
   );
 }

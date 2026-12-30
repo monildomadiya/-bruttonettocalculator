@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { Calculator, Gift, Building2, Info, Percent } from "lucide-react";
+import JahrWahl from "@/components/oesterreich/JahrWahl";
 import {
   berechneBruttoNettoAT,
   formatEURat as eur,
   BUNDESLAENDER_AT,
+  AT_JAHR,
   AT_WERTE,
   type Bundesland,
   type JahrAT,
@@ -18,14 +20,9 @@ const pct = (v: number) =>
 const inputCls =
   "w-full px-3 py-2.5 rounded-xl border border-black/[0.14] text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#E60A1C]/30";
 
-export default function RechnerOesterreich({
-  jahr = 2026,
-  startBrutto = 3000,
-}: {
+export default function RechnerOesterreich({ startBrutto = 3000 }: { startBrutto?: number }) {
   /** Rechenjahr; 2027 zeigt zusätzlich die Differenz zu 2026. */
-  jahr?: JahrAT;
-  startBrutto?: number;
-}) {
+  const [jahr, setJahr] = useState<JahrAT>(AT_JAHR);
   const [brutto, setBrutto] = useState(startBrutto);
   const [neuesDv, setNeuesDv] = useState(false);
   const [bundesland, setBundesland] = useState<Bundesland>("wien");
@@ -61,6 +58,12 @@ export default function RechnerOesterreich({
   );
   const K = AT_WERTE[jahr];
 
+  const wechsleJahr = (j: JahrAT) => {
+    setJahr(j);
+    // 75:25 gibt es erst ab 2027; davor nur ganz oder zur Hälfte.
+    if (j === 2026 && fbAnteil !== 1) setFbAnteil(0.5);
+  };
+
   const hatKinder = kinderUnter18 + kinderAb18 > 0;
   const st = r.laufend.steuer;
 
@@ -72,6 +75,8 @@ export default function RechnerOesterreich({
           <h2 className="font-display font-extrabold text-lg flex items-center gap-2">
             <Calculator size={18} className="text-[#E60A1C]" /> Ihre Angaben
           </h2>
+
+          <JahrWahl jahr={jahr} onChange={wechsleJahr} />
 
           <div>
             <label htmlFor="at-brutto" className="block text-sm font-bold mb-2">
@@ -341,8 +346,8 @@ export default function RechnerOesterreich({
           <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
             <Info size={12} className="flex-shrink-0 mt-0.5" />
             Angestellte, Werte {jahr}. Familienbonus Plus und AVAB wirken nur, wenn sie beim Arbeitgeber beantragt
-            sind (Formular E 30); Kindermehrbetrag und SV-Rückerstattung gibt es erst über die
-            Arbeitnehmerveranlagung.
+            sind (Formular E 30{jahr === 2027 ? "; Familienbonus Plus für Kinder ab 4 Jahren mit dem neuen Formular E 33" : ""});
+            Kindermehrbetrag und SV-Rückerstattung gibt es erst über die Arbeitnehmerveranlagung.
           </p>
         </div>
       </div>

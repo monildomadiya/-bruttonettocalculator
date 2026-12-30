@@ -3,63 +3,29 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Receipt, Calculator, Info, ChevronDown, ArrowRight, PiggyBank } from "lucide-react";
-import {
-  calculateNetto,
-  einkommensteuerFuerZvE,
-  soliBerechnen,
-  formatEUR,
-  type Steuerklasse,
-} from "@/lib/taxCalculator";
+import { formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
+import { berechneErstattung } from "@/lib/steuererstattung";
+import { ERSTATTUNG_FAQS as faqs } from "./faqs";
 
-const WK_PAUSCHALE = 1230; // Arbeitnehmer-Pauschbetrag 2026
-
-const faqs = [
-  { q: "Lohnt sich eine Steuererklärung?", a: "Für die meisten Arbeitnehmer ja: Wer freiwillig abgibt, bekommt laut Statistischem Bundesamt im Schnitt rund 1.100 € zurück, und eine Nachzahlung droht bei der freiwilligen Abgabe nicht, weil Sie den Antrag zurücknehmen können. Besonders lohnt sie sich, wenn Ihre Werbungskosten über dem Pauschbetrag von 1.230 € liegen (2026 schon ab rund 15 km Arbeitsweg bei 220 Arbeitstagen), Sie den Job gewechselt oder nur einen Teil des Jahres gearbeitet haben, eine Abfindung bekamen oder Handwerkerkosten, Spenden oder Kirchensteuer angeben können. Freiwillig geht das vier Jahre rückwirkend; für 2022 also noch bis 31. Dezember 2026." },
-  { q: "Wie viel Steuern bekomme ich durchschnittlich zurück?", a: "Laut Statistischem Bundesamt erhalten Arbeitnehmer, die eine Steuererklärung abgeben, im Durchschnitt rund 1.100 € zurück. Die tatsächliche Erstattung hängt von Ihrem Einkommen, Ihrer Steuerklasse und Ihren absetzbaren Kosten (Werbungskosten, Sonderausgaben) ab." },
-  { q: "Wie entsteht eine Steuerrückerstattung?", a: "Ihr Arbeitgeber behält die Lohnsteuer nur mit dem pauschalen Arbeitnehmer-Pauschbetrag von 1.230 € ein. Wenn Sie in der Steuererklärung höhere Werbungskosten oder Sonderausgaben nachweisen, sinkt Ihr zu versteuerndes Einkommen — die zu viel gezahlte Steuer bekommen Sie zurück." },
-  { q: "Bis wann muss ich die Steuererklärung 2025 abgeben?", a: "Bei Pflichtveranlagung ist die Frist für das Steuerjahr 2025 der 31. Juli 2026 (mit Steuerberater bzw. Lohnsteuerhilfeverein verlängert sich die Frist bis Ende Februar 2027). Eine freiwillige Erklärung können Sie sogar bis zu 4 Jahre rückwirkend abgeben." },
-  { q: "Was kann ich alles absetzen?", a: "Zu den häufigsten Werbungskosten zählen Pendlerpauschale, Arbeitsmittel, Homeoffice-Pauschale (6 €/Tag, max. 1.260 €), Fortbildungen und Bewerbungskosten. Sonderausgaben sind z. B. Spenden, Riester-Beiträge oder Kirchensteuer. Handwerker- und Haushaltsdienstleistungen mindern die Steuer sogar direkt zu 20 %." },
-  { q: "Ist diese Berechnung verbindlich?", a: "Nein. Der Rechner liefert eine vereinfachte Schätzung Ihrer möglichen Erstattung aus zusätzlichen absetzbaren Kosten und ersetzt keine Steuerberatung. Die genaue Höhe ermittelt das Finanzamt im Steuerbescheid." },
-];
+const eingabe =
+  "w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none";
 
 export default function SteuerrueckerstattungRechner() {
-  const [jahresbrutto, setJahresbrutto] = useState(45000);
+  const [bruttoMonat, setBruttoMonat] = useState(3750);
+  const [monate, setMonate] = useState(12);
   const [sk, setSk] = useState<Steuerklasse>(1);
   const [werbungskosten, setWerbungskosten] = useState(1800);
   const [sonderausgaben, setSonderausgaben] = useState(0);
+  const [handwerkerlohn, setHandwerkerlohn] = useState(0);
+  const [lohnersatz, setLohnersatz] = useState(0);
   const [kirche, setKirche] = useState(false);
 
-  const r = useMemo(() => {
-    const res = calculateNetto({
-      bruttoMonat: jahresbrutto / 12,
-      jahr: 2026,
-      verheiratet: sk === 3,
-      kinderlosUeber23: true,
-      kirche,
-      steuerklasse: sk,
-    });
-    const zvE0 = res.steuer.zvE; // zvE wie einbehalten (WK-Pauschale 1.230 € bereits enthalten)
-    // Nur Werbungskosten ÜBER der Pauschale senken das zvE zusätzlich; Sonderausgaben kommen obendrauf.
-    const extraWK = Math.max(0, werbungskosten - WK_PAUSCHALE);
-    const extraDeductions = extraWK + Math.max(0, sonderausgaben);
-    const zvE1 = Math.max(0, zvE0 - extraDeductions);
-
-    const estBefore = einkommensteuerFuerZvE(zvE0, sk);
-    const estAfter = einkommensteuerFuerZvE(zvE1, sk);
-    const refundESt = Math.max(0, estBefore - estAfter);
-    const refundSoli = Math.max(0, soliBerechnen(estBefore, sk === 3) - soliBerechnen(estAfter, sk === 3));
-    const refundKirche = kirche ? Math.max(0, (estBefore - estAfter) * 0.09) : 0;
-    const refundTotal = refundESt + refundSoli + refundKirche;
-
-    return {
-      grenzsteuersatz: res.grenzsteuersatzPct,
-      extraDeductions,
-      refundESt,
-      refundSoli,
-      refundKirche,
-      refundTotal,
-    };
-  }, [jahresbrutto, sk, werbungskosten, sonderausgaben, kirche]);
+  const r = useMemo(
+    () => berechneErstattung({ bruttoMonat, monate, steuerklasse: sk, werbungskosten, sonderausgaben, handwerkerlohn, lohnersatz, kirche }),
+    [bruttoMonat, monate, sk, werbungskosten, sonderausgaben, handwerkerlohn, lohnersatz, kirche],
+  );
+  const nachzahlung = r.gesamt < -0.5;
+  const nurKosten = sk >= 5;
 
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
@@ -75,8 +41,8 @@ export default function SteuerrueckerstattungRechner() {
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Wie viel Steuer bekomme ich zurück? Schätzen Sie Ihre mögliche{" "}
-            <strong className="text-[#16181D]">Steuererstattung</strong> aus Werbungskosten und Sonderausgaben —
-            im Durchschnitt erhalten Arbeitnehmer rund <strong className="text-[#16181D]">1.100 €</strong> zurück.
+            <strong className="text-[#16181D]">Steuererstattung</strong> für 2026, auch wenn Sie nur einen Teil des Jahres gearbeitet haben:
+            im Durchschnitt sind es <strong className="text-[#16181D]">1.240 €</strong>.
           </p>
         </div>
       </section>
@@ -89,38 +55,56 @@ export default function SteuerrueckerstattungRechner() {
               <Calculator size={22} className="text-[#E60A1C]" /> Ihre Angaben
             </h2>
             <div className="space-y-5">
-              <div>
-                <label className="block text-sm font-semibold text-black/70 mb-2">Jahresbruttogehalt (€)</label>
-                <input type="number" value={jahresbrutto} onChange={(e) => setJahresbrutto(Number(e.target.value))}
-                  className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="se-brutto" className="block text-sm font-semibold text-black/70 mb-2">Bruttolohn pro Monat (€)</label>
+                  <input id="se-brutto" type="number" inputMode="decimal" min={0} value={bruttoMonat} onChange={(e) => setBruttoMonat(Number(e.target.value))} className={eingabe} />
+                </div>
+                <div>
+                  <label htmlFor="se-monate" className="block text-sm font-semibold text-black/70 mb-2">Monate gearbeitet 2026</label>
+                  <select id="se-monate" value={nurKosten ? 12 : monate} disabled={nurKosten} onChange={(e) => setMonate(Number(e.target.value))} className={`${eingabe} disabled:opacity-60`}>
+                    {Array.from({ length: 12 }, (_, i) => 12 - i).map((m) => (
+                      <option key={m} value={m}>{m === 12 ? "12 (ganzes Jahr)" : m}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-black/70 mb-2">Steuerklasse</label>
-                <select value={sk} onChange={(e) => setSk(Number(e.target.value) as Steuerklasse)}
-                  className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-semibold focus:border-[#E60A1C] outline-none">
+                <label htmlFor="se-sk" className="block text-sm font-semibold text-black/70 mb-2">Steuerklasse</label>
+                <select id="se-sk" value={sk} onChange={(e) => setSk(Number(e.target.value) as Steuerklasse)} className={eingabe}>
                   <option value={1}>I — Alleinstehend</option>
                   <option value={2}>II — Alleinerziehend</option>
-                  <option value={3}>III — Verheiratet (höheres Einkommen)</option>
+                  <option value={3}>III — Verheiratet, Partner ohne Einkommen</option>
                   <option value={4}>IV — Verheiratet (gleiches Einkommen)</option>
                   <option value={5}>V — Verheiratet (geringeres Einkommen)</option>
                   <option value={6}>VI — Zweitjob</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-black/70 mb-2">Werbungskosten gesamt (€)</label>
-                <input type="number" value={werbungskosten} onChange={(e) => setWerbungskosten(Number(e.target.value))}
-                  className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none" />
-                <p className="text-xs text-black/50 mt-1">
+                <label htmlFor="se-wk" className="block text-sm font-semibold text-black/70 mb-2">Werbungskosten gesamt (€)</label>
+                <input id="se-wk" type="number" inputMode="decimal" min={0} value={werbungskosten} onChange={(e) => setWerbungskosten(Number(e.target.value))} className={eingabe} />
+                <p className="text-xs text-black/60 mt-1">
                   Fahrtkosten (<Link href="/pendlerpauschale-rechner" className="text-[#E60A1C] font-semibold hover:underline">Pendlerpauschale</Link>),
-                  Arbeitsmittel, Homeoffice, Fortbildung … Nur der Teil über 1.230 € wirkt zusätzlich steuermindernd.
+                  Arbeitsmittel, Homeoffice, Fortbildung. Nur der Teil über 1.230 € wirkt zusätzlich.
                 </p>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-black/70 mb-2">Sonderausgaben & Sonstiges (€)</label>
-                <input type="number" value={sonderausgaben} onChange={(e) => setSonderausgaben(Number(e.target.value))}
-                  className="w-full bg-[#F4F5F7] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-bold text-lg focus:border-[#E60A1C] outline-none" />
-                <p className="text-xs text-black/50 mt-1">Spenden, Riester, außergewöhnliche Belastungen … (über den Pauschalen)</p>
+                <label htmlFor="se-sa" className="block text-sm font-semibold text-black/70 mb-2">Sonderausgaben &amp; Sonstiges (€)</label>
+                <input id="se-sa" type="number" inputMode="decimal" min={0} value={sonderausgaben} onChange={(e) => setSonderausgaben(Number(e.target.value))} className={eingabe} />
+                <p className="text-xs text-black/60 mt-1">Spenden, Riester, außergewöhnliche Belastungen (über den Pauschalen)</p>
               </div>
+              <div>
+                <label htmlFor="se-hw" className="block text-sm font-semibold text-black/70 mb-2">Arbeitslohn der Handwerker (€)</label>
+                <input id="se-hw" type="number" inputMode="decimal" min={0} value={handwerkerlohn} onChange={(e) => setHandwerkerlohn(Number(e.target.value))} className={eingabe} />
+                <p className="text-xs text-black/60 mt-1">Ohne Material, per Überweisung bezahlt: 20 % gehen direkt von der Steuer ab, höchstens 1.200 €.</p>
+              </div>
+              {!nurKosten && (
+                <div>
+                  <label htmlFor="se-le" className="block text-sm font-semibold text-black/70 mb-2">Elterngeld, Arbeitslosengeld, Krankengeld 2026 (€)</label>
+                  <input id="se-le" type="number" inputMode="decimal" min={0} value={lohnersatz} onChange={(e) => setLohnersatz(Number(e.target.value))} className={eingabe} />
+                  <p className="text-xs text-black/60 mt-1">Steuerfrei, erhöht aber den Steuersatz (Progressionsvorbehalt).</p>
+                </div>
+              )}
               <label className="flex items-center gap-3 cursor-pointer select-none">
                 <input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)}
                   className="w-5 h-5 accent-[#E60A1C]" />
@@ -137,29 +121,52 @@ export default function SteuerrueckerstattungRechner() {
             <div className="flex items-center gap-2 mb-6 text-xs text-amber-600/80 bg-amber-50 border border-amber-500/20 rounded-xl px-3 py-2">
               <Info size={13} className="flex-shrink-0" /> Vereinfachte Schätzung — keine Steuerberatung
             </div>
-            <div className="bg-emerald-50 border border-emerald-500/25 rounded-2xl px-6 py-6 text-center mb-4">
-              <div className="text-sm font-semibold text-black/60 mb-1">Mögliche Steuerrückerstattung</div>
-              <div className="text-4xl sm:text-5xl font-mono font-extrabold text-emerald-600">{formatEUR(r.refundTotal)}</div>
-              <div className="text-xs text-black/50 mt-2">
-                aus {formatEUR(r.extraDeductions)} zusätzlich absetzbaren Kosten · Grenzsteuersatz ca. {r.grenzsteuersatz.toFixed(0)} %
+            <div className={`border rounded-2xl px-6 py-6 text-center mb-4 ${nachzahlung ? "bg-[#E60A1C]/[0.06] border-[#E60A1C]/25" : "bg-emerald-50 border-emerald-500/25"}`} aria-live="polite">
+              <div className="text-sm font-semibold text-black/60 mb-1">{nachzahlung ? "Voraussichtliche Nachzahlung" : "Mögliche Steuerrückerstattung"}</div>
+              <div className={`text-4xl sm:text-5xl font-mono font-extrabold ${nachzahlung ? "text-[#E60A1C]" : "text-emerald-600"}`}>{formatEUR(Math.abs(r.gesamt))}</div>
+              <div className="text-xs text-black/60 mt-2">
+                {nurKosten
+                  ? "Nur die Wirkung Ihrer Kosten: In Klasse V und VI entscheidet der Lohn des Partners bzw. des Hauptjobs mit, eine Steuererklärung ist hier Pflicht."
+                  : monate < 12
+                    ? `davon ${formatEUR(r.ausFehlendenMonaten)}, weil Sie nur ${monate === 1 ? "einen Monat" : `${monate} Monate`} gearbeitet haben`
+                    : nachzahlung
+                      ? "weil Lohnersatzleistungen den Steuersatz auf Ihren Lohn erhöhen"
+                      : `aus ${formatEUR(r.zusatz)} zusätzlich absetzbaren Kosten`}
               </div>
             </div>
             <div className="space-y-3">
-              <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-3.5">
-                <span className="text-black/70 text-sm font-medium">Einkommensteuer</span>
-                <span className="text-base font-mono font-extrabold text-[#16181D]">{formatEUR(r.refundESt)}</span>
+              {!nurKosten && (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-3.5">
+                    <span className="text-black/70 text-sm font-medium">Einbehaltene Lohnsteuer (mit Soli, Kirchensteuer)</span>
+                    <span className="text-base font-mono font-extrabold text-[#16181D] ml-auto">{formatEUR(r.einbehalten)}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-3.5">
+                    <span className="text-black/70 text-sm font-medium">Tatsächlich fällige Steuer</span>
+                    <span className="text-base font-mono font-extrabold text-[#16181D] ml-auto">{formatEUR(r.festgesetzt)}</span>
+                  </div>
+                </>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-x-3 bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-3.5">
+                <span className="text-black/70 text-sm font-medium">Differenz Einkommensteuer</span>
+                <span className="text-base font-mono font-extrabold text-[#16181D] ml-auto">{formatEUR(r.est)}</span>
               </div>
-              <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-3.5">
-                <span className="text-black/70 text-sm font-medium">Solidaritätszuschlag</span>
-                <span className="text-base font-mono font-extrabold text-[#16181D]">{formatEUR(r.refundSoli)}</span>
+              {Math.abs(r.soli) > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-x-3 bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-3.5">
+                <span className="text-black/70 text-sm font-medium">Differenz Solidaritätszuschlag</span>
+                <span className="text-base font-mono font-extrabold text-[#16181D] ml-auto">{formatEUR(r.soli)}</span>
               </div>
+              )}
               {kirche && (
-                <div className="flex items-center justify-between bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-3.5">
-                  <span className="text-black/70 text-sm font-medium">Kirchensteuer</span>
-                  <span className="text-base font-mono font-extrabold text-[#16181D]">{formatEUR(r.refundKirche)}</span>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 bg-black/[0.04] border border-black/[0.08] rounded-xl px-5 py-3.5">
+                <span className="text-black/70 text-sm font-medium">Differenz Kirchensteuer</span>
+                <span className="text-base font-mono font-extrabold text-[#16181D] ml-auto">{formatEUR(r.kirchensteuer)}</span>
+              </div>
               )}
             </div>
+            {lohnersatz > 410 && !nurKosten && (
+              <p className="mt-3 text-xs text-black/60 leading-relaxed">Bei mehr als 410 € Lohnersatzleistungen im Jahr müssen Sie eine Steuererklärung abgeben (§ 46 Abs. 2 Nr. 1 EStG).</p>
+            )}
             <Link href="/gehaltsrechner" className="mt-5 w-full flex items-center justify-center gap-2 bg-[#E60A1C] hover:bg-[#FF2436] text-white font-bold px-6 py-3.5 rounded-xl transition-all text-sm">
               Netto-Gehalt berechnen <ArrowRight size={16} />
             </Link>
@@ -169,10 +176,10 @@ export default function SteuerrueckerstattungRechner() {
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">Steuererklärung 2025/2026: So holen Sie Ihre Erstattung</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16181D]">Steuererklärung 2026: So holen Sie Ihre Erstattung</h2>
           <p>
             Die meisten Arbeitnehmer bekommen mit der <strong className="text-[#16181D]">Steuererklärung</strong> Geld
-            zurück — im Schnitt rund <strong className="text-[#16181D]">1.100 €</strong> (Statistisches Bundesamt). Der
+            zurück, im Schnitt <strong className="text-[#16181D]">1.240 €</strong> (<a href="https://www.destatis.de/DE/Themen/Staat/Steuern/Lohnsteuer-Einkommensteuer/im-fokus-steuererklaerung.html" className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">Statistisches Bundesamt</a>, Steuerjahr 2022). Der
             Grund: Ihr Arbeitgeber zieht die Lohnsteuer nur mit dem pauschalen Arbeitnehmer-Pauschbetrag von
             <strong className="text-[#16181D]"> 1.230 €</strong> ab. Alles, was Sie darüber hinaus an
             <strong className="text-[#16181D]"> Werbungskosten</strong> und <strong className="text-[#16181D]">Sonderausgaben</strong>
@@ -186,8 +193,8 @@ export default function SteuerrueckerstattungRechner() {
             Arbeitsmittel, die Homeoffice-Pauschale (6 €/Tag, max. 1.260 €), Fortbildungen und Bewerbungskosten.
           </p>
           <p>
-            <strong className="text-[#16181D]">Fristen:</strong> Die Pflicht-Steuererklärung 2025 ist bis zum
-            31. Juli 2026 abzugeben; mit Steuerberater oder Lohnsteuerhilfeverein bis Ende Februar 2027. Eine
+            <strong className="text-[#16181D]">Fristen:</strong> Die Pflicht-Steuererklärung für 2026 ist bis zum
+            2. August 2027 abzugeben, mit Steuerberater oder Lohnsteuerhilfeverein bis zum 29. Februar 2028. Eine
             freiwillige Erklärung lohnt sich fast immer und ist bis zu 4 Jahre rückwirkend möglich. Prüfen Sie auch
             einen <Link href="/steuerklassenwechsel-rechner" className="text-[#E60A1C] font-semibold hover:underline">Steuerklassenwechsel</Link>,
             wenn Sie verheiratet sind.

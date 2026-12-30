@@ -3,21 +3,21 @@ import { Table2, Scale, HelpCircle } from "lucide-react";
 import Section from "@/components/ui/Section";
 import TableOfContents from "@/components/TableOfContents";
 import UebergangsgeldRechnerAT from "./UebergangsgeldRechnerAT";
-import { formatEURat as eur, AUSGLEICHSZULAGE } from "@/lib/oesterreich";
-import { berechneUebergangsgeldAT, UEBERGANGSGELD_AT } from "@/lib/uebergangsgeldAT";
+import { AT_JAHR, AT_VORJAHR, formatEURat as eur, AUSGLEICHSZULAGE } from "@/lib/oesterreich";
+import { berechneUebergangsgeldAT, type EingabeUeGAT } from "@/lib/uebergangsgeldAT";
 import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, type AtFaq } from "@/components/oesterreich/AtShared";
 
 /**
  * Übergangsgeld der Pensionsversicherung (Österreich). Rechenkern
  * lib/uebergangsgeldAT.ts (npm run test:uebergangsgeld-at), § 306 ASVG,
- * § 143a ASVG und § 293 ASVG gelesen am 19.12.2026; Umschulungsgeld nach
- * § 39b AlVG laut AMS. Abgrenzung: /uebergangsgeld-rechner ist Deutschland.
+ * § 143a ASVG und § 293 ASVG gelesen am 19.12.2026, Richtsätze 2027 laut PVA
+ * (30.12.2026); Umschulungsgeld nach § 39b AlVG laut AMS. Abgrenzung: /uebergangsgeld-rechner ist Deutschland.
  */
 
 const PATH = "/uebergangsgeld-rechner-oesterreich";
-const TITLE = "Übergangsgeld Österreich 2026: Höhe bei Reha (§ 306 ASVG)";
+const TITLE = "Übergangsgeld Österreich 2027: Höhe bei Reha (§ 306 ASVG)";
 const DESCRIPTION =
-  "Übergangsgeld der Pensionsversicherung berechnen: 10 % mehr mit Partner, 5 % je Kind, mindestens 1.308,39 €. Mit Abgrenzung zu Reha- und Umschulungsgeld.";
+  "Übergangsgeld der Pensionsversicherung berechnen: 10 % mehr mit Partner, 5 % je Kind, mindestens 1.351,57 €. Mit Abgrenzung zu Reha- und Umschulungsgeld.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -30,12 +30,14 @@ export const metadata = atMetadata({
     "übergangsgeld reha österreich",
     "übergangsgeld höhe",
     "übergangsgeld pensionsversicherung",
+    "übergangsgeld 2027",
   ],
 });
 
 const pct = (n: number) => n.toLocaleString("de-AT", { maximumFractionDigits: 1 }) + " %";
-const U = UEBERGANGSGELD_AT;
-const AZ = AUSGLEICHSZULAGE[2026];
+const AZ = AUSGLEICHSZULAGE[AT_JAHR];
+const AZ_VORJAHR = AUSGLEICHSZULAGE[AT_VORJAHR];
+const rechne = (e: Omit<EingabeUeGAT, "jahr">) => berechneUebergangsgeldAT({ ...e, jahr: AT_JAHR });
 
 const FAELLE = [
   { label: "allein, keine Angehörigen", partner: false, kinder: 0 },
@@ -45,12 +47,12 @@ const FAELLE = [
   { label: "allein + 1 Kind", partner: false, kinder: 1 },
 ];
 const PENSIONEN = [1000, 1600, 2400];
-const B_PAAR2 = berechneUebergangsgeldAT({ pension: 1600, partner: true, kinder: 2 });
+const B_PAAR2 = rechne({ pension: 1600, partner: true, kinder: 2 });
 
 const FAQS: AtFaq[] = [
   {
     q: "Wie hoch ist das Übergangsgeld in Österreich?",
-    a: `So hoch wie die Invaliditäts- oder Berufsunfähigkeitspension, die Ihnen in diesem Zeitpunkt zustehen würde. Für den Ehepartner oder die eingetragene PartnerIn kommen 10 % dazu, für jeden weiteren Angehörigen 5 % (§ 306 Abs. 2 ASVG). Mindestens gibt es den Ausgleichszulagen-Richtsatz: 2026 ${eur(AZ.allein)} für Alleinstehende und ${eur(AZ.paar)} für Ehepaare, plus ${eur(U.richtsatzKind)} je Kind. Ist das Krankengeld höher, gibt es mindestens dieses.`,
+    a: `So hoch wie die Invaliditäts- oder Berufsunfähigkeitspension, die Ihnen in diesem Zeitpunkt zustehen würde. Für den Ehepartner oder die eingetragene PartnerIn kommen 10 % dazu, für jeden weiteren Angehörigen 5 % (§ 306 Abs. 2 ASVG). Mindestens gibt es den Ausgleichszulagen-Richtsatz: ${AT_JAHR} ${eur(AZ.allein)} für Alleinstehende und ${eur(AZ.paar)} für Ehepaare, plus ${eur(AZ.kind)} je Kind. Ist das Krankengeld höher, gibt es mindestens dieses.`,
   },
   {
     q: "Wer bekommt Übergangsgeld von der PVA?",
@@ -61,8 +63,8 @@ const FAQS: AtFaq[] = [
     a: "Rehabilitationsgeld zahlt die Krankenversicherung bei vorübergehender Invalidität: so viel wie das Krankengeld, ab dem 43. Tag wie das erhöhte Krankengeld, mindestens den Richtsatz für Alleinstehende (§ 143a ASVG). Umschulungsgeld zahlt das AMS bei beruflicher Rehabilitation: so viel wie das Arbeitslosengeld, ab der ersten Maßnahme um 22 % erhöht. Übergangsgeld der Pensionsversicherung kommt nur in Frage, wenn keine dieser beiden Leistungen zusteht.",
   },
   {
-    q: "Wie hoch ist der Richtsatz 2026?",
-    a: `${eur(AZ.allein)} brutto im Monat für Alleinstehende und ${eur(AZ.paar)} für Ehepaare oder eingetragene PartnerInnen im gemeinsamen Haushalt. Für jedes Kind mit geringem eigenem Einkommen erhöht sich der Richtsatz um ${eur(U.richtsatzKind)}. 2027 steigen die Richtsätze auf ${eur(AUSGLEICHSZULAGE[2027].allein)} und ${eur(AUSGLEICHSZULAGE[2027].paar)}.`,
+    q: "Wie hoch ist der Richtsatz 2027?",
+    a: `${eur(AZ.allein)} brutto im Monat für Alleinstehende und ${eur(AZ.paar)} für Ehepaare oder eingetragene PartnerInnen im gemeinsamen Haushalt. Für jedes Kind mit geringem eigenem Einkommen erhöht sich der Richtsatz um ${eur(AZ.kind)}. ${AT_VORJAHR} waren es ${eur(AZ_VORJAHR.allein)}, ${eur(AZ_VORJAHR.paar)} und ${eur(AZ_VORJAHR.kind)} je Kind.`,
   },
   {
     q: "Wird Einkommen auf das Übergangsgeld angerechnet?",
@@ -86,7 +88,7 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Übergangsgeld" faqs={FAQS} />
-      <AtHero crumb="Übergangsgeld" badge="Österreich · § 306 ASVG · 2026" title="Übergangsgeld-Rechner" accent="Österreich">
+      <AtHero crumb="Übergangsgeld" badge="Österreich · § 306 ASVG · 2027" title="Übergangsgeld-Rechner" accent="Österreich">
         <p>
           Wie hoch ist das Übergangsgeld der Pensionsversicherung während einer Rehabilitation? Geben Sie die Pension aus geminderter
           Arbeitsfähigkeit und Ihre Angehörigen ein: Der Rechner zeigt die Zuschläge, den Mindestbetrag nach dem Richtsatz{" "}
@@ -106,7 +108,7 @@ export default function Page() {
           ]}
         />
 
-        <Section id="tabelle" eyebrow="Tabelle" eyebrowIcon={Table2} title="Übergangsgeld 2026 nach Pension und Angehörigen">
+        <Section id="tabelle" eyebrow="Tabelle" eyebrowIcon={Table2} title="Übergangsgeld 2027 nach Pension und Angehörigen">
           <AtTabelle
             kopf={["Haushalt", "Zuschlag", ...PENSIONEN.map((p) => `bei ${eur(p)} Pension`)]}
             minWidth={620}
@@ -114,8 +116,8 @@ export default function Page() {
             zeilen={FAELLE.map((f) => ({
               label: f.label,
               werte: [
-                berechneUebergangsgeldAT({ pension: 1000, partner: f.partner, kinder: f.kinder }).zuschlagProzent,
-                ...PENSIONEN.map((p) => berechneUebergangsgeldAT({ pension: p, partner: f.partner, kinder: f.kinder }).uebergangsgeld),
+                rechne({ pension: 1000, partner: f.partner, kinder: f.kinder }).zuschlagProzent,
+                ...PENSIONEN.map((p) => rechne({ pension: p, partner: f.partner, kinder: f.kinder }).uebergangsgeld),
               ],
             }))}
           />
@@ -171,9 +173,9 @@ export default function Page() {
         </Section>
 
         <AtQuellen>
-          Quelle: § 306 ASVG (Übergangsgeld), § 143a ASVG (Rehabilitationsgeld), § 293 ASVG (Richtsätze; 2026: {eur(AZ.allein)} /{" "}
-          {eur(AZ.paar)}, Erhöhung je Kind {eur(U.richtsatzKind)}), § 39b AlVG und AMS „Umschulungsgeld“. Stand 19.12.2026, Angaben ohne
-          Gewähr. Verbindlich ist der Bescheid der Pensionsversicherung.
+          Quelle: § 306 ASVG (Übergangsgeld), § 143a ASVG (Rehabilitationsgeld), § 293 ASVG (Richtsätze; {AT_JAHR}: {eur(AZ.allein)} /{" "}
+          {eur(AZ.paar)}, Erhöhung je Kind {eur(AZ.kind)}, laut PVA „Aktuelle Werte“), § 39b AlVG und AMS „Umschulungsgeld“. Stand
+          30.12.2026, Angaben ohne Gewähr. Verbindlich ist der Bescheid der Pensionsversicherung.
         </AtQuellen>
       </div>
     </div>

@@ -178,9 +178,9 @@ const ZUSATZ_WK = 1500;
 const steuerrueckerstattung: ToolContentConfig = {
   heading: "Steuerrückerstattung 2026: Wie viel kommt zurück?",
   answer:
-    "Arbeitnehmer, die eine Steuererklärung abgeben, erhalten laut Statistischem Bundesamt im Durchschnitt rund 1.100 € zurück. Die Erstattung entsteht, weil der Arbeitgeber nur mit dem Arbeitnehmer-Pauschbetrag von 1.230 € rechnet. Wer höhere Werbungskosten nachweist, senkt sein zu versteuerndes Einkommen und bekommt die zu viel gezahlte Steuer erstattet.",
+    "Arbeitnehmer, die eine Steuererklärung abgeben, erhalten laut Statistischem Bundesamt im Durchschnitt 1.240 € zurück (Steuerjahr 2022). Die Erstattung entsteht, weil der Arbeitgeber nur mit dem Arbeitnehmer-Pauschbetrag von 1.230 € rechnet. Wer höhere Werbungskosten nachweist, senkt sein zu versteuerndes Einkommen und bekommt die zu viel gezahlte Steuer erstattet.",
   facts: [
-    { label: "Durchschnittliche Erstattung", value: "rund 1.100 €" },
+    { label: "Durchschnittliche Erstattung", value: "1.240 € (Steuerjahr 2022)" },
     { label: "Arbeitnehmer-Pauschbetrag", value: "1.230 €" },
     { label: "Homeoffice-Pauschale", value: "6 € / Tag, max. 1.260 €" },
     { label: "Entfernungspauschale", value: "0,38 € / km" },

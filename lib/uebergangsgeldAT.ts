@@ -16,18 +16,15 @@
  * Abs. 4: Erwerbseinkommen, Wiedereingliederungsgeld, AlVG-Leistungen und
  *   AMS-Beihilfe zur Deckung des Lebensunterhalts werden angerechnet.
  *
- * Richtsätze 2026: 1.308,39 € / 2.064,12 € (lib/oesterreich.ts), Erhöhung je
- * Kind 201,88 € (§ 293 Abs. 1 Anm. 6 in RIS, PVÖ „Wichtige Zahlen 2026“).
- * Die 2027-Kindererhöhung ist noch nicht veröffentlicht → nur 2026 gerechnet.
+ * Richtsätze (lib/oesterreich.ts, `AUSGLEICHSZULAGE`): 2026 1.308,39 € /
+ * 2.064,12 €, je Kind 201,88 €; 2027 1.351,57 € / 2.132,24 €, je Kind 208,54 €
+ * (PVA „Aktuelle Werte“, geprüft 30.12.2026).
  */
-import { AUSGLEICHSZULAGE } from "@/lib/oesterreich";
+import { AUSGLEICHSZULAGE, type JahrAT } from "@/lib/oesterreich";
 
 export const UEBERGANGSGELD_AT = {
   zuschlagPartner: 0.1,
   zuschlagAngehoeriger: 0.05,
-  richtsatzAllein: AUSGLEICHSZULAGE[2026].allein,
-  richtsatzPaar: AUSGLEICHSZULAGE[2026].paar,
-  richtsatzKind: 201.88,
 } as const;
 
 export interface EingabeUeGAT {
@@ -41,6 +38,8 @@ export interface EingabeUeGAT {
   krankengeldMonat?: number;
   /** Anzurechnendes Einkommen pro Monat (Abs. 4). */
   anrechnungMonat?: number;
+  /** Kalenderjahr der Richtsätze; Standard 2026. */
+  jahr?: JahrAT;
 }
 
 export interface ErgebnisUeGAT {
@@ -60,9 +59,9 @@ export interface ErgebnisUeGAT {
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-export function richtsatzAT(partner: boolean, kinder: number): number {
-  const U = UEBERGANGSGELD_AT;
-  return r2((partner ? U.richtsatzPaar : U.richtsatzAllein) + Math.max(0, Math.floor(kinder)) * U.richtsatzKind);
+export function richtsatzAT(partner: boolean, kinder: number, jahr: JahrAT = 2026): number {
+  const R = AUSGLEICHSZULAGE[jahr];
+  return r2((partner ? R.paar : R.allein) + Math.max(0, Math.floor(kinder)) * R.kind);
 }
 
 export function berechneUebergangsgeldAT(e: EingabeUeGAT): ErgebnisUeGAT {
@@ -75,7 +74,7 @@ export function berechneUebergangsgeldAT(e: EingabeUeGAT): ErgebnisUeGAT {
   const zuschlag = r2((p * zuschlagProzent) / 100);
   const berechnungsgrundlage = r2(p + zuschlag);
 
-  const richtsatz = richtsatzAT(partner, kinder);
+  const richtsatz = richtsatzAT(partner, kinder, e.jahr ?? 2026);
   const kg = Math.max(0, e.krankengeldMonat ?? 0);
   const mindestbetrag = Math.max(richtsatz, kg);
   const mindestGrund = kg > richtsatz ? "krankengeld" : "richtsatz";

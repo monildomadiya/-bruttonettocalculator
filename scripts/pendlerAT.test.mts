@@ -52,6 +52,12 @@ eq("Ersparnis 3.000 € positiv", (e.ersparnisJahr ?? 0) > 0 ? 1 : 0, 1);
 // 3.000 € brutto: Grenzsteuersatz 30 % → 1.476 × 0,3 + 180 = 622,80
 eq("Ersparnis 3.000 €, groß 30 km", e.ersparnisJahr ?? 0, 622.8, 1);
 
+// 2027: Beträge unverändert, Ersparnis bei gleichem Grenzsteuersatz gleich hoch.
+const f = pendlerAT({ km: 30, oeffiMinuten: 95, tage: 20, bruttoMonat: 3000, jahr: 2027 });
+eq("2027 groß 30 km", f.ppJahr, 1476);
+eq("2027 Pendlereuro 30 km", f.euroJahr, 180);
+eq("2027 Ersparnis 3.000 €", f.ersparnisJahr ?? 0, 622.8, 1);
+
 if (fail) {
   console.error(`\n${fail} FEHLER`);
   process.exit(1);

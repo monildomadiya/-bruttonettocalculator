@@ -17,7 +17,7 @@ import { formatEUR } from "@/lib/taxCalculator";
 
 const PATH = "/elternunterhalt-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "Elternunterhalt-Rechner 2027: 100.000-€-Grenze & Selbstbehalt";
+const TITLE = "Elternunterhalt-Rechner 2027: 100.000-€-Grenze prüfen";
 const DESCRIPTION =
   "Elternunterhalt berechnen: Muss ich fürs Pflegeheim zahlen? 100.000-€-Grenze, Selbstbehalt 2027 von 2.750 € (Ehepaar 4.950 €), 70-%-Regel des BGH, mit Tabelle.";
 const STAND = "25. Dezember 2026";

@@ -154,7 +154,7 @@ const bereitsBeschlossen = [
   {
     titel: "Pflegeversicherung: Zuschlag für Kinderlose",
     status: "erledigt" as Status,
-    datum: "Bundesrat am 18. Dezember 2026",
+    datum: "Im Bundesgesetzblatt seit 30. Dezember 2026",
     detail:
       `${PFLEGE_2027_STATUS.satz}. Der Zuschlag für Kinderlose ab 23 steigt damit zum 1. Januar 2027 von 0,6 auf 0,9 Prozentpunkte; der Grundbeitrag bleibt bei 3,6 %.`,
   },

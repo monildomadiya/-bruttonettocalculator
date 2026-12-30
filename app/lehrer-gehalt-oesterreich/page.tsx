@@ -2,7 +2,7 @@ import Link from "next/link";
 import { GraduationCap, Table2, TrendingUp, HelpCircle, Info } from "lucide-react";
 import Section from "@/components/ui/Section";
 import TableOfContents from "@/components/TableOfContents";
-import { berechneBruttoNettoAT, formatEURat as eur } from "@/lib/oesterreich";
+import { AT_JAHR, berechneBruttoNettoAT, formatEURat as eur } from "@/lib/oesterreich";
 import { atMetadata, AtSchemas, AtHero, AtFaqList, AtQuellen, AT_STANDARD, type AtFaq } from "@/components/oesterreich/AtShared";
 
 /**
@@ -12,8 +12,8 @@ import { atMetadata, AtSchemas, AtHero, AtFaqList, AtQuellen, AT_STANDARD, type 
  *
  * Beträge: GÖD/CLV „Neue Gehaltsansätze ab 1. Juli 2026“ (+3,3 %, Abschluss
  * vom 7.10.2025, vom Nationalrat am 12.12.2025 beschlossen). Netto mit den
- * ASVG-Sätzen für Angestellte, aber ohne AK-Umlage: Lehrpersonen im
- * öffentlichen Dienst sind keine AK-Mitglieder.
+ * ASVG-Sätzen für Angestellte (Jahr: AT_JAHR), aber ohne AK-Umlage:
+ * Lehrpersonen im öffentlichen Dienst sind keine AK-Mitglieder.
  */
 
 const PATH = "/lehrer-gehalt-oesterreich";
@@ -21,7 +21,7 @@ const PATH = "/lehrer-gehalt-oesterreich";
 // gehalt 2026", "... netto" (Pos. ~6,5, 0,8 % CTR im Okt. 2026).
 const TITLE = "Lehrer Gehalt Österreich 2026/27: pd-Schema brutto & netto";
 const DESCRIPTION =
-  "pd-Schema Gehaltstabelle 2026/2027: alle 7 Stufen für Lehrer in Österreich, 3.636 € bis 6.462 € brutto, mit Netto pro Monat und der Erhöhung 2027.";
+  "pd-Schema Gehaltstabelle 2026/2027: alle 7 Stufen für Lehrer in Österreich, 3.636 € bis 6.462 € brutto, mit Netto 2027 pro Monat und der Erhöhung im August.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -55,7 +55,7 @@ const PD = [
 const AB_JAHR = [0, 5.5, 10.5, 15.5, 21.5, 27.5, 33.5];
 
 const lehrer = (brutto: number, bundesland: "niederoesterreich" | "wien" = "niederoesterreich") =>
-  berechneBruttoNettoAT({ ...AT_STANDARD, bundesland, bruttoMonat: brutto, akUmlage: false });
+  berechneBruttoNettoAT({ ...AT_STANDARD, bundesland, bruttoMonat: brutto, akUmlage: false, jahr: AT_JAHR });
 
 const ZEILEN = PD.map((p, i) => {
   const r = lehrer(p.brutto);
@@ -68,7 +68,7 @@ const LEBENS_NETTO_DIFF = S7.netto - S1.netto;
 const FAQS: AtFaq[] = [
   {
     q: "Wie viel verdient ein Lehrer in Österreich?",
-    a: `Neue Lehrpersonen im Schema pd verdienen seit 1. Juli 2026 ${eur(S1.brutto)} brutto im Monat, 14-mal im Jahr. Netto bleiben davon rund ${eur(
+    a: `Neue Lehrpersonen im Schema pd verdienen seit 1. Juli 2026 ${eur(S1.brutto)} brutto im Monat, 14-mal im Jahr. Netto bleiben davon ${AT_JAHR} rund ${eur(
       S1.netto
     )}. In der höchsten Stufe 7 sind es ${eur(S7.brutto)} brutto oder rund ${eur(S7.netto)} netto. Dazu kommen Zulagen, etwa für Klassenvorstand, Mentoring oder Fächer mit hoher Korrekturarbeit.`,
   },
@@ -106,8 +106,8 @@ export default function Page() {
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Lehrer-Gehalt" faqs={FAQS} />
       <AtHero crumb="Lehrer-Gehalt" badge="Österreich · Schema pd ab 1.7.2026" title="Lehrer Gehalt Österreich" accent="2026/27">
         <p>
-          Alle sieben Entlohnungsstufen im neuen Lehrerdienstrecht (Schema pd) nach der Erhöhung um 3,3 % im Juli 2026 — und was
-          davon netto bleibt. Einstieg: <strong>{eur(S1.brutto)} brutto</strong>, rund <strong>{eur(S1.netto)} netto</strong> im
+          Alle sieben Entlohnungsstufen im neuen Lehrerdienstrecht (Schema pd) nach der Erhöhung um 3,3 % im Juli 2026 und was
+          davon {AT_JAHR} netto bleibt. Einstieg: <strong>{eur(S1.brutto)} brutto</strong>, rund <strong>{eur(S1.netto)} netto</strong> im
           Monat.
         </p>
       </AtHero>
@@ -128,7 +128,7 @@ export default function Page() {
           eyebrow="Gehaltstabelle"
           eyebrowIcon={Table2}
           title="pd-Schema: Gehaltstabelle für Lehrer 2026 und 2027"
-          intro="Gültig ab 1. Juli 2026 bis zur nächsten Erhöhung im August 2027. Monatsentgelt brutto, Vollbeschäftigung (22 Wochenstunden), ohne Zulagen. Netto mit 14 Bezügen, ohne Kinder und Pendlerpauschale, ohne AK-Umlage."
+          intro="Gültig ab 1. Juli 2026 bis zur nächsten Erhöhung im August 2027. Monatsentgelt brutto, Vollbeschäftigung (22 Wochenstunden), ohne Zulagen. Netto 2027 mit 14 Bezügen, ohne Kinder und Pendlerpauschale, ohne AK-Umlage."
         >
           <div className="overflow-x-auto bg-white border border-black/[0.08] rounded-2xl">
             <table className="w-full text-sm tabular-nums min-w-[640px]">
@@ -137,8 +137,8 @@ export default function Page() {
                   <th className="px-4 py-3 font-bold">Stufe</th>
                   <th className="px-4 py-3 font-bold text-right">Verweildauer (Jahre)</th>
                   <th className="px-4 py-3 font-bold text-right">Brutto / Monat</th>
-                  <th className="px-4 py-3 font-bold text-right">Netto / Monat</th>
-                  <th className="px-4 py-3 font-bold text-right">Netto / Jahr</th>
+                  <th className="px-4 py-3 font-bold text-right">Netto / Monat 2027</th>
+                  <th className="px-4 py-3 font-bold text-right">Netto / Jahr 2027</th>
                 </tr>
               </thead>
               <tbody>
@@ -203,8 +203,10 @@ export default function Page() {
             <li><strong>September 2028:</strong> nochmals durchschnittlich +1 %.</li>
           </ul>
           <p>
-            Zusätzlich steigen ab 2027 die Steuerstufen um 2,27 % — was das für Ihr Netto bedeutet, zeigt der{" "}
-            <Link href="/brutto-netto-rechner-oesterreich-2027">Brutto-Netto-Rechner Österreich 2027</Link>.
+            Zusätzlich steigen ab Jänner 2027 die Steuerstufen um 2,27 %. Das ist in den Netto-Beträgen oben schon enthalten. Was
+            sich sonst beim Gehalt ändert, steht unter{" "}
+            <Link href="/brutto-netto-rechner-oesterreich-2027">Gehalt 2027 in Österreich</Link>; wie viel andere verdienen, beim{" "}
+            <Link href="/durchschnittsgehalt-oesterreich">Durchschnittsgehalt Österreich</Link>.
           </p>
         </Section>
 
@@ -215,7 +217,7 @@ export default function Page() {
         <AtQuellen>
           Quellen: GÖD/CLV „Neue Gehaltsansätze ab 1. Juli 2026“ (Vertragslehrpersonen im pädagogischen Dienst); Parlament,
           Parlamentskorrespondenz Nr. 1181 vom 12.12.2025 (Gehaltsabschluss 2026–2028); BVAEB „Beitragsrechtliche Werte 2026“.
-          Netto mit Werten 2026; Zulagen, Gewerkschaftsbeitrag und Freibeträge sind nicht berücksichtigt. Angaben ohne Gewähr.
+          Netto mit den Steuer- und Beitragswerten 2027 (Stand 30.12.2026); Zulagen, Gewerkschaftsbeitrag und Freibeträge sind nicht berücksichtigt. Angaben ohne Gewähr.
         </AtQuellen>
       </div>
     </div>

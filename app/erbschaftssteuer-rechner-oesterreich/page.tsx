@@ -14,7 +14,7 @@ import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, eur0, t
  */
 
 const PATH = "/erbschaftssteuer-rechner-oesterreich";
-const TITLE = "Erbschaftssteuer Österreich 2026: Rechner für Erbteil & Immobilie";
+const TITLE = "Erbschaftssteuer Österreich 2027: Rechner für Erbteil & Haus";
 const DESCRIPTION =
   "Keine Erbschaftssteuer seit 2008: Rechner für gesetzliche Erbteile, Pflichtteil und die Grunderwerbsteuer (Stufentarif) auf eine geerbte Wohnung oder ein Haus.";
 
@@ -24,6 +24,7 @@ export const metadata = atMetadata({
   description: DESCRIPTION,
   keywords: [
     "erbschaftssteuer österreich",
+    "erbschaftssteuer österreich 2027",
     "erbschaftssteuer rechner österreich",
     "erbrecht österreich rechner",
     "pflichtteil rechner österreich",
@@ -54,6 +55,10 @@ const FAQS: AtFaq[] = [
   {
     q: "Gibt es in Österreich eine Erbschaftssteuer?",
     a: "Nein. Die Erbschafts- und Schenkungssteuer wurde mit 1. August 2008 abgeschafft. Geld, Sparbücher, Wertpapiere, Autos oder Schmuck erben Sie steuerfrei. Kosten entstehen bei Immobilien (Grunderwerbsteuer und Eintragungsgebühr) und durch das Verlassenschaftsverfahren beim Notar.",
+  },
+  {
+    q: "Kommt 2027 eine Erbschaftssteuer in Österreich?",
+    a: "Danach sieht es nicht aus. Ein Gesetz gibt es nicht, und im Regierungsprogramm steht sie nicht. Einen Antrag der Grünen auf Wiedereinführung für hohe Vermögen hat der Nationalrat am 25. Februar 2026 mit den Stimmen von ÖVP, SPÖ, NEOS und FPÖ abgelehnt.",
   },
   {
     q: "Wie viel Grunderwerbsteuer zahlt man beim Erben einer Wohnung?",
@@ -89,7 +94,7 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Erbschaftssteuer" faqs={FAQS} />
-      <AtHero crumb="Erbschaftssteuer" badge="Österreich · Erbschaft 2026" title="Erbschaftssteuer-Rechner" accent="Österreich">
+      <AtHero crumb="Erbschaftssteuer" badge="Österreich · Erbschaft 2027" title="Erbschaftssteuer-Rechner" accent="Österreich">
         <p>
           Eine Erbschaftssteuer gibt es in Österreich seit 2008 nicht mehr. Der Rechner zeigt, wer ohne Testament wie viel erbt,
           wie hoch die Pflichtteile sind und was eine geerbte Wohnung oder ein Haus an Grunderwerbsteuer und Eintragungsgebühr kostet.
@@ -169,8 +174,9 @@ export default function Page() {
 
         <AtQuellen>
           Quellen: ABGB §§ 732, 735, 736, 744, 745, 748, 757, 759 (Fassung seit 1.1.2017); § 3 Abs. 1 Z 7a und § 7
-          Grunderwerbsteuergesetz 1987; § 26a und TP 9 Gerichtsgebührengesetz; BMF „Grunderwerbsteuer – Steuersatz“. Ohne
-          Notar- und Gerichtskommissärsgebühren. Stand 18.12.2026, Angaben ohne Gewähr, keine Rechtsberatung.
+          Grunderwerbsteuergesetz 1987; § 26a und TP 9 Gerichtsgebührengesetz; BMF „Grunderwerbsteuer – Steuersatz“;
+          Parlamentskorrespondenz Nr. 135 vom 25.2.2026. Ohne Notar- und Gerichtskommissärsgebühren. Stand 30.12.2026, Angaben
+          ohne Gewähr, keine Rechtsberatung.
         </AtQuellen>
       </div>
     </div>

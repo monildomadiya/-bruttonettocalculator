@@ -1,6 +1,6 @@
 /**
- * Brutto-Netto Österreich 2026 — Prüfpunkte gegen veröffentlichte
- * Referenzrechnungen (Stand 2026).
+ * Brutto-Netto Österreich 2026 und 2027 — Prüfpunkte gegen veröffentlichte
+ * Referenzrechnungen (Stand 30.12.2026).
  * Run: node --experimental-strip-types --no-warnings scripts/oesterreich.test.mts
  *
  * Referenzen:
@@ -9,7 +9,7 @@
  *    LSt 112,07 €, netto 2.375,83 €; Weihnachtsgeld netto 2.338,63 €.
  *  - 4.000 € brutto: SV Jahr 10.039,20 €, Jahresnetto 38.971,02 €.
  */
-import { berechneBruttoNettoAT, berechnePensionAT, nettoZuBruttoAT, nettoZuBruttoPensionAT, pensionMitAnpassung2027, pabJahr, tarifsteuerAT, type EingabeAT } from "../lib/oesterreich.ts";
+import { AT_JAHR, AUSGLEICHSZULAGE, berechneBruttoNettoAT, berechnePensionAT, nettoZuBruttoAT, nettoZuBruttoPensionAT, pensionMitAnpassung2027, pabJahr, tarifsteuerAT, type EingabeAT } from "../lib/oesterreich.ts";
 
 let failed = 0;
 const r = (v: number) => Math.round(v * 100) / 100;
@@ -81,6 +81,15 @@ approx("2027 HBGL 7.410", berechneBruttoNettoAT({ ...basis, jahr: 2027, bruttoMo
 approx("2027 AV bestehend 2.400 € → 1,5 %", berechneBruttoNettoAT({ ...basis, jahr: 2027, bruttoMonat: 2400 }).laufend.svSatz * 100, 16.62, 1e-9);
 approx("2027 AV neu 2.400 € → 2 %", berechneBruttoNettoAT({ ...basis, jahr: 2027, bruttoMonat: 2400, neuesDienstverhaeltnis: true }).laufend.svSatz * 100, 17.12, 1e-9);
 approx("2027 AV neu 2.600 € → 2,95 %", berechneBruttoNettoAT({ ...basis, jahr: 2027, bruttoMonat: 2600, neuesDienstverhaeltnis: true }).laufend.svSatz * 100, 18.07, 1e-9);
+approx("2027 AV bestehend 2.000 € → 0,5 %", berechneBruttoNettoAT({ ...basis, jahr: 2027, bruttoMonat: 2000 }).laufend.svSatz * 100, 15.62, 1e-9);
+approx("2027 AV neu 2.000 € → 1 %", berechneBruttoNettoAT({ ...basis, jahr: 2027, bruttoMonat: 2000, neuesDienstverhaeltnis: true }).laufend.svSatz * 100, 16.12, 1e-9);
+// Netto 2027 laut veröffentlichten Rechnern: 3.000 € → 2.184,35 €, in Wien 2.179,10 €.
+approx("2027 3.000 € netto NÖ", berechneBruttoNettoAT({ ...basis, jahr: 2027, bruttoMonat: 3000, bundesland: "niederoesterreich" }).laufend.netto, 2184.35);
+approx("2027 3.000 € netto Wien", berechneBruttoNettoAT({ ...basis, jahr: 2027, bruttoMonat: 3000, bundesland: "wien" }).laufend.netto, 2179.1);
+// Freigrenze 2027: Jahressechstel ≤ 2.675 € → Sonderzahlungen steuerfrei (AK „Was sich 2027 ändert“).
+const szSteuer = (b: number) => berechneBruttoNettoAT({ ...basis, jahr: 2027, bruttoMonat: b }).sonderzahlungen.reduce((s, z) => s + z.lohnsteuer, 0);
+approx("2027 1.337 € Sonderzahlungen steuerfrei", szSteuer(1337), 0);
+approx("2027 1.338 € Sonderzahlungen steuerpflichtig", szSteuer(1338) > 0 ? 1 : 0, 1);
 approx("ohne AK-Umlage 17,57 %", berechneBruttoNettoAT({ ...basis, akUmlage: false }).laufend.svSatz * 100, 17.57, 1e-9);
 
 // ── Pension 2026: 2.000 € → KV 120,00, LSt 78,22, netto 1.801,78 (veröffentlichtes Beispiel) ──
@@ -92,6 +101,9 @@ approx("Pension 2.000 € 14. Pension LSt (1.880 − 620) × 6 %", p.sonderzahlu
 approx("PAB 2026 voll bis 21.614", pabJahr(21614, false), 1020);
 approx("PAB 2026 null ab 31.494", pabJahr(31494, false), 0);
 approx("PAB 2027 voll 1.044", pabJahr(20000, false, 2027), 1044);
+approx("Ausgleichszulage 2027 allein", AUSGLEICHSZULAGE[2027].allein, 1351.57);
+approx("Ausgleichszulage 2027 Paar", AUSGLEICHSZULAGE[2027].paar, 2132.24);
+approx("gezeigtes Jahr 2027", AT_JAHR, 2027);
 approx("Pension 1.200 € steuerfrei", berechnePensionAT({ bruttoPension: 1200, erhoehterPab: false, avabKinder: 0 }).laufend.lohnsteuer, 0);
 approx("Pension Netto→Brutto Rundreise 2.000 €", nettoZuBruttoPensionAT(berechnePensionAT({ bruttoPension: 2000, erhoehterPab: false, avabKinder: 0 }).laufend.netto, { erhoehterPab: false, avabKinder: 0 }).laufend.brutto, 2000, 0.02);
 approx("Anpassung 2027: 2.000 € → 2.059 €", pensionMitAnpassung2027(2000), 2059);

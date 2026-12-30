@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Calculator, Train, Info, CheckCircle2, XCircle } from "lucide-react";
-import { formatEURat as eur } from "@/lib/oesterreich";
+import JahrWahl from "@/components/oesterreich/JahrWahl";
+import { AT_JAHR, formatEURat as eur, type JahrAT } from "@/lib/oesterreich";
 import { pendlerAT } from "@/lib/pendlerAT";
 
 const inputCls =
@@ -11,6 +12,7 @@ const num = (v: string) => Math.max(0, Number(v) || 0);
 const faktorText = (f: number) => (f === 1 ? "voll" : f === 0 ? "kein Anspruch (unter 4 Tagen)" : f > 0.5 ? "2/3" : "1/3");
 
 export default function PendlerRechnerAT() {
+  const [jahr, setJahr] = useState<JahrAT>(AT_JAHR);
   const [km, setKm] = useState(30);
   const [minuten, setMinuten] = useState(75);
   const [keineOeffis, setKeineOeffis] = useState(false);
@@ -19,8 +21,8 @@ export default function PendlerRechnerAT() {
   const [brutto, setBrutto] = useState(3000);
 
   const r = useMemo(
-    () => pendlerAT({ km, oeffiMinuten: minuten, keineOeffis, behinderung, tage, bruttoMonat: brutto }),
-    [km, minuten, keineOeffis, behinderung, tage, brutto],
+    () => pendlerAT({ km, oeffiMinuten: minuten, keineOeffis, behinderung, tage, bruttoMonat: brutto, jahr }),
+    [km, minuten, keineOeffis, behinderung, tage, brutto, jahr],
   );
   const artText = r.art === "gross" ? "Großes Pendlerpauschale" : r.art === "klein" ? "Kleines Pendlerpauschale" : "Kein Pendlerpauschale";
 
@@ -31,6 +33,7 @@ export default function PendlerRechnerAT() {
           <h2 className="font-display font-extrabold text-lg flex items-center gap-2">
             <Calculator size={18} className="text-[#E60A1C]" /> Ihr Arbeitsweg
           </h2>
+          <JahrWahl jahr={jahr} onChange={setJahr} />
           <label className="block text-xs font-semibold text-black/60">
             Entfernung Wohnung – Arbeitsstätte (km, eine Strecke)
             <input type="number" min={0} step={1} value={km} onChange={(e) => setKm(num(e.target.value))} className={inputCls} />
@@ -102,7 +105,7 @@ export default function PendlerRechnerAT() {
 
           <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
             <Info size={12} className="flex-shrink-0 mt-0.5" />
-            Beträge nach § 16 Abs. 1 Z 6 und § 33 Abs. 5 EStG 2026, Zumutbarkeit nach der Pendlerverordnung. Verbindlich ist das
+            Beträge nach § 16 Abs. 1 Z 6 und § 33 Abs. 5 EStG (2026 und 2027 gleich), Steuerersparnis mit dem Tarif {jahr}, Zumutbarkeit nach der Pendlerverordnung. Verbindlich ist das
             Ergebnis des BMF-Pendlerrechners, das Sie dem Arbeitgeber (Formular L 34 EDV) oder in der Arbeitnehmerveranlagung vorlegen.
             Ersparnis: angestellt, Wien, 14 Gehälter, ohne Kinder. Kein Pendlerpauschale bei privat nutzbarem Firmenauto.
           </p>

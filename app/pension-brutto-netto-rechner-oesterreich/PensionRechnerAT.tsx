@@ -6,6 +6,7 @@ import {
   berechnePensionAT,
   nettoZuBruttoPensionAT,
   pensionMitAnpassung2027,
+  AT_JAHR,
   AUSGLEICHSZULAGE,
   formatEURat as eur,
   type JahrAT,
@@ -18,7 +19,7 @@ export default function PensionRechnerAT() {
   const [brutto, setBrutto] = useState(2000);
   const [modus, setModus] = useState<"brutto" | "netto">("brutto");
   const [periode, setPeriode] = useState<"monat" | "jahr">("monat");
-  const [jahr, setJahr] = useState<JahrAT>(2026);
+  const [jahr, setJahr] = useState<JahrAT>(AT_JAHR);
   const [anpassung, setAnpassung] = useState(true);
   const [erstanpassung, setErstanpassung] = useState(false);
   const [erhoeht, setErhoeht] = useState(false);
@@ -58,7 +59,8 @@ export default function PensionRechnerAT() {
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
               <label htmlFor="at-pension" className="block text-sm font-bold">
-                {modus === "brutto" ? "Bruttopension" : "Gewünschte Nettopension"} {periode === "monat" ? "pro Monat" : "pro Jahr"}
+                {modus === "netto" ? "Gewünschte Nettopension" : mitAnpassung ? "Bruttopension 2026" : "Bruttopension"}{" "}
+                {periode === "monat" ? "pro Monat" : "pro Jahr"}
               </label>
               <div className="flex gap-1" role="radiogroup" aria-label="Zeitraum">
                 <button type="button" role="radio" aria-checked={periode === "monat"} onClick={() => setPeriode("monat")} className={tabBtn(periode === "monat")}>
@@ -102,8 +104,8 @@ export default function PensionRechnerAT() {
           <label className="block">
             <span className="block text-xs font-bold text-black/60 mb-1.5">Jahr</span>
             <select value={jahr} onChange={(e) => setJahr(Number(e.target.value) as JahrAT)} className={inputCls}>
-              <option value={2026}>2026</option>
               <option value={2027}>2027 (neue Steuerstufen)</option>
+              <option value={2026}>2026</option>
             </select>
           </label>
 
@@ -113,7 +115,10 @@ export default function PensionRechnerAT() {
                 <input type="checkbox" checked={anpassung} onChange={(e) => setAnpassung(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#E60A1C]" />
                 <span className="leading-snug">
                   <span className="font-semibold">Pensionserhöhung 2027 einrechnen</span>
-                  <span className="block text-[11px] text-black/50">Eingabe ist die Pension 2026; +2,95 % (über 6.930 €: +204,44 €).</span>
+                  <span className="block text-[11px] text-black/50">
+                    Oben steht die Pension 2026; dazu kommen 2,95 % (über 6.930 €: 204,44 €). Kennen Sie schon den neuen Betrag oder
+                    gehen Sie erst 2027 in Pension, entfernen Sie das Häkchen.
+                  </span>
                 </span>
               </label>
               {anpassung && (

@@ -3,21 +3,22 @@ import { Table2, Scale, CalendarClock, HelpCircle } from "lucide-react";
 import Section from "@/components/ui/Section";
 import TableOfContents from "@/components/TableOfContents";
 import WitwenpensionRechnerAT from "./WitwenpensionRechnerAT";
-import { formatEURat as eur, PENSIONSANPASSUNG_2027 } from "@/lib/oesterreich";
+import { AT_JAHR, AT_VORJAHR, formatEURat as eur, PENSIONSANPASSUNG_2027 } from "@/lib/oesterreich";
 import { basisProzentsatz, berechneWitwenpensionAT, WITWENPENSION_AT } from "@/lib/witwenpensionAT";
 import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, type AtFaq } from "@/components/oesterreich/AtShared";
 
 /**
  * Witwenpension-Rechner Österreich. Rechenkern lib/witwenpensionAT.ts
  * (npm run test:witwenpension-at), § 264 ASVG gelesen am 19.12.2026,
- * Beträge laut PVA (Stand 15.10.2026). Semrush AT (18.12.2026):
+ * Beträge laut PVA (2026) und Arbeiterkammer (2027, geprüft 30.12.2026).
+ * Semrush AT (18.12.2026):
  * "witwenpension rechner" ~880 Suchen/Monat.
  */
 
 const PATH = "/witwenpension-rechner-oesterreich";
-const TITLE = "Witwenpension Rechner Österreich 2026: Höhe berechnen";
+const TITLE = "Witwenpension Rechner Österreich 2027: Höhe berechnen";
 const DESCRIPTION =
-  "Witwenpension berechnen: 0 bis 60 % der Pension nach § 264 ASVG, Erhöhung bis 2.616,70 €, Obergrenze 8.460 €, befristet oder unbefristet. Mit Netto und Beispielen.";
+  "Witwenpension 2027 berechnen: 0 bis 60 % der Pension, Erhöhung bis 2.705,67 €, Obergrenze 8.460 €, befristet oder unbefristet. Mit Netto und Beispielen.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -29,13 +30,15 @@ export const metadata = atMetadata({
     "witwenpension österreich",
     "witwerpension rechner",
     "witwenpension höhe",
-    "witwenpension 2026",
     "witwenpension 2027",
+    "witwenpension erhöhung 2027",
+    "witwenpension 2026",
   ],
 });
 
 const pct = (n: number) => n.toLocaleString("de-AT", { maximumFractionDigits: 1 }) + " %";
-const G = WITWENPENSION_AT.grenzbetrag2026;
+const G = WITWENPENSION_AT.grenzbetrag[AT_JAHR];
+const G_VORJAHR = WITWENPENSION_AT.grenzbetrag[AT_VORJAHR];
 const signed = (n: number) => (n > 0 ? "+ " + eur(n) : n < 0 ? "− " + eur(-n) : "–");
 const jahre = (n: number) => (n === 0 ? "sofort" : n + " Jahre");
 
@@ -56,7 +59,7 @@ const BSP = [
   { label: "Eigene Pension 1.200 €, Verstorbener verdiente doppelt so viel", eV: 72000, eW: 36000, eigen: 1200 },
   { label: "Eigener Lohn 2.500 €, gleiches Einkommen vorher", eV: 60000, eW: 60000, eigen: 2500 },
   { label: "Eigener Lohn 4.000 €, Sie verdienten 1,5× so viel", eV: 60000, eW: 90000, eigen: 4000 },
-].map((b) => ({ ...b, r: berechneWitwenpensionAT({ pensionVerstorben: 2000, einkommenVerstorben2J: b.eV, einkommenWitwe2J: b.eW, eigenesEinkommenMonat: b.eigen }) }));
+].map((b) => ({ ...b, r: berechneWitwenpensionAT({ pensionVerstorben: 2000, einkommenVerstorben2J: b.eV, einkommenWitwe2J: b.eW, eigenesEinkommenMonat: b.eigen, jahr: AT_JAHR }) }));
 
 const FAQS: AtFaq[] = [
   {
@@ -69,7 +72,7 @@ const FAQS: AtFaq[] = [
   },
   {
     q: "Wann wird die Witwenpension erhöht?",
-    a: `Wenn Ihr eigenes Einkommen und die Witwenpension zusammen unter ${eur(G)} brutto im Monat liegen (Wert 2026). Dann wird der Prozentsatz so weit erhöht, dass Sie diesen Betrag erreichen, höchstens aber bis 60 %. Ist 60 % der Pension des Verstorbenen mehr als ${eur(G)}, gilt dieser höhere Betrag als Grenze. Ändert sich Ihr Einkommen, wird die Erhöhung neu berechnet; eine weitere Erhöhung gibt es nur auf Antrag.`,
+    a: `Wenn Ihr eigenes Einkommen und die Witwenpension zusammen unter ${eur(G)} brutto im Monat liegen (Wert ${AT_JAHR}; ${AT_VORJAHR}: ${eur(G_VORJAHR)}). Dann wird der Prozentsatz so weit erhöht, dass Sie diesen Betrag erreichen, höchstens aber bis 60 %. Ist 60 % der Pension des Verstorbenen mehr als ${eur(G)}, gilt dieser höhere Betrag als Grenze. Ändert sich Ihr Einkommen, wird die Erhöhung neu berechnet; eine weitere Erhöhung gibt es nur auf Antrag.`,
   },
   {
     q: "Wird die Witwenpension gekürzt, wenn ich arbeite?",
@@ -81,7 +84,7 @@ const FAQS: AtFaq[] = [
   },
   {
     q: "Steigt die Witwenpension 2027?",
-    a: `Ja, mit der Pensionsanpassung 2027: um ${pct(PENSIONSANPASSUNG_2027.satz * 100)}, wenn Ihr gesamtes Pensionseinkommen im Dezember 2026 höchstens ${eur(PENSIONSANPASSUNG_2027.grenze)} brutto beträgt, darüber um den Fixbetrag von ${eur(PENSIONSANPASSUNG_2027.fixbetrag)}. Eigene Pension und Witwenpension werden dafür zusammengezählt. Den Grenzbetrag für die Erhöhung 2027 (2026: ${eur(G)}) hat die Pensionsversicherung noch nicht veröffentlicht.`,
+    a: `Ja, mit der Pensionsanpassung 2027: um ${pct(PENSIONSANPASSUNG_2027.satz * 100)}, wenn Ihr gesamtes Pensionseinkommen im Dezember 2026 höchstens ${eur(PENSIONSANPASSUNG_2027.grenze)} brutto beträgt, darüber um den Fixbetrag von ${eur(PENSIONSANPASSUNG_2027.fixbetrag)}. Eigene Pension und Witwenpension werden dafür zusammengezählt. Auch der Grenzbetrag für die Erhöhung auf bis zu 60 % steigt, von ${eur(G_VORJAHR)} auf ${eur(G)}. Die Obergrenze von ${eur(WITWENPENSION_AT.obergrenze)} bleibt gleich.`,
   },
   {
     q: "Muss ich Steuern auf die Witwenpension zahlen?",
@@ -101,7 +104,7 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Witwenpension" faqs={FAQS} />
-      <AtHero crumb="Witwenpension" badge="Österreich · § 264 ASVG · 2026" title="Witwenpension-Rechner" accent="Österreich">
+      <AtHero crumb="Witwenpension" badge="Österreich · § 264 ASVG · 2027" title="Witwenpension-Rechner" accent="Österreich">
         <p>
           Wie hoch ist die Witwen- oder Witwerpension? Geben Sie die Pension des verstorbenen Ehepartners und die Einkommen der
           letzten zwei Jahre ein: Der Rechner zeigt den Prozentsatz, die Erhöhung bis {eur(G)}, eine Kürzung über{" "}
@@ -134,8 +137,8 @@ export default function Page() {
             }))}
           />
           <p className="text-sm text-black/65 mt-3 leading-relaxed">
-            Basisprozentsatz vor der Erhöhung. Liegen eigenes Einkommen und Witwenpension zusammen unter {eur(G)}, wird bis
-            höchstens 60 % aufgestockt.
+            Basisprozentsatz vor der Erhöhung. Liegen eigenes Einkommen und Witwenpension zusammen unter {eur(G)} ({AT_JAHR}), wird
+            bis höchstens 60 % aufgestockt.
           </p>
         </Section>
 
@@ -184,9 +187,9 @@ export default function Page() {
 
         <AtQuellen>
           Quelle: § 264 ASVG (Ausmaß der Witwen-/Witwerpension), § 258 ASVG (Befristung); Pensionsversicherungsanstalt,
-          „Witwen- und Witwerpension“ (Stand 15.10.2026; Grenzbetrag {eur(G)} für 2026, Leistungsobergrenze{" "}
-          {eur(WITWENPENSION_AT.obergrenze)}). Stand 19.12.2026, Angaben ohne Gewähr. Verbindlich ist der Bescheid der
-          Pensionsversicherung.
+          „Witwen- und Witwerpension“ (Grenzbetrag {eur(G_VORJAHR)} für 2026, Leistungsobergrenze{" "}
+          {eur(WITWENPENSION_AT.obergrenze)}); Arbeiterkammer, „Hinterbliebenenpension“ (Grenzbetrag {eur(G)} für 2027). Stand
+          30.12.2026, Angaben ohne Gewähr. Verbindlich ist der Bescheid der Pensionsversicherung.
         </AtQuellen>
       </div>
     </div>

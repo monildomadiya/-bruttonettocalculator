@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Calculator, Info, Mountain } from "lucide-react";
-import { ferienzuschlagPct, formatCHF, lohnSchweiz, type ChJahr } from "@/lib/schweiz";
+import { CH_JAHR, CH_VORJAHR, ferienzuschlagPct, formatCHF, lohnSchweiz, type ChJahr } from "@/lib/schweiz";
 import { Hauptwert, Karte, ToolHero, Zeile, feld, pct } from "@/components/ToolKit";
 
-export default function RechnerSchweiz({ startJahr = 2026 as ChJahr }: { startJahr?: ChJahr }) {
-  const [jahr, setJahr] = useState<ChJahr>(startJahr);
+export default function RechnerSchweiz() {
+  const [jahr, setJahr] = useState<ChJahr>(CH_JAHR);
   const [modus, setModus] = useState<"monat" | "stunde">("monat");
   const [monatslohn, setMonatslohn] = useState(6500);
   const [stundenlohn, setStundenlohn] = useState(32);
@@ -36,7 +36,7 @@ export default function RechnerSchweiz({ startJahr = 2026 as ChJahr }: { startJa
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
       <ToolHero badge={<><Mountain size={14} /> Schweiz · AHV · ALV · BVG · {jahr}</>} titel="Brutto Netto Rechner Schweiz" akzent={String(jahr)}>
         Vom Bruttolohn zum <strong className="text-[#16181D]">Nettolohn</strong>: alle Lohnabzüge für AHV/IV/EO, ALV,
-        Pensionskasse (BVG), NBU und Krankentaggeld — mit 13. Monatslohn, Stundenlohn und den neuen Werten 2027.
+        Pensionskasse (BVG), NBU und Krankentaggeld. Mit 13. Monatslohn, Stundenlohn und den neuen BVG-Werten 2027.
       </ToolHero>
 
       <section className="max-w-6xl mx-auto px-5 pt-2 pb-12 sm:py-12">
@@ -44,7 +44,7 @@ export default function RechnerSchweiz({ startJahr = 2026 as ChJahr }: { startJa
           <Karte titel="Ihre Angaben" icon={<Calculator size={22} className="text-[#E60A1C]" />}>
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Jahr">
-                {([2026, 2027] as const).map((j) => (
+                {[CH_JAHR, CH_VORJAHR].map((j) => (
                   <button key={j} type="button" role="radio" aria-checked={jahr === j} onClick={() => setJahr(j)} className={knopf(jahr === j)}>{j}</button>
                 ))}
               </div>

@@ -3,14 +3,18 @@ import Link from "next/link";
 import { ChevronRight, MapPin, ArrowRight } from "lucide-react";
 import RechnerOesterreich from "./RechnerOesterreich";
 import { pageStand } from "@/lib/pageDates";
-import { AT_2026, berechneBruttoNettoAT, formatEURat as eur } from "@/lib/oesterreich";
+import { AT_AKTUELL, AT_JAHR, AT_VORJAHR, berechneBruttoNettoAT, formatEURat as eur } from "@/lib/oesterreich";
+import { WENIGER_NETTO_AB, WENIGER_NETTO_BIS } from "@/lib/oesterreich2027";
 import { regionalGroups } from "@/lib/navigation";
 import { pageImageUrl } from "@/lib/pageImage";
 
 const AT_LINKS = regionalGroups[0].items.filter((i) => i.href !== "/brutto-netto-rechner-oesterreich");
 
 /**
- * Brutto-Netto-Rechner Österreich 2026.
+ * Brutto-Netto-Rechner Österreich, startet mit dem gezeigten Jahr (AT_JAHR).
+ * Aufteilung wie bei den deutschen Seiten: Hier steht der Rechner für 2027 und
+ * 2026, `/brutto-netto-rechner-oesterreich-2027` zeigt nur, was sich zum
+ * Vorjahr ändert — so konkurrieren die beiden Seiten nicht um dieselbe Suche.
  *
  * Eigenständige Seite für den österreichischen Markt (Angestellte, 14
  * Gehälter). Rechenlogik und Quellen: lib/oesterreich.ts, Prüfpunkte:
@@ -22,21 +26,22 @@ const AT_LINKS = regionalGroups[0].items.filter((i) => i.href !== "/brutto-netto
 const BASE = "https://bruttonettocalculator.com";
 const CANONICAL = `${BASE}/brutto-netto-rechner-oesterreich`;
 
-const TITLE = "Brutto Netto Rechner Österreich 2026 — mit 13. & 14. Gehalt";
+const TITLE = "Brutto Netto Rechner Österreich 2027 & 2026 — 13./14. Gehalt";
 const DESCRIPTION =
-  "Brutto Netto Rechner Österreich 2026: Nettogehalt, Urlaubs- und Weihnachtsgeld, Familienbonus Plus, Pendlerpauschale und Arbeitgeberkosten berechnen.";
+  "Brutto Netto Rechner Österreich 2027 und 2026: Nettogehalt, Urlaubs- und Weihnachtsgeld, Familienbonus Plus, Pendlerpauschale und Arbeitgeberkosten berechnen.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
     "brutto netto rechner österreich",
+    "brutto netto rechner österreich 2027",
     "brutto netto rechner österreich 2026",
     "gehaltsrechner österreich",
+    "gehaltsrechner österreich 2027",
     "lohnrechner österreich",
     "nettogehalt österreich berechnen",
     "13. und 14. gehalt netto",
-    "lohnsteuer österreich 2026",
   ],
   alternates: { canonical: CANONICAL },
   openGraph: {
@@ -62,51 +67,68 @@ const STANDARD = {
   pendlerKm: 0,
 };
 
-const TABELLE = [1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000].map((brutto) => {
-  const r = berechneBruttoNettoAT({ ...STANDARD, bruttoMonat: brutto });
-  return { brutto, netto: r.laufend.netto, sv: r.laufend.sv, lst: r.laufend.lohnsteuer, jahr: r.jahr.netto };
+const TABELLE = [1500, 1800, 2000, 2200, 2500, 2800, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000].map((brutto) => {
+  const r = berechneBruttoNettoAT({ ...STANDARD, bruttoMonat: brutto, jahr: AT_JAHR });
+  const v = berechneBruttoNettoAT({ ...STANDARD, bruttoMonat: brutto, jahr: AT_VORJAHR });
+  return { brutto, netto: r.laufend.netto, vorjahr: v.laufend.netto, sv: r.laufend.sv, lst: r.laufend.lohnsteuer, jahr: r.jahr.netto };
 });
-const REF = TABELLE.find((t) => t.brutto === 3000)!;
+const zeile = (brutto: number) => TABELLE.find((t) => t.brutto === brutto)!;
+const REF = zeile(3000);
+const REF_WIEN = berechneBruttoNettoAT({ ...STANDARD, bundesland: "wien", bruttoMonat: 3000, jahr: AT_JAHR });
+const KIND = berechneBruttoNettoAT({ ...STANDARD, bruttoMonat: 3000, jahr: AT_JAHR, kinderUnter18: 1 });
 
 const eur0 = (v: number) => v.toLocaleString("de-AT") + " €";
+const pct = (v: number) => (v * 100).toLocaleString("de-AT", { maximumFractionDigits: 2 }) + " %";
+
+const K = AT_AKTUELL;
+const T = K.tarif;
+const AV = K.sv.avStaffel;
 
 const FAQS = [
   {
     q: "Wie viel netto bleibt von 3.000 € brutto in Österreich?",
-    a:
-      "Als Angestellte oder Angestellter ohne Absetzbeträge bleiben 2026 von 3.000 € brutto " +
-      eur(REF.netto) +
-      " netto im Monat: " +
-      eur(REF.sv) +
-      " gehen an die Sozialversicherung, " +
-      eur(REF.lst) +
-      " sind Lohnsteuer. Mit Urlaubs- und Weihnachtsgeld ergibt das " +
-      eur(REF.jahr) +
-      " netto im Jahr. In Wien ist das Netto wegen des höheren Wohnbauförderungsbeitrags etwas geringer.",
+    a: `Ohne Kinder und Pendlerpauschale bleiben ${AT_JAHR} von 3.000 € brutto ${eur(REF.netto)} netto im Monat (${AT_VORJAHR}: ${eur(
+      REF.vorjahr
+    )}). ${eur(REF.sv)} gehen an die Sozialversicherung, ${eur(REF.lst)} sind Lohnsteuer. Mit Urlaubs- und Weihnachtsgeld ergibt das ${eur(
+      REF.jahr
+    )} netto im Jahr. In Wien sind es ${eur(REF_WIEN.laufend.netto)} im Monat, weil der Wohnbauförderungsbeitrag dort höher ist.`,
   },
   {
-    q: "Wie hoch ist die Sozialversicherung 2026 in Österreich?",
-    a:
-      "Angestellte zahlen 18,07 % vom laufenden Bruttogehalt: 3,87 % Kranken-, 10,25 % Pensions- und 2,95 % Arbeitslosenversicherung, 0,5 % Arbeiterkammerumlage und 0,5 % Wohnbauförderung. In Wien sind es seit 1.1.2026 18,32 %, weil der Wohnbauförderungsbeitrag dort gestiegen ist. Beiträge fallen höchstens bis zur Höchstbeitragsgrundlage von " +
-      eur0(AT_2026.sv.hoechstbeitragsgrundlageMonat) +
-      " im Monat an; bei niedrigem Einkommen bis " +
-      eur0(2630) +
-      " sinkt der Arbeitslosenversicherungsbeitrag.",
+    q: `Wie viel mehr Netto gibt es ${AT_JAHR}?`,
+    a: `Bei 3.000 € brutto sind es ${eur(REF.netto - REF.vorjahr)} mehr im Monat als ${AT_VORJAHR}, weil die Steuerstufen und Absetzbeträge steigen. Bis rund ${eur0(WENIGER_NETTO_BIS)} brutto sinkt das Netto dagegen (bei 1.500 € um ${eur(
+      zeile(1500).vorjahr - zeile(1500).netto
+    )}), weil die Ermäßigung bei der Arbeitslosenversicherung ausläuft. Ab rund ${eur0(
+      WENIGER_NETTO_AB
+    )} brutto bleibt ebenfalls weniger, weil die Höchstbeitragsgrundlage steigt.`,
+  },
+  {
+    q: `Wie hoch ist die Sozialversicherung ${AT_JAHR} in Österreich?`,
+    a: `Angestellte zahlen 18,07 % vom laufenden Bruttogehalt: 3,87 % Kranken-, 10,25 % Pensions- und 2,95 % Arbeitslosenversicherung, 0,5 % Arbeiterkammerumlage und 0,5 % Wohnbauförderung. In Wien sind es 18,32 %, weil der Wohnbauförderungsbeitrag dort 0,75 % beträgt. Beiträge fallen höchstens bis zur Höchstbeitragsgrundlage von ${eur0(
+      K.sv.hoechstbeitragsgrundlageMonat
+    )} im Monat an (${AT_VORJAHR}: 6.930 €). Bis ${eur0(AV[AV.length - 1].bis)} brutto ist der Beitrag zur Arbeitslosenversicherung ermäßigt.`,
   },
   {
     q: "Wie werden das 13. und 14. Gehalt versteuert?",
     a:
-      "Urlaubs- und Weihnachtsgeld sind begünstigt: Nach Abzug der Sozialversicherung bleiben 620 € im Jahr steuerfrei, der Rest wird mit festen 6 % besteuert statt nach dem Tarif. Liegt das Jahressechstel unter 2.615 €, sind beide Sonderzahlungen ganz steuerfrei. AK-Umlage und Wohnbauförderung fallen auf Sonderzahlungen nicht an.",
+      `Urlaubs- und Weihnachtsgeld sind begünstigt: Nach Abzug der Sozialversicherung bleiben 620 € im Jahr steuerfrei, der Rest wird mit festen 6 % besteuert statt nach dem Tarif. Liegt das Jahressechstel, das sind bei gleichem Gehalt zwei Monatsbezüge, nicht über ${eur0(
+        K.sonstigeBezuege.freigrenze
+      )}, sind beide Sonderzahlungen ganz steuerfrei. AK-Umlage und Wohnbauförderung fallen auf Sonderzahlungen nicht an.`,
   },
   {
-    q: "Welche Steuerstufen gelten 2026 in Österreich?",
-    a:
-      "Bis 13.539 € Jahreseinkommen sind 0 % fällig, darüber 20 % bis 21.992 €, 30 % bis 36.458 €, 40 % bis 70.365 €, 48 % bis 104.859 €, 50 % bis 1 Million € und 55 % darüber. Die Grenzen wurden 2026 um zwei Drittel der Inflation, also 1,733 %, angehoben.",
+    q: `Welche Steuerstufen gelten ${AT_JAHR} in Österreich?`,
+    a: `Bis ${eur0(T[0].bis)} Jahreseinkommen sind 0 % fällig, darüber 20 % bis ${eur0(T[1].bis)}, 30 % bis ${eur0(T[2].bis)}, 40 % bis ${eur0(
+      T[3].bis
+    )}, 48 % bis ${eur0(T[4].bis)}, 50 % bis 1 Million € und 55 % darüber. Die Grenzen steigen ${AT_JAHR} um 2,27 %, das sind zwei Drittel der maßgeblichen Inflation von 3,4 %.`,
   },
   {
     q: "Wie wirkt der Familienbonus Plus auf mein Netto?",
-    a:
-      "Der Familienbonus Plus senkt die Lohnsteuer direkt: um bis zu 2.000,16 € im Jahr (166,68 € im Monat) pro Kind unter 18 und um bis zu 700,08 € pro Kind ab 18, solange Familienbeihilfe bezogen wird. Er kann einem Elternteil ganz oder beiden je zur Hälfte zustehen und wirkt nur bis zur Höhe der Lohnsteuer. Über die Lohnverrechnung gilt er, wenn Sie beim Arbeitgeber das Formular E 30 abgeben.",
+    a: `Er senkt die Lohnsteuer direkt: um bis zu 2.000,16 € im Jahr (166,68 € im Monat) pro Kind unter 18 und um bis zu 700,08 € pro Kind ab 18, solange Familienbeihilfe bezogen wird. Bei 3.000 € brutto und einem Kind steigt das Netto damit von ${eur(
+      REF.netto
+    )} auf ${eur(KIND.laufend.netto)}. Er wirkt nur bis zur Höhe der Lohnsteuer.`,
+  },
+  {
+    q: "Muss ich den Familienbonus Plus für 2027 neu beantragen?",
+    a: "Ja, für Kinder ab 4 Jahren: Damit der Familienbonus Plus 2027 über die Lohnverrechnung läuft, braucht Ihr Arbeitgeber das neue Formular E 33. Die alte Erklärung gilt für diese Kinder nicht weiter. Zwei Elternteile können den Bonus dann nur noch 50:50 oder 75:25 aufteilen; ausgenommen sind Haushalte mit einem Kind unter 4 Jahren und Kinder mit erhöhter Familienbeihilfe. Ohne E 33 holen Sie sich den Bonus später über die Arbeitnehmerveranlagung.",
   },
   {
     q: "Was kostet ein Angestellter den Arbeitgeber in Österreich?",
@@ -158,15 +180,15 @@ export default function BruttoNettoRechnerOesterreichPage() {
           </nav>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E60A1C]/10 border border-[#E60A1C]/25 text-[#E60A1C] text-xs font-bold mb-4">
             <MapPin size={14} />
-            Österreich · Werte 2026
+            Österreich · Werte {AT_JAHR} &amp; {AT_VORJAHR}
           </div>
           <h1 className="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-tight mb-4 max-w-4xl">
-            Brutto Netto Rechner <span className="text-gradient-accent">Österreich 2026</span>
+            Brutto Netto Rechner <span className="text-gradient-accent">Österreich {AT_JAHR}</span>
           </h1>
           <p className="text-base sm:text-lg text-black/75 max-w-3xl leading-relaxed">
-            Nettogehalt für Angestellte in Österreich — mit Sozialversicherung, Lohnsteuer nach dem Tarif 2026,
-            Urlaubs- und Weihnachtsgeld, Familienbonus Plus, Pendlerpauschale und den Kosten für Ihren
-            Arbeitgeber. Alle neun Bundesländer, inklusive höherer Wohnbauförderung in Wien.
+            Nettogehalt für Angestellte in Österreich: mit Sozialversicherung, Lohnsteuer nach dem Tarif {AT_JAHR} oder{" "}
+            {AT_VORJAHR}, Urlaubs- und Weihnachtsgeld, Familienbonus Plus, Pendlerpauschale und den Kosten für Ihren
+            Arbeitgeber. Von 3.000 € brutto bleiben {AT_JAHR} {eur(REF.netto)} netto im Monat.
           </p>
         </div>
       </section>
@@ -175,12 +197,13 @@ export default function BruttoNettoRechnerOesterreichPage() {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-5 pb-16 space-y-12">
         <section>
-          <h2 className="text-2xl font-extrabold text-[#16181D] mb-3">Brutto-Netto-Tabelle Österreich 2026</h2>
+          <h2 className="text-2xl font-extrabold text-[#16181D] mb-3">Brutto-Netto-Tabelle Österreich {AT_JAHR}</h2>
           <p className="text-sm sm:text-base text-black/75 leading-relaxed mb-4">
-            Angestellte, 14 Gehälter, ohne Kinder und Pendlerpauschale, Bundesland außerhalb Wiens.
+            Angestellte, 14 Gehälter, ohne Kinder und Pendlerpauschale, Bundesland außerhalb Wiens, bestehendes
+            Dienstverhältnis.
           </p>
           <div className="overflow-x-auto bg-white border border-black/[0.08] rounded-2xl">
-            <table className="w-full text-sm min-w-[560px] tabular-nums">
+            <table className="w-full text-sm min-w-[680px] tabular-nums">
               <thead>
                 <tr className="text-left bg-black/[0.03] border-b border-black/[0.08]">
                   <th className="px-4 py-3 font-bold">Brutto / Monat</th>
@@ -188,6 +211,7 @@ export default function BruttoNettoRechnerOesterreichPage() {
                   <th className="px-4 py-3 font-bold text-right">Lohnsteuer</th>
                   <th className="px-4 py-3 font-bold text-right">Netto / Monat</th>
                   <th className="px-4 py-3 font-bold text-right">Netto / Jahr</th>
+                  <th className="px-4 py-3 font-bold text-right">Netto {AT_VORJAHR}</th>
                 </tr>
               </thead>
               <tbody>
@@ -198,11 +222,23 @@ export default function BruttoNettoRechnerOesterreichPage() {
                     <td className="px-4 py-3 text-right">{eur(t.lst)}</td>
                     <td className="px-4 py-3 text-right font-bold">{eur(t.netto)}</td>
                     <td className="px-4 py-3 text-right">{eur(t.jahr)}</td>
+                    <td className="px-4 py-3 text-right text-black/60">{eur(t.vorjahr)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="text-sm text-black/65 leading-relaxed mt-3">
+            Was sich zum Vorjahr ändert und wer {AT_JAHR} weniger herausbekommt, steht unter{" "}
+            <Link href="/brutto-netto-rechner-oesterreich-2027" className="text-[#E60A1C] font-semibold hover:underline">
+              Gehalt {AT_JAHR} im Vergleich zu {AT_VORJAHR}
+            </Link>
+            . Vom Wunsch-Netto zum nötigen Brutto rechnet der{" "}
+            <Link href="/netto-brutto-rechner-oesterreich" className="text-[#E60A1C] font-semibold hover:underline">
+              Netto-Brutto-Rechner Österreich
+            </Link>
+            .
+          </p>
         </section>
 
         <section>
@@ -210,10 +246,11 @@ export default function BruttoNettoRechnerOesterreichPage() {
           <ol className="space-y-3 text-sm sm:text-base text-black/75 leading-relaxed list-decimal pl-5">
             <li>
               <strong className="text-[#16181D]">Sozialversicherung abziehen:</strong> 18,07 % vom Bruttogehalt
-              (Wien 18,32 %), höchstens von {eur0(AT_2026.sv.hoechstbeitragsgrundlageMonat)} im Monat. Bis{" "}
-              {eur0(2225)} brutto entfällt der Arbeitslosenversicherungsbeitrag, bis {eur0(2630)} ist er ermäßigt.
-              Unter der Geringfügigkeitsgrenze von {eur(AT_2026.sv.geringfuegigkeitsgrenze)} fallen keine
-              Dienstnehmerbeiträge an.
+              (Wien 18,32 %), höchstens von {eur0(K.sv.hoechstbeitragsgrundlageMonat)} im Monat. Der Beitrag zur
+              Arbeitslosenversicherung beträgt bis {eur0(AV[0].bis)} brutto nur {pct(AV[0].satz)}, bis {eur0(AV[1].bis)}{" "}
+              {pct(AV[1].satz)} und bis {eur0(AV[2].bis)} {pct(AV[2].satz)}. Beginnt der Job erst ab 1.1.2027, sind es 1 %,
+              2 % und darüber gleich 2,95 %. Bis zur Geringfügigkeitsgrenze von{" "}
+              {eur(K.sv.geringfuegigkeitsgrenze)} fallen keine Dienstnehmerbeiträge an.
             </li>
             <li>
               <strong className="text-[#16181D]">Lohnsteuer ermitteln:</strong> Das Monatsgehalt nach
@@ -222,7 +259,7 @@ export default function BruttoNettoRechnerOesterreichPage() {
             </li>
             <li>
               <strong className="text-[#16181D]">Absetzbeträge abziehen:</strong> Der Verkehrsabsetzbetrag von{" "}
-              {eur0(AT_2026.verkehrsabsetzbetrag)} steht allen Arbeitnehmern zu. Familienbonus Plus,
+              {eur0(K.verkehrsabsetzbetrag)} steht allen Arbeitnehmern zu. Familienbonus Plus,
               Alleinverdiener- oder Alleinerzieherabsetzbetrag und Pendlereuro senken die Steuer zusätzlich.
             </li>
             <li>
@@ -283,10 +320,11 @@ export default function BruttoNettoRechnerOesterreichPage() {
         </section>
 
         <p className="text-xs text-black/45 leading-relaxed">
-          Quellen: Einkommensteuergesetz 1988 (§§ 33, 67) in der Fassung für 2026, BMF-Übersicht der
-          Steuerabsetzbeträge, ÖGK „Sozialversicherungswerte 2026“ und „Erhöhung des
-          Wohnbauförderungsbeitrages in Wien“, WKO-Werte zur Lohnverrechnung 2026. Angaben ohne Gewähr; die
-          Arbeitnehmerveranlagung kann zu einer Gutschrift oder Nachzahlung führen.
+          Quellen: Einkommensteuergesetz 1988 (§§ 33, 67); Inflationsanpassungsverordnung 2027 (BGBl. II Nr. 260/2026);
+          veränderliche Werte der Sozialversicherung 2027 (BGBl. II Nr. 386/2026 vom 23.12.2026); Arbeiterkammer „Was sich
+          2027 ändert“; BMF, Familienbonus Plus ab 2027 (Formular E 33); für 2026 ÖGK „Sozialversicherungswerte 2026“ und
+          WKO-Werte zur Lohnverrechnung. Stand 30.12.2026. Angaben ohne Gewähr; die Arbeitnehmerveranlagung kann zu einer
+          Gutschrift oder Nachzahlung führen.
         </p>
       </div>
     </div>

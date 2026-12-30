@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Calculator, Info, Landmark } from "lucide-react";
-import { CH_WERTE, altersgutschriftPct, formatCHF, koordinierterLohn, type ChJahr } from "@/lib/schweiz";
+import { CH_JAHR, CH_VORJAHR, CH_WERTE, altersgutschriftPct, formatCHF, koordinierterLohn, type ChJahr } from "@/lib/schweiz";
 import { Hauptwert, Karte, ToolHero, Zeile, feld } from "@/components/ToolKit";
 
 export default function BvgRechner() {
-  const [jahr, setJahr] = useState<ChJahr>(2026);
+  const [jahr, setJahr] = useState<ChJahr>(CH_JAHR);
   const [jahreslohn, setJahreslohn] = useState(78000);
   const [alter, setAlter] = useState(45);
   const [agAnteil, setAgAnteil] = useState(50);
@@ -24,7 +24,7 @@ export default function BvgRechner() {
     <div className="min-h-screen bg-[#F4F5F7] text-[#16181D]">
       <ToolHero badge={<><Landmark size={14} /> Pensionskasse · Art. 16 BVG</>} titel="BVG-Abzug-Rechner:" akzent="Pensionskasse nach Alter">
         Wie viel Ihnen die <strong className="text-[#16181D]">Pensionskasse</strong> vom Lohn abzieht: koordinierter Lohn,
-        Altersgutschrift nach Alter und Ihr Anteil — mit den Grenzbeträgen 2026 und 2027.
+        Altersgutschrift nach Alter und Ihr Anteil, mit den Grenzbeträgen 2027 und 2026.
       </ToolHero>
 
       <section className="max-w-6xl mx-auto px-5 pt-2 pb-12 sm:py-12">
@@ -32,7 +32,7 @@ export default function BvgRechner() {
           <Karte titel="Ihre Angaben" icon={<Calculator size={22} className="text-[#E60A1C]" />}>
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Jahr">
-                {([2026, 2027] as const).map((j) => (
+                {[CH_JAHR, CH_VORJAHR].map((j) => (
                   <button key={j} type="button" role="radio" aria-checked={jahr === j} onClick={() => setJahr(j)} className={knopf(jahr === j)}>{j}</button>
                 ))}
               </div>

@@ -242,7 +242,7 @@ export default function RenteBruttoNettoPage() {
           allein, ihr Pflegebeitrag steigt also von {satz(2026, true)} auf {satz(2027, true)}. Wer Kinder hat oder hatte,
           zahlt weiter {satz(2027, false)}. {PFLEGE_2027_STATUS.satz} (
           <a href={PFLEGE_2027_STATUS.quelle} className="text-[#E60A1C] font-semibold hover:underline" rel="noopener" target="_blank">
-            Bundesrat
+            Bundesgesetzblatt
           </a>
           ).
         </p>

@@ -80,7 +80,7 @@ export default function Page() {
           <Link href="/brutto-netto-rechner-schweiz" className={linkKlasse}>Brutto Netto Rechner Schweiz</Link> mit 12 oder 13 Löhnen.
           Der Pensionskassen-Abzug hängt am Jahreslohn — siehe{" "}
           <Link href="/bvg-abzug-rechner" className={linkKlasse}>BVG-Abzug-Rechner</Link>; die Sozialabzüge im Einzelnen erklärt{" "}
-          <Link href="/ahv-abzug-schweiz" className={linkKlasse}>AHV-Abzug 2026 &amp; 2027</Link>.
+          <Link href="/ahv-abzug-schweiz" className={linkKlasse}>AHV-Abzug 2027 &amp; 2026</Link>.
         </p>
         <p>
           In Deutschland heisst das Pendant Weihnachtsgeld oder Jahressonderzahlung und wird anders besteuert — dazu der{" "}

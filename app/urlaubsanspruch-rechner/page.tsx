@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import UrlaubsanspruchRechner from "./UrlaubsanspruchRechner";
-import RelatedCalculators from "@/components/RelatedCalculators";
 import { pageImageUrl } from "@/lib/pageImage";
 
 export const metadata: Metadata = {
@@ -255,14 +254,6 @@ export default function UrlaubsanspruchRechnerPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <UrlaubsanspruchRechner content={<Content />} />
-      <RelatedCalculators
-        links={[
-          { href: "/urlaubsgeld-rechner", label: "Urlaubsgeld-Rechner", desc: "Netto vom Urlaubsgeld" },
-          { href: "/teilzeitrechner", label: "Teilzeitrechner", desc: "Netto bei Teilzeit" },
-          { href: "/minijob-rechner", label: "Minijob-Rechner", desc: "Verdienstgrenze 603 €" },
-          { href: "/", label: "Brutto-Netto-Rechner", desc: "Vollständiges Nettogehalt 2026" },
-        ]}
-      />
     </>
   );
 }

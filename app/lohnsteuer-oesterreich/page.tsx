@@ -16,7 +16,7 @@ import {
 } from "@/components/oesterreich/AtShared";
 
 /**
- * Lohnsteuer Österreich: Steuerstufen 2026/2027, Lohnsteuertabelle,
+ * Lohnsteuer Österreich: Steuerstufen 2027/2026, Lohnsteuertabelle,
  * Absetzbeträge. Fängt "lohnsteuer österreich" (10) und
  * "steuerklassen österreich" (6) aus dem Rising-CSV AT ab — letzteres ist eine
  * deutsche Denkweise; die Seite erklärt, dass es in Österreich keine
@@ -24,9 +24,9 @@ import {
  */
 
 const PATH = "/lohnsteuer-oesterreich";
-const TITLE = "Lohnsteuer Österreich 2026: Steuerstufen & Tabelle";
+const TITLE = "Lohnsteuer Österreich 2027: Steuerstufen & Tabelle";
 const DESCRIPTION =
-  "Lohnsteuer in Österreich 2026 und 2027: alle Steuerstufen, Lohnsteuertabelle von 1.500 bis 10.000 € brutto, Absetzbeträge — und warum es keine Steuerklassen gibt.";
+  "Lohnsteuer in Österreich 2027 und 2026: alle Steuerstufen, Lohnsteuertabelle von 1.500 bis 10.000 € brutto, Absetzbeträge und warum es keine Steuerklassen gibt.";
 
 export const metadata = atMetadata({
   path: PATH,
@@ -34,12 +34,13 @@ export const metadata = atMetadata({
   description: DESCRIPTION,
   keywords: [
     "lohnsteuer österreich",
-    "lohnsteuer österreich 2026",
-    "steuerstufen österreich 2026",
+    "lohnsteuer österreich 2027",
+    "steuerstufen 2027",
+    "steuerstufen österreich 2027",
     "steuerklassen österreich",
+    "lohnsteuertabelle 2027 österreich",
     "lohnsteuertabelle 2026 österreich",
     "einkommensteuer österreich tarif",
-    "steuerstufen 2027",
   ],
 });
 
@@ -48,23 +49,23 @@ const stufen = (t: readonly { bis: number; satz: number }[]) =>
 const T26 = stufen(AT_2026.tarif);
 const T27 = stufen(AT_2027.tarif);
 
-const BRUTTO = [1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000, 10000];
+const BRUTTO = [1500, 1800, 2000, 2200, 2500, 2800, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000, 10000];
 const TABELLE = BRUTTO.map((b) => {
-  const r = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: b });
-  const r27 = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: b, jahr: 2027 });
+  const r = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: b, jahr: 2027 });
+  const r26 = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: b, jahr: 2026 });
   return {
     b,
     lst: r.laufend.lohnsteuer,
     satz: r.laufend.lohnsteuer / b,
     lstJahr: r.jahr.lohnsteuer,
-    lst27: r27.laufend.lohnsteuer,
+    lst26: r26.laufend.lohnsteuer,
     grenz: r.grenzsteuersatz,
   };
 });
 const L3000 = TABELLE.find((t) => t.b === 3000)!;
 const STEUERFREI_MONAT = (() => {
   let b = 1000;
-  while (berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: b + 10 }).laufend.lohnsteuer === 0) b += 10;
+  while (berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: b + 10, jahr: 2027 }).laufend.lohnsteuer === 0) b += 10;
   return b;
 })();
 const pct = (v: number) => (v * 100).toLocaleString("de-AT", { maximumFractionDigits: 1 }) + " %";
@@ -76,14 +77,16 @@ const FAQS: AtFaq[] = [
   },
   {
     q: "Wie viel Lohnsteuer zahlt man bei 3.000 € brutto?",
-    a: `2026 sind es als Angestellte/r ohne Absetzbeträge ${eur(L3000.lst)} im Monat, also ${pct(L3000.satz)} vom Brutto. Dazu kommt Lohnsteuer auf Urlaubs- und Weihnachtsgeld, die mit 6 % deutlich niedriger ist. Im ganzen Jahr sind es ${eur(
+    a: `2027 sind es ohne Kinder und Pendlerpauschale ${eur(L3000.lst)} im Monat, also ${pct(L3000.satz)} vom Brutto (2026: ${eur(
+      L3000.lst26
+    )}). Dazu kommt Lohnsteuer auf Urlaubs- und Weihnachtsgeld, die mit 6 % deutlich niedriger ist. Im ganzen Jahr sind es ${eur(
       L3000.lstJahr
-    )}. 2027 sinkt die monatliche Lohnsteuer auf ${eur(L3000.lst27)}.`,
+    )}.`,
   },
   {
     q: "Bis zu welchem Gehalt zahlt man keine Lohnsteuer?",
-    a: `Das steuerfreie Jahreseinkommen liegt 2026 bei ${eur0(AT_2026.tarif[0].bis)} (2027: ${eur0(
-      AT_2027.tarif[0].bis
+    a: `Das steuerfreie Jahreseinkommen liegt 2027 bei ${eur0(AT_2027.tarif[0].bis)} (2026: ${eur0(
+      AT_2026.tarif[0].bis
     )}). Für Angestellte mit 14 Gehältern entspricht das rund ${eur0(
       STEUERFREI_MONAT
     )} brutto im Monat: Bis dahin fällt keine laufende Lohnsteuer an, weil Sozialversicherung, Werbungskostenpauschale und Verkehrsabsetzbetrag die Steuer auf null drücken.`,
@@ -94,7 +97,9 @@ const FAQS: AtFaq[] = [
   },
   {
     q: "Wie werden Urlaubs- und Weihnachtsgeld besteuert?",
-    a: "Mit festen Sätzen statt nach dem Tarif: Nach Abzug der Sozialversicherung bleiben 620 € im Jahr steuerfrei, die nächsten 24.380 € werden mit 6 % besteuert, danach 27 % und 35,75 %. Liegt das Jahressechstel unter der Freigrenze von 2.615 € (2026), sind beide Sonderzahlungen steuerfrei.",
+    a: `Mit festen Sätzen statt nach dem Tarif: Nach Abzug der Sozialversicherung bleiben 620 € im Jahr steuerfrei, die nächsten 24.380 € werden mit 6 % besteuert, danach 27 % und 35,75 %. Liegt das Jahressechstel nicht über der Freigrenze von ${eur0(
+      AT_2027.sonstigeBezuege.freigrenze
+    )} (2026: ${eur0(AT_2026.sonstigeBezuege.freigrenze)}), sind beide Sonderzahlungen steuerfrei.`,
   },
 ];
 
@@ -102,10 +107,11 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Lohnsteuer" faqs={FAQS} />
-      <AtHero crumb="Lohnsteuer" badge="Österreich · Tarif 2026 & 2027" title="Lohnsteuer Österreich" accent="2026">
+      <AtHero crumb="Lohnsteuer" badge="Österreich · Tarif 2027 & 2026" title="Lohnsteuer Österreich" accent="2027">
         <p>
-          Alle Steuerstufen 2026 und 2027, eine Lohnsteuertabelle für typische Gehälter und die Absetzbeträge, die Ihre Steuer
-          senken. Kurz vorweg: Steuerklassen wie in Deutschland gibt es in Österreich nicht.
+          Alle Steuerstufen 2027 und 2026, eine Lohnsteuertabelle für typische Gehälter und die Absetzbeträge, die Ihre Steuer
+          senken. 2027 bleiben die ersten {eur0(AT_2027.tarif[0].bis)} im Jahr steuerfrei. Steuerklassen wie in Deutschland gibt
+          es in Österreich nicht.
         </p>
       </AtHero>
 
@@ -125,7 +131,7 @@ export default function Page() {
           id="steuerstufen"
           eyebrow="Tarif"
           eyebrowIcon={Scale}
-          title="Steuerstufen 2026 und 2027"
+          title="Steuerstufen 2027 und 2026"
           intro="Steuerpflichtiges Jahreseinkommen (nach Sozialversicherung und Werbungskosten). Jeder Satz gilt nur für den Teil des Einkommens in seiner Stufe."
         >
           <div className="overflow-x-auto bg-white border border-black/[0.08] rounded-2xl">
@@ -133,22 +139,22 @@ export default function Page() {
               <thead>
                 <tr className="text-left bg-black/[0.03] border-b border-black/[0.08]">
                   <th className="px-4 py-3 font-bold">Satz</th>
-                  <th className="px-4 py-3 font-bold text-right">2026</th>
                   <th className="px-4 py-3 font-bold text-right">2027</th>
-                  <th className="px-4 py-3 font-bold text-right">Steuer bis Stufenende 2026</th>
+                  <th className="px-4 py-3 font-bold text-right">Steuer bis Stufenende 2027</th>
+                  <th className="px-4 py-3 font-bold text-right">2026</th>
                 </tr>
               </thead>
               <tbody>
-                {T26.map((s, i) => (
+                {T27.map((s, i) => (
                   <tr key={s.satz} className="border-b border-black/[0.05]">
                     <th scope="row" className="px-4 py-3 font-semibold text-left">{pct(s.satz)}</th>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right font-bold">
                       {eur0(s.von)} – {eur0(s.bis)}
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      {eur0(T27[i].von)} – {eur0(T27[i].bis)}
+                    <td className="px-4 py-3 text-right">{eur0(tarifsteuerAT(s.bis, 2027))}</td>
+                    <td className="px-4 py-3 text-right text-black/60">
+                      {eur0(T26[i].von)} – {eur0(T26[i].bis)}
                     </td>
-                    <td className="px-4 py-3 text-right font-bold">{eur0(tarifsteuerAT(s.bis))}</td>
                   </tr>
                 ))}
                 <tr>
@@ -160,9 +166,9 @@ export default function Page() {
           </div>
           <p className="text-sm text-black/65 mt-3 leading-relaxed">
             Die Grenzen bis 1 Million € werden jedes Jahr um zwei Drittel der Inflation angehoben: 2026 um 1,733 %, 2027 um
-            2,27 %. Was das für Ihr Netto 2027 bedeutet, zeigt der{" "}
+            2,27 %. Wer dadurch 2027 mehr Netto hat und wer nicht, zeigt der Vergleich{" "}
             <Link href="/brutto-netto-rechner-oesterreich-2027" className="text-[#E60A1C] font-semibold hover:underline">
-              Brutto-Netto-Rechner Österreich 2027
+              Gehalt 2027 in Österreich
             </Link>
             .
           </p>
@@ -173,7 +179,7 @@ export default function Page() {
           variant="muted"
           eyebrow="Tabelle"
           eyebrowIcon={Table2}
-          title="Lohnsteuertabelle 2026 (monatlich)"
+          title="Lohnsteuertabelle 2027 (monatlich)"
           intro="Angestellte, 14 Gehälter, ohne Kinder, Pendlerpauschale und Freibeträge. Lohnsteuer auf das laufende Monatsgehalt; Urlaubs- und Weihnachtsgeld sind im Jahreswert enthalten."
         >
           <div className="overflow-x-auto bg-white border border-black/[0.08] rounded-2xl">
@@ -181,11 +187,11 @@ export default function Page() {
               <thead>
                 <tr className="text-left bg-black/[0.03] border-b border-black/[0.08]">
                   <th className="px-4 py-3 font-bold">Brutto / Monat</th>
-                  <th className="px-4 py-3 font-bold text-right">Lohnsteuer 2026</th>
+                  <th className="px-4 py-3 font-bold text-right">Lohnsteuer 2027</th>
                   <th className="px-4 py-3 font-bold text-right">in % vom Brutto</th>
                   <th className="px-4 py-3 font-bold text-right">Grenzsteuersatz</th>
                   <th className="px-4 py-3 font-bold text-right">LSt / Jahr</th>
-                  <th className="px-4 py-3 font-bold text-right">Lohnsteuer 2027</th>
+                  <th className="px-4 py-3 font-bold text-right">Lohnsteuer 2026</th>
                 </tr>
               </thead>
               <tbody>
@@ -196,7 +202,7 @@ export default function Page() {
                     <td className="px-4 py-3 text-right">{pct(t.satz)}</td>
                     <td className="px-4 py-3 text-right">{pct(t.grenz)}</td>
                     <td className="px-4 py-3 text-right">{eur(t.lstJahr)}</td>
-                    <td className="px-4 py-3 text-right">{eur(t.lst27)}</td>
+                    <td className="px-4 py-3 text-right text-black/60">{eur(t.lst26)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -220,19 +226,19 @@ export default function Page() {
           </p>
           <ul>
             <li>
-              <strong>Kinder:</strong> Familienbonus Plus bis {eur(AT_2026.familienbonus.unter18)} pro Kind unter 18 und Jahr.
+              <strong>Kinder:</strong> Familienbonus Plus bis {eur(AT_2027.familienbonus.unter18)} pro Kind unter 18 und Jahr.
             </li>
             <li>
-              <strong>Alleinverdiener/Alleinerziehende:</strong> {eur0(AT_2026.avab.einKind)} mit einem Kind,{" "}
-              {eur0(AT_2026.avab.zweiKinder)} mit zwei Kindern.
+              <strong>Alleinverdiener/Alleinerziehende:</strong> {eur0(AT_2027.avab.einKind)} mit einem Kind,{" "}
+              {eur0(AT_2027.avab.zweiKinder)} mit zwei Kindern.
             </li>
             <li>
-              <strong>Alle Arbeitnehmer:</strong> Verkehrsabsetzbetrag {eur0(AT_2026.verkehrsabsetzbetrag)}, mit
-              Pendlerpauschale bis {eur0(AT_2026.vabErhoeht.betrag)}.
+              <strong>Alle Arbeitnehmer:</strong> Verkehrsabsetzbetrag {eur0(AT_2027.verkehrsabsetzbetrag)}, mit{" "}
+              <Link href="/pendlerpauschale-rechner-oesterreich">Pendlerpauschale</Link> bis {eur0(AT_2027.vabErhoeht.betrag)}.
             </li>
             <li>
-              <strong>Pensionisten:</strong> Pensionistenabsetzbetrag bis {eur0(AT_2026.pension.pab.betrag)} statt
-              Verkehrsabsetzbetrag.
+              <strong>Pensionisten:</strong> Pensionistenabsetzbetrag bis {eur0(AT_2027.pension.pab.betrag)} statt
+              Verkehrsabsetzbetrag (<Link href="/pension-brutto-netto-rechner-oesterreich">Pensionsrechner</Link>).
             </li>
           </ul>
           <p>
@@ -246,7 +252,7 @@ export default function Page() {
           variant="muted"
           eyebrow="Absetzbeträge"
           eyebrowIcon={Calculator}
-          title="Absetzbeträge 2026 und 2027"
+          title="Absetzbeträge 2027 und 2026"
           intro="Jahresbeträge. Absetzbeträge mindern die Steuer direkt, nicht die Bemessungsgrundlage."
         >
           <AtTabelle
@@ -259,6 +265,7 @@ export default function Page() {
               { label: "Erhöhter Pensionistenabsetzbetrag", werte: [AT_2026.pension.pabErhoeht.betrag, AT_2027.pension.pabErhoeht.betrag] },
               { label: "AVAB/AEAB mit 1 Kind", werte: [AT_2026.avab.einKind, AT_2027.avab.einKind] },
               { label: "AVAB/AEAB mit 2 Kindern", werte: [AT_2026.avab.zweiKinder, AT_2027.avab.zweiKinder] },
+              { label: "AVAB/AEAB mit 3 Kindern", werte: [AT_2026.avab.dreiKinder, AT_2027.avab.dreiKinder] },
               { label: "Familienbonus Plus je Kind unter 18", werte: [AT_2026.familienbonus.unter18, AT_2027.familienbonus.unter18] },
               { label: "Familienbonus Plus je Kind ab 18", werte: [AT_2026.familienbonus.ab18, AT_2027.familienbonus.ab18] },
             ]}
@@ -270,9 +277,10 @@ export default function Page() {
         </Section>
 
         <AtQuellen>
-          Quellen: § 33 EStG 1988; BMF Steuerbuch 2026 (Steuerabsetzbeträge 2026); Inflationsanpassungsverordnung 2027 (BGBl.
-          II Nr. 260/2026); WKO „Sonstige Bezüge – steuerliche Behandlung“. Tabelle mit Sozialversicherung für Angestellte
-          (18,07 %) und 14 Gehältern gerechnet. Angaben ohne Gewähr.
+          Quellen: §§ 33 und 67 EStG 1988; Inflationsanpassungsverordnung 2027 (BGBl. II Nr. 260/2026); BMF Steuerbuch 2026
+          (Steuerabsetzbeträge 2026); Arbeiterkammer „Was sich 2027 ändert“ (Freigrenze 2.675 €); WKO „Sonstige Bezüge –
+          steuerliche Behandlung“. Tabelle mit Sozialversicherung für Angestellte (18,07 %) und 14 Gehältern gerechnet, Stand
+          30.12.2026. Angaben ohne Gewähr.
         </AtQuellen>
       </div>
     </div>

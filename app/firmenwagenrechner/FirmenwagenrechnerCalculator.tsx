@@ -5,38 +5,17 @@ import Link from "next/link";
 import { Car, Calculator, ArrowRight, Info, ChevronDown, Gauge } from "lucide-react";
 import { calculateNetto } from "@/lib/taxCalculator";
 import { SEITENJAHR } from "@/lib/seitenjahr";
+import { bemessung, PREISGRENZE_E, type Anschaffung, type Fahrzeugtyp } from "@/lib/firmenwagen";
+import { FIRMENWAGEN_FAQS as faqs } from "./faqs";
 import KinderlosFeld from "@/components/KinderlosFeld";
 
-type Fahrzeugtyp = "verbrenner" | "hybrid" | "elektro";
-type Anschaffung = "ab2025-07" | "2024" | "2020";
 type Steuerklasse = 1 | 2 | 3 | 4 | 5 | 6;
 
-/*
- * § 6 Abs. 1 Nr. 4 Satz 2 EStG: Bemessungsgrundlage ist der Bruttolistenpreis,
- * bei Elektrofahrzeugen nur ein Viertel (bis zur Preisgrenze), sonst und bei
- * Plug-in-Hybriden, die die Voraussetzungen erfüllen, die Hälfte. Preisgrenze für
- * das Viertel nach Anschaffungsdatum: 60.000 € (2020–2023), 70.000 €
- * (1.1.2024–30.6.2025), 100.000 € (ab 1.7.2025, Investitionssofortprogramm,
- * BGBl. 2025 I Nr. 161). Die geminderte Grundlage wird auf volle 100 € abgerundet.
- */
 const FAHRZEUG: Record<Fahrzeugtyp, string> = {
   verbrenner: "Verbrenner / Hybrid ohne Voraussetzungen (1 %)",
   hybrid: "Plug-in-Hybrid (≤ 50 g CO₂/km oder ≥ 80 km elektrisch, 0,5 %)",
   elektro: "Reines Elektroauto (0,25 % bzw. 0,5 %)",
 };
-const PREISGRENZE_E: Record<Anschaffung, { grenze: number; label: string }> = {
-  "ab2025-07": { grenze: 100000, label: "ab 1. Juli 2025" },
-  "2024": { grenze: 70000, label: "1. Januar 2024 bis 30. Juni 2025" },
-  "2020": { grenze: 60000, label: "2020 bis 2023" },
-};
-
-function bemessung(listenpreis: number, typ: Fahrzeugtyp, anschaffung: Anschaffung) {
-  let faktor = 1;
-  if (typ === "hybrid") faktor = 0.5;
-  if (typ === "elektro") faktor = listenpreis <= PREISGRENZE_E[anschaffung].grenze ? 0.25 : 0.5;
-  return { faktor, basis: Math.floor((Math.max(0, listenpreis) * faktor) / 100) * 100 };
-}
-
 const STEUERKLASSE_INFO: Record<Steuerklasse, string> = {
   1: "Klasse I — Ledig",
   2: "Klasse II — Alleinerziehend",
@@ -49,25 +28,6 @@ const STEUERKLASSE_INFO: Record<Steuerklasse, string> = {
 function formatEuro(value: number): string {
   return value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 }
-
-const faqs = [
-  {
-    q: "Wie funktioniert die 1%-Regelung beim Firmenwagen?",
-    a: "Bei der 1%-Regelung wird monatlich 1 % des Bruttolistenpreises (inkl. Sonderausstattung und MwSt.) des Firmenwagens als geldwerter Vorteil zu Ihrem Bruttogehalt hinzugerechnet. Nutzen Sie den Wagen auch für den Arbeitsweg, kommt ein Zuschlag von 0,03 % des Listenpreises je Entfernungskilometer hinzu.",
-  },
-  {
-    q: "Wie hoch ist die 1%-Regelung bei Elektroautos?",
-    a: "Für reine Elektroautos, die ab dem 1. Juli 2025 angeschafft wurden, gilt bis 100.000 € Bruttolistenpreis ein Satz von 0,25 % im Monat (für Anschaffungen 2024 bis Juni 2025: bis 70.000 €). Teurere E-Autos und Plug-in-Hybride mit höchstens 50 g CO₂/km oder mindestens 80 km elektrischer Reichweite werden mit 0,5 % versteuert. Der Zuschlag für den Arbeitsweg sinkt entsprechend auf 0,0075 % bzw. 0,015 % je Kilometer.",
-  },
-  {
-    q: "Lohnt sich die Fahrtenbuch-Methode statt der 1%-Regelung?",
-    a: "Bei einem Fahrtenbuch werden die tatsächlichen Kosten des Fahrzeugs anteilig nach privater und dienstlicher Nutzung versteuert. Das lohnt sich meist bei geringer Privatnutzung oder einem hohen Anschaffungspreis mit niedrigen laufenden Kosten. Bei überwiegender Privatnutzung ist die 1%-Regelung in der Regel günstiger, da kein Fahrtenbuch geführt werden muss.",
-  },
-  {
-    q: "Erhöht der Firmenwagen mein zu versteuerndes Einkommen?",
-    a: "Ja. Der geldwerte Vorteil aus der Firmenwagen-Nutzung wird wie zusätzliches Bruttogehalt behandelt und unterliegt sowohl der Lohnsteuer als auch — je nach Fall — den Sozialversicherungsbeiträgen.",
-  },
-];
 
 export default function FirmenwagenrechnerCalculator({ content }: { content?: React.ReactNode }) {
   const [brutto, setBrutto] = useState(4000);

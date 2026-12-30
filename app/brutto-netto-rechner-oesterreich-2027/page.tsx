@@ -4,6 +4,7 @@ import Section from "@/components/ui/Section";
 import TableOfContents from "@/components/TableOfContents";
 import RechnerOesterreich from "../brutto-netto-rechner-oesterreich/RechnerOesterreich";
 import { AT_2026, AT_2027, berechneBruttoNettoAT, formatEURat as eur } from "@/lib/oesterreich";
+import { nettoDifferenz2027, WENIGER_NETTO_AB, WENIGER_NETTO_BIS } from "@/lib/oesterreich2027";
 import {
   atMetadata,
   AtSchemas,
@@ -17,36 +18,40 @@ import {
 } from "@/components/oesterreich/AtShared";
 
 /**
- * Brutto-Netto-Rechner Österreich 2027. "brutto netto rechner 2027" stieg in
- * AT (Google Trends, Rising, 25.9.–2.10.2026) — bis dahin landeten diese
- * Suchen auf der deutschen 2027-Seite, die anderes Recht rechnet.
+ * Gehalt 2027 in Österreich: was sich gegenüber 2026 ändert.
  *
- * Werte: Inflationsanpassungsverordnung 2027 (BGBl. II Nr. 260/2026), ÖGK
- * „Voraussichtliche Werte 2027“ (SV, vorläufig bis zur Verordnung im Herbst),
- * Budgetbegleitgesetz 2027-2028 (AV-Staffel, Familienbonus-Aufteilung).
+ * Bis 30.12.2026 war das „der Rechner 2027“. Seit der Hauptrechner
+ * (/brutto-netto-rechner-oesterreich) selbst mit 2027 startet, trägt diese
+ * Seite den Vergleich: mehr oder weniger Netto, neue Grenzwerte, AV-Staffel,
+ * Familienbonus-Aufteilung. Gleiche Aufteilung wie in Deutschland zwischen `/`
+ * und /brutto-netto-rechner-2027.
+ *
+ * Werte: Inflationsanpassungsverordnung 2027 (BGBl. II Nr. 260/2026), SV-Werte
+ * endgültig laut BGBl. II Nr. 386/2026, Budgetbegleitgesetz 2027-2028
+ * (AV-Staffel, Familienbonus-Aufteilung), AK „Was sich 2027 ändert“.
  */
 
 const PATH = "/brutto-netto-rechner-oesterreich-2027";
-const TITLE = "Brutto Netto Rechner Österreich 2027 — neue Steuerstufen";
+const TITLE = "Gehalt 2027 Österreich: Was bleibt netto? Vergleich zu 2026";
 const DESCRIPTION =
-  "Brutto Netto Rechner Österreich 2027: Nettogehalt mit den Steuerstufen ab Jänner 2027 (+2,27 %), neuer Höchstbeitragsgrundlage 7.410 € und Vergleich zu 2026.";
+  "Mehr oder weniger Netto ab Jänner 2027? Vergleich 2026/2027 für jedes Gehalt: Steuerstufen +2,27 %, Höchstbeitragsgrundlage 7.410 €, Arbeitslosenversicherung.";
 
 export const metadata = atMetadata({
   path: PATH,
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
-    "brutto netto rechner 2027",
-    "brutto netto rechner österreich 2027",
-    "steuerstufen 2027 österreich",
-    "gehaltsrechner 2027 österreich",
-    "lohnsteuer 2027 österreich",
-    "höchstbeitragsgrundlage 2027",
+    "gehalt 2027 österreich",
+    "mehr netto 2027 österreich",
     "netto 2027 österreich",
+    "steuerstufen 2027 österreich",
+    "höchstbeitragsgrundlage 2027",
+    "arbeitslosenversicherung 2027 österreich",
+    "was ändert sich 2027 österreich gehalt",
   ],
 });
 
-const STUFEN = [1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 8000];
+const STUFEN = [1500, 1800, 2000, 2300, 2500, 2800, 3000, 3500, 4000, 5000, 6000, 7000, 8000];
 const VERGLEICH = STUFEN.map((brutto) => {
   const a = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: brutto, jahr: 2026 });
   const b = berechneBruttoNettoAT({ ...AT_STANDARD, bruttoMonat: brutto, jahr: 2027 });
@@ -72,9 +77,9 @@ const FAQS: AtFaq[] = [
     q: "Wie viel mehr netto bleibt 2027 in Österreich?",
     a: `Bei 3.000 € brutto im Monat steigt das Netto 2027 von ${eur(ref.n26)} auf ${eur(ref.n27)} — das sind ${eur(
       ref.n27 - ref.n26
-    )} mehr pro Monat und ${eur(ref.j27 - ref.j26)} mehr im Jahr inklusive 13. und 14. Gehalt. Grund sind die um 2,27 % angehobenen Steuerstufen und Absetzbeträge. Nicht alle gewinnen: Bis rund 2.300 € brutto kostet die höhere Arbeitslosenversicherung mehr, als die Steuerentlastung bringt (bei 1.500 € ${eur(
+    )} mehr pro Monat und ${eur(ref.j27 - ref.j26)} mehr im Jahr inklusive 13. und 14. Gehalt. Grund sind die um 2,27 % angehobenen Steuerstufen und Absetzbeträge. Nicht alle gewinnen: Bis rund ${eur0(WENIGER_NETTO_BIS)} brutto kostet die höhere Arbeitslosenversicherung mehr, als die Steuerentlastung bringt (bei 1.500 € ${eur(
       ref15.n26 - ref15.n27
-    )} weniger im Monat), und ab rund 7.300 € frisst die höhere Höchstbeitragsgrundlage den Vorteil auf (bei 8.000 € ${eur(
+    )} weniger im Monat), und ab rund ${eur0(WENIGER_NETTO_AB)} frisst die höhere Höchstbeitragsgrundlage den Vorteil auf (bei 8.000 € ${eur(
       ref8.n26 - ref8.n27
     )} weniger).`,
   },
@@ -84,7 +89,7 @@ const FAQS: AtFaq[] = [
   },
   {
     q: "Wie hoch ist die Höchstbeitragsgrundlage 2027?",
-    a: "7.410 € im Monat (2026: 6.930 €) und 14.820 € pro Jahr für Sonderzahlungen. Neben der normalen Aufwertung (Aufwertungszahl 1,046) wird sie durch das Budgetbegleitgesetz 2027-2028 zusätzlich um 5 € pro Tag angehoben. Die ÖGK veröffentlicht die Werte als vorläufig, bis die Verordnung erscheint.",
+    a: "7.410 € im Monat (2026: 6.930 €) und 14.820 € pro Jahr für Sonderzahlungen. Neben der normalen Aufwertung (Aufwertungszahl 1,046) wird sie durch das Budgetbegleitgesetz 2027-2028 zusätzlich um 5 € pro Tag angehoben. Die Werte sind seit 23. Dezember 2026 im Bundesgesetzblatt kundgemacht (BGBl. II Nr. 386/2026).",
   },
   {
     q: "Was ändert sich 2027 bei der Arbeitslosenversicherung?",
@@ -98,23 +103,28 @@ const FAQS: AtFaq[] = [
   },
   {
     q: "Was ändert sich 2027 beim Familienbonus Plus?",
-    a: "Die Höhe bleibt gleich (bis zu 2.000,16 € pro Kind unter 18). Neu ist die Aufteilung: Ist das jüngste Kind im Haushalt mindestens 4 Jahre alt, können zwei Berechtigte den Familienbonus nur noch 50:50 oder 75:25 aufteilen, nicht mehr 100:0. Der Rechner bietet dafür die Anteile 75 % und 25 %.",
+    a: "Die Höhe bleibt gleich (bis zu 2.000,16 € pro Kind unter 18). Neu ist die Aufteilung: Ist das jüngste Kind im Haushalt mindestens 4 Jahre alt, können zwei Berechtigte den Familienbonus nur noch 50:50 oder 75:25 aufteilen, nicht mehr 100:0. Für diese Kinder braucht der Arbeitgeber ab 2027 das neue Formular E 33, sonst fällt der Bonus aus der Lohnverrechnung und kommt erst mit der Arbeitnehmerveranlagung.",
+  },
+  {
+    q: "Was ändert sich 2027 bei Überstunden?",
+    a: "Die Zuschläge für die ersten Überstunden im Monat sind nur noch für 10 Stunden und höchstens 120 € steuerfrei. 2026 waren es 15 Stunden und 170 €. Wer regelmäßig Überstunden macht, zahlt dadurch ab Jänner 2027 etwas mehr Lohnsteuer.",
   },
 ];
 
 export default function Page() {
   return (
     <div className="min-h-screen">
-      <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Rechner 2027" faqs={FAQS} />
-      <AtHero crumb="Rechner 2027" badge="Österreich · Werte ab 1.1.2027" title="Brutto Netto Rechner Österreich" accent="2027">
+      <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Gehalt 2027" faqs={FAQS} />
+      <AtHero crumb="Gehalt 2027" badge="Österreich · Werte ab 1.1.2027" title="Gehalt 2027 in Österreich:" accent="Was bleibt netto?">
         <p>
-          Ihr Nettogehalt ab Jänner 2027 — mit den neuen Steuerstufen, den höheren Absetzbeträgen, der Höchstbeitragsgrundlage
-          von 7.410 € und dem Auslaufen der AV-Ermäßigung. Der Rechner zeigt, wie viel sich gegenüber 2026 ändert: Bei 3.000 €
-          brutto sind es {eur(ref.n27 - ref.n26)} mehr im Monat — bei kleinen und sehr hohen Gehältern dagegen weniger.
+          Bei 3.000 € brutto bleiben 2027 {eur(ref.n27 - ref.n26)} mehr im Monat als 2026, weil die Steuerstufen und
+          Absetzbeträge steigen. Bei kleinen und sehr hohen Gehältern sinkt das Netto dagegen: Die Ermäßigung bei der
+          Arbeitslosenversicherung läuft aus, und die Höchstbeitragsgrundlage steigt auf 7.410 €. Geben Sie Ihr Gehalt ein, der
+          Rechner zeigt die Differenz zu 2026.
         </p>
       </AtHero>
 
-      <RechnerOesterreich jahr={2027} />
+      <RechnerOesterreich />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-5 pb-16">
         <TableOfContents
@@ -145,16 +155,20 @@ export default function Page() {
           />
           <ul className="text-sm text-black/65 mt-3 leading-relaxed space-y-1.5 list-disc pl-5">
             <li>
-              <strong className="text-[#16181D]">Unter rund 2.300 € brutto</strong> sinkt das Netto: Wer keine oder kaum Lohnsteuer
+              <strong className="text-[#16181D]">Bis rund {eur0(WENIGER_NETTO_BIS)} brutto</strong> sinkt das Netto: Wer keine oder kaum Lohnsteuer
               zahlt, hat nichts von den höheren Steuerstufen, zahlt aber 0,5 Prozentpunkte mehr Arbeitslosenversicherung — bei{" "}
               {eur(1500)} sind das {eur(ref15.n26 - ref15.n27)} weniger im Monat.
             </li>
             <li>
-              <strong className="text-[#16181D]">Ab rund 7.300 € brutto</strong> sinkt es ebenfalls: Die Höchstbeitragsgrundlage
+              <strong className="text-[#16181D]">Ab rund {eur0(WENIGER_NETTO_AB)} brutto</strong> sinkt es ebenfalls: Die Höchstbeitragsgrundlage
               steigt um 480 € im Monat, darauf fallen 18,07 % Sozialversicherung an — bei {eur(8000)} brutto{" "}
               {eur(ref8.n26 - ref8.n27)} weniger im Monat.
             </li>
-            <li>Dazwischen bleibt mehr netto — je nach Gehalt rund 10 bis 20 € im Monat.</li>
+            <li>
+              Dazwischen bleibt mehr netto: rund {eur0(nettoDifferenz2027(3000))} im Monat bei 2.800 bis 3.700 € brutto, rund{" "}
+              {eur0(nettoDifferenz2027(5000))} bei 3.900 bis 6.900 €. Knapp über einer Stufe der Arbeitslosenversicherung, etwa bei{" "}
+              {eur0(2400)}, sind es nur {eur(nettoDifferenz2027(2400))}.
+            </li>
           </ul>
         </Section>
 
@@ -231,6 +245,10 @@ export default function Page() {
               Anschaffungskosten (höchstens 180 € im Monat).
             </li>
             <li>
+              <strong className="text-[#16181D]">Überstunden:</strong> Zuschläge sind nur noch für 10 statt 15 Stunden im
+              Monat steuerfrei, höchstens 120 € statt 170 €.
+            </li>
+            <li>
               <strong className="text-[#16181D]">Nicht angepasst:</strong> Familienbonus Plus, Kindermehrbetrag,
               Pendlerpauschale, Werbungskostenpauschale (132 €) und die Steuersätze auf Urlaubs- und Weihnachtsgeld.
             </li>
@@ -241,13 +259,17 @@ export default function Page() {
           <AtFaqList faqs={FAQS} />
         </Section>
 
-        <Section eyebrow="Weiter" eyebrowIcon={CalendarClock} title="Werte für 2026 und Pensionen">
+        <Section eyebrow="Weiter" eyebrowIcon={CalendarClock} title="Gehalt im Detail rechnen, Mindestlohn und Pensionen">
           <p className="text-sm sm:text-base text-black/75 leading-relaxed">
-            Für Gehälter im laufenden Jahr gilt der{" "}
+            Brutto-Netto-Tabelle, 13. und 14. Gehalt und Arbeitgeberkosten stehen beim{" "}
             <Link href="/brutto-netto-rechner-oesterreich" className="text-[#E60A1C] font-semibold hover:underline">
-              Brutto-Netto-Rechner Österreich 2026
+              Brutto-Netto-Rechner Österreich
             </Link>
-            . Pensionen steigen 2027 um 2,95 % — was davon netto bleibt, zeigt der{" "}
+            . Welche Mindestgehälter ab Jänner gelten, zeigt{" "}
+            <Link href="/mindestlohn-oesterreich" className="text-[#E60A1C] font-semibold hover:underline">
+              Mindestlohn Österreich
+            </Link>
+            . Pensionen steigen 2027 um 2,95 %: Was davon netto bleibt, rechnet der{" "}
             <Link href="/pension-brutto-netto-rechner-oesterreich" className="text-[#E60A1C] font-semibold hover:underline">
               Pensionsrechner Österreich
             </Link>
@@ -256,10 +278,10 @@ export default function Page() {
         </Section>
 
         <AtQuellen>
-          Quellen: Inflationsanpassungsverordnung 2027 (BGBl. II Nr. 260/2026) laut BMF und Steuerberatungs-Übersichten vom
-          September 2026; ÖGK „Voraussichtliche Werte 2027“ (vorläufig); Budgetbegleitgesetz 2027-2028. Freigrenze für
-          Sonderzahlungen 2027 im Rechner aus dem 2026er-Wert × 1,0227 abgeleitet (wirkt nur bei rund 1.300 € brutto). Angaben
-          ohne Gewähr.
+          Quellen: Inflationsanpassungsverordnung 2027 (BGBl. II Nr. 260/2026); veränderliche Werte der Sozialversicherung 2027
+          (BGBl. II Nr. 386/2026 vom 23.12.2026); Budgetbegleitgesetz 2027-2028 laut WKO, USP und Arbeiterkammer („Was sich
+          2027 ändert“: Freigrenze für Sonderzahlungen 2.675 €, Überstunden, E-Dienstwagen); BMF, Familienbonus Plus ab 2027.
+          Stand 30.12.2026. Angaben ohne Gewähr.
         </AtQuellen>
       </div>
     </div>

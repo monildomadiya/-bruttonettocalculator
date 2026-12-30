@@ -25,6 +25,12 @@ eq("Richtsatz Paar", u.richtsatzAT(true, 0), 2064.12);
 eq("Paar + 2 Kinder", u.richtsatzAT(true, 2), 2064.12 + 2 * 201.88);
 eq("allein + 1 Kind", u.richtsatzAT(false, 1), 1510.27);
 
+// Richtsätze 2027 (PVA „Aktuelle Werte“).
+eq("2027 Richtsatz allein", u.richtsatzAT(false, 0, 2027), 1351.57);
+eq("2027 Richtsatz Paar", u.richtsatzAT(true, 0, 2027), 2132.24);
+eq("2027 Paar + 2 Kinder", u.richtsatzAT(true, 2, 2027), 2132.24 + 2 * 208.54);
+eq("2027 niedrige Pension → Richtsatz", u.berechneUebergangsgeldAT({ pension: 900, jahr: 2027 }).uebergangsgeld, 1351.57);
+
 // Pension 1.800, allein, ohne Angehörige → 1.800 (über Richtsatz).
 const a = u.berechneUebergangsgeldAT({ pension: 1800 });
 eq("ohne Zuschlag", a.zuschlag, 0);

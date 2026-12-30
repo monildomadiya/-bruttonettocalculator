@@ -14,7 +14,7 @@ import { atMetadata, AtSchemas, AtHero, AtFaqList, AtTabelle, AtQuellen, eur0, t
  */
 
 const PATH = "/schenkungssteuer-rechner-oesterreich";
-const TITLE = "Schenkungssteuer Österreich 2026: Rechner für Immobilie & Geld";
+const TITLE = "Schenkungssteuer Österreich 2027: Rechner für Haus & Geld";
 const DESCRIPTION =
   "Keine Schenkungssteuer seit 2008, aber Grunderwerbsteuer (Stufentarif 0,5–3,5 %) und Eintragungsgebühr bei Immobilien sowie die Meldepflicht ab 50.000 €.";
 
@@ -24,6 +24,7 @@ export const metadata = atMetadata({
   description: DESCRIPTION,
   keywords: [
     "schenkungssteuer österreich",
+    "schenkungssteuer österreich 2027",
     "schenkungssteuer rechner österreich",
     "schenkung österreich",
     "wohnung schenken kosten österreich",
@@ -44,6 +45,10 @@ const FAQS: AtFaq[] = [
   {
     q: "Gibt es in Österreich eine Schenkungssteuer?",
     a: "Nein. Die Schenkungssteuer (und die Erbschaftssteuer) wurde mit 1. August 2008 abgeschafft. Geld, Wertpapiere, Autos oder Schmuck können Sie steuerfrei verschenken. Bei Immobilien fallen aber Grunderwerbsteuer und Eintragungsgebühr an, und größere Schenkungen müssen dem Finanzamt gemeldet werden.",
+  },
+  {
+    q: "Kommt die Schenkungssteuer 2027 zurück?",
+    a: "Danach sieht es nicht aus. Ein Gesetz gibt es nicht, und im Regierungsprogramm steht sie nicht. Der Nationalrat hat die Wiedereinführung von Erbschafts- und Schenkungssteuer für hohe Vermögen am 25. Februar 2026 mehrheitlich abgelehnt.",
   },
   {
     q: "Was kostet es, eine Wohnung oder ein Haus an die Kinder zu schenken?",
@@ -79,7 +84,7 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       <AtSchemas path={PATH} title={TITLE} description={DESCRIPTION} crumb="Schenkungssteuer" faqs={FAQS} />
-      <AtHero crumb="Schenkungssteuer" badge="Österreich · Schenkung 2026" title="Schenkungssteuer-Rechner" accent="Österreich">
+      <AtHero crumb="Schenkungssteuer" badge="Österreich · Schenkung 2027" title="Schenkungssteuer-Rechner" accent="Österreich">
         <p>
           Eine Schenkungssteuer gibt es in Österreich nicht mehr. Was trotzdem kostet: Grunderwerbsteuer und Eintragungsgebühr,
           wenn Sie eine Wohnung, ein Haus oder ein Grundstück verschenken. Der Rechner zeigt beides und prüft, ob Sie eine
@@ -153,8 +158,8 @@ export default function Page() {
         <AtQuellen>
           Quellen: § 7 und § 4 Grunderwerbsteuergesetz 1987 (Fassung ab 1.1.2026), Bundesministerium für Finanzen
           „Grunderwerbsteuer – Steuersatz“ (Stand 1.1.2026, inkl. Beispiel zur Zusammenrechnung), § 26a und TP 9
-          Gerichtsgebührengesetz, § 121a BAO (auch in der Fassung ab 1.1.2027). Ohne Notar- und Anwaltskosten. Stand
-          18.12.2026, Angaben ohne Gewähr, keine Steuerberatung.
+          Gerichtsgebührengesetz, § 121a BAO (auch in der Fassung ab 1.1.2027), Parlamentskorrespondenz Nr. 135 vom 25.2.2026.
+          Ohne Notar- und Anwaltskosten. Stand 30.12.2026, Angaben ohne Gewähr, keine Steuerberatung.
         </AtQuellen>
       </div>
     </div>

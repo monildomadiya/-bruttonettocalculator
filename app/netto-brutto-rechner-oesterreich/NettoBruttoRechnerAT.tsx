@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { Calculator, Info, ArrowRightLeft } from "lucide-react";
-import { nettoZuBruttoAT, formatEURat as eur, BUNDESLAENDER_AT, type Bundesland, type JahrAT } from "@/lib/oesterreich";
+import { nettoZuBruttoAT, formatEURat as eur, AT_JAHR, AT_VORJAHR, BUNDESLAENDER_AT, type Bundesland, type JahrAT } from "@/lib/oesterreich";
 
 const inputCls =
   "w-full px-3 py-2.5 rounded-xl border border-black/[0.14] text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#E60A1C]/30";
 
 export default function NettoBruttoRechnerAT() {
   const [netto, setNetto] = useState(2000);
-  const [jahr, setJahr] = useState<JahrAT>(2026);
+  const [jahr, setJahr] = useState<JahrAT>(AT_JAHR);
   const [bundesland, setBundesland] = useState<Bundesland>("wien");
   const [kinder, setKinder] = useState(0);
   const [avab, setAvab] = useState(false);
@@ -35,7 +35,7 @@ export default function NettoBruttoRechnerAT() {
       <section className="tool-hero relative overflow-hidden border-b border-black/[0.08]">
         <div className="relative max-w-6xl mx-auto px-5 pt-6 pb-4 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-widest text-[#E60A1C] font-bold bg-[#E60A1C]/15 border border-[#E60A1C]/30 px-4 py-1.5 rounded-full mb-3 sm:mb-6">
-            <ArrowRightLeft size={14} /> Österreich · 2026 & 2027
+            <ArrowRightLeft size={14} /> Österreich · {AT_JAHR} &amp; {AT_VORJAHR}
           </div>
           <h1 className="font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight mb-3 sm:mb-6 leading-tight">
             Netto Brutto Rechner{" "}
@@ -71,8 +71,8 @@ export default function NettoBruttoRechnerAT() {
                 <div>
                   <label htmlFor="at-jahr" className="block text-sm font-semibold text-black/70 mb-2">Jahr</label>
                   <select id="at-jahr" value={jahr} onChange={(e) => setJahr(Number(e.target.value) as JahrAT)} className={inputCls}>
-                    <option value={2026}>2026</option>
-                    <option value={2027}>2027</option>
+                    <option value={AT_JAHR}>{AT_JAHR}</option>
+                    <option value={AT_VORJAHR}>{AT_VORJAHR}</option>
                   </select>
                 </div>
                 <div>

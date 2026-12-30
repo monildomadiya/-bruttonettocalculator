@@ -159,7 +159,7 @@ export default function KinderbetreuungsgeldRechner() {
 
           <p className="text-[11px] text-black/45 flex items-start gap-1.5 px-1">
             <Info size={12} className="flex-shrink-0 mt-0.5" />
-            Werte laut Broschüre des Bundeskanzleramts 2026. Das Wochengeld wird aus dem Netto (inkl. 13./14. Gehalt) geschätzt;
+            Werte laut Broschüre des Bundeskanzleramts 2026, 2027 unverändert. Das Wochengeld wird aus dem Netto (inkl. 13./14. Gehalt) geschätzt;
             den genauen Betrag errechnet die Krankenkasse aus den letzten drei Monaten. Ohne alle Eltern-Kind-Pass-Untersuchungen
             wird das KBG um {eur(KBG.untersuchungsKuerzung)} je Elternteil gekürzt. Angaben ohne Gewähr.
           </p>
