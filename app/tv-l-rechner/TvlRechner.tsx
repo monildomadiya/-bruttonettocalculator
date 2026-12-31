@@ -2,12 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { Landmark, Calculator, Info } from "lucide-react";
-import { calculateNetto, formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
-import { nettoEinmalzahlung } from "@/lib/einmalzahlung";
+import { formatEUR, type Steuerklasse } from "@/lib/taxCalculator";
+import { nettoMitZv, sonderzahlungMitZv, type ZvKasse } from "@/lib/zusatzversorgung";
 import { jszProzent } from "@/data/jahressonderzahlung";
 import { TVL_2026, TVL_2027 } from "@/data/tvl";
 import KinderlosFeld from "@/components/KinderlosFeld";
-import { SEITENJAHR } from "@/lib/seitenjahr";
 
 const feld =
   "w-full bg-[#FFFFFF] border border-black/[0.10] rounded-xl px-4 py-3 text-[#16181D] font-semibold focus:border-[#E60A1C] outline-none";
@@ -19,6 +18,7 @@ export default function TvlRechner() {
   const [sk, setSk] = useState<Steuerklasse>(1);
   const [kirche, setKirche] = useState(false);
   const [kinderlos, setKinderlos] = useState(true);
+  const [kasse, setKasse] = useState<ZvKasse>("west");
 
   const gruppe = TVL_2026.find((g) => g.slug === slug)!;
   const belegt = gruppe.stufen.map((v, i) => (v == null ? null : i + 1)).filter((v): v is number => v != null);
@@ -33,17 +33,15 @@ export default function TvlRechner() {
   const jsz = abMaerz * (prozent / 100);
 
   const r = useMemo(() => {
-    const person = { jahr: SEITENJAHR, steuerklasse: sk, kinderlosUeber23: kinderlos && sk !== 2, kirche } as const;
-    const netto = (bruttoMonat: number) =>
-      calculateNetto({ ...person, bruttoMonat, verheiratet: sk === 3 || sk === 4 || sk === 5 });
+    const person = { steuerklasse: sk, kinderlos, kirche };
     return {
       spalten: [
-        { titel: "Jan./Feb.", brutto: bisFebruar, n: netto(bisFebruar) },
-        { titel: "ab März", brutto: abMaerz, n: netto(abMaerz) },
+        { titel: "Jan./Feb.", brutto: bisFebruar, n: nettoMitZv(bisFebruar, kasse, person) },
+        { titel: "ab März", brutto: abMaerz, n: nettoMitZv(abMaerz, kasse, person) },
       ],
-      sonder: nettoEinmalzahlung({ ...person, bruttoMonat: abMaerz, einmal: jsz, auszahlungsMonat: 11 }),
+      sonder: sonderzahlungMitZv(abMaerz, jsz, kasse, person),
     };
-  }, [bisFebruar, abMaerz, jsz, sk, kirche, kinderlos]);
+  }, [bisFebruar, abMaerz, jsz, sk, kirche, kinderlos, kasse]);
   const minus = (n: number) => `−${formatEUR(n)}`;
 
   return (
@@ -59,7 +57,7 @@ export default function TvlRechner() {
           </h1>
           <p className="text-base sm:text-xl text-black/70 max-w-3xl mx-auto leading-relaxed">
             Brutto und <strong className="text-[#16181D]">Netto im öffentlichen Dienst der Länder</strong> nach
-            Entgeltgruppe und Stufe: für Januar und Februar, ab der Erhöhung im März und mit Jahressonderzahlung.
+            Entgeltgruppe und Stufe, mit VBL-Abzug: für Januar und Februar, ab der Erhöhung im März und mit Jahressonderzahlung.
           </p>
         </div>
       </section>
@@ -100,6 +98,14 @@ export default function TvlRechner() {
                   <option value={6}>VI — Zweitjob</option>
                 </select>
               </div>
+              <div>
+                <label htmlFor="tvl-zv" className="block text-sm font-semibold text-black/70 mb-2">Zusatzversorgung (Betriebsrente)</label>
+                <select id="tvl-zv" value={kasse} onChange={(e) => setKasse(e.target.value as ZvKasse)} className={feld}>
+                  <option value="west">VBL West, 1,81 % (NRW, Bayern, BW, Niedersachsen …)</option>
+                  <option value="ost">VBL Ost, 4,25 % (Sachsen, Thüringen, Brandenburg …)</option>
+                  <option value="ohne">ohne Zusatzversorgung</option>
+                </select>
+              </div>
               <div className="space-y-2.5">
                 <label className="flex items-center gap-2 text-sm font-semibold text-black/70 cursor-pointer">
                   <input type="checkbox" checked={kirche} onChange={(e) => setKirche(e.target.checked)} className="accent-[#E60A1C] w-4 h-4" />
@@ -129,8 +135,9 @@ export default function TvlRechner() {
                   <tbody className="divide-y divide-black/[0.06]">
                     {[
                       { l: teilzeit < 100 ? `Brutto, ${teilzeit} %` : "Brutto", w: (i: number) => formatEUR(r.spalten[i].brutto) },
-                      { l: "Sozialabgaben", w: (i: number) => minus(r.spalten[i].n.sv.summeMonat) },
-                      { l: kirche ? "Steuern mit Kirche" : "Lohnsteuer, Soli", w: (i: number) => minus(r.spalten[i].n.steuer.summeMonat) },
+                      { l: "Sozialabgaben", w: (i: number) => minus(r.spalten[i].n.sozialabgaben) },
+                      { l: kirche ? "Steuern mit Kirche" : "Lohnsteuer, Soli", w: (i: number) => minus(r.spalten[i].n.steuer) },
+                      ...(kasse === "ohne" ? [] : [{ l: "VBL-Eigenanteil", w: (i: number) => minus(r.spalten[i].n.eigenanteil) }]),
                     ].map((z) => (
                       <tr key={z.l}>
                         <th scope="row" className="py-2.5 px-3 text-left font-medium text-black/70">{z.l}</th>
@@ -140,7 +147,7 @@ export default function TvlRechner() {
                     <tr className="bg-emerald-50">
                       <th scope="row" className="py-3 px-3 text-left font-bold text-[#16181D]">Netto / Monat</th>
                       {r.spalten.map((s) => (
-                        <td key={s.titel} className="py-3 px-3 text-right font-mono font-extrabold text-emerald-700 whitespace-nowrap">{formatEUR(s.n.nettoMonat)}</td>
+                        <td key={s.titel} className="py-3 px-3 text-right font-mono font-extrabold text-emerald-700 whitespace-nowrap">{formatEUR(s.n.netto)}</td>
                       ))}
                     </tr>
                   </tbody>
@@ -150,7 +157,8 @@ export default function TvlRechner() {
               <Zeile label="Jahresbrutto 2027 mit Sonderzahlung" wert={formatEUR(bisFebruar * 2 + abMaerz * 10 + jsz)} fett />
               <p className="text-xs text-black/60 px-1 leading-relaxed">
                 Die Jahressonderzahlung kommt mit dem Novembergehalt; Bemessungsgrundlage ist der Durchschnitt Juli bis
-                September. Zulagen, Zuschläge und Überstunden sind nicht enthalten.
+                September, das Netto daraus ist auf wenige Euro genau. Zulagen, Zuschläge und Überstunden sind nicht enthalten.
+                Hamburg und das Saarland haben eigene Zusatzversorgungskassen mit anderen Sätzen.
               </p>
             </div>
           </div>

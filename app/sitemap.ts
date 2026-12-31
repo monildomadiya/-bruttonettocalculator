@@ -87,6 +87,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/tv-l-rechner",
     "/mutterschutz-rechner",
     "/kindergeld-rechner",
+    "/kindergeld-auszahlungstermine-2027",
+    "/auszahlungstermine-2027",
     "/kinderzuschlag-rechner",
     "/elternunterhalt-rechner",
     "/kinderbetreuungsgeld-rechner",

@@ -9,6 +9,7 @@ import { NETTO_2027 } from "@/lib/config2027";
 import { TARIF_SEITEN_STAND, formatDatumDe } from "@/lib/pageDates";
 import { pageImageUrl } from "@/lib/pageImage";
 import { formatEUR } from "@/lib/taxCalculator";
+import { ZV_QUELLE, type ZvKasse } from "@/lib/zusatzversorgung";
 import { tarifGruppe, tarifSlugs, type TarifGruppenDaten, type TarifKey } from "@/lib/tarifGruppen";
 
 /**
@@ -27,13 +28,20 @@ const TITEL: Record<TarifKey, (l: string) => string> = {
   pflege: (l) => `${l} Gehalt 2027: TVöD Pflege Tabelle mit Netto`,
 };
 
+/** TV-L mit VBL West (Pflichtversicherung), TVöD ohne die örtliche Kasse. */
+const rechnung = (g: TarifGruppenDaten) => {
+  const kasse: ZvKasse = g.tarif === "tvl" ? "west" : "ohne";
+  return { kasse, netto: (brutto: number, sk: 1 | 3 = 1) => nettoVon(brutto, sk, kasse) };
+};
+
 export function tarifMetadata(tarif: TarifKey, slug: string): Metadata {
   const g = tarifGruppe(tarif, slug);
   if (!g) return {};
+  const { netto } = rechnung(g);
   const [min, max] = [g.stufen[0], g.stufen[g.stufen.length - 1]];
   const title = TITEL[tarif](g.label);
   const description =
-    `${g.name} 2027: ${eur0(min.brutto)} bis ${eur0(max.brutto)} brutto, netto ${eur0(nettoVon(min.brutto))} bis ${eur0(nettoVon(max.brutto))} ` +
+    `${g.name} 2027: ${eur0(min.brutto)} bis ${eur0(max.brutto)} brutto, netto ${eur0(netto(min.brutto))} bis ${eur0(netto(max.brutto))} ` +
     `in Steuerklasse I. Alle Stufen, Teilzeit und Jahresgehalt.`;
   const url = `${BASE}${g.pfad}`;
   const kurz = g.label.toLowerCase().replace(/\s/g, "");
@@ -47,10 +55,12 @@ export function tarifMetadata(tarif: TarifKey, slug: string): Metadata {
 }
 
 function fragen(g: TarifGruppenDaten) {
+  const { netto, kasse } = rechnung(g);
+  const tvl = g.tarif === "tvl";
   const min = g.stufen[0];
   const max = g.stufen[g.stufen.length - 1];
   const mitte = g.stufen.find((s) => s.stufe === 3)!;
-  const jsz = sonderzahlung(mitte.brutto, g.jsz);
+  const jsz = sonderzahlung(mitte.brutto, g.jsz, kasse);
   return [
     {
       q: `Wie viel verdient man in ${g.name} 2027?`,
@@ -58,11 +68,11 @@ function fragen(g: TarifGruppenDaten) {
     },
     {
       q: `Wie viel netto bleibt in ${g.label}?`,
-      a: `In Steuerklasse I rund ${eur0(nettoVon(min.brutto))} in Stufe ${min.stufe}, ${eur0(nettoVon(mitte.brutto))} in Stufe 3 und ${eur0(nettoVon(max.brutto))} in Stufe ${max.stufe}. In Steuerklasse III sind es in Stufe 3 rund ${eur0(nettoVon(mitte.brutto, 3))}. Gerechnet ist für Kinderlose ohne Kirchensteuer.`,
+      a: `In Steuerklasse I rund ${eur0(netto(min.brutto))} in Stufe ${min.stufe}, ${eur0(netto(mitte.brutto))} in Stufe 3 und ${eur0(netto(max.brutto))} in Stufe ${max.stufe}. In Steuerklasse III sind es in Stufe 3 rund ${eur0(netto(mitte.brutto, 3))}. Gerechnet ist für Kinderlose ohne Kirchensteuer${tvl ? ", nach Abzug des VBL-Eigenanteils von 1,81 % (VBL West)" : ", vor dem Eigenanteil zur örtlichen Zusatzversorgungskasse"}.`,
     },
     {
       q: `Was verdient man in ${g.label} in Teilzeit?`,
-      a: `${teilzeitSatz(mitte, 50)}. ${teilzeitSatz(mitte, 75)}. Netto sinkt weniger stark als brutto, weil bei kleinerem Gehalt weniger Lohnsteuer anfällt.`,
+      a: `${teilzeitSatz(mitte, 50, kasse)}. ${teilzeitSatz(mitte, 75, kasse)}. Netto sinkt weniger stark als brutto, weil bei kleinerem Gehalt weniger Lohnsteuer anfällt.`,
     },
     {
       q: `Wie hoch ist die Jahressonderzahlung in ${g.label}?`,
@@ -72,7 +82,7 @@ function fragen(g: TarifGruppenDaten) {
       ? [
           {
             q: `Wie hoch ist die ${g.zulage.name} in ${g.label}?`,
-            a: `${formatEUR(g.zulage.betrag)} brutto im Monat zusätzlich zum Tabellenentgelt. In Stufe 3 bleiben davon in Steuerklasse I rund ${eur0(nettoVon(mitte.brutto + g.zulage.betrag) - nettoVon(mitte.brutto))} netto. ${g.zulage.hinweis}`,
+            a: `${formatEUR(g.zulage.betrag)} brutto im Monat zusätzlich zum Tabellenentgelt. In Stufe 3 bleiben davon in Steuerklasse I rund ${eur0(netto(mitte.brutto + g.zulage.betrag) - netto(mitte.brutto))} netto. ${g.zulage.hinweis}`,
           },
         ]
       : []),
@@ -88,6 +98,7 @@ export default function TarifGruppenSeite({ g }: { g: TarifGruppenDaten }) {
   const max = g.stufen[g.stufen.length - 1];
   const mitte = g.stufen.find((s) => s.stufe === 3)!;
   const faqs = fragen(g);
+  const { netto, kasse } = rechnung(g);
   const tvl = g.tarif === "tvl";
   const z = g.zulage;
 
@@ -97,10 +108,10 @@ export default function TarifGruppenSeite({ g }: { g: TarifGruppenDaten }) {
   const zeilen = g.stufen.map((s) => [
     `Stufe ${s.stufe}`,
     formatEUR(s.brutto),
-    formatEUR(nettoVon(s.brutto)),
-    formatEUR(nettoVon(s.brutto, 3)),
-    ...(tvl ? [formatEUR(s.bruttoBisher!), formatEUR(nettoVon(s.bruttoBisher!))] : []),
-    ...(z ? [formatEUR(s.brutto + z.betrag), formatEUR(nettoVon(s.brutto + z.betrag))] : []),
+    formatEUR(netto(s.brutto)),
+    formatEUR(netto(s.brutto, 3)),
+    ...(tvl ? [formatEUR(s.bruttoBisher!), formatEUR(netto(s.bruttoBisher!))] : []),
+    ...(z ? [formatEUR(s.brutto + z.betrag), formatEUR(netto(s.brutto + z.betrag))] : []),
   ]);
 
   const slugs = tarifSlugs(g.tarif);
@@ -119,7 +130,7 @@ export default function TarifGruppenSeite({ g }: { g: TarifGruppenDaten }) {
       `nach ${jahre(g.laufzeit[vorher.stufe - 1])}`,
       `${summe}`,
       `+${formatEUR(s.brutto - vorher.brutto)}`,
-      `+${formatEUR(nettoVon(s.brutto) - nettoVon(vorher.brutto))}`,
+      `+${formatEUR(netto(s.brutto) - netto(vorher.brutto))}`,
     ];
   });
 
@@ -161,17 +172,26 @@ export default function TarifGruppenSeite({ g }: { g: TarifGruppenDaten }) {
         <p className="text-base sm:text-xl text-black/75 max-w-4xl leading-relaxed">
           In {g.label} verdienen Sie 2027 zwischen <strong className="text-[#16181D]">{formatEUR(min.brutto)}</strong> und{" "}
           <strong className="text-[#16181D]">{formatEUR(max.brutto)}</strong> brutto im Monat{tvl ? " (ab März)" : ""}. In Steuerklasse I
-          bleiben davon rund {eur0(nettoVon(min.brutto))} bis {eur0(nettoVon(max.brutto))} netto.
+          bleiben davon rund {eur0(netto(min.brutto))} bis {eur0(netto(max.brutto))} netto.
           {z ? ` Dazu kommt die ${z.name} von ${formatEUR(z.betrag)} brutto.` : ""}
         </p>
         <p className="mt-3 text-sm sm:text-base text-black/60 max-w-4xl">{g.wer} Das ist eine Orientierung, entscheidend ist die Eingruppierung im Arbeitsvertrag.</p>
         <div className="mt-4"><ReviewerByline updatedDisplay={formatDatumDe(TARIF_SEITEN_STAND)} /></div>
       </div>
 
-      <Abschnitt id="tabelle" titel={`${g.name}: Tabelle 2027 mit Netto`} intro={`Monatsbeträge in Vollzeit für Kinderlose ohne Kirchensteuer. ${g.gueltig}`}>
+      <Abschnitt id="tabelle" titel={`${g.name}: Tabelle 2027 mit Netto`} intro={`Monatsbeträge in Vollzeit für Kinderlose ohne Kirchensteuer, netto ${tvl ? "nach Abzug der VBL West (1,81 %)" : "ohne Zusatzversorgung"}. ${g.gueltig}`}>
         <Tabelle minBreite={760} kopf={kopf} zeilen={zeilen} />
         <p className="mt-3 text-xs sm:text-sm text-black/55">
-          {NETTO_2027.fussnote} Mit Ihrer Steuerklasse, Kinderzahl und Krankenkasse rechnet der{" "}
+          {NETTO_2027.fussnote}{" "}
+          {tvl ? (
+            <>
+              VBL-Sätze: <a href={ZV_QUELLE.url} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">{ZV_QUELLE.titel}</a>.
+              Bei der VBL Ost sind es 4,25 %, davon gehen aber weder Steuern noch Sozialabgaben ab.{" "}
+            </>
+          ) : (
+            "Der Eigenanteil zur Zusatzversorgung ist nicht abgezogen, er hängt von der Kasse Ihres Arbeitgebers ab. "
+          )}
+          Mit Ihrer Steuerklasse, Kinderzahl und Krankenkasse rechnet der{" "}
           <Link href="/" className={linkKlasse}>Brutto-Netto-Rechner</Link>
           {tvl || g.tarif === "pflege" ? (
             <>, mit Stufe und Teilzeit der <Link href={g.hub.href} className={linkKlasse}>{tvl ? "TV-L-Rechner" : "TVöD-Pflege-Rechner"}</Link></>
@@ -183,9 +203,9 @@ export default function TarifGruppenSeite({ g }: { g: TarifGruppenDaten }) {
       <Abschnitt
         id="teilzeit"
         titel={`${g.label} in Teilzeit: So viel bleibt netto`}
-        intro={`Netto im Monat in Steuerklasse I nach Arbeitszeit${tvl ? ", mit der Tabelle ab März 2027" : ""}. Beispiel: ${teilzeitSatz(min, 65)}.`}
+        intro={`Netto im Monat in Steuerklasse I nach Arbeitszeit${tvl ? ", mit der Tabelle ab März 2027" : ""}. Beispiel: ${teilzeitSatz(min, 65, kasse)}.`}
       >
-        <TeilzeitTabelle stufen={g.stufen} />
+        <TeilzeitTabelle stufen={g.stufen} kasse={kasse} />
       </Abschnitt>
 
       <Abschnitt
@@ -193,7 +213,7 @@ export default function TarifGruppenSeite({ g }: { g: TarifGruppenDaten }) {
         titel={`${g.label}: Jahresgehalt mit Sonderzahlung`}
         intro={`Zwölf Monatsgehälter und die Jahressonderzahlung von ${g.jsz.toLocaleString("de-DE")} % im November${tvl ? ". Januar und Februar sind mit der alten, die übrigen Monate mit der neuen Tabelle gerechnet" : ", solange die heutige Tabelle gilt"}. Ohne Zulagen.`}
       >
-        <JahresTabelle stufen={g.stufen} jsz={g.jsz} />
+        <JahresTabelle stufen={g.stufen} jsz={g.jsz} kasse={kasse} />
         <p className="mt-3 text-xs sm:text-sm text-black/55">
           Netto in Steuerklasse I. Andere Steuerklassen zeigt der{" "}
           <Link href="/jahressonderzahlung-rechner" className={linkKlasse}>Jahressonderzahlung-Rechner</Link>.
@@ -208,7 +228,7 @@ export default function TarifGruppenSeite({ g }: { g: TarifGruppenDaten }) {
         <Abschnitt
           id="vergleich"
           titel={`${g.name} oder ${v.name}: Wer zahlt mehr?`}
-          intro={`TV-L ab März 2027 gegen die TVöD-Tabelle vom 1. Mai 2026. Im TVöD wird ab April 2027 neu verhandelt.`}
+          intro={`TV-L ab März 2027 gegen die TVöD-Tabelle vom 1. Mai 2026. Im TVöD wird ab April 2027 neu verhandelt. Das Netto ist hier auf beiden Seiten ohne Zusatzversorgung gerechnet, weil die Kassen der Kommunen verschiedene Sätze haben.`}
         >
           <Tabelle minBreite={600} kopf={["Stufe", "TV-L brutto", "TVöD brutto", "TV-L netto im Vergleich"]} zeilen={vergleichZeilen} />
           <p className="mt-3 text-xs sm:text-sm text-black/55">
@@ -236,7 +256,7 @@ export default function TarifGruppenSeite({ g }: { g: TarifGruppenDaten }) {
           {naechste && (
             <>
               In Stufe 3 bringt {naechste.g.label} gegenüber {g.label} {formatEUR(naechste.brutto - mitte.brutto)} mehr brutto, netto rund{" "}
-              {eur0(nettoVon(naechste.brutto) - nettoVon(mitte.brutto))} in Steuerklasse I.{" "}
+              {eur0(netto(naechste.brutto) - netto(mitte.brutto))} in Steuerklasse I.{" "}
             </>
           )}
           Alle Gruppen nebeneinander stehen unter <Link href={g.hub.href} className={linkKlasse}>{g.hub.label}</Link>.

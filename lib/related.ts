@@ -103,14 +103,14 @@ export const THEMEN: Record<string, Thema> = {
   },
   familie: {
     kreis: [
-      "/mutterschutz-rechner", "/elterngeld-rechner", "/kindergeld-rechner", "/kinderzuschlag-rechner",
+      "/mutterschutz-rechner", "/elterngeld-rechner", "/kindergeld-rechner", "/kindergeld-auszahlungstermine-2027", "/kinderzuschlag-rechner",
       "/kinderkrankengeld-rechner", "/unterhaltsrechner",
     ],
     auch: ["/steuerklassenwechsel-rechner", "/wohngeld-rechner", "/teilzeitrechner", "/muetterrente-rechner"],
   },
   sozial: {
     kreis: [
-      "/buergergeld-rechner", "/schonvermoegen-rechner", "/wohngeld-rechner", "/kinderzuschlag-rechner",
+      "/auszahlungstermine-2027", "/buergergeld-rechner", "/schonvermoegen-rechner", "/wohngeld-rechner", "/kinderzuschlag-rechner",
       "/grundsicherung-rechner", "/pfaendungstabelle", "/arbeitslosengeld-rechner",
     ],
     auch: ["/minijob-rechner", "/unterhaltsrechner", "/mindestlohn"],
@@ -125,7 +125,7 @@ export const THEMEN: Record<string, Thema> = {
       "/renteneintrittsalter-rechner", "/rentenabschlag-rechner", "/altersteilzeit-rechner", "/teilrente-rechner",
       "/aktivrente-rechner", "/erwerbsminderungsrente-rechner", "/muetterrente-rechner", "/witwenrente-rechner",
     ],
-    auch: ["/altersvorsorgedepot-rechner", "/bav-rechner", "/grundsicherung-rechner", "/riester-rechner"],
+    auch: ["/auszahlungstermine-2027", "/altersvorsorgedepot-rechner", "/bav-rechner", "/grundsicherung-rechner", "/riester-rechner"],
   },
   vorsorge: {
     kreis: ["/altersvorsorgedepot-rechner", "/riester-rechner", "/bav-rechner", "/rentenrechner", "/rentenpunkte-rechner"],

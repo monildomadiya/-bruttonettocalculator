@@ -6,7 +6,7 @@ import CalculatorSchema from "@/components/CalculatorSchema";
 import { formatEUR } from "@/lib/taxCalculator";
 import { NETTO_2027 } from "@/lib/config2027";
 import { pageStand } from "@/lib/pageDates";
-import { werteNetto } from "@/lib/ratgeberWerte";
+import { ZV_QUELLE, nettoMitZv, zvNetto } from "@/lib/zusatzversorgung";
 import { JSZ_TARIFE } from "@/data/jahressonderzahlung";
 import {
   TVL_2026,
@@ -21,18 +21,19 @@ import {
   type TvlGruppe,
 } from "@/data/tvl";
 import { pageImageUrl } from "@/lib/pageImage";
+import { Abschnitt, Tabelle, linkKlasse } from "@/components/ToolKit";
 import { tarifPfad } from "@/lib/tarifGruppen";
 
 const PATH = "/tv-l-rechner";
 const URL = `https://bruttonettocalculator.com${PATH}`;
-const TITLE = "TV-L Rechner 2027: Entgelttabelle mit Netto";
+const TITLE = "TV-L Rechner 2027: Netto mit VBL, auch für NRW";
 const DESCRIPTION =
-  "TV-L 2027: Rechner und Entgelttabelle ab 1. März 2027 (+2,0 %) mit Netto für alle Entgeltgruppen und Stufen, dazu die Tabelle für Januar und Februar.";
+  "TV-L-Rechner 2027 mit VBL-Abzug: Netto für alle Entgeltgruppen, für Januar und ab 1. März (+2,0 %). Gilt für NRW, Bayern und alle Länder außer Hessen.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  keywords: ["tv-l rechner", "tv-l rechner 2027", "tvl rechner", "tv-l entgelttabelle 2027", "tv-l tabelle 2027", "tv-l netto", "tv-l tabelle"],
+  keywords: ["tv-l rechner", "tv-l rechner 2027", "tvl rechner", "tvl rechner 2027", "tvl rechner nrw 2027", "tvl rechner nrw", "tv-l entgelttabelle 2027", "tv-l tabelle 2027", "tv-l netto", "tv-l tabelle"],
   alternates: { canonical: URL },
   openGraph: {
     images: [pageImageUrl(PATH)],
@@ -42,7 +43,8 @@ export const metadata: Metadata = {
   },
 };
 
-const netto = (b: number) => werteNetto(b).nettoMonat;
+/** Netto nach VBL-Abzug (Abrechnungsverband West), wie auf der Abrechnung. */
+const netto = (b: number) => zvNetto(b);
 const wert = (tabelle: TvlGruppe[], slug: string, stufe: number) => tabelle.find((g) => g.slug === slug)!.stufen[stufe - 1]!;
 const zahl = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -86,6 +88,13 @@ export default function Page() {
   const e9b3 = wert(TVL_2027, "e9b", 3);
   const e9b3Alt = wert(TVL_2026, "e9b", 3);
   const e13s1 = wert(TVL_2027, "e13", 1);
+  const west = nettoMitZv(e9b3, "west");
+  const ost = nettoMitZv(e9b3, "ost");
+  const ohne = nettoMitZv(e9b3, "ohne");
+  const vergleich = [["e5", 3], ["e6", 3], ["e9b", 3], ["e11", 3], ["e13", 3]].map(([slug, stufe]) => {
+    const b = wert(TVL_2027, slug as string, stufe as number);
+    return { label: `${TVL_2027.find((g) => g.slug === slug)!.label}, Stufe ${stufe}`, b, w: zvNetto(b), o: zvNetto(b, "ost"), n: zvNetto(b, "ohne") };
+  });
 
   const faqs = [
     {
@@ -95,6 +104,14 @@ export default function Page() {
     {
       q: "Wie viel verdient man im TV-L 2027?",
       a: `Ab ${TVL_2027_GUELTIG_AB} zwischen ${formatEUR(wert(TVL_2027, "e1", 2))} (E 1, Stufe 2) und ${formatEUR(wert(TVL_2027, "e15ue", 5))} (E 15Ü, Stufe 5) brutto im Monat. Beispiel E 9b Stufe 3: ${formatEUR(e9b3)} brutto, in Steuerklasse I rund ${formatEUR(netto(e9b3))} netto. Einstieg mit Master (E 13 Stufe 1): ${formatEUR(e13s1)} brutto, rund ${formatEUR(netto(e13s1))} netto.`,
+    },
+    {
+      q: "Gibt es einen eigenen TV-L-Rechner für NRW?",
+      a: `Nein, das ist nicht nötig. Der TV-L gilt in Nordrhein-Westfalen mit derselben Entgelttabelle wie in Bayern, Baden-Württemberg oder Niedersachsen. In NRW gehört die Betriebsrente zum VBL-Abrechnungsverband West, das ist hier voreingestellt. E 9b Stufe 3 ergibt ab ${TVL_2027_GUELTIG_AB} brutto ${formatEUR(e9b3)} und in Steuerklasse I rund ${formatEUR(west.netto)} netto.`,
+    },
+    {
+      q: "Wie viel wird im TV-L für die VBL abgezogen?",
+      a: `Im Westen 1,81 % und im Osten 4,25 % vom Bruttoentgelt. In E 9b Stufe 3 sind das ${formatEUR(west.eigenanteil)} oder ${formatEUR(ost.eigenanteil)} im Monat. Im Westen kommen Sozialabgaben auf einen Teil der Arbeitgeberumlage dazu, deshalb sinkt das Netto um ${formatEUR(ohne.netto - west.netto)}. Im Osten ist der Beitrag steuer- und abgabenfrei und kostet netto ${formatEUR(ohne.netto - ost.netto)}.`,
     },
     {
       q: "Wie hoch ist die Jahressonderzahlung im TV-L?",
@@ -128,7 +145,7 @@ export default function Page() {
         </h2>
         <p className="text-sm sm:text-base text-black/70 mb-6 max-w-4xl">
           Monatsbrutto in Vollzeit, gültig vom {TVL_2027_GUELTIG_AB} bis {TVL_2027_GUELTIG_BIS}. In Grün darunter das Netto in
-          Steuerklasse I, kinderlos ab 23, ohne Kirchensteuer, Zusatzbeitrag 2,9 %. Ein Klick auf die Gruppe zeigt Steuerklasse III,
+          Steuerklasse I nach Abzug der VBL (West, 1,81 %), kinderlos ab 23, ohne Kirchensteuer, Zusatzbeitrag 2,9 %. Ein Klick auf die Gruppe zeigt Steuerklasse III,
           Teilzeit und Jahresgehalt.
         </p>
         <TvlTabelle tabelle={TVL_2027} />
@@ -152,6 +169,32 @@ export default function Page() {
           Nicht enthalten: E 13Ü mit den Stufen 4a/4b sowie die Pflege- und S-Tabellen. {NETTO_2027.fussnote}
         </p>
       </section>
+
+      <Abschnitt
+        id="vbl"
+        titel="TV-L Netto mit VBL: West und Ost im Vergleich"
+        intro={`Monatsnetto in Steuerklasse I ab ${TVL_2027_GUELTIG_AB}. Allgemeine Brutto-Netto-Rechner lassen die Betriebsrente weg und zeigen das Netto in der letzten Spalte; auf der Abrechnung steht weniger.`}
+      >
+        <Tabelle
+          minBreite={640}
+          kopf={["Gruppe", "Brutto", "Netto VBL West", "Netto VBL Ost", "Netto ohne VBL"]}
+          zeilen={vergleich.map((z) => [z.label, formatEUR(z.b), formatEUR(z.w), formatEUR(z.o), formatEUR(z.n)])}
+        />
+        <p className="mt-3 text-xs sm:text-sm text-black/55">
+          West: 1,81 % Eigenanteil aus dem Netto. Ost: 4,25 % steuer- und sozialabgabenfrei. Hamburg und das Saarland haben eigene
+          Kassen. Sätze 2027:{" "}
+          <a href={ZV_QUELLE.url} className="underline hover:text-[#E60A1C]" rel="noopener" target="_blank">{ZV_QUELLE.titel}</a>.
+        </p>
+      </Abschnitt>
+
+      <Abschnitt titel="TV-L in NRW, Bayern und den anderen Ländern">
+        <p className="text-sm sm:text-base text-black/70 max-w-4xl leading-relaxed">
+          Die Tabelle ist in 15 Bundesländern gleich, von Nordrhein-Westfalen über Bayern und Berlin bis Sachsen. Nur Hessen
+          zahlt nach dem eigenen TV-H. Ob in NRW oder in Thüringen gearbeitet wird, ändert also das Brutto nicht, wohl aber den Abzug
+          für die Betriebsrente und die Kirchensteuer. Wer bei einer Stadt oder einem Landkreis angestellt ist, rechnet mit dem{" "}
+          <Link href="/tvoed-rechner" className={linkKlasse}>TVöD-Rechner</Link>.
+        </p>
+      </Abschnitt>
 
       <section data-section="" className="max-w-6xl mx-auto px-5 py-6">
         <div className="bg-[#F4F5F7] border border-black/[0.08] rounded-3xl p-5 sm:p-10 text-black/70 text-sm sm:text-base leading-relaxed space-y-5">

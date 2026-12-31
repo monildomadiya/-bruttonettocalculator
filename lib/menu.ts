@@ -107,7 +107,7 @@ const KATEGORIEN: { id: string; label: string; icon: NavLink["icon"]; hrefs: str
   {
     id: "familie", label: "Familie & Kinder", icon: Baby,
     hrefs: [
-      "/kindergeld-rechner", "/elterngeld-rechner", "/mutterschutz-rechner", "/kinderzuschlag-rechner",
+      "/kindergeld-rechner", "/kindergeld-auszahlungstermine-2027", "/elterngeld-rechner", "/mutterschutz-rechner", "/kinderzuschlag-rechner",
       "/unterhaltsrechner", "/kinderkrankengeld-rechner", "/elternunterhalt-rechner",
     ],
   },
@@ -123,7 +123,7 @@ const KATEGORIEN: { id: string; label: string; icon: NavLink["icon"]; hrefs: str
   {
     id: "sozial", label: "Sozialleistungen", icon: HandCoins,
     hrefs: [
-      "/arbeitslosengeld-rechner", "/buergergeld-rechner", "/wohngeld-rechner", "/bafoeg-rechner",
+      "/auszahlungstermine-2027", "/arbeitslosengeld-rechner", "/buergergeld-rechner", "/wohngeld-rechner", "/bafoeg-rechner",
       "/grundsicherung-rechner", "/schonvermoegen-rechner", "/bafoeg-rueckzahlung-rechner", "/pfaendungstabelle",
     ],
   },
@@ -225,6 +225,8 @@ const SUCHBEGRIFFE: Record<string, string> = {
   "/firmenwagenrechner": "auto",
   "/elterngeld-rechner": "elternzeit",
   "/unterhaltsrechner": "kindesunterhalt",
+  "/kindergeld-auszahlungstermine-2027": "auszahlungstermine kindergeldnummer wann kommt kindergeld",
+  "/auszahlungstermine-2027": "wann kommt rente zahltag wohngeld alg auszahlung grundsicherungsgeld",
   "/renteneintrittsalter-rechner": "rente mit 63 67 ruhestand",
   "/rente-brutto-netto-rechner": "rentner",
   "/rentenerhoehung-2027": "rentenanpassung rentenwert mehr rente rentner",
